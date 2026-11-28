@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=980">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Global Credit, Rates &amp; Macro Monitor</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --accent: #0f4c5c;
+    --accent-soft: #e6f0f3;
+    --border: #cbd5e1;
+    --row-alt: #f8fafc;
+    --pos: #15803d;
+    --neg: #b91c1c;
+    --tag-high-bg: #fee2e2;
+    --tag-high-ink: #991b1b;
+    --tag-med-bg: #fef3c7;
+    --tag-med-ink: #92400e;
+    --tag-gcc-bg: #e0f2fe;
+    --tag-gcc-ink: #075985;
+    --tag-ind-bg: #fef3c7;
+    --tag-ind-ink: #92400e;
+    --tag-eur-bg: #ede9fe;
+    --tag-eur-ink: #5b21b6;
+    --tag-oth-bg: #f1f5f9;
+    --tag-oth-ink: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+    padding-bottom: 74px;
+    min-width: 980px;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 16px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  header p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }
+  #status-bar {
+    display: block;
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: #93c5fd;
+  }
+  .container {
+    width: 960px;
+    margin: 12px auto;
+    padding: 0 8px 24px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: none;
+    border-radius: 5px;
+    padding: 9px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .card-hdr {
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .sub-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .chip {
+    background: #e2e8f0;
+    color: #1e293b;
+    padding: 5px 10px;
+    border-radius: 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .chip.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .news-item {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 0;
+  }
+  .news-item:last-child { border-bottom: none; padding-bottom: 2px; }
+  .news-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 2px;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .region-pill {
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .region-pill.gcc { background: var(--tag-gcc-bg); color: var(--tag-gcc-ink); }
+  .region-pill.india { background: var(--tag-ind-bg); color: var(--tag-ind-ink); }
+  .region-pill.europe { background: var(--tag-eur-bg); color: var(--tag-eur-ink); }
+  .region-pill.other { background: var(--tag-oth-bg); color: var(--tag-oth-ink); }
+  .news-title {
+    font-weight: 700;
+    font-size: 13.6px;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .news-body {
+    font-size: 12.6px;
+    color: #334155;
+  }
+  .chart-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 8px 10px 4px;
+    margin-bottom: 10px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 11.5px;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+  .dot {
+    width: 12px;
+    height: 3px;
+    display: inline-block;
+    border-radius: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+  }
+  th, td {
+    padding: 6px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: top;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #334155;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) td { background: var(--row-alt); }
+  tr.spread-row td { background: #e6f0f3 !important; font-weight: 600; }
+  tr.group-row td {
+    background: #e2e8f0 !important;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 5px 6px;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pos { color: var(--pos); font-weight: 700; }
+  .neg { color: var(--neg); font-weight: 700; }
+  .sub-line {
+    display: block;
+    font-size: 10.8px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge-high {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--tag-high-bg);
+    color: var(--tag-high-ink);
+  }
+  .badge-med {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--tag-med-bg);
+    color: var(--tag-med-ink);
+  }
+  .note-strip {
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    border-radius: 0 4px 4px 0;
+  }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+
+  .thumb-dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #0f172a;
+    border-top: 1px solid #334155;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    z-index: 999;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.22);
+  }
+  .dock-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .dock-save {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+  }
+  .dock-ref {
+    background: #0284c7;
+    color: #fff;
+  }
+  .dock-load {
+    background: #0f766e;
+    color: #fff;
+  }
+  .dock-btn:active { opacity: 0.85; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Global Credit, Rates &amp; Macro Monitor</h1>
+  <p>Priority: US → GCC → India → Europe → Other • NEWS → CALENDAR → RATES → MARKETS → OUTLOOK</p>
+  <span id="status-bar">Ready • Reads ./data.json when available, with live FX/RSS fallback &amp; local snapshot log</span>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('t_nws', this)">NEWS</button>
+    <button class="tab-btn" onclick="showTab('t_cal', this)">CALENDAR</button>
+    <button class="tab-btn" onclick="showTab('t_yld', this)">RATES</button>
+    <button class="tab-btn" onclick="showTab('t_crd', this)">MARKETS</button>
+    <button class="tab-btn" onclick="showTab('t_olk', this)">OUTLOOK</button>
+  </div>
+
+  <!-- TAB 1: NEWS -->
+  <div id="t_nws" class="panel active">
+    <div class="card">
+      <div class="card-hdr">
+        <h2>1. Global Credit, Rates &amp; Macro News</h2>
+        <span class="sub-note" id="news-count-label">Ordered by US → GCC → India → Europe
