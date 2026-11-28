@@ -4,78 +4,106 @@ import re
 from urllib.parse import quote_plus
 
 import feedparser
-import pandas as pd
 import requests
 import yfinance as yf
 
 
 FRED_SERIES = {
     "ust": {
-        "1M": ("DGS1MO", "1M"),
-        "3M": ("DGS3MO", "3M"),
-        "6M": ("DGS6MO", "6M"),
-        "1Y": ("DGS1", "1Y"),
-        "2Y": ("DGS2", "2Y"),
-        "5Y": ("DGS5", "5Y"),
-        "10Y": ("DGS10", "10Y"),
-        "30Y": ("DGS30", "30Y"),
+        "1M": "DGS1MO",
+        "3M": "DGS3MO",
+        "6M": "DGS6MO",
+        "1Y": "DGS1",
+        "2Y": "DGS2",
+        "5Y": "DGS5",
+        "10Y": "DGS10",
+        "30Y": "DGS30",
     },
     "credit": {
         "us_ig_oas": ("BAMLC0A0CM", "US Corporate IG OAS"),
         "us_a_oas": ("BAMLC0A3CA", "US Single-A Corp OAS"),
         "us_bbb_oas": ("BAMLC0A4CBBB", "US BBB Corp OAS"),
         "us_hy_oas": ("BAMLH0A0HYM2", "US High Yield OAS"),
+        "us_bb_oas": ("BAMLH0A1HYBB", "US BB High Yield OAS"),
+        "us_b_oas": ("BAMLH0A2HYB", "US Single-B High Yield OAS"),
+        "us_ccc_oas": ("BAMLH0A3HYC", "US CCC & Lower HY OAS"),
         "euro_hy_oas": ("BAMLHE00EHYIOAS", "Euro High Yield OAS"),
         "em_corp_oas": ("BAMLEMCBPIOAS", "EM Corporate Plus OAS"),
+        "us_hy_eff_yld": ("BAMLH0A0HYM2EY", "US High Yield Effective Yield (%)"),
     },
 }
 
 YF_TICKERS = {
-    "equities": {
-        "^GSPC": ("S&P 500", "US"),
-        "^IXIC": ("Nasdaq Composite", "US"),
-        "^DJI": ("Dow Jones Industrial Average", "US"),
-        "^BVSP": ("Bovespa", "Americas"),
-        "^FTSE": ("FTSE 100", "Europe"),
-        "^FCHI": ("CAC 40", "Europe"),
-        "^GDAXI": ("DAX", "Europe"),
-        "^N225": ("Nikkei 225", "Asia-Pacific"),
-        "000001.SS": ("Shanghai Composite", "Asia-Pacific"),
-        "^HSI": ("Hang Seng", "Asia-Pacific"),
-        "^STI": ("Straits Times", "Asia-Pacific"),
-        "^NSEI": ("Nifty 50", "India"),
-    },
-    "commodities": {
-        "BZ=F": ("Brent Crude", "USD / bbl"),
-        "GC=F": ("Gold Spot", "USD / oz"),
-        "SI=F": ("Silver", "USD / oz"),
-    },
-    "fx": {
-        "DX-Y.NYB": ("DXY", "Dollar Index"),
-        "EURUSD=X": ("EUR/USD", "Euro / USD"),
-        "GBPUSD=X": ("GBP/USD", "Pound / USD"),
-        "JPY=X": ("USD/JPY", "USD / Yen"),
-        "CNY=X": ("USD/CNY", "USD / Yuan"),
-        "INR=X": ("USD/INR", "USD / Rupee"),
-        "AUDUSD=X": ("AUD/USD", "Aussie / USD"),
-    },
+    "equities": [
+        ("^GSPC", "S&P 500", "US"),
+        ("^NDX", "Nasdaq 100", "US"),
+        ("^DJI", "Dow Jones Industrial Average", "US"),
+        ("^RUT", "Russell 2000", "US"),
+        ("^BVSP", "Bovespa", "Americas"),
+        ("^FTSE", "FTSE 100", "UK"),
+        ("^GDAXI", "DAX", "Germany"),
+        ("^FCHI", "CAC 40", "France"),
+        ("^STOXX50E", "EURO STOXX 50", "Eurozone"),
+        ("^N225", "Nikkei 225", "Japan"),
+        ("000001.SS", "Shanghai Composite", "China"),
+        ("^HSI", "Hang Seng", "Hong Kong"),
+        ("^STI", "Straits Times", "Singapore"),
+        ("^AXJO", "S&P/ASX 200", "Australia"),
+        ("^NSEI", "Nifty 50", "India"),
+        ("^BSESN", "S&P BSE Sensex", "India"),
+    ],
+    "commodities": [
+        ("BZ=F", "Brent Crude", "USD / bbl"),
+        ("CL=F", "WTI Crude", "USD / bbl"),
+        ("GC=F", "Gold Spot", "USD / oz"),
+        ("SI=F", "Silver", "USD / oz"),
+        ("HG=F", "Copper", "USD / lb"),
+    ],
+    "fx": [
+        ("DX-Y.NYB", "DXY", "US Dollar Index"),
+        ("EURUSD=X", "EUR/USD", "Euro per USD"),
+        ("GBPUSD=X", "GBP/USD", "Sterling per USD"),
+        ("USDJPY=X", "USD/JPY", "Yen per USD"),
+        ("USDCHF=X", "USD/CHF", "Swiss Franc per USD"),
+        ("USDCAD=X", "USD/CAD", "CAD per USD"),
+        ("AUDUSD=X", "AUD/USD", "Aussie per USD"),
+        ("USDSEK=X", "USD/SEK", "SEK per USD"),
+        ("USDNOK=X", "USD/NOK", "NOK per USD"),
+        ("USDCNY=X", "USD/CNY", "Yuan per USD"),
+        ("USDINR=X", "USD/INR", "Rupee per USD"),
+    ],
 }
 
 NEWS_QUERIES = [
-    ("US", "US Treasury yields OR Federal Reserve OR US corporate bonds OR US credit spreads"),
-    ("GCC", "GCC bond OR sukuk OR Saudi sovereign OR UAE sovereign OR Qatar OR Kuwait debt"),
-    ("INDIA", "RBI monetary policy OR India G-Sec yield OR India inflation OR Indian corporate bonds"),
-    ("EUROPE", "ECB rates OR Eurozone inflation OR UK gilts OR European credit OR France OAT"),
-    ("OTHER", "Bank of Japan OR PBoC OR RBA OR global sovereign debt OR emerging market bonds"),
+    ("US", "US Treasury yields OR Federal Reserve OR FOMC OR US corporate bonds OR IG HY credit spreads"),
+    ("GCC", "GCC sukuk OR GCC bond issuance OR Kamco Invest GCC OR Saudi UAE Qatar sovereign debt OR OPEC"),
+    ("INDIA", "RBI monetary policy OR India G-Sec yield OR India CPI inflation OR India GDP OR Indian credit"),
+    ("EUROPE", "ECB policy rate OR Eurozone inflation OR UK gilts BoE OR European credit spreads OR OAT Bund"),
+    ("OTHER", "Bank of Japan OR PBoC OR RBA OR Swiss National Bank OR global sovereign credit"),
 ]
 
 REGION_PRIORITY = {"US": 1, "GCC": 2, "INDIA": 3, "EUROPE": 4, "OTHER": 5}
 
 
+def pick_lookback_val(rows: list, days_back: int):
+    if not rows:
+        return None
+    latest_dt = datetime.date.fromisoformat(rows[-1][0])
+    target = latest_dt - datetime.timedelta(days=days_back)
+    best_val = rows[0][1]
+    for dt_str, val in rows:
+        d = datetime.date.fromisoformat(dt_str)
+        if d <= target:
+            best_val = val
+        else:
+            break
+    return best_val
+
+
 def fetch_fred_series(series_id: str) -> dict:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     try:
-        resp = requests.get(url, timeout=15)
+        resp = requests.get(url, timeout=20)
         resp.raise_for_status()
         lines = [line.strip() for line in resp.text.splitlines() if line.strip()]
         rows = []
@@ -87,65 +115,90 @@ def fetch_fred_series(series_id: str) -> dict:
             if val in (".", "", "NaN"):
                 continue
             try:
+                datetime.date.fromisoformat(dt)
                 rows.append((dt, float(val)))
             except ValueError:
                 continue
         if not rows:
-            return {"latest": None, "prev_1d": None, "prev_1w": None, "prev_1m": None, "as_of": None}
+            return {"latest": None, "as_of": None}
 
         latest_dt, latest_val = rows[-1]
         prev_1d = rows[-2][1] if len(rows) >= 2 else None
-        prev_1w = rows[-6][1] if len(rows) >= 6 else None
-        prev_1m = rows[-22][1] if len(rows) >= 22 else None
+        prev_1w = pick_lookback_val(rows, 7)
+        prev_1m = pick_lookback_val(rows, 30)
+        prev_3m = pick_lookback_val(rows, 90)
+        prev_1y = pick_lookback_val(rows, 365)
+
+        def diff(prev):
+            return round(latest_val - prev, 4) if prev is not None else None
 
         return {
-            "latest": round(latest_val, 2),
-            "chg_1d": round(latest_val - prev_1d, 2) if prev_1d is not None else None,
-            "chg_1w": round(latest_val - prev_1w, 2) if prev_1w is not None else None,
-            "chg_1m": round(latest_val - prev_1m, 2) if prev_1m is not None else None,
+            "latest": round(latest_val, 4),
+            "chg_1d": diff(prev_1d),
+            "chg_1w": diff(prev_1w),
+            "chg_1m": diff(prev_1m),
+            "chg_3m": diff(prev_3m),
+            "chg_1y": diff(prev_1y),
             "as_of": latest_dt,
         }
     except Exception as exc:
         return {"error": str(exc), "latest": None}
 
 
-def fetch_yf_group(ticker_map: dict) -> list:
+def pick_hist_close(df, days_back: int):
+    if df is None or df.empty:
+        return None
+    last_ts = df.index[-1]
+    cutoff = last_ts - datetime.timedelta(days=days_back)
+    sub = df[df.index <= cutoff]
+    if not sub.empty:
+        return float(sub["Close"].iloc[-1])
+    return float(df["Close"].iloc[0])
+
+
+def fetch_yf_group(ticker_list: list) -> list:
     results = []
-    for symbol, meta in ticker_map.items():
+    for symbol, name, detail in ticker_list:
         try:
-            hist = yf.Ticker(symbol).history(period="1mo", interval="1d")
+            hist = yf.Ticker(symbol).history(period="1y", interval="1d")
             if hist is None or hist.empty:
                 continue
             closes = hist["Close"].dropna()
             if closes.empty:
                 continue
+            hist = hist.loc[closes.index]
             last_val = float(closes.iloc[-1])
             prev_1d = float(closes.iloc[-2]) if len(closes) >= 2 else None
-            prev_1w = float(closes.iloc[-6]) if len(closes) >= 6 else None
-            prev_1m = float(closes.iloc[0]) if len(closes) >= 2 else None
+            prev_1w = pick_hist_close(hist, 7)
+            prev_1m = pick_hist_close(hist, 30)
+            prev_3m = pick_hist_close(hist, 90)
+            prev_1y = float(closes.iloc[0]) if len(closes) >= 2 else None
 
-            def pct_chg(prev):
+            def pct(prev):
                 if prev is None or prev == 0:
                     return None
                 return round(((last_val - prev) / prev) * 100.0, 2)
 
+            decimals = 4 if symbol.endswith("=X") and symbol != "USDJPY=X" else 2
             results.append({
                 "symbol": symbol,
-                "name": meta[0],
-                "detail": meta[1],
-                "price": round(last_val, 4 if "USD=X" in symbol or symbol == "JPY=X" else 2),
-                "pct_1d": pct_chg(prev_1d),
-                "pct_1w": pct_chg(prev_1w),
-                "pct_1m": pct_chg(prev_1m),
+                "name": name,
+                "detail": detail,
+                "price": round(last_val, decimals),
+                "pct_1d": pct(prev_1d),
+                "pct_1w": pct(prev_1w),
+                "pct_1m": pct(prev_1m),
+                "pct_3m": pct(prev_3m),
+                "pct_1y": pct(prev_1y),
                 "as_of": str(closes.index[-1].date()),
             })
         except Exception as exc:
-            results.append({"symbol": symbol, "name": meta[0], "error": str(exc)})
+            results.append({"symbol": symbol, "name": name, "detail": detail, "error": str(exc)})
     return results
 
 
 def normalize_title(title: str) -> str:
-    cleaned = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
+    cleaned = re.sub(r"\s+-\s+[^-]+\$", "", title).lower()
     return re.sub(r"[^a-z0-9\s]", "", cleaned).strip()
 
 
@@ -156,7 +209,7 @@ def fetch_news_feeds() -> list:
         rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
         try:
             parsed = feedparser.parse(rss_url)
-            for entry in parsed.entries[:12]:
+            for entry in parsed.entries[:15]:
                 raw_title = entry.get("title", "").strip()
                 if not raw_title:
                     continue
@@ -189,7 +242,7 @@ def main():
     payload = {
         "generated_at_utc": now_utc,
         "ust_curve": {
-            label: fetch_fred_series(sid) for label, (sid, _) in FRED_SERIES["ust"].items()
+            label: fetch_fred_series(sid) for label, sid in FRED_SERIES["ust"].items()
         },
         "credit_oas": {
             key: {"label": label, **fetch_fred_series(sid)}
