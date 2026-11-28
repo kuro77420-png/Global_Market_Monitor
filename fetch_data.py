@@ -252,20 +252,50 @@ def fetch_news_feeds() -> list:
     return items
 
 
+def build_metrics_summary(ust: dict, credit: dict, equities: list, commodities: list, fx: list) -> dict:
+    def bps_spread(k1, k2):
+        v1 = ust.get(k1, {}).get("latest")
+        v2 = ust.get(k2, {}).get("latest")
+        if v1 is None or v2 is None:
+            return None
+        return round((float(v1) - float(v2)) * 100)
+
+    def top_mover(items, field="pct_1w"):
+        valid = [x for x in items if isinstance(x.get(field), (int, float))]
+        if not valid:
+            return None
+        best = max(valid, key=lambda x: abs(x[field]))
+        return {"name": best["name"], "val": best[field]}
+
+    return {
+        "spread_2s10s_bps": bps_spread("10Y", "2Y"),
+        "spread_3m10y_bps": bps_spread("10Y", "3M"),
+        "top_credit_1w": top_mover(
+            [{"name": v.get("label", k), "pct_1w": round(v["chg_1w"] * 100)} for k, v in credit.items() if isinstance(v.get("chg_1w"), (int, float))],
+            "pct_1w",
+        ),
+        "top_equity_1w": top_mover(equities, "pct_1w"),
+        "top_commodity_1w": top_mover(commodities, "pct_1w"),
+        "top_fx_1w": top_mover(fx, "pct_1w"),
+    }
+
+
 def main():
     now_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    ust = {label: fetch_fred_series(sid) for label, sid in FRED_SERIES["ust"].items()}
+    credit = {key: {"label": label, **fetch_fred_series(sid)} for key, (sid, label) in FRED_SERIES["credit"].items()}
+    equities = fetch_yf_group(YF_TICKERS["equities"])
+    commodities = fetch_yf_group(YF_TICKERS["commodities"])
+    fx = fetch_yf_group(YF_TICKERS["fx"])
+
     payload = {
         "generated_at_utc": now_utc,
-        "ust_curve": {
-            label: fetch_fred_series(sid) for label, sid in FRED_SERIES["ust"].items()
-        },
-        "credit_oas": {
-            key: {"label": label, **fetch_fred_series(sid)}
-            for key, (sid, label) in FRED_SERIES["credit"].items()
-        },
-        "equities": fetch_yf_group(YF_TICKERS["equities"]),
-        "commodities": fetch_yf_group(YF_TICKERS["commodities"]),
-        "fx": fetch_yf_group(YF_TICKERS["fx"]),
+        "ust_curve": ust,
+        "credit_oas": credit,
+        "equities": equities,
+        "commodities": commodities,
+        "fx": fx,
+        "summary_metrics": build_metrics_summary(ust, credit, equities, commodities, fx),
         "news": fetch_news_feeds(),
     }
 
