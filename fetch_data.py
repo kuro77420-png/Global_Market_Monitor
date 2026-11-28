@@ -1,4 +1,5 @@
 import datetime
+import html
 import json
 import re
 from urllib.parse import quote_plus
@@ -202,6 +203,19 @@ def normalize_title(title: str) -> str:
     return re.sub(r"[^a-z0-9\s]", "", cleaned).strip()
 
 
+def make_one_liner(entry: dict, source: str, region: str) -> str:
+    raw_sum = entry.get("summary") or entry.get("description") or ""
+    text = re.sub(r"<[^>]+>", " ", html.unescape(raw_sum))
+    text = re.sub(r"\s+", " ", text).strip()
+    if text:
+        first_sent = re.split(r"(?<=[.!?])\s+", text)[0].strip()
+        line = first_sent if len(first_sent) >= 25 else text
+        if len(line) > 155:
+            line = line[:152].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+        return line
+    return f"{region} market update via {source}."
+
+
 def fetch_news_feeds() -> list:
     seen = set()
     items = []
@@ -226,6 +240,7 @@ def fetch_news_feeds() -> list:
                 items.append({
                     "region": region,
                     "title": raw_title,
+                    "summary": make_one_liner(entry, source, region),
                     "source": source,
                     "published": entry.get("published", ""),
                     "link": entry.get("link", ""),
