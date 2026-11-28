@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=980">
+<meta name="viewport" content="width=760">
 <meta name="theme-color" content="#0f4c5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,302 +38,123 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--ink);
-    font-size: 13.5px;
-    line-height: 1.45;
+    font-size: 15px;
+    line-height: 1.5;
     -webkit-text-size-adjust: 100%;
-    padding-bottom: 74px;
-    min-width: 980px;
+    padding-bottom: 82px;
+    min-width: 760px;
   }
   header {
     background: #0f172a;
     color: #fff;
-    padding: 12px 16px;
+    padding: 13px 16px;
   }
-  header h1 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 700;
-  }
-  header p {
-    margin: 2px 0 0;
-    font-size: 11.5px;
-    color: #cbd5e1;
-  }
-  #status-bar {
-    display: block;
-    margin-top: 5px;
-    font-size: 11.5px;
-    color: #93c5fd;
-  }
-  .container {
-    width: 960px;
-    margin: 12px auto;
-    padding: 0 8px 24px;
-  }
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    margin-bottom: 12px;
-  }
+  header h1 { margin: 0; font-size: 19px; font-weight: 700; }
+  header p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+  #status-bar { display: block; margin-top: 6px; font-size: 12.5px; color: #93c5fd; }
+  .container { width: 744px; margin: 12px auto; padding: 0 6px 24px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
   .tab-btn {
-    background: #e2e8f0;
-    color: #1e293b;
-    border: none;
-    border-radius: 5px;
-    padding: 9px 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    text-align: center;
-    letter-spacing: 0.4px;
-    cursor: pointer;
+    background: #e2e8f0; color: #1e293b; border: none; border-radius: 6px;
+    padding: 11px 6px; font-size: 13.5px; font-weight: 700; text-align: center;
+    letter-spacing: 0.4px; cursor: pointer;
   }
-  .tab-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
+  .tab-btn.active { background: var(--accent); color: #fff; }
   .panel { display: none; }
   .panel.active { display: block; }
-
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 15px 16px; margin-bottom: 14px;
   }
-  .card-hdr {
-    margin-bottom: 10px;
-    border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 6px;
-  }
-  .card h2 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--accent);
-  }
-  .sub-note {
-    display: block;
-    margin-top: 2px;
-    font-size: 11.5px;
-    color: var(--muted);
-  }
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-    align-items: center;
-  }
+  .card-hdr { margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 7px; }
+  .card h2 { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--accent); }
+  .sub-note { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 11px; align-items: center; }
   .chip {
-    background: #e2e8f0;
-    color: #1e293b;
-    padding: 5px 10px;
-    border-radius: 14px;
-    font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
+    background: #e2e8f0; color: #1e293b; padding: 6px 12px; border-radius: 16px;
+    font-size: 13px; font-weight: 600; cursor: pointer; border: none;
   }
-  .chip.active {
-    background: var(--accent);
-    color: #fff;
-  }
-  .news-item {
-    border-bottom: 1px solid #e2e8f0;
-    padding: 10px 0;
-  }
+  .chip.active { background: var(--accent); color: #fff; }
+  .news-item { border-bottom: 1px solid #e2e8f0; padding: 11px 0; }
   .news-item:last-child { border-bottom: none; padding-bottom: 2px; }
   .news-meta {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 2px;
-    font-weight: 600;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 3px; font-weight: 600;
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
   }
   .region-pill {
-    padding: 1px 6px;
-    border-radius: 3px;
-    font-size: 10px;
-    font-weight: 700;
-    background: var(--accent-soft);
-    color: var(--accent);
+    padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent);
   }
   .region-pill.gcc { background: var(--tag-gcc-bg); color: var(--tag-gcc-ink); }
   .region-pill.india { background: var(--tag-ind-bg); color: var(--tag-ind-ink); }
   .region-pill.europe { background: var(--tag-eur-bg); color: var(--tag-eur-ink); }
   .region-pill.other { background: var(--tag-oth-bg); color: var(--tag-oth-ink); }
-  .news-title {
-    font-weight: 700;
-    font-size: 13.6px;
-    color: var(--ink);
-    margin-bottom: 3px;
-  }
-  .news-body {
-    font-size: 12.6px;
-    color: #334155;
-  }
+  .news-title { font-weight: 700; font-size: 15.2px; color: var(--ink); margin-bottom: 3px; }
+  .news-body { font-size: 13.8px; color: #334155; }
   .chart-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 5px;
-    padding: 8px 10px 4px;
-    margin-bottom: 10px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+    padding: 8px 10px 4px; margin-bottom: 12px;
   }
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    font-size: 11.5px;
-    margin-bottom: 4px;
-    color: var(--ink);
-  }
-  .legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-weight: 600;
-  }
-  .dot {
-    width: 12px;
-    height: 3px;
-    display: inline-block;
-    border-radius: 2px;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    font-size: 12px;
-  }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; margin-bottom: 4px; color: var(--ink); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .dot { width: 14px; height: 3.5px; display: inline-block; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
   th, td {
-    padding: 6px 6px;
-    border-bottom: 1px solid #e2e8f0;
-    text-align: left;
-    vertical-align: top;
-    word-break: normal;
-    overflow-wrap: break-word;
+    padding: 7px 5px; border-bottom: 1px solid #e2e8f0; text-align: left;
+    vertical-align: top; word-break: normal; overflow-wrap: break-word;
   }
-  th {
-    background: #f1f5f9;
-    font-weight: 700;
-    color: #334155;
-    font-size: 11px;
-    white-space: nowrap;
-  }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 12px; white-space: nowrap; }
   tbody tr:nth-child(even) td { background: var(--row-alt); }
   tr.spread-row td { background: #e6f0f3 !important; font-weight: 600; }
-  tr.group-row td {
-    background: #e2e8f0 !important;
-    font-weight: 700;
-    color: var(--accent);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    padding: 5px 6px;
-  }
   .num {
     text-align: right;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    font-size: 12.5px;
   }
   .pos { color: var(--pos); font-weight: 700; }
   .neg { color: var(--neg); font-weight: 700; }
-  .sub-line {
-    display: block;
-    font-size: 10.8px;
-    color: var(--muted);
-    font-weight: 400;
-    margin-top: 1px;
-  }
-  .badge {
-    display: inline-block;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 700;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
+  .sub-line { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
   .badge-high {
-    display: inline-block;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 10.5px;
-    font-weight: 700;
-    background: var(--tag-high-bg);
-    color: var(--tag-high-ink);
+    display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px;
+    font-weight: 700; background: var(--tag-high-bg); color: var(--tag-high-ink); white-space: nowrap;
   }
   .badge-med {
-    display: inline-block;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 10.5px;
-    font-weight: 700;
-    background: var(--tag-med-bg);
-    color: var(--tag-med-ink);
+    display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px;
+    font-weight: 700; background: var(--tag-med-bg); color: var(--tag-med-ink); white-space: nowrap;
   }
-  .note-strip {
+  .section-takeaway {
+    margin-top: 11px;
     background: #f8fafc;
-    border-left: 3px solid var(--accent);
-    padding: 8px 10px;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 10px;
-    border-radius: 0 4px 4px 0;
+    border-left: 3.5px solid var(--accent);
+    padding: 9px 12px;
+    font-size: 13.8px;
+    color: #1e293b;
+    border-radius: 0 5px 5px 0;
   }
   a { color: var(--accent); text-decoration: none; font-weight: 600; }
   a:hover { text-decoration: underline; }
-
   .thumb-dock {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #0f172a;
-    border-top: 1px solid #334155;
-    padding: 8px 14px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    z-index: 999;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.22);
+    position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a;
+    border-top: 1px solid #334155; padding: 9px 14px; display: flex;
+    justify-content: flex-end; gap: 8px; z-index: 999; box-shadow: 0 -2px 10px rgba(0,0,0,0.22);
   }
   .dock-btn {
-    border: none;
-    border-radius: 6px;
-    padding: 9px 14px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
+    border: none; border-radius: 7px; padding: 10px 15px; font-size: 13px;
+    font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap;
   }
-  .dock-save {
-    background: #1e293b;
-    color: #e2e8f0;
-    border: 1px solid #475569;
-  }
-  .dock-ref {
-    background: #0284c7;
-    color: #fff;
-  }
-  .dock-load {
-    background: #0f766e;
-    color: #fff;
-  }
-  .dock-btn:active { opacity: 0.85; }
+  .dock-save { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+  .dock-ref { background: #0284c7; color: #fff; }
+  .dock-load { background: #0f766e; color: #fff; }
 </style>
 </head>
 <body>
 <header>
   <h1>Global Credit, Rates &amp; Macro Monitor</h1>
   <p>Priority: US → GCC → India → Europe → Other • NEWS → CALENDAR → RATES → MARKETS → OUTLOOK</p>
-  <span id="status-bar">Ready • Reads ./data.json when available, with live FX/RSS fallback &amp; local snapshot log</span>
+  <span id="status-bar">Loading ./data.json...</span>
 </header>
 
 <div class="container">
@@ -350,15 +171,15 @@
     <div class="card">
       <div class="card-hdr">
         <h2>1. Global Credit, Rates &amp; Macro News</h2>
-        <span class="sub-note" id="news-count-label">Ordered by US → GCC → India → Europe → Other • Tap "Load (+15)" for more</span>
+        <span class="sub-note" id="news-count-label">Ordered by US → GCC → India → Europe → Other</span>
       </div>
       <div class="filter-bar" id="news-filter-bar">
-        <button class="chip active" data-region="ALL" onclick="setNewsFilter('ALL', this)">All</button>
-        <button class="chip" data-region="US" onclick="setNewsFilter('US', this)">US</button>
-        <button class="chip" data-region="GCC" onclick="setNewsFilter('GCC', this)">GCC</button>
-        <button class="chip" data-region="INDIA" onclick="setNewsFilter('INDIA', this)">India</button>
-        <button class="chip" data-region="EUROPE" onclick="setNewsFilter('EUROPE', this)">Europe</button>
-        <button class="chip" data-region="OTHER" onclick="setNewsFilter('OTHER', this)">Other</button>
+        <button class="chip active" onclick="setNewsFilter('ALL', this)">All</button>
+        <button class="chip" onclick="setNewsFilter('US', this)">US</button>
+        <button class="chip" onclick="setNewsFilter('GCC', this)">GCC</button>
+        <button class="chip" onclick="setNewsFilter('INDIA', this)">India</button>
+        <button class="chip" onclick="setNewsFilter('EUROPE', this)">Europe</button>
+        <button class="chip" onclick="setNewsFilter('OTHER', this)">Other</button>
       </div>
       <div id="news-list"></div>
     </div>
@@ -368,82 +189,35 @@
   <div id="t_cal" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>2.1 Recent Releases (Last 2 Weeks)</h2>
-        <span class="sub-note">YoY inflation focus and key central bank / macro prints</span>
+        <h2>2.1 Last 2 Weeks Releases (Nov 15 – Nov 29, 2026)</h2>
+        <span class="sub-note">US, GCC &amp; India • GDP, YoY Inflation &amp; Labor releases only</span>
       </div>
       <table>
-        <colgroup>
-          <col style="width:20%;">
-          <col style="width:28%;">
-          <col style="width:12%;">
-          <col style="width:40%;">
-        </colgroup>
-        <thead>
-          <tr><th>Date / Region</th><th>Indicator / Event</th><th>Impact</th><th>Summary &amp; Market Takeaway</th></tr>
-        </thead>
+        <colgroup><col style="width:17%;"><col style="width:13%;"><col style="width:28%;"><col style="width:11%;"><col style="width:31%;"></colgroup>
+        <thead><tr><th>Date</th><th>Region</th><th>Category &amp; Indicator</th><th>Impact</th><th>Key Print / Context</th></tr></thead>
         <tbody>
-          <tr>
-            <td><strong>Nov 27, 2026</strong><span class="sub-line">United States</span></td>
-            <td><strong>Q3 GDP (Revised) &amp; Trade Deficit</strong></td>
-            <td><span class="badge-high">HIGH</span></td>
-            <td>Revised Q3 GDP growth printed at 4.3% annualized while the October US trade deficit widened to $149.5B.</td>
-          </tr>
-          <tr>
-            <td><strong>Nov 23, 2026</strong><span class="sub-line">US / EZ / India</span></td>
-            <td><strong>Flash PMIs (November)</strong></td>
-            <td><span class="badge-med">MED</span></td>
-            <td>US Composite held at 54.6; Eurozone printed 51.7 (Germany 55.0 vs. France 46.2); India Composite reached 56.3.</td>
-          </tr>
-          <tr>
-            <td><strong>Mid-Nov 2026</strong><span class="sub-line">India</span></td>
-            <td><strong>India Retail Inflation (CPI — Oct)</strong></td>
-            <td><span class="badge-high">HIGH</span></td>
-            <td>Headline CPI moved to 6.09% YoY (from 5.54% YoY) on food pressures, keeping the RBI cautious heading into policy review.</td>
-          </tr>
-          <tr>
-            <td><strong>Nov 18–20, 2026</strong><span class="sub-line">United Kingdom</span></td>
-            <td><strong>UK Consumer Inflation (CPI — Oct)</strong></td>
-            <td><span class="badge-high">HIGH</span></td>
-            <td>CPI ticked up to 3.6% YoY (from 3.5% YoY), reinforcing a restrictive Bank Rate stance at 4.00%.</td>
-          </tr>
+          <tr><td><strong>Nov 27, 2026</strong></td><td><strong>US</strong></td><td><strong>GDP (Revised Q3)</strong></td><td><span class="badge-high">HIGH</span></td><td>Revised Q3 GDP growth at 4.3% annualized</td></tr>
+          <tr><td><strong>Nov 25, 2026</strong></td><td><strong>US</strong></td><td><strong>Inflation (PCE YoY — Oct)</strong></td><td><span class="badge-high">HIGH</span></td><td>Personal consumption inflation YoY reading</td></tr>
+          <tr><td><strong>Mid-Nov 2026</strong></td><td><strong>INDIA</strong></td><td><strong>Inflation (CPI YoY — Oct)</strong></td><td><span class="badge-high">HIGH</span></td><td>Headline CPI at 6.09% YoY (up from 5.54% YoY)</td></tr>
+          <tr><td><strong>Nov 2026</strong></td><td><strong>GCC</strong></td><td><strong>Inflation (CPI YoY — Oct) &amp; GDP</strong></td><td><span class="badge-med">MED</span></td><td>Regional CPI (YoY) &amp; quarterly non-oil/headline GDP trackers</td></tr>
+          <tr><td><strong>Nov 2026</strong></td><td><strong>US</strong></td><td><strong>Labor (Weekly Claims &amp; Payrolls)</strong></td><td><span class="badge-med">MED</span></td><td>Initial jobless claims &amp; labor market slack check</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>2.2 Upcoming Releases (Next 2 Weeks)</h2>
-        <span class="sub-note">Central bank meetings, inflation prints, and commodity events</span>
+        <h2>2.2 Next 2 Weeks Releases (Nov 29 – Dec 13, 2026)</h2>
+        <span class="sub-note">US, GCC &amp; India • GDP, YoY Inflation &amp; Labor releases only</span>
       </div>
       <table>
-        <colgroup>
-          <col style="width:20%;">
-          <col style="width:28%;">
-          <col style="width:12%;">
-          <col style="width:40%;">
-        </colgroup>
-        <thead>
-          <tr><th>Date / Region</th><th>Indicator / Event</th><th>Impact</th><th>What to Watch</th></tr>
-        </thead>
+        <colgroup><col style="width:17%;"><col style="width:13%;"><col style="width:28%;"><col style="width:11%;"><col style="width:31%;"></colgroup>
+        <thead><tr><th>Date</th><th>Region</th><th>Category &amp; Indicator</th><th>Impact</th><th>What to Watch</th></tr></thead>
         <tbody>
-          <tr>
-            <td><strong>Nov 29, 2026</strong><span class="sub-line">GCC / OPEC+</span></td>
-            <td><strong>OPEC+ Output Policy Meeting</strong></td>
-            <td><span class="badge-high">HIGH</span></td>
-            <td>Producers weigh supply discipline against Brent trading near $90.8–$96.2/bbl and Middle East shipping/refinery risks.</td>
-          </tr>
-          <tr>
-            <td><strong>Dec 4, 2026</strong><span class="sub-line">India</span></td>
-            <td><strong>RBI MPC Interest Rate Decision</strong></td>
-            <td><span class="badge-high">HIGH</span></td>
-            <td>Policy guidance around inflation above 6% YoY and external/INR dynamics with USD/INR near 92.98.</td>
-          </tr>
-          <tr>
-            <td><strong>Dec 8–9, 2026</strong><span class="sub-line">United States</span></td>
-            <td><strong>FOMC Rate Decision &amp; Projections</strong></td>
-            <td><span class="badge-high">HIGH</span></td>
-            <td>Markets price a +25 bps hike move alongside updated rate projections into 2027.</td>
-          </tr>
+          <tr><td><strong>Early Dec 2026</strong></td><td><strong>US</strong></td><td><strong>Labor (Nonfarm Payrolls &amp; Claims)</strong></td><td><span class="badge-high">HIGH</span></td><td>Employment &amp; unemployment rate ahead of FOMC</td></tr>
+          <tr><td><strong>Early Dec 2026</strong></td><td><strong>US</strong></td><td><strong>Inflation (CPI YoY &amp; PPI YoY)</strong></td><td><span class="badge-high">HIGH</span></td><td>Year-over-year inflation trajectory into year-end</td></tr>
+          <tr><td><strong>Early Dec 2026</strong></td><td><strong>INDIA</strong></td><td><strong>GDP / Growth &amp; Inflation (CPI YoY)</strong></td><td><span class="badge-high">HIGH</span></td><td>YoY CPI &amp; growth readings around Dec 4 RBI MPC</td></tr>
+          <tr><td><strong>Early Dec 2026</strong></td><td><strong>GCC</strong></td><td><strong>Inflation (CPI YoY) &amp; GDP / Labor</strong></td><td><span class="badge-med">MED</span></td><td>Saudi/UAE/Qatar YoY CPI &amp; labor/GDP releases</td></tr>
         </tbody>
       </table>
     </div>
@@ -454,163 +228,174 @@
     <div class="card">
       <div class="card-hdr">
         <h2>3.1 U.S. Treasury Curve &amp; Key Spreads</h2>
-        <span class="sub-note">Auto-updates from ./data.json when available • Baseline: Fri, Nov 27, 2026 close</span>
+        <span class="sub-note">Live from ./data.json (FRED) • Changes in bps across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <div class="chart-box">
         <div class="legend">
           <span><i class="dot" style="background:#0f4c5c;height:3.5px;"></i> Latest Curve</span>
           <span><i class="dot" style="background:#d97706;"></i> 1M Prior</span>
-          <span><i class="dot" style="border-top:2px dashed #64748b;background:none;"></i> 1Y Prior</span>
         </div>
         <div id="ust-chart-wrap"></div>
       </div>
 
       <table style="margin-bottom:12px;">
-        <colgroup>
-          <col style="width:24%;">
-          <col style="width:14%;">
-          <col style="width:10%;">
-          <col style="width:10%;">
-          <col style="width:10%;">
-          <col style="width:32%;">
-        </colgroup>
-        <thead>
-          <tr><th>Curve Spread</th><th class="num">Level</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th>Signal</th></tr>
-        </thead>
+        <colgroup><col style="width:30%;"><col style="width:20%;"><col style="width:50%;"></colgroup>
+        <thead><tr><th>Curve Spread</th><th class="num">Level</th><th>Curve Slope Reading</th></tr></thead>
         <tbody id="ust-spreads-body"></tbody>
       </table>
 
       <table>
         <colgroup>
-          <col style="width:16%;">
-          <col style="width:16%;">
-          <col style="width:12%;">
-          <col style="width:12%;">
-          <col style="width:12%;">
-          <col style="width:32%;">
+          <col style="width:10%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
         </colgroup>
         <thead>
-          <tr><th>Tenor</th><th class="num">Yield</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th>Driver</th></tr>
+          <tr><th>Tenor</th><th class="num">Yield</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="ust-table-body"></tbody>
       </table>
+
+      <div class="section-takeaway" id="ust-analysis-box">
+        <strong>UST Curve &amp; Spread Takeaway:</strong> Front-end bills/notes reflect elevated policy rate expectations while longer maturities trade around late-2026 range highs; compare 1W/1M vs. 3M/1Y moves to distinguish tactical rate positioning from structural term-premium shifts.
+      </div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>3.2 Policy Rate Path &amp; Global 10Y Sovereign Benchmarks</h2>
-        <span class="sub-note">Key policy rates and 10Y benchmark yields</span>
+        <h2>3.2 G10 Central Banks &amp; India — Policy Rate &amp; 10Y Backdrop</h2>
+        <span class="sub-note">Detailed policy stance and 10Y sovereign rate backdrop across G10 and India</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:24%;">
-          <col style="width:22%;">
-          <col style="width:16%;">
-          <col style="width:38%;">
+          <col style="width:23%;">
+          <col style="width:15%;">
+          <col style="width:14%;">
+          <col style="width:48%;">
         </colgroup>
         <thead>
-          <tr><th>Economy / Central Bank</th><th>Policy Rate</th><th class="num">10Y Yield</th><th>Rate Backdrop</th></tr>
+          <tr><th>Economy / Central Bank</th><th>Policy Rate</th><th class="num">10Y Yield</th><th>Rate &amp; Yield Backdrop</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>United States (Fed)</strong></td><td>3.75–4.00%</td><td class="num"><strong>4.94%</strong></td><td>Dec +25 bps hike priced; 10Y ended week near 4.94%</td></tr>
-          <tr><td><strong>Germany (ECB)</strong></td><td>2.50%</td><td class="num"><strong>3.27%</strong></td><td>Core European anchor</td></tr>
-          <tr><td><strong>France (ECB)</strong></td><td>2.50%</td><td class="num"><strong>4.79%</strong></td><td>Wide spread vs. Bunds on fiscal watch</td></tr>
-          <tr><td><strong>United Kingdom (BoE)</strong></td><td>4.00%</td><td class="num"><strong>5.21%</strong></td><td>Sticky 3.6% YoY CPI keeps policy tight</td></tr>
-          <tr><td><strong>Japan (BoJ)</strong></td><td>1.25%</td><td class="num"><strong>2.72%</strong></td><td>Sensitive to crude &amp; Tokyo inflation</td></tr>
-          <tr><td><strong>India (RBI)</strong></td><td>5.50%</td><td class="num"><strong>7.22%</strong></td><td>CPI at 6.09% YoY vs. 5.50% repo</td></tr>
+          <tr><td><strong>United States (Fed)</strong></td><td class="num">3.75–4.00%</td><td class="num" id="g10-us"><strong>4.85%</strong></td><td>Tightening bias re-emerged in late 2026 amid sticky inflation and firm activity; front end anchored to near-term FOMC hike pricing while 10Y balances growth against issuance supply.</td></tr>
+          <tr><td><strong>Euro Area (ECB)</strong></td><td class="num">2.50%</td><td class="num"><strong>3.27%</strong><span class="sub-line">FR 4.79%</span></td><td>Deposit/refi stance remains restrictive after September's tightening move; core German Bunds anchor euro rates while French OATs carry a wide fiscal/spread premium.</td></tr>
+          <tr><td><strong>United Kingdom (BoE)</strong></td><td class="num">4.00%</td><td class="num"><strong>5.21%</strong></td><td>Bank Rate at 4.00% with October CPI at 3.6% YoY; elevated Gilt yields reflect persistent domestic inflation and fiscal financing sensitivity.</td></tr>
+          <tr><td><strong>Japan (BoJ)</strong></td><td class="num">1.25%</td><td class="num"><strong>2.72%</strong></td><td>Policy rate at 1.25% after normalizing higher; JGB yields react closely to crude oil swings, yen moves, and Tokyo inflation prints.</td></tr>
+          <tr><td><strong>Switzerland (SNB)</strong></td><td class="num">0.50%</td><td class="num"><strong>~0.55%</strong></td><td>Low policy rate and anchored franc keep Swiss 10Y yields among the lowest globally, serving as a defensive European safe-haven benchmark.</td></tr>
+          <tr><td><strong>Canada (BoC)</strong></td><td class="num">3.25%</td><td class="num"><strong>~3.65%</strong></td><td>Rate path tracks US policy spillover, domestic growth momentum, and commodity/CAD sensitivity.</td></tr>
+          <tr><td><strong>Australia (RBA)</strong></td><td class="num">4.85%</td><td class="num"><strong>~4.89%</strong></td><td>Cash rate remains restrictive at 4.85% on inflation vigilance; 10Y ACGBs track domestic inflation and global duration moves.</td></tr>
+          <tr><td><strong>Sweden (Riksbank)</strong></td><td class="num">2.25%</td><td class="num"><strong>~2.65%</strong></td><td>Calibrated policy stance balancing Krona stability and domestic demand against Eurozone rate trajectories.</td></tr>
+          <tr><td><strong>Norway (Norges Bank)</strong></td><td class="num">4.25%</td><td class="num"><strong>~4.15%</strong></td><td>Higher policy rate supported by domestic wage/price dynamics and energy market linkages.</td></tr>
+          <tr><td><strong>India (RBI)</strong></td><td class="num">5.50%</td><td class="num"><strong>7.22%</strong></td><td>Repo rate at 5.50% with October CPI at 6.09% YoY; G-Sec yields weigh food-led inflation and USD/INR (~93) against foreign bond inflows and oil moves.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- TAB 4: MARKETS (CREDIT OAS FIRST, THEN COMMODITIES, EQUITIES, FX, LOG) -->
+  <!-- TAB 4: MARKETS -->
   <div id="t_crd" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>4.1 Corporate Credit OAS &amp; GCC Fixed Income</h2>
-        <span class="sub-note">Auto-updates from ./data.json (FRED ICE BofA OAS) • Spreads in bps</span>
+        <h2>4.1 Credit &amp; Fixed Income Spreads (ICE BofA via FRED)</h2>
+        <span class="sub-note">OAS movements in bps across 1D, 1W, 1M, 3M, 1Y (effective yield shown in %)</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:32%;">
-          <col style="width:16%;">
-          <col style="width:12%;">
-          <col style="width:12%;">
-          <col style="width:28%;">
+          <col style="width:27%;">
+          <col style="width:15%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
         </colgroup>
         <thead>
-          <tr><th>Credit Index / Segment</th><th class="num">OAS (bps)</th><th class="num">1D</th><th class="num">1W</th><th>Context</th></tr>
+          <tr><th>Credit Index</th><th class="num">Level</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="credit-table-body"></tbody>
       </table>
+      <div class="section-takeaway">
+        <strong>Credit Takeaway:</strong> Tracking IG, Single-A, BBB, BB, Single-B, CCC, Euro HY, and EM Corporate OAS side-by-side highlights whether spread moves are broad-based across duration/rates or concentrated in lower-tier high-yield and refinancing-sensitive issuers.
+      </div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
         <h2>4.2 Commodities (USD)</h2>
-        <span class="sub-note">Auto-updates from ./data.json when available</span>
+        <span class="sub-note">Percentage changes across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:28%;">
-          <col style="width:18%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
-          <col style="width:26%;">
+          <col style="width:22%;">
+          <col style="width:16%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
         </colgroup>
         <thead>
-          <tr><th>Commodity</th><th class="num">Price</th><th class="num">1D</th><th class="num">1W</th><th>Driver</th></tr>
+          <tr><th>Commodity</th><th class="num">Price</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="commodities-table-body"></tbody>
       </table>
+      <div class="section-takeaway">
+        <strong>Commodities Takeaway:</strong> Energy (Brent, WTI) drives GCC fiscal/external sentiment and global inflation expectations, while Gold, Silver, and Copper capture geopolitical risk premia, real rates, and industrial/manufacturing momentum.
+      </div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>4.3 Global Equity Indices (Ex-GCC)</h2>
-        <span class="sub-note">Auto-updates from ./data.json when available</span>
+        <h2>4.3 Global Equity Indices</h2>
+        <span class="sub-note">Percentage changes across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:30%;">
-          <col style="width:18%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
           <col style="width:24%;">
+          <col style="width:16%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
         </colgroup>
         <thead>
-          <tr><th>Index</th><th class="num">Level</th><th class="num">1D</th><th class="num">1W</th><th>Region</th></tr>
+          <tr><th>Index</th><th class="num">Level</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="equities-table-body"></tbody>
       </table>
+      <div class="section-takeaway">
+        <strong>Equities Takeaway:</strong> Comparing US large/small/tech indices against Europe, Asia-Pacific, and India shows whether equity moves are led by mega-cap/AI concentration or broad global risk appetite.
+      </div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>4.4 Key Currencies</h2>
-        <span class="sub-note">Updates from ./data.json or live Frankfurter FX feed on Refresh</span>
+        <h2>4.4 Key Currencies (FX)</h2>
+        <span class="sub-note">Percentage changes across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:28%;">
-          <col style="width:18%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
-          <col style="width:26%;">
+          <col style="width:22%;">
+          <col style="width:16%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
+          <col style="width:12.4%;">
         </colgroup>
         <thead>
-          <tr><th>Pair</th><th class="num">Rate</th><th class="num">1D</th><th class="num">1W</th><th>Role</th></tr>
+          <tr><th>Pair</th><th class="num">Rate</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="fx-table-body"></tbody>
       </table>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <h2>4.5 Local Snapshot History Log</h2>
-        <span class="sub-note">Saved locally in your browser whenever you tap Refresh</span>
+      <div class="section-takeaway">
+        <strong>FX Takeaway:</strong> USD/DXY direction alongside G10 pairs and USD/INR signals cross-border liquidity, central bank rate differentials, and external/oil sensitivity for EM currencies.
       </div>
-      <div id="history-log-box"></div>
     </div>
   </div>
 
@@ -618,24 +403,45 @@
   <div id="t_olk" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>5.1 Institutional 2027 Outlook Themes</h2>
-        <span class="sub-note">Rates carry, heavy sovereign &amp; AI capex issuance, credit dispersion, and energy supply</span>
+        <h2>5.1 Historical GCC Market Reports (Last 3 Months)</h2>
+        <span class="sub-note">Bond &amp; sukuk issuance, project awards, and regional macro reviews (Kamco Invest, NBK)</span>
       </div>
       <div class="news-item">
-        <div class="news-meta">Fixed Income &amp; Credit Strategy • Nov 2026</div>
-        <div class="news-title">Higher All-In Yields vs. Heavy Issuance &amp; Fiscal Dispersion</div>
-        <div class="news-body">Elevated sovereign supply and AI-linked corporate issuance keep credit selection focused on balance-sheet quality, covenant/funding resilience, and sovereign fiscal credibility.</div>
+        <div class="news-meta">Kamco Invest • Q3 2026 GCC Fixed Income Report (Sep–Nov 2026)</div>
+        <div class="news-title">GCC Bond &amp; Sukuk Issuance: Higher Rates Temper Q3 Pace While Sukuk Share Rises</div>
+        <div class="news-body">Q3 2026 GCC bond and sukuk issuance moderated quarter-on-quarter to ~$42.4B–$42.5B as higher benchmark yields lifted coupons, while sukuk accounted for a larger share of regional issuance and spreads stayed tight relative to broader EM.</div>
       </div>
       <div class="news-item">
-        <div class="news-meta">Energy &amp; EM / GCC Macro • Nov 2026</div>
-        <div class="news-title">Supply-Demand Balance &amp; Geopolitical Risk Premiums</div>
-        <div class="news-body">Markets are weighing medium-term crude surplus projections against episodic Middle East shipping and infrastructure disruptions that affect oil exporters and import-sensitive economies like India.</div>
+        <div class="news-meta">Kamco Invest • GCC Projects Market Update (Oct 2026)</div>
+        <div class="news-title">GCC Project Awards: 9M 2026 Awards Reach $204.1B on Gas &amp; Chemicals Strength</div>
+        <div class="news-body">Regional project awards reached $204.1B over the first nine months of 2026 (+2.5% YoY), with gas and chemical awards expanding even as quarterly awards cooled from prior peaks.</div>
+      </div>
+      <div class="news-item">
+        <div class="news-meta">National Bank of Kuwait (NBK) • GCC Macro &amp; Credit Notes (2026)</div>
+        <div class="news-title">GCC Fiscal, Oil &amp; Geopolitical Sensitivity Across Sovereigns</div>
+        <div class="news-body">NBK research highlights divergent fiscal buffers, hydrocarbon/refinery exposure, and CDS/funding sensitivity across GCC sovereigns when oil prices and regional transit risks shift.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <h2>5.2 Global &amp; US Fixed Income, Interest Rates &amp; Bonds Outlook (Last 3 Months)</h2>
+        <span class="sub-note">Curated institutional fixed income and rates themes (Sep–Nov 2026)</span>
+      </div>
+      <div class="news-item">
+        <div class="news-meta">Global Rates &amp; Central Banks • Autumn 2026</div>
+        <div class="news-title">Restrictive Rate Stance &amp; Higher-for-Longer Carry Across Core Markets</div>
+        <div class="news-body">Sticky inflation and resilient growth have kept major central banks cautious, supporting higher all-in bond yields while keeping curve duration sensitive to inflation and fiscal data.</div>
+      </div>
+      <div class="news-item">
+        <div class="news-meta">Global Credit &amp; Issuance • Autumn 2026</div>
+        <div class="news-title">Heavy Sovereign &amp; Corporate Supply Demands Credit Selectivity</div>
+        <div class="news-body">Large government deficits and elevated corporate/AI-linked debt issuance reinforce differentiation between high-quality IG/sovereign issuers and lower-tier credit facing higher refinancing costs.</div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- RIGHT-THUMB DOCK -->
 <div class="thumb-dock">
   <button class="dock-btn dock-save" onclick="saveSnapshotFile()">Save</button>
   <button class="dock-btn dock-ref" onclick="refreshAllData()">Refresh</button>
@@ -644,67 +450,15 @@
 
 <script>
 const REGION_ORDER = { US: 1, GCC: 2, INDIA: 3, EUROPE: 4, OTHER: 5 };
-
-const FALLBACK_NEWS = [
-  { region: "US", title: "S&P 500 Rises 1.60% to 7,297 and Dow Reaches 50,775 in Shortened Black Friday Session", source: "Market Wrap", published: "Nov 27, 2026", link: "#" },
-  { region: "US", title: "US 10Y Treasury Yield Finishes Week Near 4.94% as 2Y Moves to 4.72% Ahead of December FOMC", source: "Rates Desk", published: "Nov 27, 2026", link: "#" },
-  { region: "US", title: "ICE BofA US Corporate IG OAS Holds Near 98 bps Amid Higher-Rate & Issuance Backdrop", source: "FRED / ICE BofA", published: "Nov 2026", link: "https://fred.stlouisfed.org/series/BAMLC0A0CM" },
-  { region: "GCC", title: "Brent Crude Rebounds to ~$96.19/bbl Weekly Close Following Hormuz Tanker & Jazan Refinery Incidents", source: "Energy / GCC", published: "Nov 27–28, 2026", link: "#" },
-  { region: "GCC", title: "GCC Bond & Sukuk Markets Watch Oil Volatility, Fiscal Buffers, and Regional Issuance Trends", source: "GCC Credit", published: "Nov 2026", link: "#" },
-  { region: "INDIA", title: "Indian Rupee Softens Toward 92.98/USD as Crude Rebounds; RBI MPC Meeting Approaches Dec 4", source: "India Macro", published: "Nov 27–28, 2026", link: "#" },
-  { region: "INDIA", title: "India October CPI at 6.09% YoY Keeps Rate Path in Focus Alongside Domestic Growth", source: "India Rates", published: "Nov 2026", link: "#" },
-  { region: "EUROPE", title: "UK October CPI at 3.6% YoY Keeps BoE Bank Rate at 4.00% While Eurozone Shows Split Growth", source: "Europe Macro", published: "Nov 2026", link: "#" },
-  { region: "OTHER", title: "Global Central Banks & Asian Rates Adjust to Oil Swings and Sticky Inflation Paths", source: "Global Macro", published: "Nov 2026", link: "#" }
-];
-
-const FALLBACK_UST = {
-  "1M": { latest: 4.20, chg_1d: 0, chg_1w: 0, chg_1m: 0.13 },
-  "3M": { latest: 4.25, chg_1d: 0, chg_1w: 0, chg_1m: 0.19 },
-  "6M": { latest: 4.40, chg_1d: 0, chg_1w: 0, chg_1m: 0.27 },
-  "1Y": { latest: 4.53, chg_1d: 0, chg_1w: 0, chg_1m: 0.31 },
-  "2Y": { latest: 4.72, chg_1d: 0.04, chg_1w: 0.07, chg_1m: 0.30 },
-  "5Y": { latest: 4.77, chg_1d: 0, chg_1w: 0, chg_1m: 0.18 },
-  "10Y": { latest: 4.94, chg_1d: 0.04, chg_1w: 0.00, chg_1m: 0.01 },
-  "30Y": { latest: 5.33, chg_1d: 0.01, chg_1w: 0.00, chg_1m: 0.06 }
-};
-
-const FALLBACK_CREDIT = [
-  { name: "US Corporate IG OAS (BAMLC0A0CM)", oas: 98, d1: 0, w1: 9, note: "FRED ICE BofA IG OAS" },
-  { name: "US Single-A Corp OAS (BAMLC0A3CA)", oas: 81, d1: 0, w1: 8, note: "FRED ICE BofA Single-A" },
-  { name: "US BBB Corp OAS (BAMLC0A4CBBB)", oas: 117, d1: 0, w1: 6, note: "FRED ICE BofA BBB" },
-  { name: "US High Yield OAS (BAMLH0A0HYM2)", oas: 352, d1: 0, w1: 29, note: "FRED ICE BofA US HY" },
-  { name: "Euro High Yield OAS (BAMLHE00EHYIOAS)", oas: 337, d1: 0, w1: 11, note: "FRED ICE BofA Euro HY" },
-  { name: "EM Corporate Plus OAS (BAMLEMCBPIOAS)", oas: 185, d1: 0, w1: 18, note: "FRED ICE BofA EM Corp" }
-];
-
-const FALLBACK_COMMODITIES = [
-  { name: "Brent Crude", price: "$96.19", d1: "+4.4%", w1: "+4.4%", note: "USD / bbl (Hormuz & Jazan risk)" },
-  { name: "Gold Spot", price: "$3,672.19", d1: "+3.0%", w1: "+3.9%", note: "USD / oz" },
-  { name: "Silver", price: "$44.28", d1: "+6.6%", w1: "+6.6%", note: "USD / oz" }
-];
-
-const FALLBACK_EQUITIES = [
-  { name: "S&P 500", price: "7,297.00", d1: "+1.60%", w1: "+1.70%", note: "US (Black Friday early close)" },
-  { name: "Nasdaq Composite", price: "24,129.50", d1: "+2.31%", w1: "+1.00%", note: "US" },
-  { name: "Dow Jones Industrial Avg", price: "50,774.94", d1: "+1.18%", w1: "+3.40%", note: "US" }
-];
-
-const FALLBACK_FX = [
-  { name: "DXY (Dollar Index)", price: "104.01", d1: "+0.37%", w1: "+0.20%", note: "US Dollar Index" },
-  { name: "USD/INR", price: "92.98", d1: "+0.65%", w1: "-0.14%", note: "USD / Rupee" },
-  { name: "EUR/USD", price: "1.0950", d1: "--", w1: "--", note: "Euro / USD" },
-  { name: "USD/JPY", price: "159.20", d1: "--", w1: "--", note: "USD / Yen" }
-];
-
 let state = {
   regionFilter: "ALL",
   visibleCount: 15,
-  news: [...FALLBACK_NEWS],
-  ust: { ...FALLBACK_UST },
-  credit: [...FALLBACK_CREDIT],
-  commodities: [...FALLBACK_COMMODITIES],
-  equities: [...FALLBACK_EQUITIES],
-  fx: [...FALLBACK_FX]
+  news: [],
+  ust: {},
+  credit: [],
+  commodities: [],
+  equities: [],
+  fx: []
 };
 
 function sortByPriority(items) {
@@ -722,14 +476,12 @@ function renderNews() {
   const filtered = state.regionFilter === "ALL"
     ? sorted
     : sorted.filter(n => String(n.region || "OTHER").toUpperCase() === state.regionFilter);
-
   const slice = filtered.slice(0, state.visibleCount);
+
   listEl.innerHTML = slice.map((item, idx) => {
     const reg = String(item.region || "OTHER").toUpperCase();
     const pillCls = reg === "GCC" ? "gcc" : reg === "INDIA" ? "india" : reg === "EUROPE" ? "europe" : reg === "OTHER" ? "other" : "";
-    const safeLink = item.link && item.link.startsWith("http")
-      ? ` • <a href="${item.link}" target="_blank" rel="noopener">Link</a>`
-      : "";
+    const linkHtml = item.link && item.link.startsWith("http") ? ` • <a href="${item.link}" target="_blank" rel="noopener">Open</a>` : "";
     return `
       <div class="news-item">
         <div class="news-meta">
@@ -739,10 +491,10 @@ function renderNews() {
           <span>${item.published || ""}</span>
         </div>
         <div class="news-title">${item.title}</div>
-        <div class="news-body">Region priority: ${reg}${safeLink}</div>
+        <div class="news-body">Region: ${reg}${linkHtml}</div>
       </div>
     `;
-  }).join("") || `<div class="note-strip">No items for filter "${state.regionFilter}".</div>`;
+  }).join("") || `<div class="section-takeaway">No items loaded for "${state.regionFilter}". Tap Refresh.</div>`;
 
   countEl.textContent = `Showing ${slice.length} of ${filtered.length} (${state.regionFilter}) • Order: US → GCC → India → Europe → Other`;
 }
@@ -758,23 +510,31 @@ function setNewsFilter(region, btn) {
 function fmtBps(val) {
   if (val === null || val === undefined || Number.isNaN(Number(val))) return "--";
   const bps = Math.round(Number(val) * 100);
-  return (bps > 0 ? "+" : "") + bps;
+  const cls = bps > 0 ? "neg" : bps < 0 ? "pos" : "";
+  return `<span class="${cls}">${bps > 0 ? "+" : ""}${bps}</span>`;
+}
+
+function fmtPct(val) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "--";
+  const n = Number(val);
+  const cls = n > 0 ? "pos" : n < 0 ? "neg" : "";
+  return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
 }
 
 function renderRates() {
   const tenors = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
-  const tbody = document.getElementById("ust-table-body");
-  tbody.innerHTML = tenors.map(t => {
-    const row = state.ust[t] || {};
-    const y = row.latest != null ? Number(row.latest).toFixed(2) + "%" : "--";
+  document.getElementById("ust-table-body").innerHTML = tenors.map(t => {
+    const r = state.ust[t] || {};
+    const y = r.latest != null ? Number(r.latest).toFixed(2) + "%" : "--";
     return `
       <tr>
         <td><strong>${t}</strong></td>
         <td class="num"><strong>${y}</strong></td>
-        <td class="num">${fmtBps(row.chg_1d)}</td>
-        <td class="num">${fmtBps(row.chg_1w)}</td>
-        <td class="num">${fmtBps(row.chg_1m)}</td>
-        <td>UST Par / FRED (${row.as_of || "Nov 27, 2026"})</td>
+        <td class="num">${fmtBps(r.chg_1d)}</td>
+        <td class="num">${fmtBps(r.chg_1w)}</td>
+        <td class="num">${fmtBps(r.chg_1m)}</td>
+        <td class="num">${fmtBps(r.chg_3m)}</td>
+        <td class="num">${fmtBps(r.chg_1y)}</td>
       </tr>
     `;
   }).join("");
@@ -783,38 +543,31 @@ function renderRates() {
   const y2 = state.ust["2Y"]?.latest;
   const y3m = state.ust["3M"]?.latest;
   const y30 = state.ust["30Y"]?.latest;
+  const y5 = state.ust["5Y"]?.latest;
+
+  if (y10 != null) document.getElementById("g10-us").innerHTML = `<strong>${Number(y10).toFixed(2)}%</strong>`;
 
   const s2s10 = (y10 != null && y2 != null) ? Math.round((y10 - y2) * 100) : null;
   const s3m10 = (y10 != null && y3m != null) ? Math.round((y10 - y3m) * 100) : null;
-  const s5s30 = (y30 != null && state.ust["5Y"]?.latest != null) ? Math.round((y30 - state.ust["5Y"].latest) * 100) : null;
+  const s5s30 = (y30 != null && y5 != null) ? Math.round((y30 - y5) * 100) : null;
 
   document.getElementById("ust-spreads-body").innerHTML = `
-    <tr class="spread-row"><td>2s10s (10Y − 2Y)</td><td class="num">${s2s10 != null ? (s2s10 >= 0 ? "+" : "") + s2s10 + " bps" : "--"}</td><td class="num">--</td><td class="num">--</td><td class="num">--</td><td>Curve slope (2Y vs. 10Y)</td></tr>
-    <tr class="spread-row"><td>3M10Y (10Y − 3M)</td><td class="num">${s3m10 != null ? (s3m10 >= 0 ? "+" : "") + s3m10 + " bps" : "--"}</td><td class="num">--</td><td class="num">--</td><td class="num">--</td><td>Bill vs. 10Y spread</td></tr>
-    <tr class="spread-row"><td>5s30s (30Y − 5Y)</td><td class="num">${s5s30 != null ? (s5s30 >= 0 ? "+" : "") + s5s30 + " bps" : "--"}</td><td class="num">--</td><td class="num">--</td><td class="num">--</td><td>Belly-to-long-end spread</td></tr>
+    <tr class="spread-row"><td>2s10s (10Y − 2Y)</td><td class="num">${s2s10 != null ? (s2s10 >= 0 ? "+" : "") + s2s10 + " bps" : "--"}</td><td>2Y vs. 10Y curve slope</td></tr>
+    <tr class="spread-row"><td>3M10Y (10Y − 3M)</td><td class="num">${s3m10 != null ? (s3m10 >= 0 ? "+" : "") + s3m10 + " bps" : "--"}</td><td>3M T-bill vs. 10Y spread</td></tr>
+    <tr class="spread-row"><td>5s30s (30Y − 5Y)</td><td class="num">${s5s30 != null ? (s5s30 >= 0 ? "+" : "") + s5s30 + " bps" : "--"}</td><td>5Y belly vs. 30Y long-end spread</td></tr>
   `;
-
   renderUSTChart(tenors);
 }
 
 function renderUSTChart(tenors) {
   const wrap = document.getElementById("ust-chart-wrap");
-  const W = 880, H = 175;
-  const padL = 48, padR = 24, padT = 20, padB = 26;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-
+  const W = 700, H = 170, padL = 48, padR = 20, padT = 20, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
   const nowVals = tenors.map(t => Number(state.ust[t]?.latest ?? 4.5));
-  const m1Vals = tenors.map(t => {
-    const cur = Number(state.ust[t]?.latest ?? 4.5);
-    const c1m = Number(state.ust[t]?.chg_1m ?? 0);
-    return cur - c1m;
-  });
-
+  const m1Vals = tenors.map(t => Number(state.ust[t]?.latest ?? 4.5) - Number(state.ust[t]?.chg_1m ?? 0));
   const allV = [...nowVals, ...m1Vals];
   const minY = Math.floor((Math.min(...allV) - 0.15) * 10) / 10;
   const maxY = Math.ceil((Math.max(...allV) + 0.15) * 10) / 10;
-
   const xPos = i => padL + (i / (tenors.length - 1)) * plotW;
   const yPos = v => padT + ((maxY - v) / Math.max(0.2, maxY - minY)) * plotH;
 
@@ -823,171 +576,105 @@ function renderUSTChart(tenors) {
     const val = minY + ((maxY - minY) * i) / 4;
     const yy = yPos(val).toFixed(1);
     grid += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e2e8f0" stroke-width="1"/>`;
-    grid += `<text x="${padL - 6}" y="${Number(yy) + 4}" text-anchor="end" font-size="11" fill="#475569">${val.toFixed(2)}%</text>`;
+    grid += `<text x="${padL - 6}" y="${Number(yy) + 4}" text-anchor="end" font-size="11.5" fill="#475569">${val.toFixed(2)}%</text>`;
   }
-
   let xLab = "";
   tenors.forEach((t, i) => {
-    const xx = xPos(i).toFixed(1);
-    xLab += `<text x="${xx}" y="${H - 7}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${t}</text>`;
+    xLab += `<text x="${xPos(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${t}</text>`;
   });
-
   const pathFor = arr => arr.map((v, i) => `${i === 0 ? "M" : "L"}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
   let dots = "";
   nowVals.forEach((v, i) => {
-    const cx = xPos(i).toFixed(1);
-    const cy = yPos(v).toFixed(1);
-    dots += `<circle cx="${cx}" cy="${cy}" r="4" fill="#0f4c5c" stroke="#fff" stroke-width="1.3"/>`;
-    dots += `<text x="${cx}" y="${Number(cy) - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c5c">${v.toFixed(2)}%</text>`;
+    const cx = xPos(i).toFixed(1), cy = yPos(v).toFixed(1);
+    dots += `<circle cx="${cx}" cy="${cy}" r="4.2" fill="#0f4c5c" stroke="#fff" stroke-width="1.3"/>`;
+    dots += `<text x="${cx}" y="${Number(cy) - 8}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f4c5c">${v.toFixed(2)}%</text>`;
   });
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}${xLab}<path d="${pathFor(m1Vals)}" fill="none" stroke="#d97706" stroke-width="2"/><path d="${pathFor(nowVals)}" fill="none" stroke="#0f4c5c" stroke-width="2.8"/>${dots}</svg>`;
+}
 
-  wrap.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
-      ${grid}${xLab}
-      <path d="${pathFor(m1Vals)}" fill="none" stroke="#d97706" stroke-width="2"/>
-      <path d="${pathFor(nowVals)}" fill="none" stroke="#0f4c5c" stroke-width="2.8"/>
-      ${dots}
-    </svg>
-  `;
+function fmtPrice(val, prefix = "", isFx = false) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "--";
+  const n = Number(val);
+  if (isFx) {
+    const dec = n < 10 ? 3 : 2;
+    return prefix + n.toFixed(dec);
+  }
+  if (n >= 1000) {
+    return prefix + Math.round(n).toLocaleString();
+  }
+  return prefix + n.toFixed(2);
 }
 
 function renderMarkets() {
-  document.getElementById("credit-table-body").innerHTML = state.credit.map(c => `
+  document.getElementById("credit-table-body").innerHTML = state.credit.map(c => {
+    const isEffYield = String(c.name || "").includes("Effective Yield");
+    const lvlStr = c.latest != null
+      ? (isEffYield ? Number(c.latest).toFixed(2) + "%" : Math.round(Number(c.latest) * 100) + " bps")
+      : "--";
+    return `
+      <tr>
+        <td><strong>${c.name}</strong><span class="sub-line">${c.as_of || ""}</span></td>
+        <td class="num"><strong>${lvlStr}</strong></td>
+        <td class="num">${fmtBps(c.chg_1d)}</td>
+        <td class="num">${fmtBps(c.chg_1w)}</td>
+        <td class="num">${fmtBps(c.chg_1m)}</td>
+        <td class="num">${fmtBps(c.chg_3m)}</td>
+        <td class="num">${fmtBps(c.chg_1y)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const renderAssetRows = (arr, prefix = "", isFx = false) => arr.map(x => `
     <tr>
-      <td><strong>${c.name}</strong></td>
-      <td class="num"><strong>${c.oas ?? "--"}</strong></td>
-      <td class="num">${c.d1 ?? "--"}</td>
-      <td class="num">${c.w1 ?? "--"}</td>
-      <td>${c.note || ""}</td>
+      <td><strong>${x.name}</strong><span class="sub-line">${x.detail || ""}</span></td>
+      <td class="num"><strong>${fmtPrice(x.price, prefix, isFx)}</strong></td>
+      <td class="num">${fmtPct(x.pct_1d)}</td>
+      <td class="num">${fmtPct(x.pct_1w)}</td>
+      <td class="num">${fmtPct(x.pct_1m)}</td>
+      <td class="num">${fmtPct(x.pct_3m)}</td>
+      <td class="num">${fmtPct(x.pct_1y)}</td>
     </tr>
   `).join("");
 
-  document.getElementById("commodities-table-body").innerHTML = state.commodities.map(m => `
-    <tr>
-      <td><strong>${m.name}</strong></td>
-      <td class="num"><strong>${m.price}</strong></td>
-      <td class="num">${m.d1 ?? "--"}</td>
-      <td class="num">${m.w1 ?? "--"}</td>
-      <td>${m.note || ""}</td>
-    </tr>
-  `).join("");
-
-  document.getElementById("equities-table-body").innerHTML = state.equities.map(e => `
-    <tr>
-      <td><strong>${e.name}</strong></td>
-      <td class="num"><strong>${e.price}</strong></td>
-      <td class="num">${e.d1 ?? "--"}</td>
-      <td class="num">${e.w1 ?? "--"}</td>
-      <td>${e.note || ""}</td>
-    </tr>
-  `).join("");
-
-  document.getElementById("fx-table-body").innerHTML = state.fx.map(f => `
-    <tr>
-      <td><strong>${f.name}</strong></td>
-      <td class="num"><strong>${f.price}</strong></td>
-      <td class="num">${f.d1 ?? "--"}</td>
-      <td class="num">${f.w1 ?? "--"}</td>
-      <td>${f.note || ""}</td>
-    </tr>
-  `).join("");
+  document.getElementById("commodities-table-body").innerHTML = renderAssetRows(state.commodities, "$", false);
+  document.getElementById("equities-table-body").innerHTML = renderAssetRows(state.equities, "", false);
+  document.getElementById("fx-table-body").innerHTML = renderAssetRows(state.fx, "", true);
 }
 
 function applyJsonPayload(data) {
   if (!data || typeof data !== "object") return false;
-  if (data.ust_curve) {
-    Object.keys(data.ust_curve).forEach(k => {
-      if (data.ust_curve[k] && data.ust_curve[k].latest != null) {
-        state.ust[k] = data.ust_curve[k];
-      }
-    });
-  }
+  if (data.ust_curve) state.ust = data.ust_curve;
   if (data.credit_oas) {
-    const mapped = Object.entries(data.credit_oas).map(([key, v]) => {
-      const valBps = v.latest != null ? Math.round(Number(v.latest) * 100) : null;
-      const d1Bps = v.chg_1d != null ? Math.round(Number(v.chg_1d) * 100) : "--";
-      const w1Bps = v.chg_1w != null ? Math.round(Number(v.chg_1w) * 100) : "--";
-      return {
-        name: `${v.label || key}`,
-        oas: valBps,
-        d1: typeof d1Bps === "number" ? (d1Bps > 0 ? "+" : "") + d1Bps : "--",
-        w1: typeof w1Bps === "number" ? (w1Bps > 0 ? "+" : "") + w1Bps : "--",
-        note: `As of ${v.as_of || "latest"}`
-      };
-    });
-    if (mapped.length) state.credit = mapped;
-  }
-  if (Array.isArray(data.commodities) && data.commodities.length) {
-    state.commodities = data.commodities.map(x => ({
-      name: x.name,
-      price: x.price != null ? `$${Number(x.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "--",
-      d1: x.pct_1d != null ? (x.pct_1d > 0 ? "+" : "") + x.pct_1d + "%" : "--",
-      w1: x.pct_1w != null ? (x.pct_1w > 0 ? "+" : "") + x.pct_1w + "%" : "--",
-      note: x.detail || ""
+    state.credit = Object.entries(data.credit_oas).map(([k, v]) => ({
+      name: v.label || k,
+      ...v
     }));
   }
-  if (Array.isArray(data.equities) && data.equities.length) {
-    state.equities = data.equities.map(x => ({
-      name: x.name,
-      price: x.price != null ? Number(x.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "--",
-      d1: x.pct_1d != null ? (x.pct_1d > 0 ? "+" : "") + x.pct_1d + "%" : "--",
-      w1: x.pct_1w != null ? (x.pct_1w > 0 ? "+" : "") + x.pct_1w + "%" : "--",
-      note: x.detail || ""
-    }));
-  }
-  if (Array.isArray(data.fx) && data.fx.length) {
-    state.fx = data.fx.map(x => ({
-      name: x.name,
-      price: x.price != null ? Number(x.price).toString() : "--",
-      d1: x.pct_1d != null ? (x.pct_1d > 0 ? "+" : "") + x.pct_1d + "%" : "--",
-      w1: x.pct_1w != null ? (x.pct_1w > 0 ? "+" : "") + x.pct_1w + "%" : "--",
-      note: x.detail || ""
-    }));
-  }
-  if (Array.isArray(data.news) && data.news.length) {
-    state.news = data.news;
-  }
+  if (Array.isArray(data.commodities)) state.commodities = data.commodities;
+  if (Array.isArray(data.equities)) state.equities = data.equities;
+  if (Array.isArray(data.fx)) state.fx = data.fx;
+  if (Array.isArray(data.news)) state.news = data.news;
   return true;
 }
 
 async function refreshAllData() {
   const bar = document.getElementById("status-bar");
-  bar.textContent = "Refreshing from ./data.json and live feeds...";
-  let loadedJson = false;
-
+  bar.textContent = "Fetching ./data.json...";
   try {
     const resp = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
     if (resp.ok) {
       const json = await resp.json();
-      loadedJson = applyJsonPayload(json);
-      if (loadedJson) {
-        bar.textContent = `Loaded data.json (UTC: ${json.generated_at_utc || "latest"})`;
-      }
+      applyJsonPayload(json);
+      bar.textContent = `Live • Updated UTC: ${json.generated_at_utc || "latest"}`;
+    } else {
+      bar.textContent = "Could not load ./data.json (HTTP " + resp.status + ")";
     }
-  } catch (e) {}
-
-  if (!loadedJson) {
-    try {
-      const fxResp = await fetch("https://api.frankfurter.app/latest?from=USD&to=INR,EUR,JPY,GBP");
-      if (fxResp.ok) {
-        const fxJson = await fxResp.json();
-        if (fxJson.rates) {
-          state.fx = state.fx.map(item => {
-            if (item.name.includes("USD/INR") && fxJson.rates.INR) return { ...item, price: Number(fxJson.rates.INR).toFixed(2) };
-            if (item.name.includes("EUR/USD") && fxJson.rates.EUR) return { ...item, price: (1 / Number(fxJson.rates.EUR)).toFixed(4) };
-            if (item.name.includes("USD/JPY") && fxJson.rates.JPY) return { ...item, price: Number(fxJson.rates.JPY).toFixed(2) };
-            return item;
-          });
-        }
-      }
-    } catch (e) {}
-    bar.textContent = "Using baseline + fallback FX (data.json will populate once Actions runs)";
+  } catch (e) {
+    bar.textContent = "Error reading ./data.json: " + e.message;
   }
-
   renderNews();
   renderRates();
   renderMarkets();
-  logSnapshot(true);
 }
 
 function loadMoreNews() {
@@ -996,50 +683,7 @@ function loadMoreNews() {
   renderNews();
 }
 
-const SNAP_KEY = "global_credit_monitor_snaps_v1";
-function logSnapshot(silent = false) {
-  const entry = {
-    ts: new Date().toLocaleString(),
-    y10: state.ust["10Y"]?.latest != null ? Number(state.ust["10Y"].latest).toFixed(2) + "%" : "--",
-    ig: state.credit[0]?.oas != null ? state.credit[0].oas + " bps" : "--",
-    brent: state.commodities[0]?.price || "--",
-    inr: (state.fx.find(f => f.name.includes("USD/INR"))?.price) || "--"
-  };
-  let arr = [];
-  try { arr = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); } catch (e) {}
-  arr.unshift(entry);
-  arr = arr.slice(0, 25);
-  try { localStorage.setItem(SNAP_KEY, JSON.stringify(arr)); } catch (e) {}
-  renderSnapshots();
-  if (!silent) {
-    document.getElementById("status-bar").textContent = "Saved snapshot at " + entry.ts;
-  }
-}
-
-function renderSnapshots() {
-  const box = document.getElementById("history-log-box");
-  let arr = [];
-  try { arr = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); } catch (e) {}
-  if (!arr.length) {
-    box.innerHTML = `<div class="note-strip">Tap <strong>Refresh</strong> to record local timestamped snapshots.</div>`;
-    return;
-  }
-  box.innerHTML = `
-    <table>
-      <thead>
-        <tr><th>Timestamp</th><th class="num">UST 10Y</th><th class="num">US IG OAS</th><th class="num">Brent</th><th class="num">USD/INR</th></tr>
-      </thead>
-      <tbody>
-        ${arr.map(r => `
-          <tr><td>${r.ts}</td><td class="num">${r.y10}</td><td class="num">${r.ig}</td><td class="num">${r.brent}</td><td class="num">${r.inr}</td></tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-}
-
 function saveSnapshotFile() {
-  logSnapshot(false);
   try {
     const blob = new Blob([document.documentElement.outerHTML], { type: "text/html" });
     const a = document.createElement("a");
@@ -1047,6 +691,7 @@ function saveSnapshotFile() {
     a.download = "index.html";
     a.click();
     URL.revokeObjectURL(a.href);
+    document.getElementById("status-bar").textContent = "Saved index.html copy";
   } catch (e) {}
 }
 
@@ -1057,10 +702,6 @@ function showTab(panelId, btn) {
   if (btn) btn.classList.add("active");
 }
 
-renderNews();
-renderRates();
-renderMarkets();
-renderSnapshots();
 refreshAllData();
 </script>
 </body>
