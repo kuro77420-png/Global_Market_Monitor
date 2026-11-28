@@ -261,9 +261,7 @@
         <tbody id="ust-table-body"></tbody>
       </table>
 
-      <div class="section-takeaway" id="ust-analysis-box">
-        <strong>UST Curve &amp; Spread Takeaway:</strong> Front-end bills/notes reflect elevated policy rate expectations while longer maturities trade around late-2026 range highs; compare 1W/1M vs. 3M/1Y moves to distinguish tactical rate positioning from structural term-premium shifts.
-      </div>
+      <div class="section-takeaway" id="ust-takeaway"></div>
     </div>
 
     <div class="card">
@@ -282,7 +280,7 @@
           <tr><th>Economy / Central Bank</th><th>Policy Rate</th><th class="num">10Y Yield</th><th>Rate &amp; Yield Backdrop</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>United States (Fed)</strong></td><td class="num">3.75–4.00%</td><td class="num" id="g10-us"><strong>4.85%</strong></td><td>Tightening bias re-emerged in late 2026 amid sticky inflation and firm activity; front end anchored to near-term FOMC hike pricing while 10Y balances growth against issuance supply.</td></tr>
+          <tr><td><strong>United States (Fed)</strong></td><td class="num">3.75–4.00%</td><td class="num" id="g10-us"><strong>--</strong></td><td>Tightening bias re-emerged in late 2026 amid sticky inflation and firm activity; front end anchored to near-term FOMC hike pricing while 10Y balances growth against issuance supply.</td></tr>
           <tr><td><strong>Euro Area (ECB)</strong></td><td class="num">2.50%</td><td class="num"><strong>3.27%</strong><span class="sub-line">FR 4.79%</span></td><td>Deposit/refi stance remains restrictive after September's tightening move; core German Bunds anchor euro rates while French OATs carry a wide fiscal/spread premium.</td></tr>
           <tr><td><strong>United Kingdom (BoE)</strong></td><td class="num">4.00%</td><td class="num"><strong>5.21%</strong></td><td>Bank Rate at 4.00% with October CPI at 3.6% YoY; elevated Gilt yields reflect persistent domestic inflation and fiscal financing sensitivity.</td></tr>
           <tr><td><strong>Japan (BoJ)</strong></td><td class="num">1.25%</td><td class="num"><strong>2.72%</strong></td><td>Policy rate at 1.25% after normalizing higher; JGB yields react closely to crude oil swings, yen moves, and Tokyo inflation prints.</td></tr>
@@ -319,9 +317,7 @@
         </thead>
         <tbody id="credit-table-body"></tbody>
       </table>
-      <div class="section-takeaway">
-        <strong>Credit Takeaway:</strong> Tracking IG, Single-A, BBB, BB, Single-B, CCC, Euro HY, and EM Corporate OAS side-by-side highlights whether spread moves are broad-based across duration/rates or concentrated in lower-tier high-yield and refinancing-sensitive issuers.
-      </div>
+      <div class="section-takeaway" id="credit-takeaway"></div>
     </div>
 
     <div class="card">
@@ -344,9 +340,7 @@
         </thead>
         <tbody id="commodities-table-body"></tbody>
       </table>
-      <div class="section-takeaway">
-        <strong>Commodities Takeaway:</strong> Energy (Brent, WTI) drives GCC fiscal/external sentiment and global inflation expectations, while Gold, Silver, and Copper capture geopolitical risk premia, real rates, and industrial/manufacturing momentum.
-      </div>
+      <div class="section-takeaway" id="commodities-takeaway"></div>
     </div>
 
     <div class="card">
@@ -369,9 +363,7 @@
         </thead>
         <tbody id="equities-table-body"></tbody>
       </table>
-      <div class="section-takeaway">
-        <strong>Equities Takeaway:</strong> Comparing US large/small/tech indices against Europe, Asia-Pacific, and India shows whether equity moves are led by mega-cap/AI concentration or broad global risk appetite.
-      </div>
+      <div class="section-takeaway" id="equities-takeaway"></div>
     </div>
 
     <div class="card">
@@ -394,13 +386,11 @@
         </thead>
         <tbody id="fx-table-body"></tbody>
       </table>
-      <div class="section-takeaway">
-        <strong>FX Takeaway:</strong> USD/DXY direction alongside G10 pairs and USD/INR signals cross-border liquidity, central bank rate differentials, and external/oil sensitivity for EM currencies.
-      </div>
+      <div class="section-takeaway" id="fx-takeaway"></div>
     </div>
   </div>
 
-  <!-- TAB 5: OUTLOOK (SEPARATE REPORT ITEMS WITH INDIVIDUAL SOURCE LINKS) -->
+  <!-- TAB 5: OUTLOOK -->
   <div id="t_olk" class="panel">
     <div class="card">
       <div class="card-hdr">
@@ -526,6 +516,79 @@ function fmtPct(val) {
   return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
 }
 
+function formatSpreadLabel(bps) {
+  if (bps === null || bps === undefined || Number.isNaN(bps)) return "--";
+  return (bps >= 0 ? "+" : "") + bps + " bps";
+}
+
+function findNewsRationale(keywords) {
+  if (!Array.isArray(state.news) || !state.news.length) return null;
+  const kwList = keywords.map(k => k.toLowerCase());
+  const match = state.news.find(item => {
+    const hay = `${item.title || ""} ${item.summary || ""} ${item.region || ""}`.toLowerCase();
+    return kwList.some(kw => hay.includes(kw));
+  });
+  if (!match) return null;
+  const cleanTitle = String(match.title || "").trim();
+  const shortReason = cleanTitle.length > 95 ? cleanTitle.slice(0, 92).trim() + "..." : cleanTitle;
+  return `${shortReason} (${match.source || match.region || "News"})`;
+}
+
+function updateTakeaways(s2s10, s3m10, s5s30) {
+  const y10 = state.ust["10Y"]?.latest;
+  const w10 = state.ust["10Y"]?.chg_1w;
+  const ustBox = document.getElementById("ust-takeaway");
+  const rateWhy = findNewsRationale(["treasury", "fed", "fomc", "yield", "inflation", "boe", "ecb", "boj", "rbi"]);
+
+  if (y10 != null) {
+    const y10Str = Number(y10).toFixed(2) + "%";
+    const w10Str = typeof w10 === "number"
+      ? `${Math.round(w10 * 100) >= 0 ? "+" : ""}${Math.round(w10 * 100)} bps 1W`
+      : "1W --";
+    ustBox.innerHTML =
+      `<strong>Summary:</strong> 10Y at ${y10Str} (${w10Str}); 2s10s ${formatSpreadLabel(s2s10)}, 3M10Y ${formatSpreadLabel(s3m10)}, 5s30s ${formatSpreadLabel(s5s30)}.` +
+      (rateWhy ? ` <em>Rationale:</em> ${rateWhy}.` : "");
+  } else {
+    ustBox.innerHTML = `<strong>Summary:</strong> Awaiting UST curve data from ./data.json.`;
+  }
+
+  const pickLargestMove = (items, field, multiplier = 1, suffix = "%") => {
+    const valid = items.filter(x => typeof x[field] === "number" && !Number.isNaN(x[field]));
+    if (!valid.length) return null;
+    valid.sort((a, b) => Math.abs(b[field]) - Math.abs(a[field]));
+    const top = valid[0];
+    const scaled = top[field] * multiplier;
+    const valStr = suffix === " bps"
+      ? `${Math.round(scaled) >= 0 ? "+" : ""}${Math.round(scaled)} bps`
+      : `${scaled >= 0 ? "+" : ""}${scaled.toFixed(1)}%`;
+    return `${top.name} (${valStr})`;
+  };
+
+  const credMove = pickLargestMove(state.credit, "chg_1w", 100, " bps") || pickLargestMove(state.credit, "chg_1d", 100, " bps");
+  const credWhy = findNewsRationale(["spread", "credit", "sukuk", "bond", "issuance", "hy", "ig", "default"]);
+  document.getElementById("credit-takeaway").innerHTML = credMove
+    ? `<strong>Summary:</strong> Largest recent spread shift in ${credMove} across 1W/1D.` + (credWhy ? ` <em>Rationale:</em> ${credWhy}.` : "")
+    : `<strong>Summary:</strong> Credit spread delta summary populates once ./data.json loads.`;
+
+  const commMove = pickLargestMove(state.commodities, "pct_1w", 1, "%") || pickLargestMove(state.commodities, "pct_1d", 1, "%");
+  const commWhy = findNewsRationale(["brent", "crude", "oil", "opec", "hormuz", "gold", "silver", "copper"]);
+  document.getElementById("commodities-takeaway").innerHTML = commMove
+    ? `<strong>Summary:</strong> Biggest recent commodity move in ${commMove}.` + (commWhy ? ` <em>Rationale:</em> ${commWhy}.` : "")
+    : `<strong>Summary:</strong> Commodity move summary populates once ./data.json loads.`;
+
+  const eqMove = pickLargestMove(state.equities, "pct_1w", 1, "%") || pickLargestMove(state.equities, "pct_1d", 1, "%");
+  const eqWhy = findNewsRationale(["s&p", "nasdaq", "dow", "nifty", "sensex", "equity", "equities", "stocks", "ai"]);
+  document.getElementById("equities-takeaway").innerHTML = eqMove
+    ? `<strong>Summary:</strong> Standout recent equity move in ${eqMove}.` + (eqWhy ? ` <em>Rationale:</em> ${eqWhy}.` : "")
+    : `<strong>Summary:</strong> Equity move summary populates once ./data.json loads.`;
+
+  const fxMove = pickLargestMove(state.fx, "pct_1w", 1, "%") || pickLargestMove(state.fx, "pct_1d", 1, "%");
+  const fxWhy = findNewsRationale(["dollar", "dxy", "rupee", "inr", "yen", "jpy", "euro", "eur", "fx", "currency"]);
+  document.getElementById("fx-takeaway").innerHTML = fxMove
+    ? `<strong>Summary:</strong> Most active recent FX pair is ${fxMove}.` + (fxWhy ? ` <em>Rationale:</em> ${fxWhy}.` : "")
+    : `<strong>Summary:</strong> FX move summary populates once ./data.json loads.`;
+}
+
 function renderRates() {
   const tenors = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
   document.getElementById("ust-table-body").innerHTML = tenors.map(t => {
@@ -557,11 +620,12 @@ function renderRates() {
   const s5s30 = (y30 != null && y5 != null) ? Math.round((y30 - y5) * 100) : null;
 
   document.getElementById("ust-spreads-body").innerHTML = `
-    <tr class="spread-row"><td>2s10s (10Y − 2Y)</td><td class="num">${s2s10 != null ? (s2s10 >= 0 ? "+" : "") + s2s10 + " bps" : "--"}</td><td>2Y vs. 10Y curve slope</td></tr>
-    <tr class="spread-row"><td>3M10Y (10Y − 3M)</td><td class="num">${s3m10 != null ? (s3m10 >= 0 ? "+" : "") + s3m10 + " bps" : "--"}</td><td>3M T-bill vs. 10Y spread</td></tr>
-    <tr class="spread-row"><td>5s30s (30Y − 5Y)</td><td class="num">${s5s30 != null ? (s5s30 >= 0 ? "+" : "") + s5s30 + " bps" : "--"}</td><td>5Y belly vs. 30Y long-end spread</td></tr>
+    <tr class="spread-row"><td>2s10s (10Y − 2Y)</td><td class="num">${formatSpreadLabel(s2s10)}</td><td>2Y vs. 10Y curve slope</td></tr>
+    <tr class="spread-row"><td>3M10Y (10Y − 3M)</td><td class="num">${formatSpreadLabel(s3m10)}</td><td>3M T-bill vs. 10Y spread</td></tr>
+    <tr class="spread-row"><td>5s30s (30Y − 5Y)</td><td class="num">${formatSpreadLabel(s5s30)}</td><td>5Y belly vs. 30Y long-end spread</td></tr>
   `;
   renderUSTChart(tenors);
+  updateTakeaways(s2s10, s3m10, s5s30);
 }
 
 function renderUSTChart(tenors) {
@@ -644,6 +708,16 @@ function renderMarkets() {
   document.getElementById("commodities-table-body").innerHTML = renderAssetRows(state.commodities, "$", false);
   document.getElementById("equities-table-body").innerHTML = renderAssetRows(state.equities, "", false);
   document.getElementById("fx-table-body").innerHTML = renderAssetRows(state.fx, "", true);
+
+  const y10 = state.ust["10Y"]?.latest;
+  const y2 = state.ust["2Y"]?.latest;
+  const y3m = state.ust["3M"]?.latest;
+  const y30 = state.ust["30Y"]?.latest;
+  const y5 = state.ust["5Y"]?.latest;
+  const s2s10 = (y10 != null && y2 != null) ? Math.round((y10 - y2) * 100) : null;
+  const s3m10 = (y10 != null && y3m != null) ? Math.round((y10 - y3m) * 100) : null;
+  const s5s30 = (y30 != null && y5 != null) ? Math.round((y30 - y5) * 100) : null;
+  updateTakeaways(s2s10, s3m10, s5s30);
 }
 
 function applyJsonPayload(data) {
