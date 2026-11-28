@@ -19,10 +19,6 @@
     --row-alt: #f8fafc;
     --pos: #15803d;
     --neg: #b91c1c;
-    --tag-high-bg: #fee2e2;
-    --tag-high-ink: #991b1b;
-    --tag-med-bg: #fef3c7;
-    --tag-med-ink: #92400e;
     --tag-gcc-bg: #e0f2fe;
     --tag-gcc-ink: #075985;
     --tag-ind-bg: #fef3c7;
@@ -118,14 +114,6 @@
   .pos { color: var(--pos); font-weight: 700; }
   .neg { color: var(--neg); font-weight: 700; }
   .sub-line { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
-  .badge-high {
-    display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px;
-    font-weight: 700; background: var(--tag-high-bg); color: var(--tag-high-ink); white-space: nowrap;
-  }
-  .badge-med {
-    display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px;
-    font-weight: 700; background: var(--tag-med-bg); color: var(--tag-med-ink); white-space: nowrap;
-  }
   .section-takeaway {
     margin-top: 11px;
     background: #f8fafc;
@@ -154,7 +142,7 @@
 <body>
 <header>
   <h1>Global Credit, Rates &amp; Macro Monitor</h1>
-  <p>Priority: US → GCC → India → Europe → Other • NEWS → CALENDAR → RATES → MARKETS → OUTLOOK</p>
+  <p id="hdr-sub">Priority: US → GCC → India → Europe → Other • NEWS → CALENDAR → RATES → MARKETS → OUTLOOK</p>
   <span id="status-bar">Loading ./data.json...</span>
 </header>
 
@@ -186,40 +174,47 @@
     </div>
   </div>
 
-  <!-- TAB 2: CALENDAR -->
+  <!-- TAB 2: CALENDAR (DYNAMIC 2W BACK / 2W AHEAD • US, GCC, INDIA • ACTUAL / FORECAST / PRIOR) -->
   <div id="t_cal" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>2.1 Last 2 Weeks Releases (Nov 15 – Nov 29, 2026)</h2>
-        <span class="sub-note">US, GCC &amp; India • GDP, YoY Inflation &amp; Labor releases only</span>
+        <h2 id="cal-past-hdr">2.1 Trailing 2-Week Releases</h2>
+        <span class="sub-note" id="cal-past-sub">US, GCC &amp; India • GDP, CPI YoY, Core CPI YoY, PCE YoY, Core PCE YoY, Unemployment &amp; Claims</span>
       </div>
       <table>
-        <colgroup><col style="width:17%;"><col style="width:13%;"><col style="width:28%;"><col style="width:11%;"><col style="width:31%;"></colgroup>
-        <thead><tr><th>Date</th><th>Region</th><th>Category &amp; Indicator</th><th>Impact</th><th>Key Print / Context</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Nov 27, 2026</strong></td><td><strong>US</strong></td><td><strong>GDP (Revised Q3)</strong></td><td><span class="badge-high">HIGH</span></td><td>Revised Q3 GDP growth at 4.3% annualized</td></tr>
-          <tr><td><strong>Nov 25, 2026</strong></td><td><strong>US</strong></td><td><strong>Inflation (PCE YoY — Oct)</strong></td><td><span class="badge-high">HIGH</span></td><td>Personal consumption inflation YoY reading</td></tr>
-          <tr><td><strong>Mid-Nov 2026</strong></td><td><strong>INDIA</strong></td><td><strong>Inflation (CPI YoY — Oct)</strong></td><td><span class="badge-high">HIGH</span></td><td>Headline CPI at 6.09% YoY (up from 5.54% YoY)</td></tr>
-          <tr><td><strong>Nov 2026</strong></td><td><strong>GCC</strong></td><td><strong>Inflation (CPI YoY — Oct) &amp; GDP</strong></td><td><span class="badge-med">MED</span></td><td>Regional CPI (YoY) &amp; quarterly non-oil/headline GDP trackers</td></tr>
-          <tr><td><strong>Nov 2026</strong></td><td><strong>US</strong></td><td><strong>Labor (Weekly Claims &amp; Payrolls)</strong></td><td><span class="badge-med">MED</span></td><td>Initial jobless claims &amp; labor market slack check</td></tr>
-        </tbody>
+        <colgroup>
+          <col style="width:15%;">
+          <col style="width:11%;">
+          <col style="width:29%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+        </colgroup>
+        <thead>
+          <tr><th>Date</th><th>Region</th><th>Indicator</th><th class="num">Actual</th><th class="num">Forecast</th><th class="num">Prior</th></tr>
+        </thead>
+        <tbody id="cal-past-body"></tbody>
       </table>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>2.2 Next 2 Weeks Releases (Nov 29 – Dec 13, 2026)</h2>
-        <span class="sub-note">US, GCC &amp; India • GDP, YoY Inflation &amp; Labor releases only</span>
+        <h2 id="cal-next-hdr">2.2 Upcoming 2-Week Releases</h2>
+        <span class="sub-note" id="cal-next-sub">US, GCC &amp; India • GDP, CPI YoY, Core CPI YoY, PCE YoY, Core PCE YoY, Unemployment &amp; Claims</span>
       </div>
       <table>
-        <colgroup><col style="width:17%;"><col style="width:13%;"><col style="width:28%;"><col style="width:11%;"><col style="width:31%;"></colgroup>
-        <thead><tr><th>Date</th><th>Region</th><th>Category &amp; Indicator</th><th>Impact</th><th>What to Watch</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Early Dec 2026</strong></td><td><strong>US</strong></td><td><strong>Labor (Nonfarm Payrolls &amp; Claims)</strong></td><td><span class="badge-high">HIGH</span></td><td>Employment &amp; unemployment rate ahead of FOMC</td></tr>
-          <tr><td><strong>Early Dec 2026</strong></td><td><strong>US</strong></td><td><strong>Inflation (CPI YoY &amp; PPI YoY)</strong></td><td><span class="badge-high">HIGH</span></td><td>Year-over-year inflation trajectory into year-end</td></tr>
-          <tr><td><strong>Early Dec 2026</strong></td><td><strong>INDIA</strong></td><td><strong>GDP / Growth &amp; Inflation (CPI YoY)</strong></td><td><span class="badge-high">HIGH</span></td><td>YoY CPI &amp; growth readings around Dec 4 RBI MPC</td></tr>
-          <tr><td><strong>Early Dec 2026</strong></td><td><strong>GCC</strong></td><td><strong>Inflation (CPI YoY) &amp; GDP / Labor</strong></td><td><span class="badge-med">MED</span></td><td>Saudi/UAE/Qatar YoY CPI &amp; labor/GDP releases</td></tr>
-        </tbody>
+        <colgroup>
+          <col style="width:15%;">
+          <col style="width:11%;">
+          <col style="width:29%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+        </colgroup>
+        <thead>
+          <tr><th>Date</th><th>Region</th><th>Indicator</th><th class="num">Actual</th><th class="num">Forecast</th><th class="num">Prior</th></tr>
+        </thead>
+        <tbody id="cal-next-body"></tbody>
       </table>
     </div>
   </div>
@@ -229,7 +224,7 @@
     <div class="card">
       <div class="card-hdr">
         <h2>3.1 U.S. Treasury Curve &amp; Key Spreads</h2>
-        <span class="sub-note">Live from ./data.json (FRED) • Changes in bps across 1D, 1W, 1M, 3M, 1Y</span>
+        <span class="sub-note" id="ust-sub-note">Live from ./data.json (FRED) • Changes in bps across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <div class="chart-box">
         <div class="legend">
@@ -267,7 +262,7 @@
     <div class="card">
       <div class="card-hdr">
         <h2>3.2 G10 Central Banks &amp; India — Policy Rate &amp; 10Y Backdrop</h2>
-        <span class="sub-note">Detailed policy stance and 10Y sovereign rate backdrop across G10 and India</span>
+        <span class="sub-note">Policy stance and 10Y sovereign rate backdrop across G10 and India</span>
       </div>
       <table>
         <colgroup>
@@ -279,18 +274,7 @@
         <thead>
           <tr><th>Economy / Central Bank</th><th>Policy Rate</th><th class="num">10Y Yield</th><th>Rate &amp; Yield Backdrop</th></tr>
         </thead>
-        <tbody>
-          <tr><td><strong>United States (Fed)</strong></td><td class="num">3.75–4.00%</td><td class="num" id="g10-us"><strong>--</strong></td><td>Tightening bias re-emerged in late 2026 amid sticky inflation and firm activity; front end anchored to near-term FOMC hike pricing while 10Y balances growth against issuance supply.</td></tr>
-          <tr><td><strong>Euro Area (ECB)</strong></td><td class="num">2.50%</td><td class="num"><strong>3.27%</strong><span class="sub-line">FR 4.79%</span></td><td>Deposit/refi stance remains restrictive after September's tightening move; core German Bunds anchor euro rates while French OATs carry a wide fiscal/spread premium.</td></tr>
-          <tr><td><strong>United Kingdom (BoE)</strong></td><td class="num">4.00%</td><td class="num"><strong>5.21%</strong></td><td>Bank Rate at 4.00% with October CPI at 3.6% YoY; elevated Gilt yields reflect persistent domestic inflation and fiscal financing sensitivity.</td></tr>
-          <tr><td><strong>Japan (BoJ)</strong></td><td class="num">1.25%</td><td class="num"><strong>2.72%</strong></td><td>Policy rate at 1.25% after normalizing higher; JGB yields react closely to crude oil swings, yen moves, and Tokyo inflation prints.</td></tr>
-          <tr><td><strong>Switzerland (SNB)</strong></td><td class="num">0.50%</td><td class="num"><strong>~0.55%</strong></td><td>Low policy rate and anchored franc keep Swiss 10Y yields among the lowest globally, serving as a defensive European safe-haven benchmark.</td></tr>
-          <tr><td><strong>Canada (BoC)</strong></td><td class="num">3.25%</td><td class="num"><strong>~3.65%</strong></td><td>Rate path tracks US policy spillover, domestic growth momentum, and commodity/CAD sensitivity.</td></tr>
-          <tr><td><strong>Australia (RBA)</strong></td><td class="num">4.85%</td><td class="num"><strong>~4.89%</strong></td><td>Cash rate remains restrictive at 4.85% on inflation vigilance; 10Y ACGBs track domestic inflation and global duration moves.</td></tr>
-          <tr><td><strong>Sweden (Riksbank)</strong></td><td class="num">2.25%</td><td class="num"><strong>~2.65%</strong></td><td>Calibrated policy stance balancing Krona stability and domestic demand against Eurozone rate trajectories.</td></tr>
-          <tr><td><strong>Norway (Norges Bank)</strong></td><td class="num">4.25%</td><td class="num"><strong>~4.15%</strong></td><td>Higher policy rate supported by domestic wage/price dynamics and energy market linkages.</td></tr>
-          <tr><td><strong>India (RBI)</strong></td><td class="num">5.50%</td><td class="num"><strong>7.22%</strong></td><td>Repo rate at 5.50% with October CPI at 6.09% YoY; G-Sec yields weigh food-led inflation and USD/INR (~93) against foreign bond inflows and oil moves.</td></tr>
-        </tbody>
+        <tbody id="g10-table-body"></tbody>
       </table>
     </div>
   </div>
@@ -390,48 +374,22 @@
     </div>
   </div>
 
-  <!-- TAB 5: OUTLOOK -->
+  <!-- TAB 5: OUTLOOK (UP TO 10 ITEMS PER SECTION • GCC HISTORICAL/REGIONAL + GLOBAL/US/BANKS) -->
   <div id="t_olk" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>5.1 Historical GCC Market Reports (Last 3 Months)</h2>
-        <span class="sub-note">Individual report links covering GCC fixed income, sukuk, project awards, and NBK macro notes</span>
+        <h2>5.1 GCC &amp; Regional Market Reports (Cap: 10)</h2>
+        <span class="sub-note">GCC issuance, project awards, and regional bank/macro reports with direct links</span>
       </div>
-
-      <div class="news-item">
-        <div class="news-meta">Kamco Invest • GCC Fixed Income Quarterly (Q3 2026)</div>
-        <div class="news-title">Higher Rates Slow Q3 GCC Bond &amp; Sukuk Issuances, Sukuk Share Rises</div>
-        <div class="news-body">Q3 2026 GCC issuance dipped 17.5% QoQ to USD 42.5 Bn while sukuk rose to 44% of quarterly volume and 9M 2026 reached USD 160.0 Bn.</div>
-        <a class="report-link" href="https://ent.news/2026/10/395.pdf" target="_blank" rel="noopener">Open Kamco Q3 2026 GCC Fixed Income Report →</a>
-      </div>
-
-      <div class="news-item">
-        <div class="news-meta">Kamco Invest • GCC Projects Market Update (October 2026)</div>
-        <div class="news-title">GCC Project Awards in Q3 2026 &amp; USD 2.05 Trillion Upcoming Pipeline</div>
-        <div class="news-body">Tracks regional contract awards across Saudi Arabia, UAE, Qatar, and Kuwait alongside sectoral awards and upcoming project pipelines.</div>
-        <a class="report-link" href="https://ent.news/2026/10/403.pdf" target="_blank" rel="noopener">Open Kamco October 2026 GCC Projects Update →</a>
-      </div>
-
-      <div class="news-item">
-        <div class="news-meta">National Bank of Kuwait (NBK) • Economic Research Portal</div>
-        <div class="news-title">NBK GCC &amp; Regional Economic Research Notes</div>
-        <div class="news-body">Daily economic updates, sovereign credit notes, and GCC/MENA macro briefings covering oil, rates, and regional growth.</div>
-        <a class="report-link" href="https://www.nbk.com/news-and-insights/economic-reports/economic-research.html" target="_blank" rel="noopener">Open NBK Economic Research →</a>
-      </div>
+      <div id="olk-gcc-list"></div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>5.2 Global &amp; US Fixed Income, Interest Rates &amp; Bonds Outlook (Last 3 Months)</h2>
-        <span class="sub-note">Individual report links for global bond markets, rates, and credit supply</span>
+        <h2>5.2 Global &amp; US Fixed Income, Rates, Banks &amp; Credit Outlooks (Cap: 10)</h2>
+        <span class="sub-note">Rating agencies, global banks, and asset managers with direct links</span>
       </div>
-
-      <div class="news-item">
-        <div class="news-meta">J.P. Morgan Asset Management • 2027 Fixed Income Outlook (Nov 2026)</div>
-        <div class="news-title">Income, Risk and Fiscal Stress in Global Bond Markets</div>
-        <div class="news-body">Examines heavy sovereign and AI-related corporate bond supply, higher yields, and shifting marginal buyer demand entering 2027.</div>
-        <a class="report-link" href="https://am.jpmorgan.com/ie/en/asset-management/institutional/insights/market-insights/investment-outlook/active-bond-investing-outlook/" target="_blank" rel="noopener">Open J.P. Morgan AM 2027 Fixed Income Outlook →</a>
-      </div>
+      <div id="olk-global-list"></div>
     </div>
   </div>
 </div>
@@ -444,15 +402,109 @@
 
 <script>
 const REGION_ORDER = { US: 1, GCC: 2, INDIA: 3, EUROPE: 4, OTHER: 5 };
+
+const OUTLOOK_GCC_REPORTS = [
+  {
+    meta: "Kamco Invest • GCC Fixed Income Report",
+    title: "GCC Bond & Sukuk Issuance and Regional Pricing Trends",
+    summary: "Tracks quarterly GCC bond and sukuk volumes, sukuk share, maturity mix, and regional sovereign/corporate pricing.",
+    url: "https://www.kamcoinvest.com/research"
+  },
+  {
+    meta: "Kamco Invest • GCC Projects Market Update",
+    title: "GCC Project Awards & Upcoming Regional Capex Pipeline",
+    summary: "Covers contract awards across energy, power, transport, and chemicals across Saudi Arabia, UAE, Qatar, and Kuwait.",
+    url: "https://www.kamcoinvest.com/research"
+  },
+  {
+    meta: "National Bank of Kuwait (NBK) • Economic Research",
+    title: "NBK GCC & Regional Macro / Sovereign Notes",
+    summary: "Regional macroeconomic updates, fiscal/oil sensitivities, and GCC banking and sovereign commentary.",
+    url: "https://www.nbk.com/news-and-insights/economic-reports/economic-research.html"
+  },
+  {
+    meta: "First Abu Dhabi Bank (FAB) • Global Markets & Research",
+    title: "FAB MENA Rates, Credit & Macro Research",
+    summary: "MENA fixed income, regional rates/FX, and GCC market briefings.",
+    url: "https://www.bankfab.com/en-ae/cib/global-markets"
+  }
+].slice(0, 10);
+
+const OUTLOOK_GLOBAL_REPORTS = [
+  {
+    meta: "Moody's Ratings • 2027 Global Banks Outlook",
+    title: "2027 Global Banks: Stable Outlook Amid Sovereign Repricing, Refinancing & Geopolitical Risks",
+    summary: "Assesses bank capital, liquidity, and profitability against refinancing pressures, sovereign yield shifts, and AI/geopolitical risks.",
+    url: "https://www.moodys.com/web/en/us/insights/credit-risk/outlooks/2027-global-banks-outlook-stable-as-strong-capital-liquidity-and-profitability-offset-geopolitical-refinancing-and-sovereign-repricing-risks.html"
+  },
+  {
+    meta: "Standard Chartered • Q3 2026 Results & Market Updates",
+    title: "Standard Chartered Q3 2026 Performance & Markets / Franchise Commentary",
+    summary: "Covers cross-border corporate/wealth/markets performance across Asia, Africa, and the Middle East.",
+    url: "https://www.sc.com/en/investors/"
+  },
+  {
+    meta: "Goldman Sachs • Global Markets & Fixed Income Research",
+    title: "Goldman Sachs Macro, Rates & Credit Perspectives",
+    summary: "Research insights on interest rates, credit spreads, inflation, and global growth.",
+    url: "https://www.goldmansachs.com/insights"
+  },
+  {
+    meta: "Citigroup • Citi Global Insights & Fixed Income Views",
+    title: "Citi Rates, Credit & Global Macro Strategy",
+    summary: "Perspectives on central banks, sovereign curves, credit markets, and regional flows.",
+    url: "https://www.citigroup.com/global/insights"
+  },
+  {
+    meta: "Morgan Stanley • Global Market & Economic Outlooks",
+    title: "Morgan Stanley Rates, Credit & Macro Outlooks",
+    summary: "Cross-asset and fixed income outlooks covering inflation, policy paths, and credit dispersion.",
+    url: "https://www.morganstanley.com/Themes/outlooks"
+  },
+  {
+    meta: "HSBC • Global Research & Fixed Income Insights",
+    title: "HSBC Rates, Credit & Emerging / Global Macro Research",
+    summary: "Research covering sovereign debt, credit markets, currencies, and global monetary policy.",
+    url: "https://www.research.hsbc.com/"
+  },
+  {
+    meta: "Brookfield • Insights & Credit / Infrastructure Perspectives",
+    title: "Brookfield Credit, Real Assets & Capital Markets Insights",
+    summary: "Commentary on private/public credit markets, infrastructure financing, and rate sensitivity.",
+    url: "https://www.brookfield.com/insights"
+  },
+  {
+    meta: "J.P. Morgan Asset Management • Fixed Income Outlook",
+    title: "Active Bond Investing: Supply, Yields & Credit Selectivity",
+    summary: "Examines heavy sovereign and corporate bond supply, yield levels, and credit positioning.",
+    url: "https://am.jpmorgan.com/ie/en/asset-management/institutional/insights/market-insights/investment-outlook/active-bond-investing-outlook/"
+  }
+].slice(0, 10);
+
+const G10_AND_INDIA_ROWS = [
+  { name: "United States (Fed)", rate: "3.75–4.00%", key10: "10Y", fallback10: "--", note: "Rates and curve pricing reflect inflation, labor/growth data, and Treasury supply." },
+  { name: "Euro Area (ECB)", rate: "2.50%", key10: null, fallback10: "3.27%", note: "Core Bunds anchor euro rates while sovereign spreads reflect fiscal trajectories." },
+  { name: "United Kingdom (BoE)", rate: "4.00%", key10: null, fallback10: "5.21%", note: "Gilt yields track domestic inflation, BoE policy expectations, and fiscal issuance." },
+  { name: "Japan (BoJ)", rate: "1.25%", key10: null, fallback10: "2.72%", note: "JGB yields respond to BoJ policy normalization, oil/inflation shifts, and JPY moves." },
+  { name: "Switzerland (SNB)", rate: "0.50%", key10: null, fallback10: "~0.55%", note: "Low policy rate and CHF dynamics anchor defensive Swiss yields." },
+  { name: "Canada (BoC)", rate: "3.25%", key10: null, fallback10: "~3.65%", note: "Rates reflect domestic growth/inflation and US rate/commodity linkages." },
+  { name: "Australia (RBA)", rate: "4.85%", key10: null, fallback10: "~4.89%", note: "Policy stance and ACGB yields reflect inflation persistence and global duration." },
+  { name: "Sweden (Riksbank)", rate: "2.25%", key10: null, fallback10: "~2.65%", note: "Policy and yields track domestic inflation, SEK moves, and Eurozone rates." },
+  { name: "Norway (Norges Bank)", rate: "4.25%", key10: null, fallback10: "~4.15%", note: "Policy rate and yields reflect domestic activity, wage/price trends, and energy." },
+  { name: "India (RBI)", rate: "5.50%", key10: null, fallback10: "7.22%", note: "G-Sec yields weigh CPI vs. RBI policy, INR moves, crude oil, and bond flows." }
+];
+
 let state = {
   regionFilter: "ALL",
   visibleCount: 15,
+  generatedAt: null,
   news: [],
   ust: {},
   credit: [],
   commodities: [],
   equities: [],
-  fx: []
+  fx: [],
+  calendar: { recent: [], upcoming: [] }
 };
 
 function sortByPriority(items) {
@@ -492,6 +544,31 @@ function renderNews() {
   }).join("") || `<div class="section-takeaway">No items loaded for "${state.regionFilter}". Tap Refresh.</div>`;
 
   countEl.textContent = `Showing ${slice.length} of ${filtered.length} (${state.regionFilter}) • Order: US → GCC → India → Europe → Other`;
+}
+
+function renderCalendar() {
+  const cal = state.calendar || {};
+  const refDate = cal.as_of_date ? new Date(cal.as_of_date + "T00:00:00Z") : new Date();
+  const startPast = cal.window_start || new Date(refDate.getTime() - 14 * 86400000).toISOString().slice(0, 10);
+  const endFuture = cal.window_end || new Date(refDate.getTime() + 14 * 86400000).toISOString().slice(0, 10);
+  const asOfStr = cal.as_of_date || refDate.toISOString().slice(0, 10);
+
+  document.getElementById("cal-past-hdr").textContent = `2.1 Last 2 Weeks (${startPast} to ${asOfStr})`;
+  document.getElementById("cal-next-hdr").textContent = `2.2 Next 2 Weeks (${asOfStr} to ${endFuture})`;
+
+  const makeRows = arr => (arr || []).map(r => `
+    <tr>
+      <td><strong>${r.date || "--"}</strong></td>
+      <td><strong>${r.region || "--"}</strong></td>
+      <td><strong>${r.metric || "--"}</strong></td>
+      <td class="num">${r.actual || "--"}</td>
+      <td class="num">${r.forecast || "--"}</td>
+      <td class="num">${r.prior || "--"}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="6">--</td></tr>`;
+
+  document.getElementById("cal-past-body").innerHTML = makeRows(cal.recent);
+  document.getElementById("cal-next-body").innerHTML = makeRows(cal.upcoming);
 }
 
 function setNewsFilter(region, btn) {
@@ -577,7 +654,7 @@ function updateTakeaways(s2s10, s3m10, s5s30) {
     : `<strong>Summary:</strong> Commodity move summary populates once ./data.json loads.`;
 
   const eqMove = pickLargestMove(state.equities, "pct_1w", 1, "%") || pickLargestMove(state.equities, "pct_1d", 1, "%");
-  const eqWhy = findNewsRationale(["s&p", "nasdaq", "dow", "nifty", "sensex", "equity", "equities", "stocks", "ai"]);
+  const eqWhy = findNewsRationale(["s&p", "nasdaq", "dow", "nifty", "sensex", "equity", "equities", "stocks", "ai", "rally", "selloff"]);
   document.getElementById("equities-takeaway").innerHTML = eqMove
     ? `<strong>Summary:</strong> Standout recent equity move in ${eqMove}.` + (eqWhy ? ` <em>Rationale:</em> ${eqWhy}.` : "")
     : `<strong>Summary:</strong> Equity move summary populates once ./data.json loads.`;
@@ -591,6 +668,11 @@ function updateTakeaways(s2s10, s3m10, s5s30) {
 
 function renderRates() {
   const tenors = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
+  const asOf10 = state.ust["10Y"]?.as_of;
+  if (asOf10) {
+    document.getElementById("ust-sub-note").textContent = `Live from ./data.json (FRED • As of ${asOf10}) • Changes in bps across 1D, 1W, 1M, 3M, 1Y`;
+  }
+
   document.getElementById("ust-table-body").innerHTML = tenors.map(t => {
     const r = state.ust[t] || {};
     const y = r.latest != null ? Number(r.latest).toFixed(2) + "%" : "--";
@@ -613,8 +695,6 @@ function renderRates() {
   const y30 = state.ust["30Y"]?.latest;
   const y5 = state.ust["5Y"]?.latest;
 
-  if (y10 != null) document.getElementById("g10-us").innerHTML = `<strong>${Number(y10).toFixed(2)}%</strong>`;
-
   const s2s10 = (y10 != null && y2 != null) ? Math.round((y10 - y2) * 100) : null;
   const s3m10 = (y10 != null && y3m != null) ? Math.round((y10 - y3m) * 100) : null;
   const s5s30 = (y30 != null && y5 != null) ? Math.round((y30 - y5) * 100) : null;
@@ -624,6 +704,12 @@ function renderRates() {
     <tr class="spread-row"><td>3M10Y (10Y − 3M)</td><td class="num">${formatSpreadLabel(s3m10)}</td><td>3M T-bill vs. 10Y spread</td></tr>
     <tr class="spread-row"><td>5s30s (30Y − 5Y)</td><td class="num">${formatSpreadLabel(s5s30)}</td><td>5Y belly vs. 30Y long-end spread</td></tr>
   `;
+
+  document.getElementById("g10-table-body").innerHTML = G10_AND_INDIA_ROWS.map(row => {
+    const yStr = row.key10 === "10Y" && y10 != null ? `<strong>${Number(y10).toFixed(2)}%</strong>` : `<strong>${row.fallback10}</strong>`;
+    return `<tr><td><strong>${row.name}</strong></td><td class="num">${row.rate}</td><td class="num">${yStr}</td><td>${row.note}</td></tr>`;
+  }).join("");
+
   renderUSTChart(tenors);
   updateTakeaways(s2s10, s3m10, s5s30);
 }
@@ -720,8 +806,23 @@ function renderMarkets() {
   updateTakeaways(s2s10, s3m10, s5s30);
 }
 
+function renderOutlook() {
+  const renderList = arr => arr.slice(0, 10).map(item => `
+    <div class="news-item">
+      <div class="news-meta">${item.meta}</div>
+      <div class="news-title">${item.title}</div>
+      <div class="news-body">${item.summary}</div>
+      <a class="report-link" href="${item.url}" target="_blank" rel="noopener">Open Source →</a>
+    </div>
+  `).join("");
+
+  document.getElementById("olk-gcc-list").innerHTML = renderList(OUTLOOK_GCC_REPORTS);
+  document.getElementById("olk-global-list").innerHTML = renderList(OUTLOOK_GLOBAL_REPORTS);
+}
+
 function applyJsonPayload(data) {
   if (!data || typeof data !== "object") return false;
+  state.generatedAt = data.generated_at_utc || null;
   if (data.ust_curve) state.ust = data.ust_curve;
   if (data.credit_oas) {
     state.credit = Object.entries(data.credit_oas).map(([k, v]) => ({
@@ -732,6 +833,7 @@ function applyJsonPayload(data) {
   if (Array.isArray(data.commodities)) state.commodities = data.commodities;
   if (Array.isArray(data.equities)) state.equities = data.equities;
   if (Array.isArray(data.fx)) state.fx = data.fx;
+  if (data.calendar) state.calendar = data.calendar;
   if (Array.isArray(data.news)) state.news = data.news;
   return true;
 }
@@ -752,8 +854,10 @@ async function refreshAllData() {
     bar.textContent = "Error reading ./data.json: " + e.message;
   }
   renderNews();
+  renderCalendar();
   renderRates();
   renderMarkets();
+  renderOutlook();
 }
 
 function loadMoreNews() {
