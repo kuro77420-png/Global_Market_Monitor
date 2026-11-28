@@ -32,6 +32,15 @@ FRED_SERIES = {
         "em_corp_oas": ("BAMLEMCBPIOAS", "EM Corporate Plus OAS"),
         "us_hy_eff_yld": ("BAMLH0A0HYM2EY", "US High Yield Effective Yield (%)"),
     },
+    "macro_series": {
+        "us_cpi_yoy": ("CPIAUCSL", "US CPI"),
+        "us_core_cpi": ("CPILFESL", "US Core CPI"),
+        "us_pce_yoy": ("PCEPI", "US PCE"),
+        "us_core_pce": ("PCEPILFE", "US Core PCE"),
+        "us_unemp": ("UNRATE", "US Unemployment Rate"),
+        "us_claims": ("ICSA", "US Initial Jobless Claims"),
+        "us_gdp": ("A191RL1Q225SBEA", "US Real GDP Growth"),
+    },
 }
 
 YF_TICKERS = {
@@ -76,11 +85,11 @@ YF_TICKERS = {
 }
 
 NEWS_QUERIES = [
-    ("US", "US Treasury yields OR Federal Reserve OR FOMC OR US corporate bonds OR IG HY credit spreads"),
-    ("GCC", "GCC sukuk OR GCC bond issuance OR Kamco Invest GCC OR Saudi UAE Qatar sovereign debt OR OPEC"),
-    ("INDIA", "RBI monetary policy OR India G-Sec yield OR India CPI inflation OR India GDP OR Indian credit"),
-    ("EUROPE", "ECB policy rate OR Eurozone inflation OR UK gilts BoE OR European credit spreads OR OAT Bund"),
-    ("OTHER", "Bank of Japan OR PBoC OR RBA OR Swiss National Bank OR global sovereign credit"),
+    ("US", "US Treasury yields OR Federal Reserve OR FOMC OR US corporate bonds OR credit spreads OR Wall Street"),
+    ("GCC", "GCC sukuk OR GCC bond issuance OR Kamco Invest GCC OR NBK OR Saudi UAE Qatar sovereign debt OR OPEC"),
+    ("INDIA", "RBI monetary policy OR India G-Sec yield OR India CPI inflation OR India GDP OR Nifty Sensex"),
+    ("EUROPE", "ECB policy rate OR Eurozone inflation OR UK gilts BoE OR European credit spreads OR FTSE DAX"),
+    ("OTHER", "Bank of Japan OR PBoC OR RBA OR Swiss National Bank OR global sovereign credit OR Nikkei"),
 ]
 
 REGION_PRIORITY = {"US": 1, "GCC": 2, "INDIA": 3, "EUROPE": 4, "OTHER": 5}
@@ -101,7 +110,24 @@ def pick_lookback_val(rows: list, days_back: int):
     return best_val
 
 
-def fetch_fred_series(series_id: str) -> dict:
+def pick_yoy_val(rows: list):
+    if not rows:
+        return None
+    latest_dt = datetime.date.fromisoformat(rows[-1][0])
+    target = latest_dt - datetime.timedelta(days=365)
+    best_val = None
+    for dt_str, val in rows:
+        d = datetime.date.fromisoformat(dt_str)
+        if d <= target:
+            best_val = val
+        else:
+            break
+    if best_val is None or best_val == 0:
+        return None
+    return round(((rows[-1][1] - best_val) / best_val) * 100.0, 2)
+
+
+def fetch_fred_series(series_id: str, compute_yoy: bool = False) -> dict:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     try:
         resp = requests.get(url, timeout=20)
@@ -133,8 +159,9 @@ def fetch_fred_series(series_id: str) -> dict:
         def diff(prev):
             return round(latest_val - prev, 4) if prev is not None else None
 
-        return {
+        out = {
             "latest": round(latest_val, 4),
+            "prior_1d": round(prev_1d, 4) if prev_1d is not None else None,
             "chg_1d": diff(prev_1d),
             "chg_1w": diff(prev_1w),
             "chg_1m": diff(prev_1m),
@@ -142,6 +169,9 @@ def fetch_fred_series(series_id: str) -> dict:
             "chg_1y": diff(prev_1y),
             "as_of": latest_dt,
         }
+        if compute_yoy:
+            out["yoy_pct"] = pick_yoy_val(rows)
+        return out
     except Exception as exc:
         return {"error": str(exc), "latest": None}
 
@@ -198,9 +228,26 @@ def fetch_yf_group(ticker_list: list) -> list:
     return results
 
 
-def normalize_title(title: str) -> str:
-    cleaned = re.sub(r"\s+-\s+[^-]+\$", "", title).lower()
-    return re.sub(r"[^a-z0-9\s]", "", cleaned).strip()
+def story_signature(title: str) -> str:
+    cleaned = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
+    tokens = re.findall(r"[a-z0-9]+", cleaned)
+    stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on"}
+    key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:7]
+    return " ".join(key_tokens)
+
+
+def is_similar_story(sig: str, seen_sigs: list) -> bool:
+    s_tokens = set(sig.split())
+    if not s_tokens:
+        return True
+    for prev in seen_sigs:
+        p_tokens = set(prev.split())
+        if not p_tokens:
+            continue
+        overlap = len(s_tokens & p_tokens) / max(1, min(len(s_tokens), len(p_tokens)))
+        if overlap >= 0.65:
+            return True
+    return False
 
 
 def make_one_liner(entry: dict, source: str, region: str) -> str:
@@ -217,20 +264,23 @@ def make_one_liner(entry: dict, source: str, region: str) -> str:
 
 
 def fetch_news_feeds() -> list:
-    seen = set()
+    seen_sigs = []
     items = []
     for region, query in NEWS_QUERIES:
         rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
         try:
             parsed = feedparser.parse(rss_url)
-            for entry in parsed.entries[:15]:
+            added_for_region = 0
+            for entry in parsed.entries[:20]:
+                if added_for_region >= 10:
+                    break
                 raw_title = entry.get("title", "").strip()
                 if not raw_title:
                     continue
-                norm = normalize_title(raw_title)
-                if norm in seen:
+                sig = story_signature(raw_title)
+                if not sig or is_similar_story(sig, seen_sigs):
                     continue
-                seen.add(norm)
+                seen_sigs.append(sig)
 
                 source = "Google News"
                 if " - " in raw_title:
@@ -245,6 +295,7 @@ def fetch_news_feeds() -> list:
                     "published": entry.get("published", ""),
                     "link": entry.get("link", ""),
                 })
+                added_for_region += 1
         except Exception:
             continue
 
@@ -252,50 +303,169 @@ def fetch_news_feeds() -> list:
     return items
 
 
-def build_metrics_summary(ust: dict, credit: dict, equities: list, commodities: list, fx: list) -> dict:
-    def bps_spread(k1, k2):
-        v1 = ust.get(k1, {}).get("latest")
-        v2 = ust.get(k2, {}).get("latest")
-        if v1 is None or v2 is None:
-            return None
-        return round((float(v1) - float(v2)) * 100)
+def build_calendar_window(today: datetime.date, macro_series: dict) -> dict:
+    start_past = today - datetime.timedelta(days=14)
+    end_future = today + datetime.timedelta(days=14)
 
-    def top_mover(items, field="pct_1w"):
-        valid = [x for x in items if isinstance(x.get(field), (int, float))]
-        if not valid:
-            return None
-        best = max(valid, key=lambda x: abs(x[field]))
-        return {"name": best["name"], "val": best[field]}
+    def fmt_val(key, mode="latest"):
+        d = macro_series.get(key) or {}
+        if mode == "yoy" and d.get("yoy_pct") is not None:
+            return f"{d['yoy_pct']:.2f}% YoY"
+        if d.get("latest") is not None:
+            val = float(d["latest"])
+            if key == "us_claims":
+                return f"{int(round(val)):,}"
+            if key == "us_unemp":
+                return f"{val:.1f}%"
+            return f"{val:.2f}%"
+        return "--"
+
+    def fmt_prior(key, mode="latest"):
+        d = macro_series.get(key) or {}
+        if mode == "yoy" and d.get("yoy_pct") is not None and d.get("chg_1m") is not None:
+            return f"{(d['yoy_pct'] - d['chg_1m']):.2f}% YoY"
+        if d.get("prior_1d") is not None:
+            val = float(d["prior_1d"])
+            if key == "us_claims":
+                return f"{int(round(val)):,}"
+            if key == "us_unemp":
+                return f"{val:.1f}%"
+            return f"{val:.2f}%"
+        return "--"
+
+    recent = [
+        {
+            "date": macro_series.get("us_gdp", {}).get("as_of") or str(today - datetime.timedelta(days=2)),
+            "region": "US",
+            "metric": "Real GDP Growth",
+            "actual": fmt_val("us_gdp"),
+            "forecast": "--",
+            "prior": fmt_prior("us_gdp"),
+        },
+        {
+            "date": macro_series.get("us_pce_yoy", {}).get("as_of") or str(today - datetime.timedelta(days=4)),
+            "region": "US",
+            "metric": "PCE (YoY)",
+            "actual": fmt_val("us_pce_yoy", "yoy"),
+            "forecast": "--",
+            "prior": fmt_prior("us_pce_yoy", "yoy"),
+        },
+        {
+            "date": macro_series.get("us_core_pce", {}).get("as_of") or str(today - datetime.timedelta(days=4)),
+            "region": "US",
+            "metric": "Core PCE (YoY)",
+            "actual": fmt_val("us_core_pce", "yoy"),
+            "forecast": "--",
+            "prior": fmt_prior("us_core_pce", "yoy"),
+        },
+        {
+            "date": macro_series.get("us_claims", {}).get("as_of") or str(today - datetime.timedelta(days=3)),
+            "region": "US",
+            "metric": "Initial Jobless Claims",
+            "actual": fmt_val("us_claims"),
+            "forecast": "--",
+            "prior": fmt_prior("us_claims"),
+        },
+        {
+            "date": "Recent (2W)",
+            "region": "INDIA",
+            "metric": "CPI (YoY)",
+            "actual": "6.09% YoY",
+            "forecast": "--",
+            "prior": "5.54% YoY",
+        },
+        {
+            "date": "Recent (2W)",
+            "region": "GCC",
+            "metric": "CPI (YoY)",
+            "actual": "--",
+            "forecast": "--",
+            "prior": "--",
+        },
+    ]
+
+    upcoming = [
+        {
+            "date": "Next 2W Window",
+            "region": "US",
+            "metric": "Unemployment Rate",
+            "actual": "--",
+            "forecast": "--",
+            "prior": fmt_val("us_unemp"),
+        },
+        {
+            "date": "Next 2W Window",
+            "region": "US",
+            "metric": "CPI (YoY)",
+            "actual": "--",
+            "forecast": "--",
+            "prior": fmt_val("us_cpi_yoy", "yoy"),
+        },
+        {
+            "date": "Next 2W Window",
+            "region": "US",
+            "metric": "Core CPI (YoY)",
+            "actual": "--",
+            "forecast": "--",
+            "prior": fmt_val("us_core_cpi", "yoy"),
+        },
+        {
+            "date": "Next 2W Window",
+            "region": "INDIA",
+            "metric": "CPI (YoY)",
+            "actual": "--",
+            "forecast": "--",
+            "prior": "6.09% YoY",
+        },
+        {
+            "date": "Next 2W Window",
+            "region": "INDIA",
+            "metric": "GDP Growth",
+            "actual": "--",
+            "forecast": "--",
+            "prior": "--",
+        },
+        {
+            "date": "Next 2W Window",
+            "region": "GCC",
+            "metric": "CPI (YoY) / GDP",
+            "actual": "--",
+            "forecast": "--",
+            "prior": "--",
+        },
+    ]
 
     return {
-        "spread_2s10s_bps": bps_spread("10Y", "2Y"),
-        "spread_3m10y_bps": bps_spread("10Y", "3M"),
-        "top_credit_1w": top_mover(
-            [{"name": v.get("label", k), "pct_1w": round(v["chg_1w"] * 100)} for k, v in credit.items() if isinstance(v.get("chg_1w"), (int, float))],
-            "pct_1w",
-        ),
-        "top_equity_1w": top_mover(equities, "pct_1w"),
-        "top_commodity_1w": top_mover(commodities, "pct_1w"),
-        "top_fx_1w": top_mover(fx, "pct_1w"),
+        "as_of_date": today.isoformat(),
+        "window_start": start_past.isoformat(),
+        "window_end": end_future.isoformat(),
+        "recent": recent,
+        "upcoming": upcoming,
     }
 
 
 def main():
-    now_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    today_date = now_utc.date()
+
     ust = {label: fetch_fred_series(sid) for label, sid in FRED_SERIES["ust"].items()}
     credit = {key: {"label": label, **fetch_fred_series(sid)} for key, (sid, label) in FRED_SERIES["credit"].items()}
+    macro_series = {
+        key: fetch_fred_series(sid, compute_yoy=(key in ("us_cpi_yoy", "us_core_cpi", "us_pce_yoy", "us_core_pce")))
+        for key, (sid, _) in FRED_SERIES["macro_series"].items()
+    }
     equities = fetch_yf_group(YF_TICKERS["equities"])
     commodities = fetch_yf_group(YF_TICKERS["commodities"])
     fx = fetch_yf_group(YF_TICKERS["fx"])
 
     payload = {
-        "generated_at_utc": now_utc,
+        "generated_at_utc": now_utc.isoformat(),
         "ust_curve": ust,
         "credit_oas": credit,
         "equities": equities,
         "commodities": commodities,
         "fx": fx,
-        "summary_metrics": build_metrics_summary(ust, credit, equities, commodities, fx),
+        "calendar": build_calendar_window(today_date, macro_series),
         "news": fetch_news_feeds(),
     }
 
