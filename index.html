@@ -91,6 +91,7 @@
   .region-pill.other { background: var(--tag-oth-bg); color: var(--tag-oth-ink); }
   .news-title { font-weight: 700; font-size: 15.2px; color: var(--ink); margin-bottom: 3px; }
   .news-body { font-size: 13.8px; color: #334155; }
+  .report-link { display: inline-block; margin-top: 5px; font-size: 13px; }
   .chart-box {
     background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
     padding: 8px 10px 4px; margin-bottom: 12px;
@@ -399,44 +400,47 @@
     </div>
   </div>
 
-  <!-- TAB 5: OUTLOOK -->
+  <!-- TAB 5: OUTLOOK (SEPARATE REPORT ITEMS WITH INDIVIDUAL SOURCE LINKS) -->
   <div id="t_olk" class="panel">
     <div class="card">
       <div class="card-hdr">
         <h2>5.1 Historical GCC Market Reports (Last 3 Months)</h2>
-        <span class="sub-note">Bond &amp; sukuk issuance, project awards, and regional macro reviews (Kamco Invest, NBK)</span>
+        <span class="sub-note">Individual report links covering GCC fixed income, sukuk, project awards, and NBK macro notes</span>
       </div>
+
       <div class="news-item">
-        <div class="news-meta">Kamco Invest • Q3 2026 GCC Fixed Income Report (Sep–Nov 2026)</div>
-        <div class="news-title">GCC Bond &amp; Sukuk Issuance: Higher Rates Temper Q3 Pace While Sukuk Share Rises</div>
-        <div class="news-body">Q3 2026 GCC bond and sukuk issuance moderated quarter-on-quarter to ~$42.4B–$42.5B as higher benchmark yields lifted coupons, while sukuk accounted for a larger share of regional issuance and spreads stayed tight relative to broader EM.</div>
+        <div class="news-meta">Kamco Invest • GCC Fixed Income Quarterly (Q3 2026)</div>
+        <div class="news-title">Higher Rates Slow Q3 GCC Bond &amp; Sukuk Issuances, Sukuk Share Rises</div>
+        <div class="news-body">Q3 2026 GCC issuance dipped 17.5% QoQ to USD 42.5 Bn while sukuk rose to 44% of quarterly volume and 9M 2026 reached USD 160.0 Bn.</div>
+        <a class="report-link" href="https://ent.news/2026/10/395.pdf" target="_blank" rel="noopener">Open Kamco Q3 2026 GCC Fixed Income Report →</a>
       </div>
+
       <div class="news-item">
-        <div class="news-meta">Kamco Invest • GCC Projects Market Update (Oct 2026)</div>
-        <div class="news-title">GCC Project Awards: 9M 2026 Awards Reach $204.1B on Gas &amp; Chemicals Strength</div>
-        <div class="news-body">Regional project awards reached $204.1B over the first nine months of 2026 (+2.5% YoY), with gas and chemical awards expanding even as quarterly awards cooled from prior peaks.</div>
+        <div class="news-meta">Kamco Invest • GCC Projects Market Update (October 2026)</div>
+        <div class="news-title">GCC Project Awards in Q3 2026 &amp; USD 2.05 Trillion Upcoming Pipeline</div>
+        <div class="news-body">Tracks regional contract awards across Saudi Arabia, UAE, Qatar, and Kuwait alongside sectoral awards and upcoming project pipelines.</div>
+        <a class="report-link" href="https://ent.news/2026/10/403.pdf" target="_blank" rel="noopener">Open Kamco October 2026 GCC Projects Update →</a>
       </div>
+
       <div class="news-item">
-        <div class="news-meta">National Bank of Kuwait (NBK) • GCC Macro &amp; Credit Notes (2026)</div>
-        <div class="news-title">GCC Fiscal, Oil &amp; Geopolitical Sensitivity Across Sovereigns</div>
-        <div class="news-body">NBK research highlights divergent fiscal buffers, hydrocarbon/refinery exposure, and CDS/funding sensitivity across GCC sovereigns when oil prices and regional transit risks shift.</div>
+        <div class="news-meta">National Bank of Kuwait (NBK) • Economic Research Portal</div>
+        <div class="news-title">NBK GCC &amp; Regional Economic Research Notes</div>
+        <div class="news-body">Daily economic updates, sovereign credit notes, and GCC/MENA macro briefings covering oil, rates, and regional growth.</div>
+        <a class="report-link" href="https://www.nbk.com/news-and-insights/economic-reports/economic-research.html" target="_blank" rel="noopener">Open NBK Economic Research →</a>
       </div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
         <h2>5.2 Global &amp; US Fixed Income, Interest Rates &amp; Bonds Outlook (Last 3 Months)</h2>
-        <span class="sub-note">Curated institutional fixed income and rates themes (Sep–Nov 2026)</span>
+        <span class="sub-note">Individual report links for global bond markets, rates, and credit supply</span>
       </div>
+
       <div class="news-item">
-        <div class="news-meta">Global Rates &amp; Central Banks • Autumn 2026</div>
-        <div class="news-title">Restrictive Rate Stance &amp; Higher-for-Longer Carry Across Core Markets</div>
-        <div class="news-body">Sticky inflation and resilient growth have kept major central banks cautious, supporting higher all-in bond yields while keeping curve duration sensitive to inflation and fiscal data.</div>
-      </div>
-      <div class="news-item">
-        <div class="news-meta">Global Credit &amp; Issuance • Autumn 2026</div>
-        <div class="news-title">Heavy Sovereign &amp; Corporate Supply Demands Credit Selectivity</div>
-        <div class="news-body">Large government deficits and elevated corporate/AI-linked debt issuance reinforce differentiation between high-quality IG/sovereign issuers and lower-tier credit facing higher refinancing costs.</div>
+        <div class="news-meta">J.P. Morgan Asset Management • 2027 Fixed Income Outlook (Nov 2026)</div>
+        <div class="news-title">Income, Risk and Fiscal Stress in Global Bond Markets</div>
+        <div class="news-body">Examines heavy sovereign and AI-related corporate bond supply, higher yields, and shifting marginal buyer demand entering 2027.</div>
+        <a class="report-link" href="https://am.jpmorgan.com/ie/en/asset-management/institutional/insights/market-insights/investment-outlook/active-bond-investing-outlook/" target="_blank" rel="noopener">Open J.P. Morgan AM 2027 Fixed Income Outlook →</a>
       </div>
     </div>
   </div>
@@ -482,6 +486,7 @@ function renderNews() {
     const reg = String(item.region || "OTHER").toUpperCase();
     const pillCls = reg === "GCC" ? "gcc" : reg === "INDIA" ? "india" : reg === "EUROPE" ? "europe" : reg === "OTHER" ? "other" : "";
     const linkHtml = item.link && item.link.startsWith("http") ? ` • <a href="${item.link}" target="_blank" rel="noopener">Open</a>` : "";
+    const oneLiner = item.summary || `${reg} market update via ${item.source || "Feed"}.`;
     return `
       <div class="news-item">
         <div class="news-meta">
@@ -491,7 +496,7 @@ function renderNews() {
           <span>${item.published || ""}</span>
         </div>
         <div class="news-title">${item.title}</div>
-        <div class="news-body">Region: ${reg}${linkHtml}</div>
+        <div class="news-body">${oneLiner}${linkHtml}</div>
       </div>
     `;
   }).join("") || `<div class="section-takeaway">No items loaded for "${state.regionFilter}". Tap Refresh.</div>`;
