@@ -205,7 +205,7 @@ def pick_yoy_val(rows: list):
 
 
 def fetch_fred_series(series_id: str, compute_yoy: bool = False, is_monthly: bool = False) -> dict:
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    url = f"[https://fred.stlouisfed.org/graph/fredgraph.csv?id=](https://fred.stlouisfed.org/graph/fredgraph.csv?id=){series_id}"
     try:
         resp = requests.get(url, timeout=20)
         resp.raise_for_status()
@@ -431,7 +431,7 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
     items = []
 
     for q_bucket, query in NEWS_QUERIES:
-        rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
+        rss_url = f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
         try:
             parsed = feedparser.parse(rss_url)
             candidates = []
@@ -634,10 +634,10 @@ def fetch_api_calendar(now_utc: datetime.datetime) -> tuple[list, list] | None:
     start_utc = (now_utc - datetime.timedelta(days=14)).strftime("%Y-%m-%dT00:00:00Z")
     end_utc = (now_utc + datetime.timedelta(days=14)).strftime("%Y-%m-%dT23:59:59Z")
     range_url = (
-        f"https://biquote.io/api/calendar?from={quote_plus(start_utc)}"
+        f"[https://biquote.io/api/calendar?from=](https://biquote.io/api/calendar?from=){quote_plus(start_utc)}"
         f"&to={quote_plus(end_utc)}&countries={CAL_COUNTRIES}&limit=250"
     )
-    up_url = f"https://biquote.io/api/calendar/upcoming?countries={CAL_COUNTRIES}&limit=250"
+    up_url = f"[https://biquote.io/api/calendar/upcoming?countries=](https://biquote.io/api/calendar/upcoming?countries=){CAL_COUNTRIES}&limit=250"
 
     recent = []
     upcoming = []
@@ -798,7 +798,7 @@ def synthesize_gemini_brief(ust: dict, sov_10y: dict, credit: dict, equities: li
         + json.dumps(compact_ctx, ensure_ascii=False)
     )
 
-    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
+    url = "[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent)"
     try:
         resp = requests.post(
             url,
@@ -860,4 +860,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-```[cite: 4]
