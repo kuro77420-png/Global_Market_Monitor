@@ -85,14 +85,12 @@ YF_TICKERS = {
 }
 
 NEWS_QUERIES = [
-    ("US", "US economy OR Federal Reserve OR FOMC OR Treasury OR Wall Street OR credit OR S&P OR Moody's OR Fitch OR DBRS"),
-    ("GCC", "GCC OR Saudi Arabia OR UAE OR Qatar OR Kuwait OR Bahrain OR Oman OR sukuk OR Kamco OR NBK OR FAB"),
-    ("INDIA", "India economy OR RBI OR Indian rupee OR G-Sec OR Nifty OR Sensex OR India inflation OR GDP"),
-    ("EUROPE", "Europe economy OR ECB OR Bank of England OR Eurozone OR UK OR FTSE OR DAX OR sovereign credit"),
-    ("OTHER", "Bank of Japan OR China PBOC OR RBA OR global markets OR sovereign debt OR emerging markets"),
+    ("US", "US economy OR Federal Reserve OR FOMC OR Treasury OR bank failure OR FDIC OR OCC OR credit spreads OR S&P OR Moody's OR Fitch OR DBRS"),
+    ("GCC", "GCC OR Saudi Arabia OR UAE OR Qatar OR Kuwait OR Bahrain OR Oman OR bank OR sukuk OR Kamco OR NBK OR FAB"),
+    ("INDIA", "India economy OR RBI OR Indian rupee OR G-Sec OR Nifty OR Sensex OR bank OR inflation OR GDP"),
+    ("EUROPE", "Europe economy OR ECB OR Bank of England OR Eurozone OR bank OR FTSE OR DAX OR sovereign credit"),
+    ("OTHER", "Bank of Japan OR China PBOC OR RBA OR bank OR global markets OR sovereign debt OR emerging markets"),
 ]
-
-REGION_PRIORITY = {"US": 1, "GCC": 2, "INDIA": 3, "EUROPE": 4, "OTHER": 5}
 
 
 def to_ist_str(dt_utc: datetime.datetime, include_time: bool = True) -> str:
@@ -294,7 +292,7 @@ def build_mcx_inr_per_gram(commodities: list, fx: list) -> list:
 def detect_topic(text_lower: str) -> str:
     if any(k in text_lower for k in ("yield", "treasury", "fed", "fomc", "ecb", "boe", "boj", "rbi", "rate", "g-sec", "gilts", "bund")):
         return "RATES / CB"
-    if any(k in text_lower for k in ("sukuk", "bond", "credit", "spread", "oas", "cds", "moody", "fitch", "s&p", "dbrs", "default", "issuance")):
+    if any(k in text_lower for k in ("sukuk", "bond", "credit", "spread", "oas", "cds", "moody", "fitch", "s&p", "dbrs", "default", "issuance", "bank failure", "fdic", "occ")):
         return "CREDIT / SUKUK"
     if any(k in text_lower for k in ("cpi", "pce", "gdp", "inflation", "unemployment", "payroll", "claims", "pmi", "opec", "oil", "brent")):
         return "MACRO"
@@ -311,7 +309,7 @@ def make_two_sentence_summary(entry: dict, title: str, source: str) -> str:
     elif len(sents) == 1:
         combined = f"{sents[0]} {source} covers the market reaction across rates, credit, and risk assets."
     else:
-        combined = f"{title}. Coverage by {source} highlights key policy, pricing, and macro developments."
+        combined = f"{title}. Coverage by {source} highlights key policy, banking, and macro developments."
     if len(combined) > 260:
         combined = combined[:257].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
     return combined
@@ -386,7 +384,7 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
         except Exception:
             continue
 
-    items.sort(key=lambda x: (REGION_PRIORITY.get(x["region"], 99), -x["ts_epoch"]))
+    items.sort(key=lambda x: -x["ts_epoch"])
     return items
 
 
