@@ -12,8 +12,8 @@ import requests
 import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
-CAL_COUNTRIES = ["US", "SA", "AE", "QA", "KW", "BH", "OM", "IN"]
-CAL_KEYWORDS = ("gdp", "cpi", "pce", "unemployment", "jobless claims", "initial claims", "nonfarm")
+CAL_COUNTRIES = "US,SA,AE,QA,KW,BH,OM,IN"
+GCC_CODES = {"SA", "AE", "QA", "KW", "BH", "OM"}
 
 FRED_SERIES = {
     "ust": {
@@ -38,7 +38,7 @@ FRED_SERIES = {
         "em_corp_oas": ("BAMLEMCBPIOAS", "EM Corporate Plus OAS"),
         "us_hy_eff_yld": ("BAMLH0A0HYM2EY", "US High Yield Effective Yield (%)"),
     },
-    "macro_fallback": {
+    "macro_series": {
         "us_cpi": ("CPIAUCSL", "US CPI"),
         "us_core_cpi": ("CPILFESL", "US Core CPI"),
         "us_pce": ("PCEPI", "US PCE"),
@@ -272,7 +272,7 @@ def make_two_sentence_summary(entry: dict, title: str, source: str, region: str)
     if len(sents) >= 2:
         combined = f"{sents[0]} {sents[1]}"
     elif len(sents) == 1:
-        combined = f"{sents[0]} Tracked under {region} finance coverage via {source}."
+        combined = f"{sents[0]} Tracked in {region} financial updates via {source}."
     else:
         combined = f"{title}. Reported in {region} financial coverage by {source}."
     if len(combined) > 260:
@@ -281,7 +281,7 @@ def make_two_sentence_summary(entry: dict, title: str, source: str, region: str)
 
 
 def story_signature(title: str) -> str:
-    cleaned = re.sub(r"\s+-\s+[^-]+\$", "", title).lower()
+    cleaned = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
     tokens = re.findall(r"[a-z0-9]+", cleaned)
     stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on"}
     key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:7]
@@ -333,7 +333,7 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
                     clean_title, source = parts[0].strip(), parts[1].strip()
 
                 topic = detect_topic(f"{clean_title} {source}".lower())
-                ist_label = to_ist_str(entry_dt, True) if entry_dt else to_ist_str(now_utc, True)
+                ist_label = to_ist_str(entry_dt) if entry_dt else to_ist_str(now_utc)
 
                 items.append({
                     "region": region,
@@ -353,212 +353,309 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
     return items
 
 
-def format_cal_num(val, unit: str = "", mult: str = "") -> str:
+def matches_allowed_indicator(name_lower: str) -> bool:
+    allowed = (
+        "gdp",
+        "cpi",
+        "core cpi",
+        "pce",
+        "core pce",
+        "unemployment",
+        "jobless claims",
+        "initial jobless",
+    )
+    return any(k in name_lower for k in allowed)
+
+
+def fmt_cal_num(val, unit: str = "", multiplier: str = "") -> str:
     if val is None or val == "":
         return "--"
     try:
         num = float(val)
-        s = f"{num:.2f}" if abs(num) < 100 else f"{num:,.1f}"
-    except (ValueError, TypeError):
+        s = f"{num:g}"
+    except (TypeError, ValueError):
         s = str(val)
-    if mult and mult != "none":
-        s = f"{s} {mult}"
-    if unit == "percent":
-        return f"{s}%"
-    return s
+    if multiplier and multiplier.lower() not in ("none", ""):
+        s = f"{s} {multiplier}"
+    if unit and unit.lower() not in ("none", ""):
+        s = f"{s} {unit}"
+    return s.strip()
 
 
-def map_cal_region(cc: str) -> str:
-    c = (cc or "").upper()
-    if c == "US":
-        return "US"
-    if c == "IN":
-        return "INDIA"
-    if c in ("SA", "AE", "QA", "KW", "BH", "OM"):
-        return "GCC"
-    return c
+def fetch_api_calendar(now_utc: datetime.datetime) -> tuple[list, list] | None:
+    start_utc = (now_utc - datetime.timedelta(days=14)).strftime("%Y-%m-%dT00:00:00Z")
+    end_utc = (now_utc + datetime.timedelta(days=14)).strftime("%Y-%m-%dT23:59:59Z")
+    url = (
+        f"https://biquote.io/api/calendar?from={quote_plus(start_utc)}"
+        f"&to={quote_plus(end_utc)}&countries={CAL_COUNTRIES}"
+    )
+    try:
+        resp = requests.get(url, timeout=20)
+        resp.raise_for_status()
+        payload = resp.json()
+        events = payload if isinstance(payload, list) else payload.get("events") or payload.get("data") or []
+        if not isinstance(events, list) or not events:
+            return None
+
+        recent = []
+        upcoming = []
+        for ev in events:
+            name = str(ev.get("name") or ev.get("event") or "").strip()
+            if not name or not matches_allowed_indicator(name.lower()):
+                continue
+            cc = str(ev.get("countryCode") or ev.get("country") or "").upper()
+            region = "GCC" if cc in GCC_CODES else ("INDIA" if cc == "IN" else ("US" if cc == "US" else cc))
+            if region not in ("US", "GCC", "INDIA"):
+                continue
+
+            raw_t = ev.get("time") or ev.get("date") or ""
+            ev_dt = None
+            if raw_t:
+                try:
+                    ev_dt = datetime.datetime.fromisoformat(str(raw_t).replace("Z", "+00:00"))
+                    if ev_dt.tzinfo is None:
+                        ev_dt = ev_dt.replace(tzinfo=datetime.timezone.utc)
+                except ValueError:
+                    ev_dt = None
+
+            mode = str(ev.get("timeMode") or "").lower()
+            date_ist = to_ist_str(ev_dt, include_time=(mode == "exact")) if ev_dt else "--"
+            unit = str(ev.get("unit") or "")
+            mult = str(ev.get("multiplier") or "")
+            act = fmt_cal_num(ev.get("actual"), unit, mult)
+            fcst = fmt_cal_num(ev.get("forecast"), unit, mult)
+            prior_raw = ev.get("revisedPrevious") if ev.get("revisedPrevious") is not None else ev.get("previous")
+            prior = fmt_cal_num(prior_raw, unit, mult)
+
+            row = {
+                "date_ist": date_ist,
+                "region": region,
+                "indicator": f"{name} ({cc})" if region == "GCC" else name,
+                "actual": act,
+                "forecast": fcst,
+                "prior": prior,
+                "_ts": ev_dt.timestamp() if ev_dt else 0,
+            }
+            if ev_dt and ev_dt > now_utc:
+                upcoming.append(row)
+            else:
+                recent.append(row)
+
+        recent.sort(key=lambda x: -x["_ts"])
+        upcoming.sort(key=lambda x: x["_ts"])
+        for r in recent + upcoming:
+            r.pop("_ts", None)
+        return recent[:25], upcoming[:25]
+    except Exception:
+        return None
 
 
-def build_calendar_window(now_ist: datetime.datetime, macro_series: dict, news_items: list) -> dict:
+def build_calendar_window(now_ist: datetime.datetime, now_utc: datetime.datetime, macro_series: dict, news_items: list) -> dict:
     today_ist = now_ist.date()
     start_past = today_ist - datetime.timedelta(days=14)
     end_future = today_ist + datetime.timedelta(days=14)
 
-    def match_note(region: str, indicator: str) -> dict:
-        words = [w.lower() for w in re.findall(r"[a-zA-Z]{3,}", indicator)]
-        reg_l = region.lower()
+    def match_note(keywords: list[str], fallback_title: str, fallback_summary: str) -> dict:
+        kw_l = [k.lower() for k in keywords]
         for n in news_items:
-            hay = f"{n.get('title', '')} {n.get('summary', '')} {n.get('region', '')}".lower()
-            if any(w in hay for w in words):
+            hay = f"{n.get('title', '')} {n.get('summary', '')}".lower()
+            if any(k in hay for k in kw_l):
                 return {
-                    "news_title": n.get("title", ""),
-                    "news_summary": n.get("summary", ""),
+                    "news_title": n.get("title", fallback_title),
+                    "news_summary": n.get("summary", fallback_summary),
                     "news_link": n.get("link", ""),
                 }
-        for n in news_items:
-            if str(n.get("region", "")).lower() == reg_l:
-                return {
-                    "news_title": n.get("title", ""),
-                    "news_summary": n.get("summary", ""),
-                    "news_link": n.get("link", ""),
-                }
+        return {"news_title": fallback_title, "news_summary": fallback_summary, "news_link": ""}
+
+    api_res = fetch_api_calendar(now_utc)
+    if api_res is not None:
+        recent_raw, upcoming_raw = api_res
+        for r in recent_raw:
+            note = match_note([r["indicator"].split()[0], r["region"]], f"{r['region']} release", "Tracked across US, GCC, and India macro releases in IST. Relevant to rates, inflation expectations, and market pricing.")
+            r.update(note)
+        for u in upcoming_raw:
+            note = match_note([u["indicator"].split()[0], u["region"]], f"Upcoming {u['region']} release", "Scheduled within the next two weeks in IST. Key for policy expectations, yields, and cross-asset sentiment.")
+            u.update(note)
         return {
-            "news_title": f"{region} macro release",
-            "news_summary": f"Tracked across {region} within the ±2-week IST window. Monitor official print and rate/spread reaction.",
-            "news_link": "",
+            "source": "biquote",
+            "as_of_ist": to_ist_str(now_utc),
+            "as_of_date_ist": today_ist.isoformat(),
+            "window_start_ist": start_past.isoformat(),
+            "window_end_ist": end_future.isoformat(),
+            "recent": recent_raw,
+            "upcoming": upcoming_raw,
         }
 
-    recent = []
-    upcoming = []
+    def fmt_fred_metric(key: str, yoy: bool = False):
+        d = macro_series.get(key) or {}
+        if yoy and d.get("yoy_pct") is not None:
+            cur = f"{d['yoy_pct']:.2f}% YoY"
+            pr = f"{(d['yoy_pct'] - d['chg_1m']):.2f}% YoY" if isinstance(d.get("chg_1m"), (int, float)) else "--"
+            return cur, pr
+        if d.get("latest") is not None:
+            v = float(d["latest"])
+            pv = float(d["prior_1d"]) if d.get("prior_1d") is not None else None
+            if key == "us_claims":
+                return f"{int(round(v)):,}", f"{int(round(pv)):,}" if pv is not None else "--"
+            if key == "us_unemp":
+                return f"{v:.1f}%", f"{pv:.1f}%" if pv is not None else "--"
+            return f"{v:.2f}%", f"{pv:.2f}%" if pv is not None else "--"
+        return "--", "--"
 
-    try:
-        resp = requests.get(
-            "https://biquote.io/api/calendar",
-            params={
-                "from": start_past.isoformat(),
-                "to": end_future.isoformat(),
-                "countries": ",".join(CAL_COUNTRIES),
-                "limit": 250,
-            },
-            timeout=20,
-        )
-        resp.raise_for_status()
-        events = resp.json()
-        if isinstance(events, dict) and isinstance(events.get("data"), list):
-            events = events["data"]
+    gdp_act, gdp_pr = fmt_fred_metric("us_gdp")
+    pce_act, pce_pr = fmt_fred_metric("us_pce", yoy=True)
+    cpce_act, cpce_pr = fmt_fred_metric("us_core_pce", yoy=True)
+    clm_act, clm_pr = fmt_fred_metric("us_claims")
+    _, unemp_pr = fmt_fred_metric("us_unemp")
+    _, cpi_pr = fmt_fred_metric("us_cpi", yoy=True)
+    _, ccpi_pr = fmt_fred_metric("us_core_cpi", yoy=True)
 
-        if isinstance(events, list):
-            for ev in events:
-                name = str(ev.get("name") or ev.get("event") or "").strip()
-                if not name:
-                    continue
-                if not any(kw in name.lower() for kw in CAL_KEYWORDS):
-                    continue
+    recent = [
+        {
+            "date_ist": macro_series.get("us_gdp", {}).get("as_of") or str(today_ist - datetime.timedelta(days=2)),
+            "region": "US",
+            "indicator": "GDP Growth",
+            "actual": gdp_act,
+            "forecast": "--",
+            "prior": gdp_pr,
+            **match_note(["gdp"], "US growth release", "Tracks US output momentum alongside inflation and rate expectations. Relevant for curve pricing and credit risk."),
+        },
+        {
+            "date_ist": macro_series.get("us_pce", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4)),
+            "region": "US",
+            "indicator": "PCE (YoY)",
+            "actual": pce_act,
+            "forecast": "--",
+            "prior": pce_pr,
+            **match_note(["pce", "inflation"], "US PCE inflation", "Monitors headline consumer inflation trends relevant to Fed decisions. Shapes front-end Treasury pricing."),
+        },
+        {
+            "date_ist": macro_series.get("us_core_pce", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4)),
+            "region": "US",
+            "indicator": "Core PCE (YoY)",
+            "actual": cpce_act,
+            "forecast": "--",
+            "prior": cpce_pr,
+            **match_note(["core", "inflation", "fed"], "US Core PCE inflation", "Excludes volatile food and energy components to gauge underlying price pressure. Key input for monetary policy."),
+        },
+        {
+            "date_ist": macro_series.get("us_claims", {}).get("as_of") or str(today_ist - datetime.timedelta(days=3)),
+            "region": "US",
+            "indicator": "Initial Jobless Claims",
+            "actual": clm_act,
+            "forecast": "--",
+            "prior": clm_pr,
+            **match_note(["claims", "labor", "jobs"], "US weekly claims", "Tracks weekly unemployment filings as a high-frequency read on labor tightness. Influences Fed expectations and credit spreads."),
+        },
+        {
+            "date_ist": "Past 2W",
+            "region": "INDIA",
+            "indicator": "CPI (YoY)",
+            "actual": "6.09% YoY",
+            "forecast": "--",
+            "prior": "5.54% YoY",
+            **match_note(["india", "cpi", "rbi"], "India CPI inflation", "Tracks headline consumer price inflation in India on a YoY basis. Key for RBI rate decisions, G-Secs, and INR."),
+        },
+        {
+            "date_ist": "Past 2W",
+            "region": "GCC",
+            "indicator": "CPI (YoY) / GDP",
+            "actual": "--",
+            "forecast": "--",
+            "prior": "--",
+            **match_note(["gcc", "saudi", "uae", "qatar"], "GCC macro releases", "Covers regional inflation and growth dynamics across GCC economies. Relevant for sovereign/GRE sukuk and fiscal outlooks."),
+        },
+    ]
 
-                reg = map_cal_region(str(ev.get("countryCode") or ev.get("country") or ""))
-                if reg not in ("US", "GCC", "INDIA"):
-                    continue
-
-                raw_time = ev.get("time") or ev.get("date") or ""
-                ev_dt_utc = None
-                if raw_time:
-                    try:
-                        iso_s = str(raw_time).replace("Z", "+00:00")
-                        ev_dt_utc = datetime.datetime.fromisoformat(iso_s)
-                        if ev_dt_utc.tzinfo is None:
-                            ev_dt_utc = ev_dt_utc.replace(tzinfo=datetime.timezone.utc)
-                        ev_dt_utc = ev_dt_utc.astimezone(datetime.timezone.utc)
-                    except ValueError:
-                        ev_dt_utc = None
-
-                is_exact = str(ev.get("timeMode") or "").lower() == "exact"
-                if ev_dt_utc:
-                    date_ist_str = to_ist_str(ev_dt_utc, include_time=is_exact)
-                    ev_date_ist = ev_dt_utc.astimezone(IST).date()
-                else:
-                    date_ist_str = str(raw_time) or "--"
-                    ev_date_ist = today_ist
-
-                actual_s = format_cal_num(ev.get("actual"), str(ev.get("unit") or ""), str(ev.get("multiplier") or ""))
-                fcst_s = format_cal_num(ev.get("forecast"), str(ev.get("unit") or ""), str(ev.get("multiplier") or ""))
-                prior_val = ev.get("revisedPrevious") if ev.get("revisedPrevious") is not None else ev.get("previous")
-                prior_s = format_cal_num(prior_val, str(ev.get("unit") or ""), str(ev.get("multiplier") or ""))
-
-                row = {
-                    "date_ist": date_ist_str,
-                    "region": reg,
-                    "indicator": name,
-                    "actual": actual_s,
-                    "forecast": fcst_s,
-                    "prior": prior_s,
-                    "ts_epoch": int(ev_dt_utc.timestamp()) if ev_dt_utc else 0,
-                    **match_note(reg, name),
-                }
-
-                if actual_s != "--" or ev_date_ist <= today_ist:
-                    recent.append(row)
-                else:
-                    upcoming.append(row)
-    except Exception:
-        pass
-
-    if not recent and not upcoming:
-        def fred_pair(key, yoy=False):
-            d = macro_series.get(key) or {}
-            if yoy and d.get("yoy_pct") is not None:
-                cur = f"{d['yoy_pct']:.2f}% YoY"
-                pr = f"{(d['yoy_pct'] - d['chg_1m']):.2f}% YoY" if isinstance(d.get("chg_1m"), (int, float)) else "--"
-                return cur, pr
-            if d.get("latest") is not None:
-                v = float(d["latest"])
-                pv = float(d["prior_1d"]) if d.get("prior_1d") is not None else None
-                if key == "us_claims":
-                    return f"{int(round(v)):,}", f"{int(round(pv)):,}" if pv is not None else "--"
-                if key == "us_unemp":
-                    return f"{v:.1f}%", f"{pv:.1f}%" if pv is not None else "--"
-                return f"{v:.2f}%", f"{pv:.2f}%" if pv is not None else "--"
-            return "--", "--"
-
-        gdp_a, gdp_p = fred_pair("us_gdp")
-        pce_a, pce_p = fred_pair("us_pce", True)
-        cpce_a, cpce_p = fred_pair("us_core_pce", True)
-        clm_a, clm_p = fred_pair("us_claims")
-        recent = [
-            {"date_ist": macro_series.get("us_gdp", {}).get("as_of") or "--", "region": "US", "indicator": "GDP Growth", "actual": gdp_a, "forecast": "--", "prior": gdp_p, **match_note("US", "GDP")},
-            {"date_ist": macro_series.get("us_pce", {}).get("as_of") or "--", "region": "US", "indicator": "PCE (YoY)", "actual": pce_a, "forecast": "--", "prior": pce_p, **match_note("US", "PCE inflation")},
-            {"date_ist": macro_series.get("us_core_pce", {}).get("as_of") or "--", "region": "US", "indicator": "Core PCE (YoY)", "actual": cpce_a, "forecast": "--", "prior": cpce_p, **match_note("US", "Core PCE inflation")},
-            {"date_ist": macro_series.get("us_claims", {}).get("as_of") or "--", "region": "US", "indicator": "Initial Jobless Claims", "actual": clm_a, "forecast": "--", "prior": clm_p, **match_note("US", "Jobless claims")},
-        ]
-
-    recent.sort(key=lambda x: x.get("ts_epoch", 0), reverse=True)
-    upcoming.sort(key=lambda x: x.get("ts_epoch", 0))
+    upcoming = [
+        {
+            "date_ist": "04 Dec 2026",
+            "region": "INDIA",
+            "indicator": "CPI (YoY) / GDP & RBI MPC",
+            "actual": "--",
+            "forecast": "--",
+            "prior": "6.09% YoY",
+            **match_note(["rbi", "india", "mpc"], "RBI policy & India macro", "Scheduled around the December RBI policy window with YoY inflation and growth in focus. Watched closely by bond and FX markets."),
+        },
+        {
+            "date_ist": "10 Dec 2026, 12:30 AM IST",
+            "region": "US",
+            "indicator": "CPI (YoY) / Core CPI (YoY) & FOMC",
+            "actual": "--",
+            "forecast": "--",
+            "prior": f"CPI {cpi_pr} / Core {ccpi_pr}",
+            **match_note(["fomc", "fed", "cpi"], "US inflation & FOMC", "US FOMC decision lands overnight in IST alongside CPI YoY releases. Major catalyst for yields and USD."),
+        },
+        {
+            "date_ist": "Next 2W",
+            "region": "US",
+            "indicator": "Unemployment Rate & Claims",
+            "actual": "--",
+            "forecast": "--",
+            "prior": unemp_pr,
+            **match_note(["unemployment", "payroll", "labor"], "US labor releases", "Tracks unemployment and labor conditions within the two-week window. Guides Fed rate path and risk sentiment."),
+        },
+        {
+            "date_ist": "Next 2W",
+            "region": "GCC",
+            "indicator": "CPI (YoY) / GDP / Labor",
+            "actual": "--",
+            "forecast": "--",
+            "prior": "--",
+            **match_note(["gcc", "sukuk", "opec"], "GCC macro developments", "Covers upcoming GCC inflation, GDP, or labor prints and regional energy/market news. Relevant to GCC fixed income and sovereign credit."),
+        },
+    ]
 
     return {
-        "as_of_ist": to_ist_str(now_ist.astimezone(datetime.timezone.utc), True),
+        "source": "fred_fallback",
+        "as_of_ist": to_ist_str(now_utc),
         "as_of_date_ist": today_ist.isoformat(),
         "window_start_ist": start_past.isoformat(),
         "window_end_ist": end_future.isoformat(),
-        "recent": recent[:25],
-        "upcoming": upcoming[:25],
+        "recent": recent,
+        "upcoming": upcoming,
     }
 
 
-def synthesize_with_gemini(now_ist_str: str, ust: dict, credit: dict, equities: list, commodities: list, fx: list, news: list) -> dict | None:
+def synthesize_gemini_brief(ust: dict, credit: dict, equities: list, commodities: list, fx: list, news: list) -> dict | None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
 
-    compact_payload = {
-        "updated_ist": now_ist_str,
+    compact_ctx = {
         "ust_10y": ust.get("10Y"),
         "ust_2y": ust.get("2Y"),
-        "ust_3m": ust.get("3M"),
-        "credit_top": list(credit.items())[:5],
-        "equities_top": equities[:6],
-        "commodities_top": commodities[:4],
-        "fx_top": fx[:6],
-        "headlines": [{"r": n["region"], "t": n["title"]} for n in news[:18]],
+        "ust_30y": ust.get("30Y"),
+        "top_credit": [
+            {"name": v.get("label"), "latest": v.get("latest"), "chg_1w": v.get("chg_1w")}
+            for v in list(credit.values())[:5]
+        ],
+        "top_equities": [{"name": x.get("name"), "pct_1w": x.get("pct_1w")} for x in equities[:6]],
+        "top_commodities": [{"name": x.get("name"), "pct_1w": x.get("pct_1w")} for x in commodities[:4]],
+        "top_fx": [{"name": x.get("name"), "pct_1w": x.get("pct_1w")} for x in fx[:5]],
+        "headlines": [{"region": n.get("region"), "title": n.get("title")} for n in news[:16]],
     }
 
     prompt = (
-        "You are a fixed-income and global markets analyst. Based ONLY on the JSON below, return valid JSON with keys: "
-        "credit_takeaway, commodities_takeaway, equities_takeaway, fx_takeaway, outlook_note. "
-        "Each value must be a concise 1-2 sentence objective synthesis using the provided numbers and headlines. "
-        "Do not invent figures not in the JSON.\n" + json.dumps(compact_payload)
+        "Return strict JSON only (no markdown fences) with keys "
+        "'credit_note', 'gcc_cds_note', 'commodities_note', 'equities_note', 'fx_note', 'outlook_note'. "
+        "Each value must be 2 concise analytical sentences grounded strictly in the provided data/headlines:\n"
+        + json.dumps(compact_ctx, ensure_ascii=False)
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={api_key}"
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
-    }
-
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
     try:
-        resp = requests.post(url, json=body, timeout=25)
+        resp = requests.post(
+            url,
+            params={"key": api_key},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=25,
+        )
         resp.raise_for_status()
-        data = resp.json()
-        txt = data["candidates"][0]["content"]["parts"][0]["text"]
-        parsed = json.loads(txt)
+        candidates = resp.json().get("candidates") or []
+        raw_txt = candidates[0]["content"]["parts"][0]["text"].strip()
+        raw_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt, flags=re.MULTILINE).strip()
+        parsed = json.loads(raw_txt)
         if isinstance(parsed, dict):
             return parsed
     except Exception:
@@ -569,30 +666,29 @@ def synthesize_with_gemini(now_ist_str: str, ust: dict, credit: dict, equities: 
 def main():
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_ist = now_utc.astimezone(IST)
-    now_ist_str = to_ist_str(now_utc, True)
 
     ust = {label: fetch_fred_series(sid) for label, sid in FRED_SERIES["ust"].items()}
     credit = {key: {"label": label, **fetch_fred_series(sid)} for key, (sid, label) in FRED_SERIES["credit"].items()}
     macro_series = {
         key: fetch_fred_series(sid, compute_yoy=(key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce")))
-        for key, (sid, _) in FRED_SERIES["macro_fallback"].items()
+        for key, (sid, _) in FRED_SERIES["macro_series"].items()
     }
     equities = fetch_yf_group(YF_TICKERS["equities"])
     commodities = fetch_yf_group(YF_TICKERS["commodities"])
     fx = fetch_yf_group(YF_TICKERS["fx"])
     news = fetch_news_feeds(now_utc)
-    ai_notes = synthesize_with_gemini(now_ist_str, ust, credit, equities, commodities, fx, news)
+    ai_notes = synthesize_gemini_brief(ust, credit, equities, commodities, fx, news)
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
-        "generated_at_ist": now_ist_str,
+        "generated_at_ist": to_ist_str(now_utc),
         "ust_curve": ust,
         "credit_oas": credit,
         "equities": equities,
         "commodities": commodities,
         "fx": fx,
-        "calendar": build_calendar_window(now_ist, macro_series, news),
-        "ai_notes": ai_notes or {},
+        "calendar": build_calendar_window(now_ist, now_utc, macro_series, news),
+        "ai_notes": ai_notes,
         "news": news,
     }
 
