@@ -18,7 +18,7 @@ CAL_COUNTRIES = "US,SA,AE,QA,KW,BH,OM,IN"
 GCC_CODES = {"SA", "AE", "QA", "KW", "BH", "OM"}
 MAX_ITEMS_PER_BUCKET = 25
 MAX_SAME_EVENT = 2
-MAX_SCRIPT_SECONDS = 60
+MAX_SCRIPT_SECONDS = 75
 
 FRED_SERIES = {
     "ust": {
@@ -104,14 +104,22 @@ YF_TICKERS = {
 }
 
 NEWS_QUERIES = [
-    ("US", '(US OR "Federal Reserve" OR FOMC OR Treasury) (bank OR FDIC OR OCC OR rating OR downgrade OR CPI OR GDP OR stocks OR gold)'),
-    ("GCC", "(GCC OR Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain) (Brent OR OPEC OR sukuk OR rating OR bank OR fiscal OR sovereign)"),
-    ("INDIA", '(India OR RBI OR rupee OR Nifty OR Sensex OR MCX) (repo OR "G-Sec" OR CPI OR GDP OR gold OR silver OR bank OR inflation)'),
-    ("EUROPE", "(Europe OR Eurozone OR ECB OR BoE OR UK OR Germany OR France) (Bund OR OAT OR BTP OR gilt OR rating OR bank OR CPI OR FTSE OR DAX)"),
-    ("OTHER", "(BoJ OR PBOC OR RBA OR China OR Japan OR Australia) (rate OR spread OR rating OR OPEC OR Brent OR gold OR currency)"),
-    ("Credit & Ratings", '("credit spread" OR OAS OR CDS OR downgrade OR upgrade OR "sovereign rating" OR "bank failure" OR FDIC OR OCC OR sukuk OR default)'),
-    ("Rates & Curves", '(FOMC OR RBI OR MPC OR ECB OR BoE OR BoJ OR "policy rate" OR "repo rate" OR "yield curve" OR "Treasury yields" OR "rate cut" OR "rate hike")'),
+    ("US", '(US OR Fed OR FOMC OR Treasury) (bonds OR yields OR bank OR FDIC OR rating OR CPI OR PCE OR GDP OR stocks OR gold)'),
+    ("GCC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (oil OR Brent OR OPEC OR sukuk OR bond OR rating OR bank OR sovereign)'),
+    ("INDIA", '(India OR RBI OR Rupee OR Nifty OR Sensex OR MCX) (repo OR G-Sec OR CPI OR GDP OR inflation OR gold OR silver OR bank)'),
+    ("EUROPE", '(ECB OR BoE OR Eurozone OR UK OR Germany OR France OR Italy) (Bund OR OAT OR BTP OR gilt OR rate OR inflation OR rating OR DAX OR FTSE)'),
+    ("OTHER", '(BoJ OR PBOC OR RBA OR China OR Japan) (rate OR yield OR bond OR yuan OR yen OR oil OR gold OR rating)'),
+    ("Credit & Ratings", '("credit spread" OR OAS OR CDS OR downgrade OR upgrade OR "sovereign rating" OR sukuk OR default OR restructuring OR "bank failure")'),
+    ("Rates & Curves", '(FOMC OR RBI OR MPC OR ECB OR BoE OR BoJ) ("rate cut" OR "rate hike" OR "policy rate" OR "repo rate" OR "yield curve" OR Treasury)'),
 ]
+
+PREFERRED_SOURCES = (
+    "reuters", "bloomberg", "cnbc", "financial times", "wall street journal",
+    "wsj", "marketwatch", "yahoo finance", "investing.com", "barron's",
+    "mint", "livemint", "economic times", "business standard", "moneycontrol",
+    "financial express", "zawya", "arab news", "gulf news", "khaleej times",
+    "the national", "al arabiya", "nikkei asia", "scmp", "ap news", "associated press"
+)
 
 BLOCKED_SOURCES = (
     "facebook", "instagram", "tiktok", "reddit", "youtube", "apple", "google",
@@ -194,6 +202,14 @@ EQUITIES_FX_COMM_RE = re.compile(
     r"aud/usd|aussie|sar|aed|qar|kwd|currency|fx|depreciation|appreciation|intervention|brent|brent crude|wti|"
     r"crude oil|oil price|opec|opec\+|production cut|output quota|oil supply|inventory|eia|gold|spot gold|bullion|"
     r"mcx gold|silver|mcx silver|copper|base metals|natural gas|lng)\b",
+    re.I,
+)
+
+MARKET_ANCHOR_RE = re.compile(
+    r"\b(?:market|markets|bond|bonds|yield|yields|spread|spreads|rating|ratings|bank|banks|central bank|rate|rates|"
+    r"inflation|cpi|pce|gdp|pmi|payrolls|unemployment|oil|crude|brent|wti|opec|gold|silver|copper|mcx|bullion|"
+    r"stock|stocks|equity|equities|index|indices|nifty|sensex|s&p|nasdaq|dow|fx|currency|dollar|rupee|yen|euro|"
+    r"sukuk|sovereign|fiscal|tariff|tariffs|sanctions|war|ceasefire|hormuz|red sea|outlook|forecast)\b",
     re.I,
 )
 
@@ -291,60 +307,63 @@ def pick_yoy_val(rows: list):
 
 def fetch_fred_series(session: requests.Session, series_id: str, compute_yoy: bool = False, is_monthly: bool = False, errors: list | None = None) -> dict:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    try:
-        resp = session.get(url, headers=HTTP_HEADERS, timeout=6)
-        resp.raise_for_status()
-        lines = [line.strip() for line in resp.text.splitlines() if line.strip()]
-        rows = []
-        for line in lines[1:]:
-            parts = line.split(",")
-            if len(parts) < 2:
-                continue
-            dt, val = parts[0], parts[1]
-            if val in (".", "", "NaN"):
-                continue
-            try:
-                datetime.date.fromisoformat(dt)
-                rows.append((dt, float(val)))
-            except ValueError:
-                continue
-        if not rows:
-            return {"latest": None, "as_of": None, "as_of_label": "--"}
+    last_err = None
+    for _ in range(2):
+        try:
+            resp = session.get(url, headers=HTTP_HEADERS, timeout=15)
+            resp.raise_for_status()
+            lines = [line.strip() for line in resp.text.splitlines() if line.strip()]
+            rows = []
+            for line in lines[1:]:
+                parts = line.split(",")
+                if len(parts) < 2:
+                    continue
+                dt, val = parts[0], parts[1]
+                if val in (".", "", "NaN"):
+                    continue
+                try:
+                    datetime.date.fromisoformat(dt)
+                    rows.append((dt, float(val)))
+                except ValueError:
+                    continue
+            if not rows:
+                return {"latest": None, "as_of": None, "as_of_label": "--"}
 
-        latest_dt, latest_val = rows[-1]
-        prev_1d = rows[-2][1] if len(rows) >= 2 else None
-        prev_1w = pick_lookback_val(rows, 7)
-        prev_1m = pick_lookback_val(rows, 30)
-        prev_3m = pick_lookback_val(rows, 90)
-        prev_1y = pick_lookback_val(rows, 365)
+            latest_dt, latest_val = rows[-1]
+            prev_1d = rows[-2][1] if len(rows) >= 2 else None
+            prev_1w = pick_lookback_val(rows, 7)
+            prev_1m = pick_lookback_val(rows, 30)
+            prev_3m = pick_lookback_val(rows, 90)
+            prev_1y = pick_lookback_val(rows, 365)
 
-        def diff(prev):
-            return round(latest_val - prev, 4) if prev is not None else None
+            def diff(prev):
+                return round(latest_val - prev, 4) if prev is not None else None
 
-        out = {
-            "latest": round(latest_val, 4),
-            "prior_1d": round(prev_1d, 4) if prev_1d is not None else None,
-            "chg_1d": diff(prev_1d),
-            "chg_1w": diff(prev_1w),
-            "chg_1m": diff(prev_1m),
-            "chg_3m": diff(prev_3m),
-            "chg_1y": diff(prev_1y),
-            "as_of": latest_dt,
-            "as_of_label": format_fred_date(latest_dt, is_monthly=is_monthly),
-        }
-        if compute_yoy:
-            out["yoy_pct"] = pick_yoy_val(rows)
-        return out
-    except Exception as exc:
-        if errors is not None:
-            errors.append(f"FRED {series_id}: {exc}")
-        return {"error": str(exc), "latest": None, "as_of_label": "--"}
+            out = {
+                "latest": round(latest_val, 4),
+                "prior_1d": round(prev_1d, 4) if prev_1d is not None else None,
+                "chg_1d": diff(prev_1d),
+                "chg_1w": diff(prev_1w),
+                "chg_1m": diff(prev_1m),
+                "chg_3m": diff(prev_3m),
+                "chg_1y": diff(prev_1y),
+                "as_of": latest_dt,
+                "as_of_label": format_fred_date(latest_dt, is_monthly=is_monthly),
+            }
+            if compute_yoy:
+                out["yoy_pct"] = pick_yoy_val(rows)
+            return out
+        except Exception as exc:
+            last_err = str(exc)
+    if errors is not None and last_err:
+        errors.append(f"FRED {series_id}: {last_err}")
+    return {"error": last_err, "latest": None, "as_of_label": "--"}
 
 
 def fetch_all_fred_parallel(errors: list) -> tuple[dict, dict, dict, dict]:
     ust, sov_10y, credit, macro_series = {}, {}, {}, {}
     tasks = []
-    with ThreadPoolExecutor(max_workers=6) as pool, requests.Session() as session:
+    with ThreadPoolExecutor(max_workers=3) as pool, requests.Session() as session:
         for label, sid in FRED_SERIES["ust"].items():
             tasks.append((pool.submit(fetch_fred_series, session, sid, False, False, errors), "ust", label))
         for label, sid in FRED_SERIES["sov_10y"].items():
@@ -367,7 +386,7 @@ def fetch_all_fred_parallel(errors: list) -> tuple[dict, dict, dict, dict]:
 
         for fut, kind, meta in tasks:
             try:
-                res = fut.result(timeout=8)
+                res = fut.result(timeout=32)
             except Exception as exc:
                 res = {"latest": None, "as_of_label": "--"}
                 errors.append(f"FRED task {meta}: {exc}")
@@ -427,7 +446,7 @@ def fetch_yf_group(ticker_list: list, errors: list | None = None, start_ts: floa
             auto_adjust=False,
             threads=False,
             progress=False,
-            timeout=8,
+            timeout=10,
         )
     except Exception as exc:
         if errors is not None:
@@ -471,11 +490,18 @@ def fetch_yf_group(ticker_list: list, errors: list | None = None, start_ts: floa
     return results
 
 
+def is_preferred_source(source: str, link: str) -> bool:
+    low = f"{source} {link}".lower()
+    return any(p in low for p in PREFERRED_SOURCES)
+
+
 def is_blocked_item(source: str, link: str, text_lower: str) -> bool:
     s_low = f"{source} {link}".lower()
     if any(b in s_low for b in BLOCKED_SOURCES):
         return True
     if any(re.search(pat, text_lower, flags=re.I) for pat in OFF_TOPIC_PATTERNS):
+        return True
+    if not MARKET_ANCHOR_RE.search(text_lower):
         return True
     if not any(pat.search(text_lower) for pat in CORE_FINANCE_PATTERNS):
         return True
@@ -514,8 +540,8 @@ def infer_region_from_text(text_lower: str, query_bucket: str) -> str:
     return "OTHER"
 
 
-def score_market_impact(title_lower: str, summary_lower: str) -> int:
-    score = 0
+def score_market_impact(title_lower: str, summary_lower: str, source: str, link: str) -> int:
+    score = 2 if is_preferred_source(source, link) else 0
     if re.search(r"\b\d+(?:\.\d+)?\s*(?:bps|%|percent|billion|bn|trillion|₹)\b", f"{title_lower} {summary_lower}"):
         score += 3
     high_impact = (
@@ -589,7 +615,7 @@ def is_similar_story(sig: str, seen_sigs: list) -> bool:
 
 def fetch_single_rss(session: requests.Session, q_bucket: str, query: str, cutoff_utc: datetime.datetime, now_utc: datetime.datetime):
     rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
-    resp = session.get(rss_url, headers=HTTP_HEADERS, timeout=6)
+    resp = session.get(rss_url, headers=HTTP_HEADERS, timeout=8)
     resp.raise_for_status()
     parsed = feedparser.parse(resp.text)
     candidates = []
@@ -612,7 +638,7 @@ def fetch_single_rss(session: requests.Session, q_bucket: str, query: str, cutof
         hay_l = f"{clean_title} {summary_txt} {source}".lower()
         if is_blocked_item(source, link_url, hay_l):
             continue
-        imp = score_market_impact(clean_title.lower(), summary_txt.lower())
+        imp = score_market_impact(clean_title.lower(), summary_txt.lower(), source, link_url)
         candidates.append((imp, entry_dt, clean_title, source, summary_txt, link_url, hay_l))
     return len(parsed.entries), q_bucket, candidates
 
@@ -628,13 +654,13 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
     items = []
     raw_entries_total = 0
 
-    with ThreadPoolExecutor(max_workers=5) as pool, requests.Session() as session:
+    with ThreadPoolExecutor(max_workers=4) as pool, requests.Session() as session:
         futs = [pool.submit(fetch_single_rss, session, q_bucket, query, cutoff_utc, now_utc) for q_bucket, query in NEWS_QUERIES]
-        for fut in as_completed(futs, timeout=16):
+        for fut in as_completed(futs, timeout=20):
             if timed_out(start_ts):
                 break
             try:
-                raw_cnt, q_bucket, candidates = fut.result(timeout=6)
+                raw_cnt, q_bucket, candidates = fut.result(timeout=8)
                 raw_entries_total += raw_cnt
                 candidates.sort(key=lambda c: (-c[0], -c[1].timestamp()))
                 added = 0
@@ -712,12 +738,14 @@ def matches_calendar_event(name_lower: str) -> bool:
     return any(k in name_lower for k in allowed)
 
 
-def normalize_unit_symbol(unit: str) -> str:
+def normalize_unit_symbol(unit: str, has_multiplier: bool = False) -> str:
     u = str(unit or "").strip()
     if not u or u.lower() in ("none", "null"):
         return ""
     if u.lower() in ("percent", "percentage", "pct"):
         return "%"
+    if has_multiplier and u.lower() in ("job", "jobs", "person", "persons"):
+        return ""
     return u
 
 
@@ -729,9 +757,10 @@ def fmt_cal_num(val, unit: str = "", multiplier: str = "", is_yoy: bool = False)
     except (TypeError, ValueError):
         s = str(val).strip()
     s = re.sub(r"\s*\b(?:percent|percentage)\b", "%", s, flags=re.I)
-    u = normalize_unit_symbol(unit)
     mult = str(multiplier or "").strip()
-    if mult and mult.lower() not in ("none", "null"):
+    has_mult = bool(mult and mult.lower() not in ("none", "null"))
+    u = normalize_unit_symbol(unit, has_multiplier=has_mult)
+    if has_mult:
         s = f"{s} {mult}"
     if u == "%":
         if not s.endswith("%"):
@@ -766,7 +795,7 @@ def parse_cal_events(events: list, now_utc: datetime.datetime, force_future: boo
         is_future = force_future or bool(ev_dt and ev_dt > now_utc)
         mode = str(ev.get("timeMode") or "").lower()
         date_ist = to_ist_str(ev_dt, include_time=(is_future and mode == "exact")) if ev_dt else "--"
-        is_yoy = any(k in name_l for k in ("cpi", "pce", "gdp"))
+        is_yoy = bool(re.search(r"\b(?:yoy|y/y)\b", name_l))
         act = fmt_cal_num(ev.get("actual"), str(ev.get("unit") or ""), str(ev.get("multiplier") or ""), is_yoy=is_yoy)
         fcst = fmt_cal_num(ev.get("forecast"), str(ev.get("unit") or ""), str(ev.get("multiplier") or ""), is_yoy=is_yoy)
         prior_raw = ev.get("revisedPrevious") if ev.get("revisedPrevious") is not None else ev.get("previous")
@@ -795,7 +824,7 @@ def fetch_api_calendar(now_utc: datetime.datetime) -> tuple[list, list] | None:
     with requests.Session() as session:
         for url, is_up in ((range_url, False), (up_url, True)):
             try:
-                resp = session.get(url, headers=HTTP_HEADERS, timeout=6)
+                resp = session.get(url, headers=HTTP_HEADERS, timeout=8)
                 resp.raise_for_status()
                 payload = resp.json()
                 events = payload if isinstance(payload, list) else payload.get("events") or payload.get("data") or []
@@ -946,7 +975,7 @@ def synthesize_gemini_brief(ust: dict, sov_10y: dict, credit: dict, equities: li
             url,
             params={"key": api_key},
             json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=7,
+            timeout=8,
         )
         resp.raise_for_status()
         candidates = resp.json().get("candidates") or []
@@ -989,7 +1018,7 @@ def main():
     }
     save_payload(payload)
 
-    log_step("1/4 Fetching FRED series in parallel...")
+    log_step("1/4 Fetching FRED series...")
     ust, sov_10y, credit, macro_series = fetch_all_fred_parallel(errors)
     payload.update({"ust_curve": ust, "sov_10y": sov_10y, "credit_oas": credit})
     diag["fred_ust_ok"] = sum(1 for v in ust.values() if v.get("latest") is not None)
@@ -1005,7 +1034,7 @@ def main():
     diag["yf_ok"] = sum(1 for grp in (equities, commodities, fx) for x in grp if x.get("price") is not None)
     save_payload(payload)
 
-    log_step("3/4 Fetching calendar & shortened news items...")
+    log_step("3/4 Fetching calendar & market-anchored news items...")
     payload["calendar"] = build_calendar_window(now_ist, now_utc, macro_series)
     news = fetch_news_feeds(now_utc, diag=diag, start_ts=start_ts)
     payload["news"] = news
