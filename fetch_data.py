@@ -580,6 +580,27 @@ def extract_clean_summary(entry: dict, title: str, source: str) -> str:
     return short
 
 
+def fallback_news_summary(item: dict) -> str:
+    existing = (item.get("summary") or "").strip()
+    if existing:
+        return existing
+    title = (item.get("title") or "").strip()
+    region = (item.get("region") or "US").strip()
+    topic = (item.get("topic") or "Market").strip()
+    source = (item.get("source") or "").strip()
+    nums = re.findall(
+        r"(?:\b\d+(?:\.\d+)?\s*(?:bps|%|percent|billion|bn|trillion)\b|₹\s*[0-9,]+(?:\.[0-9]+)?|\$\s*[0-9,]+(?:\.[0-9]+)?)",
+        title,
+        flags=re.I,
+    )
+    if nums:
+        figs = ", ".join(dict.fromkeys(n.strip() for n in nums[:3]))
+        return f"{region} • {topic} — Key figures: {figs}."
+    if source and source != "Google News":
+        return f"{region} • {topic} coverage via {source}."
+    return f"{region} • {topic} market update."
+
+
 def event_cluster_key(title: str) -> str:
     low = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
     if "united fidelity" in low:
@@ -692,6 +713,100 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
     diag["news_raw_entries"] = raw_entries_total
     diag["news_kept_items"] = len(items)
     return items
+
+
+def curate_news_with_gemini(news_items: list, errors: list) -> list:
+    if not news_items:
+        return []
+
+    for it in news_items:
+        it["summary"] = fallback_news_summary(it)
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return news_items
+
+    prepared = [
+        {
+            "idx": idx,
+            "region": it.get("region", ""),
+            "topic": it.get("topic", ""),
+            "title": it.get("title", ""),
+            "snippet": it.get("summary", ""),
+            "source": it.get("source", ""),
+        }
+        for idx, it in enumerate(news_items[:40])
+    ]
+
+    prompt = (
+        "You are a fixed-income, macro, rates, credit, and global markets news filter. "
+        "Review each numbered item and set 'keep': true ONLY if it relates to financial markets, "
+        "fixed income, central banks, rates/yields, credit/ratings/sukuk, macro data, fiscal/trade/tariff policy, "
+        "commodities/energy/bullion, equities, FX, or geopolitical/conflict risks affecting markets. "
+        "Set 'keep': false for sports, entertainment, celebrity, weather, lifestyle, or unrelated consumer trivia. "
+        "For kept items, write a concise 1-sentence 'summary' (max 140 chars) grounded strictly in the title/snippet.\n\n"
+        + json.dumps(prepared, ensure_ascii=False)
+    )
+
+    schema = {
+        "type": "ARRAY",
+        "items": {
+            "type": "OBJECT",
+            "properties": {
+                "idx": {"type": "INTEGER"},
+                "keep": {"type": "BOOLEAN"},
+                "summary": {"type": "STRING"},
+            },
+            "required": ["idx", "keep", "summary"],
+        },
+    }
+
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
+    try:
+        resp = requests.post(
+            url,
+            params={"key": api_key},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {
+                    "responseMimeType": "application/json",
+                    "responseSchema": schema,
+                },
+            },
+            timeout=(4, 8),
+        )
+        resp.raise_for_status()
+        candidates = resp.json().get("candidates") or []
+        raw_txt = candidates[0]["content"]["parts"][0]["text"].strip()
+        raw_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt, flags=re.MULTILINE).strip()
+        decisions = json.loads(raw_txt)
+        if not isinstance(decisions, list):
+            return news_items
+
+        by_idx = {
+            d.get("idx"): d
+            for d in decisions
+            if isinstance(d, dict) and isinstance(d.get("idx"), int)
+        }
+        if not by_idx:
+            return news_items
+
+        filtered = []
+        for idx, it in enumerate(news_items):
+            if idx not in by_idx:
+                filtered.append(it)
+                continue
+            dec = by_idx[idx]
+            if dec.get("keep") is False:
+                continue
+            ai_sum = str(dec.get("summary") or "").strip()
+            if ai_sum:
+                it["summary"] = ai_sum[:150]
+            filtered.append(it)
+        return filtered if filtered else news_items
+    except Exception as exc:
+        errors.append(f"Gemini news filter skipped: {exc}")
+        return news_items
 
 
 def extract_mcx_from_news(news_items: list) -> list:
@@ -1035,9 +1150,13 @@ def main():
     diag["yf_ok"] = sum(1 for grp in (payload["equities"], payload["commodities"], payload["fx"]) for x in grp if x.get("price") is not None)
     save_payload(payload)
 
-    log_step("3/4 Fetching calendar & un-excluded news items...")
+    log_step("3/4 Fetching calendar & curating news items...")
     payload["calendar"] = build_calendar_window(now_ist, now_utc, macro_series)
-    news = fetch_news_feeds(now_utc, diag=diag, start_ts=start_ts)
+    raw_news = fetch_news_feeds(now_utc, diag=diag, start_ts=start_ts)
+    news = curate_news_with_gemini(raw_news, errors) if not timed_out(start_ts) else [
+        {**n, "summary": fallback_news_summary(n)} for n in raw_news
+    ]
+    diag["news_kept_items"] = len(news)
     payload["news"] = news
     payload["mcx_news"] = extract_mcx_from_news(news)
     save_payload(payload)
