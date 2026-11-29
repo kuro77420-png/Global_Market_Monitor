@@ -108,6 +108,7 @@ YF_TICKERS = {
 NEWS_QUERIES = [
     ("US", '(US OR Fed OR FOMC OR Treasury) (bonds OR yields OR bank OR FDIC OR rating OR CPI OR PCE OR GDP OR stocks OR gold)'),
     ("GCC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (oil OR Brent OR OPEC OR sukuk OR bond OR rating OR bank OR sovereign)'),
+    ("GCC_MACRO", '(GCC OR Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain) (PMI OR GDP OR inflation OR CPI OR budget OR fiscal OR "non-oil")'),
     ("INDIA", '(India OR RBI OR Rupee OR Nifty OR Sensex OR MCX) (repo OR G-Sec OR CPI OR GDP OR inflation OR gold OR silver OR bank)'),
     ("EUROPE", '(ECB OR BoE OR Eurozone OR UK OR Germany OR France OR Italy) (Bund OR OAT OR BTP OR gilt OR rate OR inflation OR rating OR DAX OR FTSE)'),
     ("OTHER", '(BoJ OR PBOC OR RBA OR China OR Japan) (rate OR yield OR bond OR yuan OR yen OR oil OR gold OR rating)'),
@@ -167,10 +168,10 @@ RATES_RE = re.compile(
 MACRO_RE = re.compile(
     r"\b(?:cpi|consumer price|core cpi|pce|core pce|wpi|wholesale price|ppi|producer price|inflation|disinflation|"
     r"deflation|stagflation|yoy|mom|price pressure|food inflation|core inflation|gdp|gross domestic product|"
-    r"economic growth|growth forecast|recession|contraction|pmi|manufacturing pmi|services pmi|industrial production|"
-    r"iip|retail sales|consumer spending|capex|fixed investment|trade balance|current account|balance of payments|"
-    r"remittances|nonfarm payrolls|payrolls|unemployment rate|jobless rate|initial jobless claims|continuing claims|"
-    r"job openings|jolts|wage growth|average hourly earnings|labor market|consumer confidence|ism)\b",
+    r"economic growth|growth forecast|recession|contraction|pmi|manufacturing pmi|services pmi|non-oil pmi|"
+    r"industrial production|iip|retail sales|consumer spending|capex|fixed investment|trade balance|current account|"
+    r"balance of payments|remittances|nonfarm payrolls|payrolls|unemployment rate|jobless rate|initial jobless claims|"
+    r"continuing claims|job openings|jolts|wage growth|average hourly earnings|labor market|consumer confidence|ism)\b",
     re.I,
 )
 
@@ -182,6 +183,11 @@ OUTLOOK_RE = re.compile(
     r"allocation|positioning|repricing|regime|valuation)\b",
     re.I,
 )
+
+REGION_GCC_RE = re.compile(r"\b(?:saudi|saudi arabia|uae|dubai|abu dhabi|qatar|kuwait|oman|bahrain|gcc|gulf|hormuz|red sea|iran|israel|middle east)\b", re.I)
+REGION_INDIA_RE = re.compile(r"\b(?:india|indian|rbi|rupee|inr|nifty|sensex|mcx|mumbai|new delhi)\b", re.I)
+REGION_EUROPE_RE = re.compile(r"\b(?:ukraine|russia|europe|european|eurozone|eu|ecb|uk|u\.k\.|britain|british|boe|germany|german|france|french|italy|italian|ftse|dax|bund|oat|btp|gilt)\b", re.I)
+REGION_US_RE = re.compile(r"\b(?:us|u\.s\.|united states|fed|federal reserve|fomc|treasury|fdic|occ|wall street|indiana|north carolina|new york|washington)\b", re.I)
 
 HTTP_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -330,7 +336,7 @@ def has_valid_metric(entry: dict | None) -> bool:
     return isinstance(entry, dict) and entry.get("latest") is not None
 
 
-def fetch_all_fred_bounded(errors: list, prev_data: dict, cosd_str: str) -> tuple[dict, dict, dict, dict]:
+def fetch_all_fred_bounded(errors: list, prev_data: dict, cosd_str: str) -> tuple[dict, dict, dict, dict, int]:
     prev_ust = prev_data.get("ust_curve") or {}
     prev_sov = prev_data.get("sov_10y") or {}
     prev_crd = prev_data.get("credit_oas") or {}
@@ -338,7 +344,7 @@ def fetch_all_fred_bounded(errors: list, prev_data: dict, cosd_str: str) -> tupl
     ust = {k: dict(v) for k, v in prev_ust.items() if isinstance(v, dict)}
     sov_10y = {k: dict(v) for k, v in prev_sov.items() if isinstance(v, dict)}
     credit = {k: dict(v) for k, v in prev_crd.items() if isinstance(v, dict)}
-    macro_series = {}
+    macro_series = {k: dict(v) for k, v in (prev_data.get("macro_series") or {}).items() if isinstance(v, dict)}
 
     pool = ThreadPoolExecutor(max_workers=6)
     fut_map = {}
@@ -395,7 +401,7 @@ def fetch_all_fred_bounded(errors: list, prev_data: dict, cosd_str: str) -> tupl
         errors.append(
             f"FRED: {updated_count}/{len(fut_map)} updated within {FRED_BUDGET_SEC}s (kept existing values where available)"
         )
-    return ust, sov_10y, credit, macro_series
+    return ust, sov_10y, credit, macro_series, updated_count
 
 
 def pick_hist_close_series(closes, days_back: int):
@@ -513,7 +519,7 @@ def detect_topic(text_lower: str, query_bucket: str) -> str:
         return "Credit"
     if RATES_RE.search(text_lower):
         return "Rates"
-    if MACRO_RE.search(text_lower):
+    if MACRO_RE.search(text_lower) or query_bucket == "GCC_MACRO":
         return "Macro"
     if OUTLOOK_RE.search(text_lower):
         return "Outlook"
@@ -523,16 +529,18 @@ def detect_topic(text_lower: str, query_bucket: str) -> str:
 
 
 def infer_region_from_text(text_lower: str, query_bucket: str) -> str:
+    if query_bucket == "GCC_MACRO":
+        return "GCC"
+    if REGION_GCC_RE.search(text_lower):
+        return "GCC"
+    if REGION_INDIA_RE.search(text_lower):
+        return "INDIA"
+    if REGION_EUROPE_RE.search(text_lower):
+        return "EUROPE"
+    if REGION_US_RE.search(text_lower):
+        return "US"
     if query_bucket in ("US", "GCC", "INDIA", "EUROPE", "OTHER"):
         return query_bucket
-    if any(k in text_lower for k in ("saudi", "uae", "qatar", "kuwait", "bahrain", "oman", "gcc", "gulf", "hormuz", "red sea", "iran", "israel", "middle east")):
-        return "GCC"
-    if any(k in text_lower for k in ("india", "rbi", "rupee", "nifty", "sensex", "mcx")):
-        return "INDIA"
-    if any(k in text_lower for k in ("ukraine", "russia", "europe", "eu ", "ecb", "uk ", "britain", "germany", "france", "italy", "ftse", "dax")):
-        return "EUROPE"
-    if any(k in text_lower for k in ("us ", "u.s.", "united states", "fed ", "fomc", "treasury", "fdic", "occ", "wall street")):
-        return "US"
     return "OTHER"
 
 
@@ -542,8 +550,8 @@ def score_market_impact(title_lower: str, summary_lower: str, source: str, link:
         score += 3
     high_impact = (
         "bank failure", "fdic", "occ", "downgrade", "upgrade", "rating", "opec", "brent",
-        "fomc", "rbi", "ecb", "boe", "boj", "cpi", "gdp", "war", "ceasefire", "sanctions",
-        "hormuz", "spread", "sukuk", "default", "tariff", "outlook", "mcx"
+        "fomc", "rbi", "ecb", "boe", "boj", "cpi", "gdp", "pmi", "war", "ceasefire", "sanctions",
+        "hormuz", "spread", "sukuk", "default", "tariff", "outlook", "mcx", "fiscal", "budget"
     )
     for term in high_impact:
         if term in title_lower:
@@ -584,28 +592,9 @@ def extract_clean_snippet(entry: dict, title: str, source: str) -> str:
         if source and rest.lower().endswith(source.lower()):
             rest = rest[:-len(source)].rstrip(" -–—:|")
         text = rest.strip()
-    if len(text) < 20:
+    if len(text) < 25:
         return ""
-    return split_two_sentences(text, max_chars=220)
-
-
-def fallback_two_sentence_summary(item: dict) -> str:
-    title = (item.get("title") or "").strip().rstrip(".!?")
-    snippet = (item.get("snippet") or item.get("summary") or "").strip()
-    topic = (item.get("topic") or "Market").strip()
-    region = (item.get("region") or "US").strip()
-
-    if snippet:
-        two_s = split_two_sentences(snippet, max_chars=240)
-        if len(re.findall(r"(?<=[.!?])\s+", two_s)) >= 1 or len(two_s) >= 35:
-            if len([s for s in re.split(r"(?<=[.!?])\s+", two_s) if s.strip()]) == 1 and title:
-                s2 = f"This {region} {topic.lower()} development is being tracked alongside broader market and policy signals."
-                return split_two_sentences(f"{two_s} {s2}", max_chars=240)
-            return two_s
-
-    s1 = f"{title}." if title else f"{region} {topic} headline update."
-    s2 = f"Key {region} {topic.lower()} implications for rates, credit, and asset pricing remain in focus."
-    return split_two_sentences(f"{s1} {s2}", max_chars=240)
+    return split_two_sentences(text, max_chars=230)
 
 
 def event_cluster_key(title: str) -> str:
@@ -659,7 +648,7 @@ def fetch_single_rss(q_bucket: str, query: str, cutoff_utc: datetime.datetime, n
             clean_title = clean_title[:122].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
         link_url = entry.get("link", "")
         snippet_txt = extract_clean_snippet(entry, clean_title, source)
-        hay_l = f"{clean_title} {snippet_txt} {source}".lower()
+        hay_l = f"{clean_title} {snippet_txt}".lower()
         imp = score_market_impact(clean_title.lower(), snippet_txt.lower(), source, link_url)
         candidates.append((imp, entry_dt, clean_title, source, snippet_txt, link_url, hay_l))
     return len(parsed.entries), q_bucket, candidates
@@ -703,7 +692,7 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
                         "topic": detect_topic(hay_l, q_bucket),
                         "title": clean_title,
                         "snippet": snippet_txt,
-                        "summary": "",
+                        "summary": snippet_txt,
                         "source": source,
                         "source_link": link_url,
                         "published_ist": to_ist_str(entry_dt, include_time=True),
@@ -728,12 +717,10 @@ def curate_news_with_gemini(news_items: list, errors: list) -> list:
     if not news_items:
         return []
 
-    for it in news_items:
-        it["summary"] = fallback_two_sentence_summary(it)
-
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         for it in news_items:
+            it["summary"] = (it.get("snippet") or "").strip()
             it.pop("snippet", None)
         return news_items
 
@@ -744,35 +731,19 @@ def curate_news_with_gemini(news_items: list, errors: list) -> list:
             "topic": it.get("topic", ""),
             "title": it.get("title", ""),
             "snippet": it.get("snippet", ""),
-            "source": it.get("source", ""),
         }
-        for idx, it in enumerate(news_items[:40])
+        for idx, it in enumerate(news_items[:35])
     ]
 
     prompt = (
-        "You are a fixed-income, macro, rates, credit, and global markets news filter. "
-        "Review each numbered item and set 'keep': true ONLY if it relates to financial markets, "
-        "fixed income, central banks, rates/yields, credit/ratings/sukuk, macro data, fiscal/trade/tariff policy, "
-        "commodities/energy/bullion, equities, FX, or geopolitical/conflict risks affecting markets. "
-        "Set 'keep': false for retail shopping/deals/discounts, sports, entertainment, celebrity, weather, lifestyle, or unrelated trivia. "
-        "For kept items, write a 'summary' of EXACTLY 2 concise sentences (max 240 chars total) grounded strictly in the title/snippet, "
-        "and return 'topic' strictly as one of: Market, Credit, Outlook, Macro, Rates, Politics, Conflict.\n\n"
+        "Return strict JSON array only (no markdown fences). Each element must be "
+        '{"idx": <int>, "keep": <bool>, "topic": "<Market|Credit|Outlook|Macro|Rates|Politics|Conflict>", "summary": "<2 concise analytical sentences or empty string>"}. '
+        "Set keep=true ONLY for financial markets, central banks, rates/yields, credit/ratings/sukuk, macro data (GDP/CPI/PMI/jobs), "
+        "fiscal/trade/tariff policy, commodities/energy/bullion, equities, FX, or geopolitical/conflict risks affecting markets. "
+        "Set keep=false for retail shopping/deals, school/tech product trivia, sports, entertainment, or weather. "
+        "For kept items, write 2 short sentences explaining what happened and why it matters—do NOT repeat the headline verbatim or add 'via source' text:\n"
         + json.dumps(prepared, ensure_ascii=False)
     )
-
-    schema = {
-        "type": "ARRAY",
-        "items": {
-            "type": "OBJECT",
-            "properties": {
-                "idx": {"type": "INTEGER"},
-                "keep": {"type": "BOOLEAN"},
-                "topic": {"type": "STRING"},
-                "summary": {"type": "STRING"},
-            },
-            "required": ["idx", "keep", "topic", "summary"],
-        },
-    }
 
     valid_topics = {"Market", "Credit", "Outlook", "Macro", "Rates", "Politics", "Conflict"}
     url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
@@ -780,14 +751,8 @@ def curate_news_with_gemini(news_items: list, errors: list) -> list:
         resp = requests.post(
             url,
             params={"key": api_key},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {
-                    "responseMimeType": "application/json",
-                    "responseSchema": schema,
-                },
-            },
-            timeout=(4, 8),
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=(4, 9),
         )
         resp.raise_for_status()
         candidates = resp.json().get("candidates") or []
@@ -795,9 +760,7 @@ def curate_news_with_gemini(news_items: list, errors: list) -> list:
         raw_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt, flags=re.MULTILINE).strip()
         decisions = json.loads(raw_txt)
         if not isinstance(decisions, list):
-            for it in news_items:
-                it.pop("snippet", None)
-            return news_items
+            raise ValueError("Non-list JSON from Gemini")
 
         by_idx = {
             d.get("idx"): d
@@ -805,13 +768,12 @@ def curate_news_with_gemini(news_items: list, errors: list) -> list:
             if isinstance(d, dict) and isinstance(d.get("idx"), int)
         }
         if not by_idx:
-            for it in news_items:
-                it.pop("snippet", None)
-            return news_items
+            raise ValueError("Empty index map from Gemini")
 
         filtered = []
         for idx, it in enumerate(news_items):
             if idx not in by_idx:
+                it["summary"] = (it.get("snippet") or "").strip()
                 it.pop("snippet", None)
                 filtered.append(it)
                 continue
@@ -822,14 +784,14 @@ def curate_news_with_gemini(news_items: list, errors: list) -> list:
             if gem_topic in valid_topics:
                 it["topic"] = gem_topic
             ai_sum = split_two_sentences(str(dec.get("summary") or ""), max_chars=240)
-            if ai_sum:
-                it["summary"] = ai_sum
+            it["summary"] = ai_sum if ai_sum else (it.get("snippet") or "").strip()
             it.pop("snippet", None)
             filtered.append(it)
         return filtered if filtered else news_items
     except Exception as exc:
         errors.append(f"Gemini news filter skipped: {exc}")
         for it in news_items:
+            it["summary"] = (it.get("snippet") or "").strip()
             it.pop("snippet", None)
         return news_items
 
@@ -1139,15 +1101,18 @@ def main():
 
     prev_data = load_existing_data()
     cosd_str = (now_utc.date() - datetime.timedelta(days=HISTORY_DAYS)).isoformat()
+    today_ist_str = now_ist.date().isoformat()
     errors = []
     diag = {"errors": errors}
     payload = {
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_ist": to_ist_str(now_utc, include_time=True),
+        "fred_last_fetched_date_ist": prev_data.get("fred_last_fetched_date_ist"),
         "diagnostics": diag,
         "ust_curve": prev_data.get("ust_curve") or {},
         "sov_10y": prev_data.get("sov_10y") or {},
         "credit_oas": prev_data.get("credit_oas") or {},
+        "macro_series": prev_data.get("macro_series") or {},
         "equities": prev_data.get("equities") or [],
         "commodities": prev_data.get("commodities") or [],
         "mcx_news": [],
@@ -1157,9 +1122,38 @@ def main():
         "news": [],
     }
 
-    log_step("1/4 Fetching FRED series (400d window, 18s cap)...")
-    ust, sov_10y, credit, macro_series = fetch_all_fred_bounded(errors, prev_data, cosd_str)
-    payload.update({"ust_curve": ust, "sov_10y": sov_10y, "credit_oas": credit})
+    force_fred = os.environ.get("FORCE_FRED", "").strip() == "1"
+    has_cached_fred = bool(
+        any(has_valid_metric(v) for v in (prev_data.get("ust_curve") or {}).values())
+        and any(has_valid_metric(v) for v in (prev_data.get("credit_oas") or {}).values())
+    )
+    fred_already_fetched_today = (
+        not force_fred
+        and has_cached_fred
+        and prev_data.get("fred_last_fetched_date_ist") == today_ist_str
+    )
+
+    if fred_already_fetched_today:
+        log_step(f"1/4 Skipping FRED (already fetched today {today_ist_str} IST)...")
+        ust = payload["ust_curve"]
+        sov_10y = payload["sov_10y"]
+        credit = payload["credit_oas"]
+        macro_series = payload["macro_series"]
+        diag["fred_skipped_daily_cache"] = True
+        payload["fred_last_fetched_date_ist"] = today_ist_str
+    else:
+        log_step("1/4 Fetching FRED series (once daily, 400d window, 18s cap)...")
+        ust, sov_10y, credit, macro_series, fred_updated = fetch_all_fred_bounded(errors, prev_data, cosd_str)
+        payload.update({
+            "ust_curve": ust,
+            "sov_10y": sov_10y,
+            "credit_oas": credit,
+            "macro_series": macro_series,
+        })
+        diag["fred_skipped_daily_cache"] = False
+        if fred_updated > 0:
+            payload["fred_last_fetched_date_ist"] = today_ist_str
+
     diag["fred_ust_ok"] = sum(1 for v in ust.values() if has_valid_metric(v))
     diag["fred_sov_ok"] = sum(1 for v in sov_10y.values() if has_valid_metric(v))
     diag["fred_oas_ok"] = sum(1 for v in credit.values() if has_valid_metric(v))
@@ -1179,7 +1173,7 @@ def main():
     payload["calendar"] = build_calendar_window(now_ist, now_utc, macro_series)
     raw_news = fetch_news_feeds(now_utc, diag=diag, start_ts=start_ts)
     news = curate_news_with_gemini(raw_news, errors) if not timed_out(start_ts) else [
-        {**{k: v for k, v in n.items() if k != "snippet"}, "summary": fallback_two_sentence_summary(n)}
+        {**{k: v for k, v in n.items() if k != "snippet"}, "summary": (n.get("snippet") or "").strip()}
         for n in raw_news
     ]
     diag["news_kept_items"] = len(news)
