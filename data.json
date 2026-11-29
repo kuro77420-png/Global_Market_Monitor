@@ -1,47 +1,20 @@
 {
-  "generated_at_utc": "2026-11-29T12:36:35.684560+00:00",
-  "generated_at_ist": "29 Nov 2026, 06:06 PM IST",
+  "generated_at_utc": "2026-11-29T12:56:59.729681+00:00",
+  "generated_at_ist": "29 Nov 2026, 06:26 PM IST",
   "diagnostics": {
     "errors": [
-      "FRED DGS2: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED DGS5: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED DGS1MO: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED DGS3MO: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED DGS6MO: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED DGS1: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01GBM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED DGS30: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01DEM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED DGS10: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01ITM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01FRM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01CHM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01JPM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01CAM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01AUM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01SEM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED IRLTLT01NOM156N: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED INDIRLTLT01STM: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED BAMLH0A0HYM2: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED BAMLC0A0CM: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED BAMLHE00EHYIOAS: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED BAMLEMCBPIOAS: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED BAMLEMEBCRPIEOAS: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED CPIAUCSL: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED PCEPI: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED UNRATE: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED PCEPILFE: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED CPILFESL: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED ICSA: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)",
-      "FRED A191RL1Q225SBEA: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=6)"
+      "FRED: 31/31 series timed out within 18s (kept prior cached FRED values if available)"
     ],
     "fred_ust_ok": 0,
     "fred_sov_ok": 0,
     "fred_oas_ok": 0,
     "yf_ok": 32,
-    "news_raw_entries": 641,
+    "news_raw_entries": 700,
     "news_kept_items": 0,
-    "elapsed_sec": 41.5
+    "news_drop_reasons": {
+      "blocked_source": 175
+    },
+    "elapsed_sec": 25.2
   },
   "ust_curve": {
     "1M": {
@@ -567,7 +540,7 @@
   ],
   "calendar": {
     "source": "biquote",
-    "as_of_ist": "29 Nov 2026, 06:06 PM IST",
+    "as_of_ist": "29 Nov 2026, 06:26 PM IST",
     "as_of_date_ist": "2026-11-29",
     "window_start_ist": "2026-11-15",
     "window_end_ist": "2026-12-13",
@@ -576,25 +549,25 @@
         "date_ist": "26 Nov 2026",
         "region": "INDIA",
         "indicator": "RBI M3 Money Supply y/y",
-        "actual": "16.2%",
-        "forecast": "17%",
-        "prior": "16.5%"
+        "actual": "16.2% YoY",
+        "forecast": "17% YoY",
+        "prior": "16.5% YoY"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "Dallas Fed Trimmed Mean PCE Inflation Rate",
         "actual": "--",
-        "forecast": "1.9% YoY",
-        "prior": "2.2% YoY"
+        "forecast": "1.9%",
+        "prior": "2.2%"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "Core PCE Price Index m/m",
-        "actual": "0.3% YoY",
-        "forecast": "0.3% YoY",
-        "prior": "0.3% YoY"
+        "actual": "0.3%",
+        "forecast": "0.3%",
+        "prior": "0.3%"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -608,9 +581,9 @@
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "PCE Price Index m/m",
-        "actual": "0.3% YoY",
-        "forecast": "0.4% YoY",
-        "prior": "0.5% YoY"
+        "actual": "0.3%",
+        "forecast": "0.4%",
+        "prior": "0.5%"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -624,57 +597,57 @@
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "Real PCE m/m",
-        "actual": "0% YoY",
-        "forecast": "0.2% YoY",
-        "prior": "0.1% YoY"
+        "actual": "0%",
+        "forecast": "0.2%",
+        "prior": "0.1%"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "GDP q/q",
-        "actual": "4.3% YoY",
-        "forecast": "3.4% YoY",
-        "prior": "3.4% YoY"
+        "actual": "4.3%",
+        "forecast": "3.4%",
+        "prior": "3.4%"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "GDP Price Index q/q",
-        "actual": "1.9% YoY",
-        "forecast": "2.3% YoY",
-        "prior": "2.3% YoY"
+        "actual": "1.9%",
+        "forecast": "2.3%",
+        "prior": "2.3%"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "Core PCE Price Index q/q",
-        "actual": "2.5% YoY",
-        "forecast": "2.5% YoY",
-        "prior": "2.5% YoY"
+        "actual": "2.5%",
+        "forecast": "2.5%",
+        "prior": "2.5%"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "PCE Price Index q/q",
-        "actual": "2.1% YoY",
-        "forecast": "2.1% YoY",
-        "prior": "2.1% YoY"
+        "actual": "2.1%",
+        "forecast": "2.1%",
+        "prior": "2.1%"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "Real PCE q/q",
-        "actual": "4.2% YoY",
-        "forecast": "3.8% YoY",
-        "prior": "3.8% YoY"
+        "actual": "4.2%",
+        "forecast": "3.8%",
+        "prior": "3.8%"
       },
       {
         "date_ist": "25 Nov 2026",
         "region": "US",
         "indicator": "GDP Sales q/q",
-        "actual": "2.6% YoY",
-        "forecast": "1.7% YoY",
-        "prior": "1.7% YoY"
+        "actual": "2.6%",
+        "forecast": "1.7%",
+        "prior": "1.7%"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -755,16 +728,16 @@
         "region": "INDIA",
         "indicator": "Current Account - GDP Ratio",
         "actual": "--",
-        "forecast": "0% YoY",
-        "prior": "-0.5% YoY"
+        "forecast": "0%",
+        "prior": "-0.5%"
       },
       {
         "date_ist": "01 Dec 2026, 08:30 PM IST",
         "region": "US",
         "indicator": "JOLTS Job Openings",
         "actual": "--",
-        "forecast": "7.039 millions job",
-        "prior": "7.523 millions job"
+        "forecast": "7.039 millions",
+        "prior": "7.523 millions"
       },
       {
         "date_ist": "04 Dec 2026, 10:00 AM IST",
@@ -803,24 +776,24 @@
         "region": "US",
         "indicator": "Nonfarm Payrolls",
         "actual": "--",
-        "forecast": "37 thousands job",
-        "prior": "165 thousands job"
+        "forecast": "37 thousands",
+        "prior": "165 thousands"
       },
       {
         "date_ist": "04 Dec 2026, 07:00 PM IST",
         "region": "US",
         "indicator": "Government Payrolls",
         "actual": "--",
-        "forecast": "10 thousands job",
-        "prior": "6 thousands job"
+        "forecast": "10 thousands",
+        "prior": "6 thousands"
       },
       {
         "date_ist": "04 Dec 2026, 07:00 PM IST",
         "region": "US",
         "indicator": "Private Nonfarm Payrolls",
         "actual": "--",
-        "forecast": "82 thousands job",
-        "prior": "159 thousands job"
+        "forecast": "82 thousands",
+        "prior": "159 thousands"
       },
       {
         "date_ist": "04 Dec 2026, 07:00 PM IST",
@@ -835,8 +808,8 @@
         "region": "US",
         "indicator": "Manufacturing Payrolls",
         "actual": "--",
-        "forecast": "0 thousands job",
-        "prior": "19 thousands job"
+        "forecast": "0 thousands",
+        "prior": "19 thousands"
       },
       {
         "date_ist": "08 Dec 2026, 11:30 AM IST",
@@ -851,8 +824,8 @@
         "region": "INDIA",
         "indicator": "RBI M3 Money Supply y/y",
         "actual": "--",
-        "forecast": "15.9%",
-        "prior": "16.2%"
+        "forecast": "15.9% YoY",
+        "prior": "16.2% YoY"
       },
       {
         "date_ist": "10 Dec 2026, 12:30 AM IST",
@@ -907,16 +880,16 @@
         "region": "US",
         "indicator": "CPI m/m",
         "actual": "--",
-        "forecast": "0.1% YoY",
-        "prior": "0.4% YoY"
+        "forecast": "0.1%",
+        "prior": "0.4%"
       },
       {
         "date_ist": "10 Dec 2026, 07:00 PM IST",
         "region": "US",
         "indicator": "Core CPI m/m",
         "actual": "--",
-        "forecast": "0.2% YoY",
-        "prior": "0.3% YoY"
+        "forecast": "0.2%",
+        "prior": "0.3%"
       },
       {
         "date_ist": "10 Dec 2026, 07:00 PM IST",
