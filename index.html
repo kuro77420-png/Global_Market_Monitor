@@ -93,8 +93,14 @@
     background: var(--tag-top-bg); color: var(--tag-top-ink); border: 1px solid #cbd5e1;
   }
   .topic-pill.conflict { background: var(--tag-cnf-bg); color: var(--tag-cnf-ink); border-color: #fca5a5; }
-  .news-title { font-weight: 700; font-size: 14.8px; color: var(--ink); margin-bottom: 2px; }
-  .news-body { font-size: 13.5px; color: #334155; }
+  .news-title {
+    font-weight: 700; font-size: 14.8px; color: var(--ink); margin-bottom: 2px;
+    overflow-wrap: anywhere; word-break: break-word;
+  }
+  .news-body {
+    font-size: 13.5px; color: #334155;
+    overflow-wrap: anywhere; word-break: break-word;
+  }
   .chart-box {
     background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
     padding: 8px 10px 4px; margin-bottom: 10px;
@@ -109,7 +115,7 @@
   table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
   th, td {
     padding: 6px 5px; border-bottom: 1px solid #e2e8f0; text-align: left;
-    vertical-align: top; word-break: normal; overflow-wrap: break-word;
+    vertical-align: top; word-break: break-word; overflow-wrap: break-word;
   }
   th { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 12px; white-space: nowrap; }
   tbody tr:nth-child(even) td { background: var(--row-alt); }
@@ -139,6 +145,7 @@
     font-size: 13.5px;
     color: #1e293b;
     border-radius: 0 5px 5px 0;
+    overflow-wrap: anywhere;
   }
   a { color: var(--accent); text-decoration: none; font-weight: 600; }
   a:hover { text-decoration: underline; }
@@ -314,14 +321,24 @@
       </div>
       <table>
         <colgroup>
-          <col style="width:19%;">
+          <col style="width:18%;">
+          <col style="width:11%;">
           <col style="width:12%;">
-          <col style="width:13%;">
-          <col style="width:13%;">
-          <col style="width:43%;">
+          <col style="width:8%;">
+          <col style="width:8%;">
+          <col style="width:8%;">
+          <col style="width:35%;">
         </colgroup>
         <thead>
-          <tr><th>Market / CB</th><th>Rate (1M)</th><th class="num">10Y (As Of)</th><th class="num">10Y 1M/1Y</th><th>Rate &amp; Yield Backdrop</th></tr>
+          <tr>
+            <th>Market / CB</th>
+            <th>Rate (1M)</th>
+            <th class="num">10Y (As Of)</th>
+            <th class="num">1M</th>
+            <th class="num">3M</th>
+            <th class="num">1Y</th>
+            <th>Rate &amp; Yield Backdrop</th>
+          </tr>
         </thead>
         <tbody id="g10-table-body"></tbody>
       </table>
@@ -494,9 +511,10 @@ function renderNews() {
     const pillCls = reg === "GCC" ? "gcc" : reg === "INDIA" ? "india" : reg === "EUROPE" ? "europe" : reg === "OTHER" ? "other" : "";
     const topCls = topic === "Conflict" ? "topic-pill conflict" : "topic-pill";
     const srcLabel = item.source || "Source";
-    const linkHtml = item.link && item.link.startsWith("http")
-      ? ` <a href="${item.link}" target="_blank" rel="noopener">[${srcLabel}] Read →</a>`
-      : "";
+    const titleHtml = item.link && item.link.startsWith("http")
+      ? `<a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>`
+      : item.title;
+    const bodyHtml = item.summary ? `<div class="news-body">${item.summary}</div>` : "";
     return `
       <div class="news-item">
         <div class="news-meta">
@@ -506,8 +524,8 @@ function renderNews() {
           <span>${srcLabel}</span>
           <span>${item.published_ist || ""}</span>
         </div>
-        <div class="news-title">${item.title}</div>
-        <div class="news-body">${item.summary || ""}${linkHtml}</div>
+        <div class="news-title">${titleHtml}</div>
+        ${bodyHtml}
       </div>
     `;
   }).join("") || `<div class="section-takeaway">No items in the last 3 months match this filter. Tap Refresh.</div>`;
@@ -767,12 +785,9 @@ function renderRates() {
     const hasLive = sv && sv.latest != null;
     const yStr = hasLive ? `<strong>${Number(sv.latest).toFixed(2)}%</strong>` : `<strong>${row.fallback10}</strong>`;
     const dtLbl = (sv && sv.as_of_label) ? sv.as_of_label : row.fallbackDate;
-    let shiftStr = "--";
-    if (sv) {
-      const mBps = typeof sv.chg_1m === "number" ? Math.round(sv.chg_1m * 100) : null;
-      const yBps = typeof sv.chg_1y === "number" ? Math.round(sv.chg_1y * 100) : null;
-      shiftStr = `${mBps != null ? (mBps >= 0 ? "+" : "") + mBps + "m" : "--"} / ${yBps != null ? (yBps >= 0 ? "+" : "") + yBps + "y" : "--"}`;
-    }
+    const m1 = sv ? fmtBps(sv.chg_1m) : "--";
+    const m3 = sv ? fmtBps(sv.chg_3m) : "--";
+    const y1 = sv ? fmtBps(sv.chg_1y) : "--";
     const matchN = findNewsItem(row.kw || []);
     const noteWithLink = row.note + buildSourceLinkHtml(matchN);
     return `
@@ -780,7 +795,9 @@ function renderRates() {
         <td><strong>${row.name}</strong></td>
         <td><strong>${row.rate}</strong><span class="sub-line">1M: ${row.chg1mRate}</span></td>
         <td class="num">${yStr}<span class="sub-line">${dtLbl}</span></td>
-        <td class="num">${shiftStr}</td>
+        <td class="num">${m1}</td>
+        <td class="num">${m3}</td>
+        <td class="num">${y1}</td>
         <td>${noteWithLink}</td>
       </tr>
     `;
