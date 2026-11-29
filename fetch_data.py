@@ -2,16 +2,15 @@ import datetime
 from email.utils import parsedate_to_datetime
 import html
 import json
-import os
 import re
 from urllib.parse import quote_plus
+from zoneinfo import ZoneInfo
 
 import feedparser
 import requests
 import yfinance as yf
 
-
-IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+IST = ZoneInfo("Asia/Kolkata")
 
 FRED_SERIES = {
     "ust": {
@@ -37,9 +36,9 @@ FRED_SERIES = {
         "us_hy_eff_yld": ("BAMLH0A0HYM2EY", "US High Yield Effective Yield (%)"),
     },
     "macro_series": {
-        "us_cpi_yoy": ("CPIAUCSL", "US CPI"),
+        "us_cpi": ("CPIAUCSL", "US CPI"),
         "us_core_cpi": ("CPILFESL", "US Core CPI"),
-        "us_pce_yoy": ("PCEPI", "US PCE"),
+        "us_pce": ("PCEPI", "US PCE"),
         "us_core_pce": ("PCEPILFE", "US Core PCE"),
         "us_unemp": ("UNRATE", "US Unemployment Rate"),
         "us_claims": ("ICSA", "US Initial Jobless Claims"),
@@ -74,29 +73,46 @@ YF_TICKERS = {
         ("HG=F", "Copper", "USD / lb"),
     ],
     "fx": [
-        ("DX-Y.NYB", "DXY"),
-        ("EURUSD=X", "EUR/USD"),
-        ("GBPUSD=X", "GBP/USD"),
-        ("USDJPY=X", "USD/JPY"),
-        ("USDCHF=X", "USD/CHF"),
-        ("USDCAD=X", "USD/CAD"),
-        ("AUDUSD=X", "AUD/USD"),
-        ("USDSEK=X", "USD/SEK"),
-        ("USDNOK=X", "USD/NOK"),
-        ("USDCNY=X", "USD/CNY"),
-        ("USDINR=X", "USD/INR"),
+        ("DX-Y.NYB", "DXY", ""),
+        ("EURUSD=X", "EUR/USD", ""),
+        ("GBPUSD=X", "GBP/USD", ""),
+        ("USDJPY=X", "USD/JPY", ""),
+        ("USDCHF=X", "USD/CHF", ""),
+        ("USDCAD=X", "USD/CAD", ""),
+        ("AUDUSD=X", "AUD/USD", ""),
+        ("USDSEK=X", "USD/SEK", ""),
+        ("USDNOK=X", "USD/NOK", ""),
+        ("USDCNY=X", "USD/CNY", ""),
+        ("USDINR=X", "USD/INR", ""),
     ],
 }
 
 NEWS_QUERIES = [
-    ("US", "US markets OR Treasury OR Federal Reserve OR FOMC OR credit spreads OR S&P OR Moody's OR Fitch OR DBRS"),
-    ("GCC", "GCC sukuk OR GCC bond OR Kamco Invest OR NBK OR FAB OR Saudi UAE Qatar sovereign debt OR OPEC"),
-    ("INDIA", "RBI OR India G-Sec OR India CPI OR India GDP OR Nifty OR Sensex OR Indian bonds"),
-    ("EUROPE", "ECB OR BoE OR Eurozone inflation OR UK gilts OR European credit OR FTSE OR DAX OR CAC"),
-    ("OTHER", "Bank of Japan OR PBoC OR RBA OR SNB OR global markets OR sovereign debt OR Nikkei"),
+    ("US", "US economy OR Federal Reserve OR Treasury OR Wall Street OR credit OR S&P OR Moody's OR Fitch OR DBRS"),
+    ("GCC", "GCC OR Saudi Arabia OR UAE OR Qatar OR Kuwait OR Bahrain OR Oman OR sukuk OR Kamco OR NBK OR FAB"),
+    ("INDIA", "India economy OR RBI OR Indian rupee OR G-Sec OR Nifty OR Sensex OR India inflation OR GDP"),
+    ("EUROPE", "Europe economy OR ECB OR Bank of England OR Eurozone OR UK OR FTSE OR DAX OR sovereign credit"),
+    ("OTHER", "Bank of Japan OR China PBOC OR RBA OR global markets OR sovereign debt OR emerging markets"),
 ]
 
 REGION_PRIORITY = {"US": 1, "GCC": 2, "INDIA": 3, "EUROPE": 4, "OTHER": 5}
+
+
+def to_ist_str(dt_utc: datetime.datetime) -> str:
+    return dt_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+
+
+def parse_entry_dt(entry: dict) -> datetime.datetime | None:
+    raw = entry.get("published") or entry.get("updated") or ""
+    if not raw:
+        return None
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt.astimezone(datetime.timezone.utc)
+    except Exception:
+        return None
 
 
 def pick_lookback_val(rows: list, days_back: int):
@@ -191,12 +207,9 @@ def pick_hist_close(df, days_back: int):
     return float(df["Close"].iloc[0])
 
 
-def fetch_yf_group(ticker_list: list, include_detail: bool = True) -> list:
+def fetch_yf_group(ticker_list: list) -> list:
     results = []
-    for item in ticker_list:
-        symbol = item[0]
-        name = item[1]
-        detail = item[2] if (include_detail and len(item) > 2) else ""
+    for symbol, name, detail in ticker_list:
         try:
             hist = yf.Ticker(symbol).history(period="1y", interval="1d")
             if hist is None or hist.empty:
@@ -218,9 +231,10 @@ def fetch_yf_group(ticker_list: list, include_detail: bool = True) -> list:
                 return round(((last_val - prev) / prev) * 100.0, 2)
 
             decimals = 4 if symbol.endswith("=X") and symbol != "USDJPY=X" else 2
-            entry = {
+            results.append({
                 "symbol": symbol,
                 "name": name,
+                "detail": detail,
                 "price": round(last_val, decimals),
                 "pct_1d": pct(prev_1d),
                 "pct_1w": pct(prev_1w),
@@ -228,33 +242,40 @@ def fetch_yf_group(ticker_list: list, include_detail: bool = True) -> list:
                 "pct_3m": pct(prev_3m),
                 "pct_1y": pct(prev_1y),
                 "as_of": str(closes.index[-1].date()),
-            }
-            if include_detail:
-                entry["detail"] = detail
-            results.append(entry)
+            })
         except Exception as exc:
-            err_entry = {"symbol": symbol, "name": name, "error": str(exc)}
-            if include_detail:
-                err_entry["detail"] = detail
-            results.append(err_entry)
+            results.append({"symbol": symbol, "name": name, "detail": detail, "error": str(exc)})
     return results
 
 
-def parse_pub_ist(pub_str: str, now_ist: datetime.datetime):
-    if not pub_str:
-        return now_ist, now_ist.strftime("%d %b %Y, %I:%M %p IST")
-    try:
-        dt = parsedate_to_datetime(pub_str)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=datetime.timezone.utc)
-        dt_ist = dt.astimezone(IST)
-        return dt_ist, dt_ist.strftime("%d %b %Y, %I:%M %p IST")
-    except Exception:
-        return now_ist, pub_str
+def detect_topic(text_lower: str) -> str:
+    if any(k in text_lower for k in ("yield", "treasury", "fed", "fomc", "ecb", "boe", "boj", "rbi", "rate", "g-sec", "gilts", "bund")):
+        return "RATES / CB"
+    if any(k in text_lower for k in ("sukuk", "bond", "credit", "spread", "oas", "cds", "moody", "fitch", "s&p", "dbrs", "default", "issuance")):
+        return "CREDIT / SUKUK"
+    if any(k in text_lower for k in ("cpi", "pce", "gdp", "inflation", "unemployment", "payroll", "claims", "pmi", "opec", "oil", "brent")):
+        return "MACRO"
+    return "MARKETS"
+
+
+def make_two_sentence_summary(entry: dict, title: str, source: str, region: str) -> str:
+    raw_sum = entry.get("summary") or entry.get("description") or ""
+    text = re.sub(r"<[^>]+>", " ", html.unescape(raw_sum))
+    text = re.sub(r"\s+", " ", text).strip()
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if len(s.strip()) > 15] if text else []
+    if len(sents) >= 2:
+        combined = f"{sents[0]} {sents[1]}"
+    elif len(sents) == 1:
+        combined = f"{sents[0]} Tracked under {region} finance coverage via {source}."
+    else:
+        combined = f"{title}. Reported in {region} financial coverage by {source}."
+    if len(combined) > 260:
+        combined = combined[:257].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+    return combined
 
 
 def story_signature(title: str) -> str:
-    cleaned = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
+    cleaned = re.sub(r"\s+-\s+[^-]+\$", "", title).lower()
     tokens = re.findall(r"[a-z0-9]+", cleaned)
     stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on"}
     key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:7]
@@ -269,41 +290,13 @@ def is_similar_story(sig: str, seen_sigs: list) -> bool:
         p_tokens = set(prev.split())
         if not p_tokens:
             continue
-        overlap = len(s_tokens & p_tokens) / max(1, min(len(s_tokens), len(p_tokens)))
-        if overlap >= 0.65:
+        if len(s_tokens & p_tokens) / max(1, min(len(s_tokens), len(p_tokens))) >= 0.65:
             return True
     return False
 
 
-def classify_topic(title: str, summary: str) -> str:
-    txt = f"{title} {summary}".lower()
-    if any(k in txt for k in ["sukuk", "bond", "issuance", "spread", "oas", "credit", "cds", "moody", "fitch", "s&p", "dbrs", "rating"]):
-        return "CREDIT/SUKUK"
-    if any(k in txt for k in ["fed", "fomc", "treasury", "yield", "rbi", "mpc", "ecb", "boe", "boj", "rate"]):
-        return "RATES/CB"
-    if any(k in txt for k in ["cpi", "pce", "gdp", "inflation", "unemployment", "payroll", "claims", "opec", "oil", "brent"]):
-        return "MACRO"
-    return "MARKETS"
-
-
-def make_two_sentence_summary(entry: dict, title: str, source: str, region: str, ist_str: str) -> str:
-    raw_sum = entry.get("summary") or entry.get("description") or ""
-    clean = re.sub(r"<[^>]+>", " ", html.unescape(raw_sum))
-    clean = re.sub(r"\s+", " ", clean).strip()
-    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean) if len(s.strip()) > 15]
-    if len(sents) >= 2:
-        combined = f"{sents[0]} {sents[1]}"
-        return combined[:270].rsplit(" ", 1)[0] + ("..." if len(combined) > 270 else "")
-    if len(sents) == 1:
-        s1 = sents[0]
-        if not s1.endswith((".", "!", "?")):
-            s1 += "."
-        return f"{s1} Covered by {source} in {region} ({ist_str})."
-    return f"{title}. Reported by {source} across {region} markets as of {ist_str}."
-
-
-def fetch_news_feeds(now_ist: datetime.datetime) -> list:
-    cutoff_ist = now_ist - datetime.timedelta(days=90)
+def fetch_news_feeds(now_utc: datetime.datetime) -> list:
+    cutoff_utc = now_utc - datetime.timedelta(days=92)
     seen_sigs = []
     items = []
 
@@ -313,35 +306,37 @@ def fetch_news_feeds(now_ist: datetime.datetime) -> list:
             parsed = feedparser.parse(rss_url)
             added = 0
             for entry in parsed.entries[:25]:
-                if added >= 10:
+                if added >= 12:
                     break
+                entry_dt = parse_entry_dt(entry)
+                if entry_dt is not None and entry_dt < cutoff_utc:
+                    continue
+
                 raw_title = entry.get("title", "").strip()
                 if not raw_title:
                     continue
-                pub_ist, ist_label = parse_pub_ist(entry.get("published", ""), now_ist)
-                if pub_ist < cutoff_ist:
-                    continue
-
                 sig = story_signature(raw_title)
                 if not sig or is_similar_story(sig, seen_sigs):
                     continue
                 seen_sigs.append(sig)
 
                 source = "Google News"
-                title_clean = raw_title
+                clean_title = raw_title
                 if " - " in raw_title:
                     parts = raw_title.rsplit(" - ", 1)
-                    title_clean, source = parts[0].strip(), parts[1].strip()
+                    clean_title, source = parts[0].strip(), parts[1].strip()
 
-                summary_2s = make_two_sentence_summary(entry, title_clean, source, region, ist_label)
+                topic = detect_topic(f"{clean_title} {source}".lower())
+                ist_label = to_ist_str(entry_dt) if entry_dt else to_ist_str(now_utc)
+
                 items.append({
                     "region": region,
-                    "topic": classify_topic(title_clean, summary_2s),
-                    "title": title_clean,
-                    "summary": summary_2s,
+                    "topic": topic,
+                    "title": clean_title,
+                    "summary": make_two_sentence_summary(entry, clean_title, source, region),
                     "source": source,
                     "published_ist": ist_label,
-                    "ts_epoch": int(pub_ist.timestamp()),
+                    "ts_epoch": int(entry_dt.timestamp()) if entry_dt else int(now_utc.timestamp()),
                     "link": entry.get("link", ""),
                 })
                 added += 1
@@ -352,273 +347,177 @@ def fetch_news_feeds(now_ist: datetime.datetime) -> list:
     return items
 
 
-def build_calendar_ist(now_ist: datetime.datetime, macro_series: dict, news_items: list) -> dict:
+def build_calendar_window(now_ist: datetime.datetime, macro_series: dict, news_items: list) -> dict:
     today_ist = now_ist.date()
     start_past = today_ist - datetime.timedelta(days=14)
     end_future = today_ist + datetime.timedelta(days=14)
 
-    def match_news(keywords, fallback_title, fallback_sum):
-        kw_low = [k.lower() for k in keywords]
+    def match_note(keywords: list[str], fallback_title: str, fallback_summary: str) -> dict:
+        kw_l = [k.lower() for k in keywords]
         for n in news_items:
             hay = f"{n.get('title', '')} {n.get('summary', '')}".lower()
-            if any(k in hay for k in kw_low):
+            if any(k in hay for k in kw_l):
                 return {
-                    "headline": n.get("title", fallback_title),
-                    "summary": n.get("summary", fallback_sum),
-                    "link": n.get("link", ""),
+                    "news_title": n.get("title", fallback_title),
+                    "news_summary": n.get("summary", fallback_summary),
+                    "news_link": n.get("link", ""),
                 }
-        return {"headline": fallback_title, "summary": fallback_sum, "link": ""}
+        return {"news_title": fallback_title, "news_summary": fallback_summary, "news_link": ""}
 
-    def fmt_fred(key, mode="latest"):
+    def fmt_fred_metric(key: str, yoy: bool = False):
         d = macro_series.get(key) or {}
-        if mode == "yoy" and d.get("yoy_pct") is not None:
-            return f"{d['yoy_pct']:.2f}% YoY"
+        if yoy and d.get("yoy_pct") is not None:
+            cur = f"{d['yoy_pct']:.2f}% YoY"
+            pr = f"{(d['yoy_pct'] - d['chg_1m']):.2f}% YoY" if isinstance(d.get("chg_1m"), (int, float)) else "--"
+            return cur, pr
         if d.get("latest") is not None:
             v = float(d["latest"])
+            pv = float(d["prior_1d"]) if d.get("prior_1d") is not None else None
             if key == "us_claims":
-                return f"{int(round(v)):,}"
+                return f"{int(round(v)):,}", f"{int(round(pv)):,}" if pv is not None else "--"
             if key == "us_unemp":
-                return f"{v:.1f}%"
-            return f"{v:.2f}%"
-        return "--"
+                return f"{v:.1f}%", f"{pv:.1f}%" if pv is not None else "--"
+            return f"{v:.2f}%", f"{pv:.2f}%" if pv is not None else "--"
+        return "--", "--"
 
-    def fmt_prior(key, mode="latest"):
-        d = macro_series.get(key) or {}
-        if mode == "yoy" and d.get("yoy_pct") is not None and d.get("chg_1m") is not None:
-            return f"{(d['yoy_pct'] - d['chg_1m']):.2f}% YoY"
-        if d.get("prior_1d") is not None:
-            v = float(d["prior_1d"])
-            if key == "us_claims":
-                return f"{int(round(v)):,}"
-            if key == "us_unemp":
-                return f"{v:.1f}%"
-            return f"{v:.2f}%"
-        return "--"
+    gdp_act, gdp_pr = fmt_fred_metric("us_gdp")
+    pce_act, pce_pr = fmt_fred_metric("us_pce", yoy=True)
+    cpce_act, cpce_pr = fmt_fred_metric("us_core_pce", yoy=True)
+    clm_act, clm_pr = fmt_fred_metric("us_claims")
+    _, unemp_pr = fmt_fred_metric("us_unemp")
+    _, cpi_pr = fmt_fred_metric("us_cpi", yoy=True)
+    _, ccpi_pr = fmt_fred_metric("us_core_cpi", yoy=True)
 
     recent = [
         {
-            "datetime_ist": (macro_series.get("us_gdp", {}).get("as_of") or str(today_ist - datetime.timedelta(days=2))) + " (IST)",
+            "date_ist": macro_series.get("us_gdp", {}).get("as_of") or str(today_ist - datetime.timedelta(days=2)),
             "region": "US",
             "indicator": "GDP Growth",
-            "actual": fmt_fred("us_gdp"),
+            "actual": gdp_act,
             "forecast": "--",
-            "prior": fmt_prior("us_gdp"),
-            "related": match_news(["gdp", "growth"], "US GDP & Activity Update", "US growth prints shape rate expectations and credit risk appetite. Markets weigh real activity resilience against sticky inflation."),
+            "prior": gdp_pr,
+            **match_note(["gdp"], "US growth & macro releases", "Tracks US output momentum alongside inflation and rate expectations. Relevant for curve pricing and credit risk."),
         },
         {
-            "datetime_ist": (macro_series.get("us_pce_yoy", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4))) + " (IST)",
+            "date_ist": macro_series.get("us_pce", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4)),
             "region": "US",
             "indicator": "PCE (YoY)",
-            "actual": fmt_fred("us_pce_yoy", "yoy"),
+            "actual": pce_act,
             "forecast": "--",
-            "prior": fmt_prior("us_pce_yoy", "yoy"),
-            "related": match_news(["pce", "inflation"], "US PCE Inflation Check", "Headline PCE inflation remains a core gauge for Federal Reserve policy. Traders watch YoY readings to assess rate trajectory."),
+            "prior": pce_pr,
+            **match_note(["pce", "inflation"], "US inflation & Fed policy backdrop", "Monitors headline consumer inflation trends relevant to Fed rate decisions. Shapes front-end Treasury pricing."),
         },
         {
-            "datetime_ist": (macro_series.get("us_core_pce", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4))) + " (IST)",
+            "date_ist": macro_series.get("us_core_pce", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4)),
             "region": "US",
             "indicator": "Core PCE (YoY)",
-            "actual": fmt_fred("us_core_pce", "yoy"),
+            "actual": cpce_act,
             "forecast": "--",
-            "prior": fmt_prior("us_core_pce", "yoy"),
-            "related": match_news(["core pce", "inflation", "fed"], "Core PCE & Policy Path", "Core PCE excludes food and energy to highlight underlying price pressure. Firm readings keep front-end yields elevated."),
+            "prior": cpce_pr,
+            **match_note(["core", "inflation", "fed"], "Core inflation & rate path", "Excludes volatile food and energy components to gauge underlying price pressure. Key input for monetary policy."),
         },
         {
-            "datetime_ist": (macro_series.get("us_claims", {}).get("as_of") or str(today_ist - datetime.timedelta(days=3))) + " (IST)",
+            "date_ist": macro_series.get("us_claims", {}).get("as_of") or str(today_ist - datetime.timedelta(days=3)),
             "region": "US",
             "indicator": "Initial Jobless Claims",
-            "actual": fmt_fred("us_claims"),
+            "actual": clm_act,
             "forecast": "--",
-            "prior": fmt_prior("us_claims"),
-            "related": match_news(["claims", "labor", "jobs"], "US Labor Claims Signal", "Weekly jobless claims provide high-frequency read on labor market slack. Steady claims point to resilient employment conditions."),
+            "prior": clm_pr,
+            **match_note(["claims", "labor", "jobs"], "US labor market weekly check", "Tracks weekly unemployment filings as a high-frequency read on labor tightness. Influences Fed expectations and credit spreads."),
         },
         {
-            "datetime_ist": "Trailing 2W (IST)",
+            "date_ist": "Past 2W (IST)",
             "region": "INDIA",
             "indicator": "CPI (YoY)",
             "actual": "6.09% YoY",
             "forecast": "--",
             "prior": "5.54% YoY",
-            "related": match_news(["india cpi", "inflation", "rbi"], "India CPI & RBI Stance", "Indian retail inflation influences RBI policy expectations and G-Sec yields. Food price dynamics and INR moves remain in focus."),
+            **match_note(["india", "cpi", "rbi"], "India inflation & RBI policy watch", "Tracks headline consumer price inflation in India on a YoY basis. Key for RBI rate decisions, G-Secs, and INR."),
         },
         {
-            "datetime_ist": "Trailing 2W (IST)",
+            "date_ist": "Past 2W (IST)",
             "region": "GCC",
             "indicator": "CPI (YoY) / GDP",
             "actual": "--",
             "forecast": "--",
             "prior": "--",
-            "related": match_news(["gcc", "sukuk", "saudi", "uae", "opec"], "GCC Macro & Fiscal Backdrop", "GCC sovereigns balance hydrocarbon and non-oil activity against global rate levels. Regional bond and sukuk spreads track external and oil cues."),
+            **match_note(["gcc", "saudi", "uae", "qatar"], "GCC macro & regional releases", "Covers regional inflation and growth dynamics across GCC economies. Relevant for sovereign/GRE sukuk and fiscal outlooks."),
         },
     ]
 
     upcoming = [
         {
-            "datetime_ist": "01 Dec 2026, 08:30 PM IST",
-            "region": "US",
-            "indicator": "JOLTS / Labor Release",
-            "actual": "--",
-            "forecast": "--",
-            "prior": "--",
-            "related": match_news(["labor", "jobs", "jolts", "fed"], "US Labor Demand Watch", "Labor market releases ahead of the December FOMC help gauge wage and hiring momentum. Tighter labor data can keep rate hike pricing firm."),
-        },
-        {
-            "datetime_ist": "04 Dec 2026, 07:00 PM IST",
-            "region": "US",
-            "indicator": "Unemployment Rate (NFP)",
-            "actual": "--",
-            "forecast": "--",
-            "prior": fmt_fred("us_unemp"),
-            "related": match_news(["payrolls", "unemployment", "jobs", "fomc"], "US Jobs Report & Rate Pricing", "Monthly employment and unemployment prints feed directly into Fed policy expectations. Surprises move front-end UST yields and USD."),
-        },
-        {
-            "datetime_ist": "10 Dec 2026, 07:00 PM IST",
-            "region": "US",
-            "indicator": "CPI (YoY) & Core CPI (YoY)",
-            "actual": "--",
-            "forecast": "--",
-            "prior": fmt_fred("us_cpi_yoy", "yoy"),
-            "related": match_news(["cpi", "inflation", "treasury"], "US CPI Inflation Release", "Year-over-year CPI and Core CPI prints test inflation persistence into year-end. Rates and credit spreads react to any surprise in core services or goods."),
-        },
-        {
-            "datetime_ist": "Early Dec 2026 (IST)",
+            "date_ist": "04 Dec 2026 (IST)",
             "region": "INDIA",
-            "indicator": "CPI (YoY) / GDP",
+            "indicator": "CPI (YoY) / GDP & RBI MPC",
             "actual": "--",
             "forecast": "--",
             "prior": "6.09% YoY",
-            "related": match_news(["rbi", "india", "inflation", "gdp"], "India Macro & Policy Window", "India inflation and growth releases frame domestic rate and bond market positioning. External oil and rupee trends add secondary context."),
+            **match_note(["rbi", "india", "mpc"], "RBI policy & India macro window", "Scheduled around the December RBI policy window with YoY inflation and growth in focus. Watched closely by bond and FX markets."),
         },
         {
-            "datetime_ist": "Early Dec 2026 (IST)",
+            "date_ist": "09–10 Dec 2026 (00:30 AM IST)",
+            "region": "US",
+            "indicator": "CPI (YoY) / Core CPI (YoY) & FOMC",
+            "actual": "--",
+            "forecast": "--",
+            "prior": f"CPI {cpi_pr} / Core {ccpi_pr}",
+            **match_note(["fomc", "fed", "cpi"], "US inflation & FOMC rate decision window", "US FOMC decision lands overnight in IST (early morning Dec 10 IST) alongside CPI YoY releases. Major catalyst for yields and USD."),
+        },
+        {
+            "date_ist": "Next 2W Window (IST)",
+            "region": "US",
+            "indicator": "Unemployment Rate & Labor",
+            "actual": "--",
+            "forecast": "--",
+            "prior": unemp_pr,
+            **match_note(["unemployment", "payroll", "labor"], "US labor releases in next 2 weeks", "Tracks monthly unemployment and labor conditions within the two-week window. Guides Fed rate path and risk sentiment."),
+        },
+        {
+            "date_ist": "Next 2W Window (IST)",
             "region": "GCC",
             "indicator": "CPI (YoY) / GDP / Labor",
             "actual": "--",
             "forecast": "--",
             "prior": "--",
-            "related": match_news(["gcc", "sukuk", "bond", "opec"], "GCC Macro & Issuance Cues", "Regional macro and energy developments shape GCC sovereign and bank credit sentiment. Sukuk and bond spreads reflect US rates alongside regional liquidity."),
+            **match_note(["gcc", "sukuk", "opec"], "GCC macro & regional developments", "Covers upcoming GCC inflation, GDP, or labor prints and regional energy/market news. Relevant to GCC fixed income and sovereign credit."),
         },
     ]
 
     return {
-        "as_of_ist": now_ist.strftime("%d %b %Y, %I:%M %p IST"),
-        "window_start": start_past.isoformat(),
-        "window_end": end_future.isoformat(),
+        "as_of_ist": to_ist_str(now_ist.astimezone(datetime.timezone.utc)),
+        "as_of_date_ist": today_ist.isoformat(),
+        "window_start_ist": start_past.isoformat(),
+        "window_end_ist": end_future.isoformat(),
         "recent": recent,
         "upcoming": upcoming,
     }
 
 
-def synthesize_ai_or_rules(ust: dict, credit: dict, equities: list, commodities: list, fx: list, news: list, ist_str: str) -> dict:
-    y10 = ust.get("10Y", {}).get("latest")
-    y2 = ust.get("2Y", {}).get("latest")
-    y3m = ust.get("3M", {}).get("latest")
-    y30 = ust.get("30Y", {}).get("latest")
-    y5 = ust.get("5Y", {}).get("latest")
-    w10 = ust.get("10Y", {}).get("chg_1w")
-    w2 = ust.get("2Y", {}).get("chg_1w")
-
-    s2s10 = round((float(y10) - float(y2)) * 100) if (y10 is not None and y2 is not None) else None
-    s3m10 = round((float(y10) - float(y3m)) * 100) if (y10 is not None and y3m is not None) else None
-    s5s30 = round((float(y30) - float(y5)) * 100) if (y30 is not None and y5 is not None) else None
-
-    regime = "Mixed / Range"
-    if isinstance(w10, (int, float)) and isinstance(w2, (int, float)):
-        d10_bps = w10 * 100
-        d2_bps = w2 * 100
-        diff_bps = d10_bps - d2_bps
-        if abs(diff_bps) <= 3 and abs(d10_bps) >= 3:
-            regime = "Parallel Shift Up (Bear)" if d10_bps > 0 else "Parallel Shift Down (Bull)"
-        elif d10_bps < 0 and d2_bps < 0:
-            regime = "Bull Steepening" if diff_bps > 3 else ("Bull Flattening" if diff_bps < -3 else "Bull Parallel-ish")
-        elif d10_bps > 0 and d2_bps > 0:
-            regime = "Bear Steepening" if diff_bps > 3 else ("Bear Flattening" if diff_bps < -3 else "Bear Parallel-ish")
-        elif diff_bps > 3:
-            regime = "Steepening"
-        elif diff_bps < -3:
-            regime = "Flattening"
-
-    def top_move(arr, field="pct_1w", mult=1.0, unit="%"):
-        valid = [x for x in arr if isinstance(x.get(field), (int, float))]
-        if not valid:
-            return None
-        best = max(valid, key=lambda x: abs(x[field]))
-        val = best[field] * mult
-        fmt = f"{round(val):+d} bps" if unit == "bps" else f"{val:+.1f}%"
-        return f"{best['name']} ({fmt})"
-
-    cred_list = [{"name": v.get("label", k), "pct_1w": v["chg_1w"]} for k, v in credit.items() if isinstance(v.get("chg_1w"), (int, float))]
-    default_takeaways = {
-        "regime": regime,
-        "rates": f"Curve regime reads {regime} with 2s10s at {s2s10 if s2s10 is not None else '--'} bps, 3M10Y at {s3m10 if s3m10 is not None else '--'} bps, and 5s30s at {s5s30 if s5s30 is not None else '--'} bps as of {ist_str}. Yield moves reflect inflation, central bank expectations, and Treasury supply dynamics.",
-        "credit": f"Largest 1W spread/yield move: {top_move(cred_list, 'pct_1w', 100.0, 'bps') or '--'}. Compare IG, HY, and EM tiers alongside rating/issuance headlines to separate broad risk repricing from idiosyncratic credit moves.",
-        "commodities": f"Largest 1W commodity move: {top_move(commodities, 'pct_1w', 1.0, '%') or '--'}. Energy, precious metals, and industrial metals reflect supply/demand balances, geopolitical risk, and rate expectations.",
-        "equities": f"Largest 1W equity move: {top_move(equities, 'pct_1w', 1.0, '%') or '--'}. Global equity performance reflects earnings/growth expectations, rate levels, and regional market catalysts.",
-        "fx": f"Largest 1W FX move: {top_move(fx, 'pct_1w', 1.0, '%') or '--'}. Currency moves reflect relative central bank stances, yield differentials, and risk/commodity flows.",
-    }
-
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return default_takeaways
-
-    try:
-        top_headlines = [f"[{n['region']}] {n['title']}" for n in news[:12]]
-        prompt = (
-            "You are a concise fixed-income and global markets analyst. "
-            "Given the market snapshot and top headlines, return ONLY valid JSON with keys: "
-            "rates, credit, commodities, equities, fx. Each value must be 2 concise sentences combining the data and news rationale.\n"
-            f"Regime: {regime}; 2s10s={s2s10}bps; 3M10Y={s3m10}bps; 5s30s={s5s30}bps.\n"
-            f"Top Credit 1W: {default_takeaways['credit']}\n"
-            f"Top Commodities 1W: {default_takeaways['commodities']}\n"
-            f"Top Equities 1W: {default_takeaways['equities']}\n"
-            f"Top FX 1W: {default_takeaways['fx']}\n"
-            f"Headlines: {' | '.join(top_headlines)}"
-        )
-        r = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}",
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=25,
-        )
-        r.raise_for_status()
-        txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.MULTILINE).strip()
-        parsed = json.loads(txt)
-        for k in ["rates", "credit", "commodities", "equities", "fx"]:
-            if isinstance(parsed.get(k), str) and parsed[k].strip():
-                default_takeaways[k] = parsed[k].strip()
-    except Exception:
-        pass
-
-    return default_takeaways
-
-
 def main():
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_ist = now_utc.astimezone(IST)
-    ist_str = now_ist.strftime("%d %b %Y, %I:%M %p IST")
 
     ust = {label: fetch_fred_series(sid) for label, sid in FRED_SERIES["ust"].items()}
     credit = {key: {"label": label, **fetch_fred_series(sid)} for key, (sid, label) in FRED_SERIES["credit"].items()}
     macro_series = {
-        key: fetch_fred_series(sid, compute_yoy=(key in ("us_cpi_yoy", "us_core_cpi", "us_pce_yoy", "us_core_pce")))
+        key: fetch_fred_series(sid, compute_yoy=(key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce")))
         for key, (sid, _) in FRED_SERIES["macro_series"].items()
     }
-    equities = fetch_yf_group(YF_TICKERS["equities"], include_detail=True)
-    commodities = fetch_yf_group(YF_TICKERS["commodities"], include_detail=True)
-    fx = fetch_yf_group(YF_TICKERS["fx"], include_detail=False)
-    news = fetch_news_feeds(now_ist)
-    takeaways = synthesize_ai_or_rules(ust, credit, equities, commodities, fx, news, ist_str)
+    equities = fetch_yf_group(YF_TICKERS["equities"])
+    commodities = fetch_yf_group(YF_TICKERS["commodities"])
+    fx = fetch_yf_group(YF_TICKERS["fx"])
+    news = fetch_news_feeds(now_utc)
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
-        "generated_at_ist": ist_str,
+        "generated_at_ist": to_ist_str(now_utc),
         "ust_curve": ust,
         "credit_oas": credit,
         "equities": equities,
         "commodities": commodities,
         "fx": fx,
-        "calendar": build_calendar_ist(now_ist, macro_series, news),
-        "takeaways": takeaways,
+        "calendar": build_calendar_window(now_ist, macro_series, news),
         "news": news,
     }
 
