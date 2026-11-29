@@ -15,6 +15,7 @@ IST = ZoneInfo("Asia/Kolkata")
 CAL_COUNTRIES = "US,SA,AE,QA,KW,BH,OM,IN"
 GCC_CODES = {"SA", "AE", "QA", "KW", "BH", "OM"}
 MAX_ITEMS_PER_BUCKET = 15
+MAX_SAME_EVENT = 2
 
 FRED_SERIES = {
     "ust": {
@@ -100,62 +101,49 @@ YF_TICKERS = {
 }
 
 NEWS_QUERIES = [
-    ("US", "US \"bank failure\" OR FDIC OR OCC OR downgrade OR upgrade OR FOMC OR Treasury OR CPI OR \"stocks fall\" OR \"stocks rally\" OR gold"),
-    ("GCC", "GCC OR Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain Brent OR OPEC OR sukuk OR rating OR bank"),
-    ("INDIA", "India RBI OR repo OR G-Sec OR rupee OR Nifty OR Sensex OR CPI OR GDP OR MCX gold OR MCX silver OR bank"),
-    ("EUROPE", "Europe ECB OR BoE OR Bund OR OAT OR BTP OR gilt OR downgrade OR upgrade OR bank OR CPI OR FTSE OR DAX"),
-    ("OTHER", "BoJ OR PBOC OR RBA OR downgrade OR upgrade OR OPEC OR Brent OR gold OR \"credit spread\""),
-    ("OUTLOOK", "\"economic outlook\" OR \"credit outlook\" OR \"rate outlook\" OR \"bond outlook\" OR \"bank outlook\" OR \"market outlook\" OR forecast"),
-    ("POLITICS", "tariff OR tariffs OR election OR prime minister OR president OR parliament OR budget OR fiscal OR trade policy"),
-    ("CONFLICT", "war OR ceasefire OR airstrike OR sanctions OR \"Strait of Hormuz\" OR \"Red Sea\" OR \"Middle East\" OR Ukraine OR military"),
+    ("US", "(US OR \"Federal Reserve\" OR FOMC OR Treasury OR \"Wall Street\") (\"bank failure\" OR FDIC OR OCC OR downgrade OR upgrade OR CPI OR GDP OR \"credit spread\" OR \"stocks fall\" OR \"stocks rally\" OR gold)"),
+    ("GCC", "(GCC OR Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain) (Brent OR OPEC OR sukuk OR rating OR downgrade OR bank OR fiscal OR sovereign)"),
+    ("INDIA", "(India OR RBI OR rupee OR Nifty OR Sensex OR MCX) (repo OR \"G-Sec\" OR CPI OR GDP OR gold OR silver OR bank OR rating OR inflation)"),
+    ("EUROPE", "(Europe OR Eurozone OR ECB OR \"Bank of England\" OR UK OR Germany OR France) (Bund OR OAT OR BTP OR gilt OR downgrade OR upgrade OR bank OR CPI OR FTSE OR DAX)"),
+    ("OTHER", "(\"Bank of Japan\" OR PBOC OR RBA OR China OR Australia OR Japan) (rate OR \"credit spread\" OR downgrade OR upgrade OR OPEC OR Brent OR gold OR currency)"),
+    ("OUTLOOK", "(\"economic outlook\" OR \"credit outlook\" OR \"rate outlook\" OR \"bond outlook\" OR \"bank outlook\" OR \"market outlook\" OR \"economic forecast\") (rates OR inflation OR credit OR growth OR markets)"),
+    ("POLITICS", "(tariff OR tariffs OR election OR \"prime minister\" OR president OR budget OR fiscal OR \"trade policy\" OR sanctions) (market OR economy OR trade OR oil OR currency OR bank)"),
+    ("CONFLICT", "(war OR ceasefire OR airstrike OR sanctions OR \"Strait of Hormuz\" OR \"Red Sea\" OR \"Middle East\" OR Ukraine) (oil OR Brent OR shipping OR market OR economy OR sanctions OR security) -wargames -wwe"),
 ]
 
-NEWS_QUERY_EXCLUSIONS = " -site:sports.yahoo.com -site:travelandleisure.com -site:espn.com"
-
-BLOCKED_NEWS_SOURCES = (
-    "yahoo sports",
-    "travel + leisure",
-    "travel and leisure",
-    "travelandleisure",
-    "espn",
-    "cbs sports",
-    "fox sports",
-    "bleacher report",
-    "essentially sports",
-    "goal.com",
-    "cricinfo",
-    "espncricinfo",
-    "lonely planet",
-    "conde nast traveler",
-    "cntraveler",
-    "people",
-    "variety",
-    "hollywood reporter",
-    "tmz",
+NEWS_QUERY_EXCLUSIONS = (
+    " -site:facebook.com -site:x.com -site:twitter.com -site:instagram.com "
+    "-site:youtube.com -site:tiktok.com -site:reddit.com -site:apple.com "
+    "-site:atlassian.com -site:sports.yahoo.com -site:travelandleisure.com -site:espn.com"
 )
 
-SPORTS_LEISURE_BLOCKLIST = (
-    "cricket", "football", "soccer", "nba", "nfl", "nhl", "mlb", "tennis", "golf",
-    "olympics", "tournament", "championship", "match", "league", "world cup", "grand prix",
-    "box office", "movie", "film", "celebrity", "actor", "actress", "concert", "festival",
-    "vacation", "tourism", "hotel", "resort", "recipe", "horoscope", "zodiac"
+BLOCKED_SOURCES = (
+    "facebook", "instagram", "tiktok", "reddit", "youtube", "apple", "google",
+    "atlassian", "yahoo sports", "travel + leisure", "travel and leisure",
+    "travelandleisure", "espn", "cbs sports", "fox sports", "bleacher report",
+    "cricinfo", "lonely planet", "cntraveler", "people", "variety", "tmz", "wmur"
 )
 
-FINANCE_SIGNAL_WORDS = (
-    "yield", "treasury", "fed", "fomc", "ecb", "boe", "boj", "rbi", "rate", "repo",
-    "g-sec", "bund", "oat", "btp", "gilt", "sukuk", "bond", "credit", "spread", "oas", "cds",
-    "moody", "fitch", "s&p", "dbrs", "rating", "downgrade", "upgrade", "bank", "fdic", "occ",
-    "cpi", "pce", "gdp", "inflation", "unemployment", "claims", "payrolls", "opec", "brent",
-    "crude", "gold", "silver", "mcx", "copper", "rupee", "inr", "dollar", "dxy", "yen", "euro",
-    "nifty", "sensex", "s&p 500", "nasdaq", "dow", "tariff", "sanctions", "war", "ceasefire", "hormuz"
+OFF_TOPIC_PATTERNS = (
+    r"\b(?:cricket|football|soccer|nba|nfl|nhl|mlb|tennis|golf|olympics|wargames|wwe|motogp|figure skating|grand prix)\b",
+    r"\b(?:tarot|horoscope|zodiac|sun signs|weather forecast|pinpoint forecast|storm team|rain|gusty winds)\b",
+    r"\b(?:box office|movie|film|celebrity|actor|actress|concert|vacation|tourism|hotel|resort|recipe|iphone models|gmail)\b",
 )
 
-CONFLICT_TERMS = ("war", "ceasefire", "airstrike", "sanctions", "hormuz", "red sea", "conflict", "ukraine", "missile", "military", "geopolitical")
-POLITICS_TERMS = ("tariff", "tariffs", "election", "elections", "prime minister", "president", "parliament", "cabinet", "government", "budget", "fiscal", "senate", "congress", "bill", "lawmaker")
-OUTLOOK_TERMS = ("outlook", "forecast", "forecasts", "projection", "projections", "guidance", "2027", "next year", "medium-term", "long-term", "strategist", "view")
-RATES_TERMS = ("fomc", "rbi", "mpc", "ecb", "boe", "boj", "snb", "boc", "rba", "riksbank", "norges", "repo rate", "policy rate", "rate cut", "rate hike", "rate decision", "hawkish", "dovish")
-CREDIT_TERMS = ("yield", "yields", "treasury", "g-sec", "bund", "oat", "btp", "gilt", "credit spread", "oas", "cds", "downgrade", "upgrade", "sovereign rating", "rating", "bank failure", "fdic", "occ", "receivership", "sukuk", "bond", "default", "refinancing")
-MACRO_TERMS = ("cpi", "core cpi", "pce", "core pce", "gdp", "inflation", "unemployment", "jobless claims", "initial claims", "nonfarm payrolls", "payrolls", "pmi", "retail sales", "industrial production")
+CORE_FINANCE_PATTERNS = (
+    r"\b(?:yield|yields|treasury|fed|fomc|ecb|boe|boj|rbi|mpc|repo|rate|rates|g-sec|bund|oat|btp|gilt)\b",
+    r"\b(?:sukuk|bond|bonds|credit|spread|spreads|oas|cds|moody'?s|fitch|s&p|dbrs|rating|ratings|downgrade|upgrade|default)\b",
+    r"\b(?:bank|banks|fdic|occ|receivership|lender|bullion|mcx|gold|silver|brent|crude|oil|opec|copper)\b",
+    r"\b(?:cpi|pce|gdp|inflation|unemployment|payrolls|claims|pmi|rupee|inr|dollar|dxy|yen|euro|nifty|sensex|s&p 500|nasdaq|dow)\b",
+    r"\b(?:tariff|tariffs|sanctions|war|ceasefire|airstrike|hormuz|red sea|ukraine|geopolitical|fiscal|budget)\b",
+)
+
+CONFLICT_RE = re.compile(r"\b(?:war|ceasefire|airstrike|sanctions|hormuz|red sea|ukraine|missile|military escalation|geopolitical)\b", re.I)
+POLITICS_RE = re.compile(r"\b(?:tariff|tariffs|election|elections|prime minister|president|parliament|cabinet|government|budget|fiscal|senate|congress|trade policy)\b", re.I)
+RATES_RE = re.compile(r"\b(?:fomc|rbi|mpc|ecb|boe|boj|snb|boc|rba|riksbank|norges|repo rate|policy rate|rate cut|rate hike|rate decision|interest rate)\b", re.I)
+CREDIT_RE = re.compile(r"\b(?:yield|yields|treasury|g-sec|bund|oat|btp|gilt|credit spread|oas|cds|downgrade|upgrade|sovereign rating|bank failure|fdic|occ|receivership|sukuk|bond|default)\b", re.I)
+MACRO_RE = re.compile(r"\b(?:cpi|core cpi|pce|core pce|gdp|inflation|unemployment|jobless claims|initial claims|nonfarm payrolls|payrolls|pmi|retail sales)\b", re.I)
+OUTLOOK_RE = re.compile(r"\b(?:economic outlook|credit outlook|rate outlook|bond outlook|bank outlook|market outlook|economic forecast|rate forecast|outlook|forecast|projection)\b", re.I)
 
 
 def to_ist_str(dt_utc: datetime.datetime, include_time: bool = True) -> str:
@@ -324,31 +312,31 @@ def fetch_yf_group(ticker_list: list) -> list:
     return results
 
 
-def is_blocked_source(source: str, link: str) -> bool:
+def is_blocked_item(source: str, link: str, text_lower: str) -> bool:
     s_low = f"{source} {link}".lower()
-    return any(b in s_low for b in BLOCKED_NEWS_SOURCES)
-
-
-def is_off_topic_sports_or_leisure(text_lower: str) -> bool:
-    has_block = any(re.search(r"\b" + re.escape(w) + r"\b", text_lower) for w in SPORTS_LEISURE_BLOCKLIST)
-    if not has_block:
-        return False
-    has_fin = any(k in text_lower for k in FINANCE_SIGNAL_WORDS)
-    return not has_fin
+    if any(b in s_low for b in BLOCKED_SOURCES):
+        return True
+    if any(re.search(pat, text_lower, flags=re.I) for pat in OFF_TOPIC_PATTERNS):
+        return True
+    if not any(re.search(pat, text_lower, flags=re.I) for pat in CORE_FINANCE_PATTERNS):
+        return True
+    return False
 
 
 def detect_topic(text_lower: str, query_bucket: str) -> str:
-    if query_bucket == "CONFLICT" or any(k in text_lower for k in CONFLICT_TERMS):
+    if query_bucket == "CONFLICT" and CONFLICT_RE.search(text_lower):
         return "Conflict"
-    if query_bucket == "POLITICS" or any(k in text_lower for k in POLITICS_TERMS):
+    if CONFLICT_RE.search(text_lower) and re.search(r"\b(?:oil|brent|crude|opec|shipping|market|markets|sanctions|tariff|economy|sovereign)\b", text_lower, re.I):
+        return "Conflict"
+    if POLITICS_RE.search(text_lower):
         return "Politics"
-    if any(k in text_lower for k in RATES_TERMS):
+    if RATES_RE.search(text_lower):
         return "Rates"
-    if any(k in text_lower for k in CREDIT_TERMS):
+    if CREDIT_RE.search(text_lower):
         return "Credit"
-    if any(k in text_lower for k in MACRO_TERMS):
+    if MACRO_RE.search(text_lower):
         return "Macro"
-    if query_bucket == "OUTLOOK" or any(k in text_lower for k in OUTLOOK_TERMS):
+    if query_bucket == "OUTLOOK" or OUTLOOK_RE.search(text_lower):
         return "Outlook"
     return "Market"
 
@@ -386,27 +374,46 @@ def score_market_impact(title_lower: str, summary_lower: str) -> int:
     return score
 
 
-def make_two_sentence_summary(entry: dict, title: str, source: str) -> str:
+def extract_clean_summary(entry: dict, title: str, source: str) -> str:
     raw_sum = entry.get("summary") or entry.get("description") or ""
+    if not raw_sum:
+        return ""
     text = re.sub(r"<[^>]+>", " ", html.unescape(raw_sum))
     text = re.sub(r"\s+", " ", text).strip()
-    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if len(s.strip()) > 15] if text else []
-    if len(sents) >= 2:
-        combined = f"{sents[0]} {sents[1]}"
-    elif len(sents) == 1:
-        combined = f"{sents[0]} {source} links the move to policy, credit, commodity, or geopolitical drivers."
-    else:
-        combined = f"{title}. {source} highlights the catalyst and its market implications across rates, credit, and assets."
-    if len(combined) > 265:
-        combined = combined[:262].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+    if not text:
+        return ""
+    norm_title = re.sub(r"\W+", "", title).lower()
+    norm_src = re.sub(r"\W+", "", source).lower()
+    norm_txt = re.sub(r"\W+", "", text).lower()
+    if norm_txt == norm_title or norm_txt == norm_title + norm_src:
+        return ""
+    if text.lower().startswith(title.lower()):
+        rest = text[len(title):].lstrip(" -–—:|")
+        if source and rest.lower().endswith(source.lower()):
+            rest = rest[:-len(source)].rstrip(" -–—:|")
+        text = rest.strip()
+    if len(text) < 25:
+        return ""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if len(s.strip()) > 15]
+    combined = " ".join(sents[:2]) if sents else text
+    if len(combined) > 240:
+        combined = combined[:237].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
     return combined
 
 
-def story_signature(title: str) -> str:
-    cleaned = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
-    tokens = re.findall(r"[a-z0-9]+", cleaned)
-    stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on"}
-    key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:7]
+def event_cluster_key(title: str) -> str:
+    low = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
+    if "united fidelity" in low:
+        return "event_united_fidelity_bank"
+    if "rbi" in low and "gold" in low:
+        return "event_rbi_gold_reserves"
+    if "fomc" in low or ("federal reserve" in low and "rate" in low):
+        return "event_fed_rate_path"
+    if "opec" in low or "brent" in low:
+        return "event_brent_opec"
+    tokens = re.findall(r"[a-z0-9]+", low)
+    stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on", "us", "bank", "banks"}
+    key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:6]
     return " ".join(key_tokens)
 
 
@@ -418,7 +425,7 @@ def is_similar_story(sig: str, seen_sigs: list) -> bool:
         p_tokens = set(prev.split())
         if not p_tokens:
             continue
-        if len(s_tokens & p_tokens) / max(1, min(len(s_tokens), len(p_tokens))) >= 0.65:
+        if len(s_tokens & p_tokens) / max(1, min(len(s_tokens), len(p_tokens))) >= 0.6:
             return True
     return False
 
@@ -426,6 +433,7 @@ def is_similar_story(sig: str, seen_sigs: list) -> bool:
 def fetch_news_feeds(now_utc: datetime.datetime) -> list:
     cutoff_utc = now_utc - datetime.timedelta(days=92)
     seen_sigs = []
+    event_counts = {}
     items = []
 
     for q_bucket, query in NEWS_QUERIES:
@@ -434,7 +442,7 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
         try:
             parsed = feedparser.parse(rss_url)
             candidates = []
-            for entry in parsed.entries[:35]:
+            for entry in parsed.entries[:40]:
                 entry_dt = parse_entry_dt(entry)
                 if entry_dt is None or entry_dt < cutoff_utc or entry_dt > now_utc + datetime.timedelta(hours=12):
                     continue
@@ -447,11 +455,9 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
                     parts = raw_title.rsplit(" - ", 1)
                     clean_title, source = parts[0].strip(), parts[1].strip()
                 link_url = entry.get("link", "")
-                if is_blocked_source(source, link_url):
-                    continue
-                summary_txt = make_two_sentence_summary(entry, clean_title, source)
+                summary_txt = extract_clean_summary(entry, clean_title, source)
                 hay_l = f"{clean_title} {summary_txt} {source}".lower()
-                if is_off_topic_sports_or_leisure(hay_l):
+                if is_blocked_item(source, link_url, hay_l):
                     continue
                 imp = score_market_impact(clean_title.lower(), summary_txt.lower())
                 candidates.append((imp, entry_dt, clean_title, source, summary_txt, link_url))
@@ -461,10 +467,14 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
             for _, entry_dt, clean_title, source, summary_txt, link_url in candidates:
                 if added >= MAX_ITEMS_PER_BUCKET:
                     break
-                sig = story_signature(clean_title)
+                sig = event_cluster_key(clean_title)
                 if not sig or is_similar_story(sig, seen_sigs):
                     continue
+                if event_counts.get(sig, 0) >= MAX_SAME_EVENT:
+                    continue
                 seen_sigs.append(sig)
+                event_counts[sig] = event_counts.get(sig, 0) + 1
+
                 hay_l = f"{clean_title} {summary_txt} {source}".lower()
                 region = infer_region_from_text(hay_l, q_bucket)
                 topic = detect_topic(hay_l, q_bucket)
@@ -604,7 +614,7 @@ def parse_cal_events(events: list, now_utc: datetime.datetime, force_future: boo
 
         is_future = force_future or bool(ev_dt and ev_dt > now_utc)
         mode = str(ev.get("timeMode") or "").lower()
-        date_ist = to_ist_str(ev_dt, include_time=(is_future and mode != "date")) if ev_dt else "--"
+        date_ist = to_ist_str(ev_dt, include_time=(is_future and mode == "exact")) if ev_dt else "--"
 
         is_yoy = any(k in name_l for k in ("cpi", "pce", "gdp"))
         unit = str(ev.get("unit") or "")
@@ -818,6 +828,9 @@ def synthesize_gemini_brief(ust: dict, sov_10y: dict, credit: dict, equities: li
 def main():
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_ist = now_utc.astimezone(IST)
+
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not (8 <= now_ist.hour <= 22):
+        return
 
     ust = {label: fetch_fred_series(sid, is_monthly=False) for label, sid in FRED_SERIES["ust"].items()}
     sov_10y = {label: fetch_fred_series(sid, is_monthly=True) for label, sid in FRED_SERIES["sov_10y"].items()}
