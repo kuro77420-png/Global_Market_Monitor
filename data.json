@@ -1056,7 +1056,6 @@
   "ai_notes": null,
   "news": []
 }
-```[cite: 11, 12]
 
 ### How Override / Fallback Works Next
 * **FRED (`ust_curve`, `sov_10y`, `credit_oas`):** When a FRED fetch succeeds (`latest is not None`), it overrides the fallback entry with fresh numbers; if FRED times out or returns `None`, it keeps the existing entry from `data.json` instead of overwriting it with `null`[cite: 11, 12].
