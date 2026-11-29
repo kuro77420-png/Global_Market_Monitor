@@ -15,7 +15,7 @@ IST = ZoneInfo("Asia/Kolkata")
 CAL_COUNTRIES = "US,SA,AE,QA,KW,BH,OM,IN"
 GCC_CODES = {"SA", "AE", "QA", "KW", "BH", "OM"}
 MAX_ITEMS_PER_BUCKET = 15
-MAX_SAME_EVENT = 3
+MAX_SAME_EVENT = 2
 
 FRED_SERIES = {
     "ust": {
@@ -101,14 +101,14 @@ YF_TICKERS = {
 }
 
 NEWS_QUERIES = [
-    ("US", "Federal Reserve FOMC Treasury CPI GDP bank credit spread stocks gold"),
-    ("GCC", "GCC Saudi UAE Qatar Brent OPEC sukuk sovereign rating bank"),
-    ("INDIA", "India RBI repo G-Sec CPI GDP rupee Nifty Sensex MCX gold silver"),
-    ("EUROPE", "Europe ECB Bank of England Bund OAT BTP gilt inflation FTSE DAX"),
-    ("OTHER", "Bank of Japan PBOC RBA China Australia yen yuan currency market"),
-    ("OUTLOOK", "economic outlook credit outlook rate outlook bond outlook bank outlook"),
-    ("POLITICS", "tariff tariffs election budget fiscal government trade policy"),
-    ("CONFLICT", "war ceasefire sanctions Strait of Hormuz Red Sea Middle East Ukraine oil"),
+    ("US", "(US OR \"Federal Reserve\" OR FOMC OR Treasury OR \"Wall Street\") (\"bank failure\" OR FDIC OR OCC OR downgrade OR upgrade OR CPI OR GDP OR \"credit spread\" OR \"stocks fall\" OR \"stocks rally\" OR gold)"),
+    ("GCC", "(GCC OR Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain) (Brent OR OPEC OR sukuk OR rating OR downgrade OR bank OR fiscal OR sovereign)"),
+    ("INDIA", "(India OR RBI OR rupee OR Nifty OR Sensex OR MCX) (repo OR \"G-Sec\" OR CPI OR GDP OR gold OR silver OR bank OR rating OR inflation)"),
+    ("EUROPE", "(Europe OR Eurozone OR ECB OR \"Bank of England\" OR UK OR Germany OR France) (Bund OR OAT OR BTP OR gilt OR downgrade OR upgrade OR bank OR CPI OR FTSE OR DAX)"),
+    ("OTHER", "(\"Bank of Japan\" OR PBOC OR RBA OR China OR Australia OR Japan) (rate OR \"credit spread\" OR downgrade OR upgrade OR OPEC OR Brent OR gold OR currency)"),
+    ("OUTLOOK", "(\"economic outlook\" OR \"credit outlook\" OR \"rate outlook\" OR \"bond outlook\" OR \"bank outlook\" OR \"market outlook\" OR \"economic forecast\") (rates OR inflation OR credit OR growth OR markets)"),
+    ("POLITICS", "(tariff OR tariffs OR election OR \"prime minister\" OR president OR budget OR fiscal OR \"trade policy\" OR sanctions) (market OR economy OR trade OR oil OR currency OR bank)"),
+    ("CONFLICT", "(war OR ceasefire OR airstrike OR sanctions OR \"Strait of Hormuz\" OR \"Red Sea\" OR \"Middle East\" OR Ukraine) (oil OR Brent OR shipping OR market OR economy OR sanctions OR security) -wargames -wwe"),
 ]
 
 BLOCKED_SOURCES = (
@@ -129,7 +129,7 @@ CORE_FINANCE_PATTERNS = (
     r"\b(?:sukuk|bond|bonds|credit|spread|spreads|oas|cds|moody'?s|fitch|s&p|dbrs|rating|ratings|downgrade|upgrade|default)\b",
     r"\b(?:bank|banks|fdic|occ|receivership|lender|bullion|mcx|gold|silver|brent|crude|oil|opec|copper)\b",
     r"\b(?:cpi|pce|gdp|inflation|unemployment|payrolls|claims|pmi|rupee|inr|dollar|dxy|yen|euro|nifty|sensex|s&p 500|nasdaq|dow)\b",
-    r"\b(?:tariff|tariffs|sanctions|war|ceasefire|airstrike|hormuz|red sea|ukraine|geopolitical|fiscal|budget|market|markets|economy|economic)\b",
+    r"\b(?:tariff|tariffs|sanctions|war|ceasefire|airstrike|hormuz|red sea|ukraine|geopolitical|fiscal|budget)\b",
 )
 
 CONFLICT_RE = re.compile(r"\b(?:war|ceasefire|airstrike|sanctions|hormuz|red sea|ukraine|missile|military escalation|geopolitical)\b", re.I)
@@ -395,13 +395,19 @@ def extract_clean_summary(entry: dict, title: str, source: str) -> str:
     return combined
 
 
-def story_signature(title: str) -> str:
+def event_cluster_key(title: str) -> str:
     low = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
     if "united fidelity" in low:
         return "event_united_fidelity_bank"
+    if "rbi" in low and "gold" in low:
+        return "event_rbi_gold_reserves"
+    if "fomc" in low or ("federal reserve" in low and "rate" in low):
+        return "event_fed_rate_path"
+    if "opec" in low or "brent" in low:
+        return "event_brent_opec"
     tokens = re.findall(r"[a-z0-9]+", low)
-    stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on"}
-    key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:7]
+    stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on", "us", "bank", "banks"}
+    key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:6]
     return " ".join(key_tokens)
 
 
@@ -413,7 +419,7 @@ def is_similar_story(sig: str, seen_sigs: list) -> bool:
         p_tokens = set(prev.split())
         if not p_tokens:
             continue
-        if len(s_tokens & p_tokens) / max(1, min(len(s_tokens), len(p_tokens))) >= 0.75:
+        if len(s_tokens & p_tokens) / max(1, min(len(s_tokens), len(p_tokens))) >= 0.6:
             return True
     return False
 
@@ -430,9 +436,7 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
             parsed = feedparser.parse(rss_url)
             candidates = []
             for entry in parsed.entries[:40]:
-                entry_dt = parse_entry_dt(entry)
-                if entry_dt is None:
-                    entry_dt = now_utc
+                entry_dt = parse_entry_dt(entry) or now_utc
                 if entry_dt < cutoff_utc or entry_dt > now_utc + datetime.timedelta(hours=12):
                     continue
                 raw_title = entry.get("title", "").strip()
@@ -451,12 +455,12 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
                 imp = score_market_impact(clean_title.lower(), summary_txt.lower())
                 candidates.append((imp, entry_dt, clean_title, source, summary_txt, link_url))
 
-            candidates.sort(key=lambda c: (-c[0], -(c[1].timestamp() if c[1] else 0)))
+            candidates.sort(key=lambda c: (-c[0], -c[1].timestamp()))
             added = 0
             for _, entry_dt, clean_title, source, summary_txt, link_url in candidates:
                 if added >= MAX_ITEMS_PER_BUCKET:
                     break
-                sig = story_signature(clean_title)
+                sig = event_cluster_key(clean_title)
                 if not sig or is_similar_story(sig, seen_sigs):
                     continue
                 if event_counts.get(sig, 0) >= MAX_SAME_EVENT:
@@ -856,3 +860,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+```[cite: 4]
