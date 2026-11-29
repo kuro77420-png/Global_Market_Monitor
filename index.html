@@ -27,6 +27,8 @@
     --tag-eur-ink: #5b21b6;
     --tag-oth-bg: #f1f5f9;
     --tag-oth-ink: #334155;
+    --tag-cnf-bg: #fee2e2;
+    --tag-cnf-ink: #991b1b;
     --tag-top-bg: #f1f5f9;
     --tag-top-ink: #0f172a;
   }
@@ -90,6 +92,7 @@
     padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700;
     background: var(--tag-top-bg); color: var(--tag-top-ink); border: 1px solid #cbd5e1;
   }
+  .topic-pill.conflict { background: var(--tag-cnf-bg); color: var(--tag-cnf-ink); border-color: #fca5a5; }
   .news-title { font-weight: 700; font-size: 14.8px; color: var(--ink); margin-bottom: 2px; }
   .news-body { font-size: 13.5px; color: #334155; }
   .chart-box {
@@ -173,8 +176,8 @@
   <div id="t_nws" class="panel active">
     <div class="card">
       <div class="card-hdr">
-        <h2>1. Finance, Credit, Rates &amp; Macro News (Last 3 Months)</h2>
-        <span class="sub-note" id="news-count-label">Curated regional &amp; topic feed • Timestamps in IST</span>
+        <h2>1. Finance, Credit, Rates, Macro &amp; Conflict News (Last 3 Months)</h2>
+        <span class="sub-note" id="news-count-label">Sorted newest-first • Timestamps in IST</span>
       </div>
       <div class="filter-bar" id="news-filter-bar">
         <button class="chip active" onclick="setNewsFilter('ALL', this)">All Regions</button>
@@ -186,6 +189,8 @@
       </div>
       <div class="filter-bar" id="topic-filter-bar">
         <button class="chip active" onclick="setTopicFilter('ALL', this)">All Topics</button>
+        <button class="chip" onclick="setTopicFilter('MARKETS_ONLY', this)">Markets &amp; Policy</button>
+        <button class="chip" onclick="setTopicFilter('CONFLICT', this)">Conflict</button>
         <button class="chip" onclick="setTopicFilter('RATES / CB', this)">Rates / CB</button>
         <button class="chip" onclick="setTopicFilter('CREDIT / SUKUK', this)">Credit / Sukuk</button>
         <button class="chip" onclick="setTopicFilter('MACRO', this)">Macro</button>
@@ -199,8 +204,8 @@
   <div id="t_cal" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2 id="cal-past-hdr">2.1 Trailing 2-Week YoY Releases (IST)</h2>
-        <span class="sub-note">US, GCC &amp; India • YoY inflation, GDP &amp; labor releases (dates in IST; no release time on past prints)</span>
+        <h2 id="cal-past-hdr">2.1 Trailing 2-Week Releases (IST)</h2>
+        <span class="sub-note">US, GCC &amp; India • YoY inflation, GDP, labor &amp; policy releases (IST dates; no time on past items)</span>
       </div>
       <table>
         <colgroup>
@@ -219,7 +224,7 @@
 
     <div class="card">
       <div class="card-hdr">
-        <h2 id="cal-next-hdr">2.2 Upcoming 2-Week YoY Releases (IST)</h2>
+        <h2 id="cal-next-hdr">2.2 Upcoming 2-Week Releases (IST)</h2>
         <span class="sub-note">US, GCC &amp; India • Scheduled release dates/times in IST with related news summary</span>
       </div>
       <table>
@@ -305,7 +310,7 @@
     <div class="card">
       <div class="card-hdr">
         <h2>3.2 G10 Central Banks &amp; India — Policy Rate &amp; 10Y Backdrop</h2>
-        <span class="sub-note">Policy rate (US upper bound; France &amp; Italy under ECB), 10Y yield, 1W/1M shifts &amp; rate expectations</span>
+        <span class="sub-note" id="sov10-sub-note">Live FRED 10Y benchmark yields &amp; 1M/1Y moves (US daily DGS10; sovereign 10Y series) &amp; rate expectations</span>
       </div>
       <table>
         <colgroup>
@@ -316,7 +321,7 @@
           <col style="width:44%;">
         </colgroup>
         <thead>
-          <tr><th>Central Bank / Market</th><th>Rate (1M)</th><th class="num">10Y</th><th class="num">10Y 1W / 1M</th><th>Movement &amp; Rate Expectations</th></tr>
+          <tr><th>Central Bank / Market</th><th>Rate (1M)</th><th class="num">10Y</th><th class="num">10Y Shift</th><th>Movement &amp; Rate Expectations</th></tr>
         </thead>
         <tbody id="g10-table-body"></tbody>
       </table>
@@ -464,7 +469,6 @@
 </div>
 
 <script>
-const REGION_ORDER = { US: 1, GCC: 2, INDIA: 3, EUROPE: 4, OTHER: 5 };
 const USD_QUOTE_PAIRS = new Set(["EUR/USD", "GBP/USD", "AUD/USD"]);
 
 const OUTLOOK_GCC_REPORTS = [
@@ -558,25 +562,25 @@ const OUTLOOK_GLOBAL_REPORTS = [
 ].slice(0, 10);
 
 const G10_AND_INDIA_ROWS = [
-  { name: "United States (Fed)", rate: "4.00%", chg1mRate: "0 bps", key10: "10Y", fallback10: "--", kw: ["fed", "fomc", "treasury", "yield"], note: "Upper bound 4.00%; front end and curve watch inflation, labor/GDP prints, and FOMC rate path." },
-  { name: "Euro Area (ECB)", rate: "2.50%", chg1mRate: "0 bps", key10: null, fallback10: "3.27%", kw: ["ecb", "eurozone", "bund"], note: "ECB rate at 2.50%; Bunds anchor core euro yields amid inflation and growth watchpoints." },
-  { name: "France (ECB)", rate: "2.50%", chg1mRate: "0 bps", key10: null, fallback10: "4.79%", kw: ["france", "oat", "ecb"], note: "Under ECB rate (2.50%); OAT yields reflect fiscal/budget watch and Bund spread dynamics." },
-  { name: "Italy (ECB)", rate: "2.50%", chg1mRate: "0 bps", key10: null, fallback10: "--", kw: ["italy", "btp", "ecb"], note: "Under ECB rate (2.50%); BTP yields track euro rates, fiscal trajectory, and spread appetite." },
-  { name: "United Kingdom (BoE)", rate: "4.00%", chg1mRate: "0 bps", key10: null, fallback10: "5.21%", kw: ["boe", "gilt", "uk", "inflation"], note: "Bank Rate at 4.00%; Gilts reflect UK inflation persistence, fiscal supply, and BoE expectations." },
-  { name: "Japan (BoJ)", rate: "1.25%", chg1mRate: "0 bps", key10: null, fallback10: "2.72%", kw: ["boj", "japan", "jgb", "yen"], note: "Policy rate at 1.25%; JGB yields track BoJ normalization path, inflation/oil, and JPY moves." },
-  { name: "Switzerland (SNB)", rate: "0.50%", chg1mRate: "0 bps", key10: null, fallback10: "~0.55%", kw: ["snb", "swiss", "franc"], note: "SNB rate at 0.50%; low yields reflect CHF strength and defensive rate positioning." },
-  { name: "Canada (BoC)", rate: "3.25%", chg1mRate: "0 bps", key10: null, fallback10: "~3.65%", kw: ["boc", "canada"], note: "BoC rate at 3.25%; rates weigh domestic growth/inflation against US rate and commodity spillover." },
-  { name: "Australia (RBA)", rate: "4.85%", chg1mRate: "0 bps", key10: null, fallback10: "~4.89%", kw: ["rba", "australia"], note: "RBA cash rate at 4.85%; ACGB yields track inflation persistence and global rate expectations." },
-  { name: "Sweden (Riksbank)", rate: "2.25%", chg1mRate: "0 bps", key10: null, fallback10: "~2.65%", kw: ["riksbank", "sweden"], note: "Riksbank rate at 2.25%; yields reflect domestic inflation, SEK moves, and Eurozone rates." },
-  { name: "Norway (Norges Bank)", rate: "4.25%", chg1mRate: "0 bps", key10: null, fallback10: "~4.15%", kw: ["norges", "norway"], note: "Norges Bank rate at 4.25%; yields track domestic wage/price trends and energy market linkages." },
-  { name: "India (RBI)", rate: "5.50%", chg1mRate: "0 bps", key10: null, fallback10: "7.22%", kw: ["rbi", "india", "g-sec", "inr"], note: "Repo rate at 5.50%; G-Secs weigh CPI vs. RBI stance, USD/INR, oil, and bond flows." }
+  { name: "United States (Fed)", rate: "4.00%", chg1mRate: "0 bps", isUS: true, sovKey: null, fallback10: "--", kw: ["fed", "fomc", "treasury", "yield"], note: "Upper bound 4.00%; front end and curve watch inflation, labor/GDP prints, and FOMC rate path." },
+  { name: "Euro Area (ECB)", rate: "2.50%", chg1mRate: "0 bps", isUS: false, sovKey: "Euro Area", fallback10: "3.27%", kw: ["ecb", "eurozone", "bund"], note: "ECB rate at 2.50%; euro yields track inflation, growth, and fiscal risk premia." },
+  { name: "France (ECB)", rate: "2.50%", chg1mRate: "0 bps", isUS: false, sovKey: "France", fallback10: "4.79%", kw: ["france", "oat", "ecb"], note: "Under ECB rate (2.50%); OAT yields reflect fiscal/budget watch and Bund spread dynamics." },
+  { name: "Italy (ECB)", rate: "2.50%", chg1mRate: "0 bps", isUS: false, sovKey: "Italy", fallback10: "--", kw: ["italy", "btp", "ecb"], note: "Under ECB rate (2.50%); BTP yields track euro rates, fiscal trajectory, and spread appetite." },
+  { name: "United Kingdom (BoE)", rate: "4.00%", chg1mRate: "0 bps", isUS: false, sovKey: "United Kingdom", fallback10: "5.21%", kw: ["boe", "gilt", "uk", "inflation"], note: "Bank Rate at 4.00%; Gilts reflect UK inflation persistence, fiscal supply, and BoE expectations." },
+  { name: "Japan (BoJ)", rate: "1.25%", chg1mRate: "0 bps", isUS: false, sovKey: "Japan", fallback10: "2.72%", kw: ["boj", "japan", "jgb", "yen"], note: "Policy rate at 1.25%; JGB yields track BoJ normalization path, inflation/oil, and JPY moves." },
+  { name: "Switzerland (SNB)", rate: "0.50%", chg1mRate: "0 bps", isUS: false, sovKey: "Switzerland", fallback10: "~0.55%", kw: ["snb", "swiss", "franc"], note: "SNB rate at 0.50%; low yields reflect CHF strength and defensive rate positioning." },
+  { name: "Canada (BoC)", rate: "3.25%", chg1mRate: "0 bps", isUS: false, sovKey: "Canada", fallback10: "~3.65%", kw: ["boc", "canada"], note: "BoC rate at 3.25%; rates weigh domestic growth/inflation against US rate and commodity spillover." },
+  { name: "Australia (RBA)", rate: "4.85%", chg1mRate: "0 bps", isUS: false, sovKey: "Australia", fallback10: "~4.89%", kw: ["rba", "australia"], note: "RBA cash rate at 4.85%; ACGB yields track inflation persistence and global rate expectations." },
+  { name: "Sweden (Riksbank)", rate: "2.25%", chg1mRate: "0 bps", isUS: false, sovKey: "Sweden", fallback10: "~2.65%", kw: ["riksbank", "sweden"], note: "Riksbank rate at 2.25%; yields reflect domestic inflation, SEK moves, and Eurozone rates." },
+  { name: "Norway (Norges Bank)", rate: "4.25%", chg1mRate: "0 bps", isUS: false, sovKey: "Norway", fallback10: "~4.15%", kw: ["norges", "norway"], note: "Norges Bank rate at 4.25%; yields track domestic wage/price trends and energy market linkages." },
+  { name: "India (RBI)", rate: "5.50%", chg1mRate: "0 bps", isUS: false, sovKey: "India", fallback10: "7.22%", kw: ["rbi", "india", "g-sec", "inr"], note: "Repo rate at 5.50%; G-Secs weigh CPI vs. RBI stance, USD/INR, oil, and bond flows." }
 ];
 
 const GCC_AND_CDS_BENCHMARKS = [
   { name: "S&P GCC Sukuk Index (IG)", val: "103 bps OAS", kw: ["sukuk", "gcc", "kamco", "fitch"], fallback: "S&P DJI / Fitch reference; tracks GCC IG sukuk spread over UST and regional demand." },
   { name: "S&P GCC Bond Index (IG)", val: "123 bps OAS", kw: ["bond", "gcc", "saudi", "uae", "qatar"], fallback: "S&P DJI / Fitch reference; tracks GCC IG bond spread over UST across sovereign/GRE issuers." },
   { name: "S&P GCC HY Sukuk Index", val: "344 bps OAS", kw: ["sukuk", "high yield", "gcc", "credit"], fallback: "S&P DJI / Fitch reference (~8.23% yield); highlights higher-beta GCC sukuk repricing." },
-  { name: "Sovereign & Regional 5Y CDS", val: "Feed / Manual", kw: ["cds", "sovereign", "spread", "fitch", "moody"], fallback: "Populates when a dedicated CDS feed is added to data.json alongside sovereign credit news." }
+  { name: "Sovereign & Regional 5Y CDS", val: "Feed / Manual", kw: ["cds", "sovereign", "spread", "fitch", "moody", "downgrade"], fallback: "Populates when a dedicated CDS feed is added to data.json alongside sovereign credit news." }
 ];
 
 let state = {
@@ -588,6 +592,7 @@ let state = {
   generatedAtIst: null,
   news: [],
   ust: {},
+  sov10y: {},
   credit: [],
   commodities: [],
   mcxMetals: [],
@@ -597,13 +602,8 @@ let state = {
   calendar: { recent: [], upcoming: [] }
 };
 
-function sortByPriority(items) {
-  return [...items].sort((a, b) => {
-    const ra = REGION_ORDER[String(a.region || "OTHER").toUpperCase()] || 99;
-    const rb = REGION_ORDER[String(b.region || "OTHER").toUpperCase()] || 99;
-    if (ra !== rb) return ra - rb;
-    return (b.ts_epoch || 0) - (a.ts_epoch || 0);
-  });
+function sortByDateDesc(items) {
+  return [...items].sort((a, b) => (b.ts_epoch || 0) - (a.ts_epoch || 0));
 }
 
 function isWithinThreeMonths(item) {
@@ -616,10 +616,16 @@ function renderNews() {
   const listEl = document.getElementById("news-list");
   const countEl = document.getElementById("news-count-label");
   const recentNews = state.news.filter(isWithinThreeMonths);
-  const sorted = sortByPriority(recentNews);
+  const sorted = sortByDateDesc(recentNews);
   const filtered = sorted.filter(n => {
     const regOk = state.regionFilter === "ALL" || String(n.region || "OTHER").toUpperCase() === state.regionFilter;
-    const topOk = state.topicFilter === "ALL" || String(n.topic || "MARKETS").toUpperCase() === state.topicFilter;
+    const top = String(n.topic || "MARKETS").toUpperCase();
+    let topOk = true;
+    if (state.topicFilter === "MARKETS_ONLY") {
+      topOk = top !== "CONFLICT";
+    } else if (state.topicFilter !== "ALL") {
+      topOk = top === state.topicFilter;
+    }
     return regOk && topOk;
   });
   const slice = filtered.slice(0, state.visibleCount);
@@ -628,6 +634,7 @@ function renderNews() {
     const reg = String(item.region || "OTHER").toUpperCase();
     const topic = item.topic || "MARKETS";
     const pillCls = reg === "GCC" ? "gcc" : reg === "INDIA" ? "india" : reg === "EUROPE" ? "europe" : reg === "OTHER" ? "other" : "";
+    const topCls = topic === "CONFLICT" ? "topic-pill conflict" : "topic-pill";
     const srcLabel = item.source || "Source";
     const linkHtml = item.link && item.link.startsWith("http")
       ? ` <a href="${item.link}" target="_blank" rel="noopener">[${srcLabel}] Read →</a>`
@@ -637,7 +644,7 @@ function renderNews() {
         <div class="news-meta">
           <span>#${idx + 1}</span>
           <span class="region-pill ${pillCls}">${reg}</span>
-          <span class="topic-pill">${topic}</span>
+          <span class="${topCls}">${topic}</span>
           <span>${srcLabel}</span>
           <span>${item.published_ist || ""}</span>
         </div>
@@ -647,7 +654,7 @@ function renderNews() {
     `;
   }).join("") || `<div class="section-takeaway">No items in the last 3 months match this filter. Tap Refresh.</div>`;
 
-  countEl.textContent = `Showing ${slice.length} of ${filtered.length} (${state.regionFilter} • ${state.topicFilter} • Last 3M • IST)`;
+  countEl.textContent = `Showing ${slice.length} of ${filtered.length} (${state.regionFilter} • ${state.topicFilter} • Newest First • IST)`;
 }
 
 function renderCalendar() {
@@ -904,23 +911,37 @@ function renderRates() {
     `;
   }).join("");
 
-  const y10 = state.ust["10Y"]?.latest;
-  const w10 = typeof state.ust["10Y"]?.chg_1w === "number" ? Math.round(state.ust["10Y"].chg_1w * 100) : null;
-  const m10 = typeof state.ust["10Y"]?.chg_1m === "number" ? Math.round(state.ust["10Y"].chg_1m * 100) : null;
+  const u10 = state.ust["10Y"] || {};
+  const u10Latest = u10.latest != null ? Number(u10.latest) : null;
+  const u10W = typeof u10.chg_1w === "number" ? Math.round(u10.chg_1w * 100) : null;
+  const u10M = typeof u10.chg_1m === "number" ? Math.round(u10.chg_1m * 100) : null;
 
   document.getElementById("g10-table-body").innerHTML = G10_AND_INDIA_ROWS.map(row => {
-    const yStr = row.key10 === "10Y" && y10 != null ? `<strong>${Number(y10).toFixed(2)}%</strong>` : `<strong>${row.fallback10}</strong>`;
-    const move10Str = row.key10 === "10Y" && (w10 != null || m10 != null)
-      ? `${w10 != null ? (w10 >= 0 ? "+" : "") + w10 + "w" : "--"} / ${m10 != null ? (m10 >= 0 ? "+" : "") + m10 + "m" : "--"}`
-      : "--";
+    let yStr = `<strong>${row.fallback10}</strong>`;
+    let shiftStr = "--";
+    let dateSub = "";
+
+    if (row.isUS && u10Latest != null) {
+      yStr = `<strong>${u10Latest.toFixed(2)}%</strong>`;
+      shiftStr = `${u10W != null ? (u10W >= 0 ? "+" : "") + u10W + "w" : "--"} / ${u10M != null ? (u10M >= 0 ? "+" : "") + u10M + "m" : "--"}`;
+      if (u10.as_of) dateSub = `<span class="sub-line">${u10.as_of}</span>`;
+    } else if (row.sovKey && state.sov10y[row.sovKey]?.latest != null) {
+      const sv = state.sov10y[row.sovKey];
+      yStr = `<strong>${Number(sv.latest).toFixed(2)}%</strong>`;
+      const mBps = typeof sv.chg_1m === "number" ? Math.round(sv.chg_1m * 100) : null;
+      const yBps = typeof sv.chg_1y === "number" ? Math.round(sv.chg_1y * 100) : null;
+      shiftStr = `${mBps != null ? (mBps >= 0 ? "+" : "") + mBps + "m" : "--"} / ${yBps != null ? (yBps >= 0 ? "+" : "") + yBps + "y" : "--"}`;
+      if (sv.as_of) dateSub = `<span class="sub-line">${sv.as_of}</span>`;
+    }
+
     const matchN = findNewsItem(row.kw || []);
     const noteWithLink = row.note + buildSourceLinkHtml(matchN);
     return `
       <tr>
         <td><strong>${row.name}</strong></td>
         <td><strong>${row.rate}</strong><span class="sub-line">1M: ${row.chg1mRate}</span></td>
-        <td class="num">${yStr}</td>
-        <td class="num">${move10Str}</td>
+        <td class="num">${yStr}${dateSub}</td>
+        <td class="num">${shiftStr}</td>
         <td>${noteWithLink}</td>
       </tr>
     `;
@@ -1073,6 +1094,7 @@ function applyJsonPayload(data) {
   if (!data || typeof data !== "object") return false;
   state.generatedAtIst = data.generated_at_ist || null;
   if (data.ust_curve) state.ust = data.ust_curve;
+  if (data.sov_10y) state.sov10y = data.sov_10y;
   if (data.credit_oas) {
     state.credit = Object.entries(data.credit_oas).map(([k, v]) => ({
       name: v.label || k,
