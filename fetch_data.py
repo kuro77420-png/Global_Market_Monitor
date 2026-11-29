@@ -18,6 +18,7 @@ CAL_COUNTRIES = "US,SA,AE,QA,KW,BH,OM,IN"
 GCC_CODES = {"SA", "AE", "QA", "KW", "BH", "OM"}
 MAX_ITEMS_PER_BUCKET = 25
 MAX_SAME_EVENT = 2
+HISTORY_DAYS = 400
 FRED_BUDGET_SEC = 18
 MAX_SCRIPT_SECONDS = 70
 
@@ -122,19 +123,6 @@ PREFERRED_SOURCES = (
     "the national", "al arabiya", "nikkei asia", "scmp", "ap news", "associated press"
 )
 
-BLOCKED_SOURCES = (
-    "facebook", "instagram", "tiktok", "reddit", "youtube", "apple", "google",
-    "atlassian", "yahoo sports", "travel + leisure", "travel and leisure",
-    "travelandleisure", "espn", "cbs sports", "fox sports", "bleacher report",
-    "cricinfo", "lonely planet", "cntraveler", "people", "variety", "tmz", "wmur"
-)
-
-OFF_TOPIC_PATTERNS = (
-    r"\b(?:cricket|football|soccer|nba|nfl|nhl|mlb|tennis|golf|olympics|wargames|wwe|motogp|figure skating|grand prix)\b",
-    r"\b(?:tarot|horoscope|zodiac|sun signs|weather forecast|pinpoint forecast|storm team|rain|gusty winds)\b",
-    r"\b(?:box office|movie|film|celebrity|actor|actress|concert|vacation|tourism|hotel|resort|recipe|iphone models|gmail)\b",
-)
-
 CONFLICT_RE = re.compile(
     r"\b(?:war|ceasefire|truce|peace talks|airstrike|airstrikes|missile|drone strike|invasion|offensive|incursion|"
     r"escalation|de-escalation|military|troops|retaliation|strait of hormuz|hormuz|red sea|suez|bab el-mandeb|"
@@ -192,15 +180,6 @@ OUTLOOK_RE = re.compile(
     r"estimates|target|year-end|2027 outlook|q1 2027|medium-term|long-term|strategist|strategists|chief economist|"
     r"research note|house view|base case|bull case|bear case|tail risk|scenario|overweight|underweight|neutral|"
     r"allocation|positioning|repricing|regime|valuation)\b",
-    re.I,
-)
-
-MARKET_ANCHOR_RE = re.compile(
-    r"\b(?:market|markets|bond|bonds|yield|yields|spread|spreads|rating|ratings|bank|banks|banking|fed|fomc|rbi|ecb|boe|boj|"
-    r"rate|rates|inflation|cpi|pce|gdp|pmi|payrolls|unemployment|oil|crude|brent|wti|opec|gold|silver|copper|mcx|bullion|"
-    r"stock|stocks|equity|equities|index|indices|nifty|sensex|s&p|nasdaq|dow|ftse|dax|nikkei|fx|currency|dollar|dxy|"
-    r"rupee|yen|euro|sukuk|sovereign|treasury|g-sec|bund|gilt|fiscal|budget|tariff|tariffs|sanctions|war|ceasefire|"
-    r"hormuz|red sea|outlook|forecast|debt|credit)\b",
     re.I,
 )
 
@@ -297,8 +276,8 @@ def pick_yoy_val(rows: list):
     return round(((rows[-1][1] - best_val) / best_val) * 100.0, 2)
 
 
-def fetch_fred_series(series_id: str, compute_yoy: bool = False, is_monthly: bool = False) -> dict:
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+def fetch_fred_series(series_id: str, cosd_str: str, compute_yoy: bool = False, is_monthly: bool = False) -> dict:
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={cosd_str}"
     try:
         resp = requests.get(url, headers=HTTP_HEADERS, timeout=(4, 5))
         resp.raise_for_status()
@@ -347,38 +326,48 @@ def fetch_fred_series(series_id: str, compute_yoy: bool = False, is_monthly: boo
         return {"error": str(exc), "latest": None, "as_of_label": "--"}
 
 
-def fetch_all_fred_bounded(errors: list, prev_data: dict) -> tuple[dict, dict, dict, dict]:
-    ust = dict(prev_data.get("ust_curve") or {})
-    sov_10y = dict(prev_data.get("sov_10y") or {})
-    credit = dict(prev_data.get("credit_oas") or {})
+def has_valid_metric(entry: dict | None) -> bool:
+    return isinstance(entry, dict) and entry.get("latest") is not None
+
+
+def fetch_all_fred_bounded(errors: list, prev_data: dict, cosd_str: str) -> tuple[dict, dict, dict, dict]:
+    prev_ust = prev_data.get("ust_curve") or {}
+    prev_sov = prev_data.get("sov_10y") or {}
+    prev_crd = prev_data.get("credit_oas") or {}
+
+    ust = {k: dict(v) for k, v in prev_ust.items() if isinstance(v, dict)}
+    sov_10y = {k: dict(v) for k, v in prev_sov.items() if isinstance(v, dict)}
+    credit = {k: dict(v) for k, v in prev_crd.items() if isinstance(v, dict)}
     macro_series = {}
 
     pool = ThreadPoolExecutor(max_workers=6)
     fut_map = {}
     for label, sid in FRED_SERIES["ust"].items():
-        fut_map[pool.submit(fetch_fred_series, sid, False, False)] = ("ust", label, sid)
+        fut_map[pool.submit(fetch_fred_series, sid, cosd_str, False, False)] = ("ust", label)
     for label, sid in FRED_SERIES["sov_10y"].items():
-        fut_map[pool.submit(fetch_fred_series, sid, False, True)] = ("sov", label, sid)
+        fut_map[pool.submit(fetch_fred_series, sid, cosd_str, False, True)] = ("sov", label)
     for key, (sid, label) in FRED_SERIES["credit"].items():
-        fut_map[pool.submit(fetch_fred_series, sid, False, False)] = ("credit", (key, label), sid)
+        fut_map[pool.submit(fetch_fred_series, sid, cosd_str, False, False)] = ("credit", (key, label))
     for key, (sid, _) in FRED_SERIES["macro_series"].items():
         fut_map[pool.submit(
             fetch_fred_series,
             sid,
+            cosd_str,
             key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce"),
             key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce", "us_unemp"),
-        )] = ("macro", key, sid)
+        )] = ("macro", key)
 
-    timed_out_count = 0
+    updated_count = 0
     try:
         for fut in as_completed(fut_map, timeout=FRED_BUDGET_SEC):
-            kind, meta, sid = fut_map[fut]
+            kind, meta = fut_map[fut]
             try:
                 res = fut.result(timeout=0.1)
             except Exception as exc:
                 res = {"error": str(exc), "latest": None, "as_of_label": "--"}
 
-            if res.get("latest") is not None:
+            if has_valid_metric(res):
+                updated_count += 1
                 if kind == "ust":
                     ust[meta] = res
                 elif kind == "sov":
@@ -389,21 +378,23 @@ def fetch_all_fred_bounded(errors: list, prev_data: dict) -> tuple[dict, dict, d
                 elif kind == "macro":
                     macro_series[meta] = res
             else:
-                timed_out_count += 1
-                if kind == "ust" and meta not in ust:
+                if kind == "ust" and not has_valid_metric(ust.get(meta)):
                     ust[meta] = res
-                elif kind == "sov" and meta not in sov_10y:
+                elif kind == "sov" and not has_valid_metric(sov_10y.get(meta)):
                     sov_10y[meta] = res
-                elif kind == "credit" and meta[0] not in credit:
+                elif kind == "credit":
                     k, lbl = meta
-                    credit[k] = {"label": lbl, **res}
+                    if not has_valid_metric(credit.get(k)):
+                        credit[k] = {"label": lbl, **res}
     except Exception:
-        timed_out_count = len(fut_map)
+        pass
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
 
-    if timed_out_count:
-        errors.append(f"FRED: {timed_out_count}/{len(fut_map)} series timed out within {FRED_BUDGET_SEC}s (kept prior cached FRED values if available)")
+    if updated_count < len(fut_map):
+        errors.append(
+            f"FRED: {updated_count}/{len(fut_map)} updated within {FRED_BUDGET_SEC}s (kept existing values where available)"
+        )
     return ust, sov_10y, credit, macro_series
 
 
@@ -436,16 +427,19 @@ def extract_symbol_closes(df, symbol: str):
     return None
 
 
-def fetch_yf_group(ticker_list: list, errors: list | None = None, start_ts: float = 0.0) -> list:
+def fetch_yf_group(ticker_list: list, now_utc: datetime.datetime, errors: list | None = None, start_ts: float = 0.0) -> list:
     if start_ts and timed_out(start_ts):
         if errors is not None:
             errors.append("YF skipped due to time budget")
         return []
     symbols = [t[0] for t in ticker_list]
+    start_dt = (now_utc.date() - datetime.timedelta(days=HISTORY_DAYS)).isoformat()
+    end_dt = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
     try:
         df = yf.download(
             tickers=" ".join(symbols),
-            period="1y",
+            start=start_dt,
+            end=end_dt,
             interval="1d",
             group_by="ticker",
             auto_adjust=False,
@@ -495,20 +489,19 @@ def fetch_yf_group(ticker_list: list, errors: list | None = None, start_ts: floa
     return results
 
 
+def merge_yf_with_fallback(fresh_list: list, prev_list: list) -> list:
+    if not fresh_list:
+        return list(prev_list or [])
+    by_sym = {item.get("symbol"): item for item in (prev_list or []) if isinstance(item, dict)}
+    for item in fresh_list:
+        if item.get("price") is not None:
+            by_sym[item.get("symbol")] = item
+    return list(by_sym.values())
+
+
 def is_preferred_source(source: str, link: str) -> bool:
     low = f"{source} {link}".lower()
     return any(p in low for p in PREFERRED_SOURCES)
-
-
-def classify_rejection(source: str, link: str, text_lower: str) -> str | None:
-    s_low = f"{source} {link}".lower()
-    if any(b in s_low for b in BLOCKED_SOURCES):
-        return "blocked_source"
-    if any(re.search(pat, text_lower, flags=re.I) for pat in OFF_TOPIC_PATTERNS):
-        return "off_topic"
-    if not MARKET_ANCHOR_RE.search(text_lower):
-        return "no_market_anchor"
-    return None
 
 
 def detect_topic(text_lower: str, query_bucket: str) -> str:
@@ -622,11 +615,9 @@ def fetch_single_rss(q_bucket: str, query: str, cutoff_utc: datetime.datetime, n
     resp.raise_for_status()
     parsed = feedparser.parse(resp.text)
     candidates = []
-    drops = {}
     for entry in parsed.entries[:25]:
         entry_dt = parse_entry_dt(entry) or now_utc
         if entry_dt < cutoff_utc or entry_dt > now_utc + datetime.timedelta(hours=12):
-            drops["out_of_window"] = drops.get("out_of_window", 0) + 1
             continue
         raw_title = entry.get("title", "").strip()
         if not raw_title:
@@ -641,13 +632,9 @@ def fetch_single_rss(q_bucket: str, query: str, cutoff_utc: datetime.datetime, n
         link_url = entry.get("link", "")
         summary_txt = extract_clean_summary(entry, clean_title, source)
         hay_l = f"{clean_title} {summary_txt} {source}".lower()
-        rej = classify_rejection(source, link_url, hay_l)
-        if rej:
-            drops[rej] = drops.get(rej, 0) + 1
-            continue
         imp = score_market_impact(clean_title.lower(), summary_txt.lower(), source, link_url)
         candidates.append((imp, entry_dt, clean_title, source, summary_txt, link_url, hay_l))
-    return len(parsed.entries), q_bucket, candidates, drops
+    return len(parsed.entries), q_bucket, candidates
 
 
 def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) -> list:
@@ -660,7 +647,6 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
     event_counts = {}
     items = []
     raw_entries_total = 0
-    total_drops = {}
 
     pool = ThreadPoolExecutor(max_workers=4)
     futs = {pool.submit(fetch_single_rss, q_bucket, query, cutoff_utc, now_utc): q_bucket for q_bucket, query in NEWS_QUERIES}
@@ -669,10 +655,8 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
             if timed_out(start_ts):
                 break
             try:
-                raw_cnt, q_bucket, candidates, drops = fut.result(timeout=0.5)
+                raw_cnt, q_bucket, candidates = fut.result(timeout=0.5)
                 raw_entries_total += raw_cnt
-                for k, v in drops.items():
-                    total_drops[k] = total_drops.get(k, 0) + v
                 candidates.sort(key=lambda c: (-c[0], -c[1].timestamp()))
                 added = 0
                 for _, entry_dt, clean_title, source, summary_txt, link_url, hay_l in candidates:
@@ -707,7 +691,6 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
     items.sort(key=lambda x: -x["ts_epoch"])
     diag["news_raw_entries"] = raw_entries_total
     diag["news_kept_items"] = len(items)
-    diag["news_drop_reasons"] = total_drops
     return items
 
 
@@ -1015,6 +998,7 @@ def main():
         return
 
     prev_data = load_existing_data()
+    cosd_str = (now_utc.date() - datetime.timedelta(days=HISTORY_DAYS)).isoformat()
     errors = []
     diag = {"errors": errors}
     payload = {
@@ -1026,45 +1010,41 @@ def main():
         "credit_oas": prev_data.get("credit_oas") or {},
         "equities": prev_data.get("equities") or [],
         "commodities": prev_data.get("commodities") or [],
-        "mcx_news": prev_data.get("mcx_news") or [],
+        "mcx_news": [],
         "fx": prev_data.get("fx") or [],
         "calendar": prev_data.get("calendar") or {"recent": [], "upcoming": []},
-        "ai_notes": prev_data.get("ai_notes"),
-        "news": prev_data.get("news") or [],
+        "ai_notes": None,
+        "news": [],
     }
 
-    log_step("1/4 Fetching FRED series (18s cap)...")
-    ust, sov_10y, credit, macro_series = fetch_all_fred_bounded(errors, prev_data)
+    log_step("1/4 Fetching FRED series (400d window, 18s cap)...")
+    ust, sov_10y, credit, macro_series = fetch_all_fred_bounded(errors, prev_data, cosd_str)
     payload.update({"ust_curve": ust, "sov_10y": sov_10y, "credit_oas": credit})
-    diag["fred_ust_ok"] = sum(1 for v in ust.values() if v.get("latest") is not None)
-    diag["fred_sov_ok"] = sum(1 for v in sov_10y.values() if v.get("latest") is not None)
-    diag["fred_oas_ok"] = sum(1 for v in credit.values() if v.get("latest") is not None)
+    diag["fred_ust_ok"] = sum(1 for v in ust.values() if has_valid_metric(v))
+    diag["fred_sov_ok"] = sum(1 for v in sov_10y.values() if has_valid_metric(v))
+    diag["fred_oas_ok"] = sum(1 for v in credit.values() if has_valid_metric(v))
     save_payload(payload)
 
-    log_step("2/4 Fetching Yahoo Finance groups...")
-    equities = fetch_yf_group(YF_TICKERS["equities"], errors=errors, start_ts=start_ts)
-    commodities = fetch_yf_group(YF_TICKERS["commodities"], errors=errors, start_ts=start_ts)
-    fx = fetch_yf_group(YF_TICKERS["fx"], errors=errors, start_ts=start_ts)
-    if equities:
-        payload["equities"] = equities
-    if commodities:
-        payload["commodities"] = commodities
-    if fx:
-        payload["fx"] = fx
+    log_step("2/4 Fetching Yahoo Finance groups (400d window)...")
+    eq_fresh = fetch_yf_group(YF_TICKERS["equities"], now_utc, errors=errors, start_ts=start_ts)
+    comm_fresh = fetch_yf_group(YF_TICKERS["commodities"], now_utc, errors=errors, start_ts=start_ts)
+    fx_fresh = fetch_yf_group(YF_TICKERS["fx"], now_utc, errors=errors, start_ts=start_ts)
+    payload["equities"] = merge_yf_with_fallback(eq_fresh, prev_data.get("equities") or [])
+    payload["commodities"] = merge_yf_with_fallback(comm_fresh, prev_data.get("commodities") or [])
+    payload["fx"] = merge_yf_with_fallback(fx_fresh, prev_data.get("fx") or [])
     diag["yf_ok"] = sum(1 for grp in (payload["equities"], payload["commodities"], payload["fx"]) for x in grp if x.get("price") is not None)
     save_payload(payload)
 
-    log_step("3/4 Fetching calendar & market-anchored news items...")
+    log_step("3/4 Fetching calendar & un-excluded news items...")
     payload["calendar"] = build_calendar_window(now_ist, now_utc, macro_series)
     news = fetch_news_feeds(now_utc, diag=diag, start_ts=start_ts)
-    if news:
-        payload["news"] = news
-        payload["mcx_news"] = extract_mcx_from_news(news)
+    payload["news"] = news
+    payload["mcx_news"] = extract_mcx_from_news(news)
     save_payload(payload)
 
     log_step("4/4 Synthesizing optional Gemini brief...")
     if not timed_out(start_ts):
-        ai_notes = synthesize_gemini_brief(
+        payload["ai_notes"] = synthesize_gemini_brief(
             payload["ust_curve"],
             payload["sov_10y"],
             payload["credit_oas"],
@@ -1075,8 +1055,6 @@ def main():
             payload["news"],
             errors,
         )
-        if ai_notes:
-            payload["ai_notes"] = ai_notes
     diag["elapsed_sec"] = round(time.monotonic() - start_ts, 1)
     save_payload(payload)
     log_step(f"Done in {diag['elapsed_sec']}s.")
