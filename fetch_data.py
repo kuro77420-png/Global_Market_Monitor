@@ -18,7 +18,8 @@ CAL_COUNTRIES = "US,SA,AE,QA,KW,BH,OM,IN"
 GCC_CODES = {"SA", "AE", "QA", "KW", "BH", "OM"}
 MAX_ITEMS_PER_BUCKET = 25
 MAX_SAME_EVENT = 2
-MAX_SCRIPT_SECONDS = 75
+FRED_BUDGET_SEC = 18
+MAX_SCRIPT_SECONDS = 70
 
 FRED_SERIES = {
     "ust": {
@@ -194,33 +195,13 @@ OUTLOOK_RE = re.compile(
     re.I,
 )
 
-EQUITIES_FX_COMM_RE = re.compile(
-    r"\b(?:s&p 500|nasdaq|dow jones|dow|russell 2000|nifty|nifty 50|sensex|bse|ftse 100|dax|cac 40|euro stoxx|"
-    r"nikkei|topix|hang seng|shanghai composite|csi 300|stock market|equities|sell-off|selloff|rally|correction|"
-    r"bear market|bull market|earnings|fii|dii|foreign outflows|dxy|us dollar|greenback|eur/usd|euro|gbp/usd|"
-    r"sterling|pound|usd/jpy|yen|usd/inr|rupee|inr|usd/cny|yuan|renminbi|usd/chf|swiss franc|usd/cad|loonie|"
-    r"aud/usd|aussie|sar|aed|qar|kwd|currency|fx|depreciation|appreciation|intervention|brent|brent crude|wti|"
-    r"crude oil|oil price|opec|opec\+|production cut|output quota|oil supply|inventory|eia|gold|spot gold|bullion|"
-    r"mcx gold|silver|mcx silver|copper|base metals|natural gas|lng)\b",
-    re.I,
-)
-
 MARKET_ANCHOR_RE = re.compile(
-    r"\b(?:market|markets|bond|bonds|yield|yields|spread|spreads|rating|ratings|bank|banks|central bank|rate|rates|"
-    r"inflation|cpi|pce|gdp|pmi|payrolls|unemployment|oil|crude|brent|wti|opec|gold|silver|copper|mcx|bullion|"
-    r"stock|stocks|equity|equities|index|indices|nifty|sensex|s&p|nasdaq|dow|fx|currency|dollar|rupee|yen|euro|"
-    r"sukuk|sovereign|fiscal|tariff|tariffs|sanctions|war|ceasefire|hormuz|red sea|outlook|forecast)\b",
+    r"\b(?:market|markets|bond|bonds|yield|yields|spread|spreads|rating|ratings|bank|banks|banking|fed|fomc|rbi|ecb|boe|boj|"
+    r"rate|rates|inflation|cpi|pce|gdp|pmi|payrolls|unemployment|oil|crude|brent|wti|opec|gold|silver|copper|mcx|bullion|"
+    r"stock|stocks|equity|equities|index|indices|nifty|sensex|s&p|nasdaq|dow|ftse|dax|nikkei|fx|currency|dollar|dxy|"
+    r"rupee|yen|euro|sukuk|sovereign|treasury|g-sec|bund|gilt|fiscal|budget|tariff|tariffs|sanctions|war|ceasefire|"
+    r"hormuz|red sea|outlook|forecast|debt|credit)\b",
     re.I,
-)
-
-CORE_FINANCE_PATTERNS = (
-    CONFLICT_RE,
-    POLITICS_RE,
-    CREDIT_RE,
-    RATES_RE,
-    MACRO_RE,
-    OUTLOOK_RE,
-    EQUITIES_FX_COMM_RE,
 )
 
 HTTP_HEADERS = {
@@ -234,6 +215,17 @@ def log_step(msg: str) -> None:
 
 def timed_out(start_ts: float) -> bool:
     return (time.monotonic() - start_ts) >= MAX_SCRIPT_SECONDS
+
+
+def load_existing_data() -> dict:
+    if not os.path.exists("data.json"):
+        return {}
+    try:
+        with open("data.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
 
 
 def save_payload(payload: dict) -> None:
@@ -305,100 +297,113 @@ def pick_yoy_val(rows: list):
     return round(((rows[-1][1] - best_val) / best_val) * 100.0, 2)
 
 
-def fetch_fred_series(session: requests.Session, series_id: str, compute_yoy: bool = False, is_monthly: bool = False, errors: list | None = None) -> dict:
+def fetch_fred_series(series_id: str, compute_yoy: bool = False, is_monthly: bool = False) -> dict:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    last_err = None
-    for _ in range(2):
-        try:
-            resp = session.get(url, headers=HTTP_HEADERS, timeout=15)
-            resp.raise_for_status()
-            lines = [line.strip() for line in resp.text.splitlines() if line.strip()]
-            rows = []
-            for line in lines[1:]:
-                parts = line.split(",")
-                if len(parts) < 2:
-                    continue
-                dt, val = parts[0], parts[1]
-                if val in (".", "", "NaN"):
-                    continue
-                try:
-                    datetime.date.fromisoformat(dt)
-                    rows.append((dt, float(val)))
-                except ValueError:
-                    continue
-            if not rows:
-                return {"latest": None, "as_of": None, "as_of_label": "--"}
-
-            latest_dt, latest_val = rows[-1]
-            prev_1d = rows[-2][1] if len(rows) >= 2 else None
-            prev_1w = pick_lookback_val(rows, 7)
-            prev_1m = pick_lookback_val(rows, 30)
-            prev_3m = pick_lookback_val(rows, 90)
-            prev_1y = pick_lookback_val(rows, 365)
-
-            def diff(prev):
-                return round(latest_val - prev, 4) if prev is not None else None
-
-            out = {
-                "latest": round(latest_val, 4),
-                "prior_1d": round(prev_1d, 4) if prev_1d is not None else None,
-                "chg_1d": diff(prev_1d),
-                "chg_1w": diff(prev_1w),
-                "chg_1m": diff(prev_1m),
-                "chg_3m": diff(prev_3m),
-                "chg_1y": diff(prev_1y),
-                "as_of": latest_dt,
-                "as_of_label": format_fred_date(latest_dt, is_monthly=is_monthly),
-            }
-            if compute_yoy:
-                out["yoy_pct"] = pick_yoy_val(rows)
-            return out
-        except Exception as exc:
-            last_err = str(exc)
-    if errors is not None and last_err:
-        errors.append(f"FRED {series_id}: {last_err}")
-    return {"error": last_err, "latest": None, "as_of_label": "--"}
-
-
-def fetch_all_fred_parallel(errors: list) -> tuple[dict, dict, dict, dict]:
-    ust, sov_10y, credit, macro_series = {}, {}, {}, {}
-    tasks = []
-    with ThreadPoolExecutor(max_workers=3) as pool, requests.Session() as session:
-        for label, sid in FRED_SERIES["ust"].items():
-            tasks.append((pool.submit(fetch_fred_series, session, sid, False, False, errors), "ust", label))
-        for label, sid in FRED_SERIES["sov_10y"].items():
-            tasks.append((pool.submit(fetch_fred_series, session, sid, False, True, errors), "sov", label))
-        for key, (sid, label) in FRED_SERIES["credit"].items():
-            tasks.append((pool.submit(fetch_fred_series, session, sid, False, False, errors), "credit", (key, label)))
-        for key, (sid, _) in FRED_SERIES["macro_series"].items():
-            tasks.append((
-                pool.submit(
-                    fetch_fred_series,
-                    session,
-                    sid,
-                    key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce"),
-                    key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce", "us_unemp"),
-                    errors,
-                ),
-                "macro",
-                key,
-            ))
-
-        for fut, kind, meta in tasks:
+    try:
+        resp = requests.get(url, headers=HTTP_HEADERS, timeout=(4, 5))
+        resp.raise_for_status()
+        lines = [line.strip() for line in resp.text.splitlines() if line.strip()]
+        rows = []
+        for line in lines[1:]:
+            parts = line.split(",")
+            if len(parts) < 2:
+                continue
+            dt, val = parts[0], parts[1]
+            if val in (".", "", "NaN"):
+                continue
             try:
-                res = fut.result(timeout=32)
+                datetime.date.fromisoformat(dt)
+                rows.append((dt, float(val)))
+            except ValueError:
+                continue
+        if not rows:
+            return {"latest": None, "as_of": None, "as_of_label": "--"}
+
+        latest_dt, latest_val = rows[-1]
+        prev_1d = rows[-2][1] if len(rows) >= 2 else None
+        prev_1w = pick_lookback_val(rows, 7)
+        prev_1m = pick_lookback_val(rows, 30)
+        prev_3m = pick_lookback_val(rows, 90)
+        prev_1y = pick_lookback_val(rows, 365)
+
+        def diff(prev):
+            return round(latest_val - prev, 4) if prev is not None else None
+
+        out = {
+            "latest": round(latest_val, 4),
+            "prior_1d": round(prev_1d, 4) if prev_1d is not None else None,
+            "chg_1d": diff(prev_1d),
+            "chg_1w": diff(prev_1w),
+            "chg_1m": diff(prev_1m),
+            "chg_3m": diff(prev_3m),
+            "chg_1y": diff(prev_1y),
+            "as_of": latest_dt,
+            "as_of_label": format_fred_date(latest_dt, is_monthly=is_monthly),
+        }
+        if compute_yoy:
+            out["yoy_pct"] = pick_yoy_val(rows)
+        return out
+    except Exception as exc:
+        return {"error": str(exc), "latest": None, "as_of_label": "--"}
+
+
+def fetch_all_fred_bounded(errors: list, prev_data: dict) -> tuple[dict, dict, dict, dict]:
+    ust = dict(prev_data.get("ust_curve") or {})
+    sov_10y = dict(prev_data.get("sov_10y") or {})
+    credit = dict(prev_data.get("credit_oas") or {})
+    macro_series = {}
+
+    pool = ThreadPoolExecutor(max_workers=6)
+    fut_map = {}
+    for label, sid in FRED_SERIES["ust"].items():
+        fut_map[pool.submit(fetch_fred_series, sid, False, False)] = ("ust", label, sid)
+    for label, sid in FRED_SERIES["sov_10y"].items():
+        fut_map[pool.submit(fetch_fred_series, sid, False, True)] = ("sov", label, sid)
+    for key, (sid, label) in FRED_SERIES["credit"].items():
+        fut_map[pool.submit(fetch_fred_series, sid, False, False)] = ("credit", (key, label), sid)
+    for key, (sid, _) in FRED_SERIES["macro_series"].items():
+        fut_map[pool.submit(
+            fetch_fred_series,
+            sid,
+            key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce"),
+            key in ("us_cpi", "us_core_cpi", "us_pce", "us_core_pce", "us_unemp"),
+        )] = ("macro", key, sid)
+
+    timed_out_count = 0
+    try:
+        for fut in as_completed(fut_map, timeout=FRED_BUDGET_SEC):
+            kind, meta, sid = fut_map[fut]
+            try:
+                res = fut.result(timeout=0.1)
             except Exception as exc:
-                res = {"latest": None, "as_of_label": "--"}
-                errors.append(f"FRED task {meta}: {exc}")
-            if kind == "ust":
-                ust[meta] = res
-            elif kind == "sov":
-                sov_10y[meta] = res
-            elif kind == "credit":
-                k, lbl = meta
-                credit[k] = {"label": lbl, **res}
-            elif kind == "macro":
-                macro_series[meta] = res
+                res = {"error": str(exc), "latest": None, "as_of_label": "--"}
+
+            if res.get("latest") is not None:
+                if kind == "ust":
+                    ust[meta] = res
+                elif kind == "sov":
+                    sov_10y[meta] = res
+                elif kind == "credit":
+                    k, lbl = meta
+                    credit[k] = {"label": lbl, **res}
+                elif kind == "macro":
+                    macro_series[meta] = res
+            else:
+                timed_out_count += 1
+                if kind == "ust" and meta not in ust:
+                    ust[meta] = res
+                elif kind == "sov" and meta not in sov_10y:
+                    sov_10y[meta] = res
+                elif kind == "credit" and meta[0] not in credit:
+                    k, lbl = meta
+                    credit[k] = {"label": lbl, **res}
+    except Exception:
+        timed_out_count = len(fut_map)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+    if timed_out_count:
+        errors.append(f"FRED: {timed_out_count}/{len(fut_map)} series timed out within {FRED_BUDGET_SEC}s (kept prior cached FRED values if available)")
     return ust, sov_10y, credit, macro_series
 
 
@@ -495,17 +500,15 @@ def is_preferred_source(source: str, link: str) -> bool:
     return any(p in low for p in PREFERRED_SOURCES)
 
 
-def is_blocked_item(source: str, link: str, text_lower: str) -> bool:
+def classify_rejection(source: str, link: str, text_lower: str) -> str | None:
     s_low = f"{source} {link}".lower()
     if any(b in s_low for b in BLOCKED_SOURCES):
-        return True
+        return "blocked_source"
     if any(re.search(pat, text_lower, flags=re.I) for pat in OFF_TOPIC_PATTERNS):
-        return True
+        return "off_topic"
     if not MARKET_ANCHOR_RE.search(text_lower):
-        return True
-    if not any(pat.search(text_lower) for pat in CORE_FINANCE_PATTERNS):
-        return True
-    return False
+        return "no_market_anchor"
+    return None
 
 
 def detect_topic(text_lower: str, query_bucket: str) -> str:
@@ -541,7 +544,7 @@ def infer_region_from_text(text_lower: str, query_bucket: str) -> str:
 
 
 def score_market_impact(title_lower: str, summary_lower: str, source: str, link: str) -> int:
-    score = 2 if is_preferred_source(source, link) else 0
+    score = 3 if is_preferred_source(source, link) else 0
     if re.search(r"\b\d+(?:\.\d+)?\s*(?:bps|%|percent|billion|bn|trillion|₹)\b", f"{title_lower} {summary_lower}"):
         score += 3
     high_impact = (
@@ -613,15 +616,17 @@ def is_similar_story(sig: str, seen_sigs: list) -> bool:
     return False
 
 
-def fetch_single_rss(session: requests.Session, q_bucket: str, query: str, cutoff_utc: datetime.datetime, now_utc: datetime.datetime):
+def fetch_single_rss(q_bucket: str, query: str, cutoff_utc: datetime.datetime, now_utc: datetime.datetime):
     rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
-    resp = session.get(rss_url, headers=HTTP_HEADERS, timeout=8)
+    resp = requests.get(rss_url, headers=HTTP_HEADERS, timeout=(4, 6))
     resp.raise_for_status()
     parsed = feedparser.parse(resp.text)
     candidates = []
+    drops = {}
     for entry in parsed.entries[:25]:
         entry_dt = parse_entry_dt(entry) or now_utc
         if entry_dt < cutoff_utc or entry_dt > now_utc + datetime.timedelta(hours=12):
+            drops["out_of_window"] = drops.get("out_of_window", 0) + 1
             continue
         raw_title = entry.get("title", "").strip()
         if not raw_title:
@@ -636,11 +641,13 @@ def fetch_single_rss(session: requests.Session, q_bucket: str, query: str, cutof
         link_url = entry.get("link", "")
         summary_txt = extract_clean_summary(entry, clean_title, source)
         hay_l = f"{clean_title} {summary_txt} {source}".lower()
-        if is_blocked_item(source, link_url, hay_l):
+        rej = classify_rejection(source, link_url, hay_l)
+        if rej:
+            drops[rej] = drops.get(rej, 0) + 1
             continue
         imp = score_market_impact(clean_title.lower(), summary_txt.lower(), source, link_url)
         candidates.append((imp, entry_dt, clean_title, source, summary_txt, link_url, hay_l))
-    return len(parsed.entries), q_bucket, candidates
+    return len(parsed.entries), q_bucket, candidates, drops
 
 
 def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) -> list:
@@ -653,15 +660,19 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
     event_counts = {}
     items = []
     raw_entries_total = 0
+    total_drops = {}
 
-    with ThreadPoolExecutor(max_workers=4) as pool, requests.Session() as session:
-        futs = [pool.submit(fetch_single_rss, session, q_bucket, query, cutoff_utc, now_utc) for q_bucket, query in NEWS_QUERIES]
-        for fut in as_completed(futs, timeout=20):
+    pool = ThreadPoolExecutor(max_workers=4)
+    futs = {pool.submit(fetch_single_rss, q_bucket, query, cutoff_utc, now_utc): q_bucket for q_bucket, query in NEWS_QUERIES}
+    try:
+        for fut in as_completed(futs, timeout=16):
             if timed_out(start_ts):
                 break
             try:
-                raw_cnt, q_bucket, candidates = fut.result(timeout=8)
+                raw_cnt, q_bucket, candidates, drops = fut.result(timeout=0.5)
                 raw_entries_total += raw_cnt
+                for k, v in drops.items():
+                    total_drops[k] = total_drops.get(k, 0) + v
                 candidates.sort(key=lambda c: (-c[0], -c[1].timestamp()))
                 added = 0
                 for _, entry_dt, clean_title, source, summary_txt, link_url, hay_l in candidates:
@@ -687,11 +698,16 @@ def fetch_news_feeds(now_utc: datetime.datetime, diag: dict, start_ts: float) ->
                     })
                     added += 1
             except Exception as exc:
-                diag["errors"].append(f"RSS: {exc}")
+                diag["errors"].append(f"RSS {futs[fut]}: {exc}")
+    except Exception as exc:
+        diag["errors"].append(f"RSS pool: {exc}")
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
     items.sort(key=lambda x: -x["ts_epoch"])
     diag["news_raw_entries"] = raw_entries_total
     diag["news_kept_items"] = len(items)
+    diag["news_drop_reasons"] = total_drops
     return items
 
 
@@ -821,26 +837,25 @@ def fetch_api_calendar(now_utc: datetime.datetime) -> tuple[list, list] | None:
     recent, upcoming = [], []
     got_any = False
 
-    with requests.Session() as session:
-        for url, is_up in ((range_url, False), (up_url, True)):
-            try:
-                resp = session.get(url, headers=HTTP_HEADERS, timeout=8)
-                resp.raise_for_status()
-                payload = resp.json()
-                events = payload if isinstance(payload, list) else payload.get("events") or payload.get("data") or []
-                if isinstance(events, list) and events:
-                    got_any = True
-                    cutoff_ts = (now_utc + datetime.timedelta(days=14)).timestamp()
-                    for row in parse_cal_events(events, now_utc, force_future=is_up):
-                        if is_up:
-                            if row["_ts"] and row["_ts"] <= cutoff_ts:
-                                upcoming.append(row)
-                        elif row["_is_future"]:
+    for url, is_up in ((range_url, False), (up_url, True)):
+        try:
+            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(4, 6))
+            resp.raise_for_status()
+            payload = resp.json()
+            events = payload if isinstance(payload, list) else payload.get("events") or payload.get("data") or []
+            if isinstance(events, list) and events:
+                got_any = True
+                cutoff_ts = (now_utc + datetime.timedelta(days=14)).timestamp()
+                for row in parse_cal_events(events, now_utc, force_future=is_up):
+                    if is_up:
+                        if row["_ts"] and row["_ts"] <= cutoff_ts:
                             upcoming.append(row)
-                        else:
-                            recent.append(row)
-            except Exception:
-                pass
+                    elif row["_is_future"]:
+                        upcoming.append(row)
+                    else:
+                        recent.append(row)
+        except Exception:
+            pass
 
     if not got_any:
         return None
@@ -975,7 +990,7 @@ def synthesize_gemini_brief(ust: dict, sov_10y: dict, credit: dict, equities: li
             url,
             params={"key": api_key},
             json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=8,
+            timeout=(4, 7),
         )
         resp.raise_for_status()
         candidates = resp.json().get("candidates") or []
@@ -999,27 +1014,27 @@ def main():
         log_step("Outside 08:00-22:00 IST scheduled window; exiting.")
         return
 
+    prev_data = load_existing_data()
     errors = []
     diag = {"errors": errors}
     payload = {
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_ist": to_ist_str(now_utc, include_time=True),
         "diagnostics": diag,
-        "ust_curve": {},
-        "sov_10y": {},
-        "credit_oas": {},
-        "equities": [],
-        "commodities": [],
-        "mcx_news": [],
-        "fx": [],
-        "calendar": {"recent": [], "upcoming": []},
-        "ai_notes": None,
-        "news": [],
+        "ust_curve": prev_data.get("ust_curve") or {},
+        "sov_10y": prev_data.get("sov_10y") or {},
+        "credit_oas": prev_data.get("credit_oas") or {},
+        "equities": prev_data.get("equities") or [],
+        "commodities": prev_data.get("commodities") or [],
+        "mcx_news": prev_data.get("mcx_news") or [],
+        "fx": prev_data.get("fx") or [],
+        "calendar": prev_data.get("calendar") or {"recent": [], "upcoming": []},
+        "ai_notes": prev_data.get("ai_notes"),
+        "news": prev_data.get("news") or [],
     }
-    save_payload(payload)
 
-    log_step("1/4 Fetching FRED series...")
-    ust, sov_10y, credit, macro_series = fetch_all_fred_parallel(errors)
+    log_step("1/4 Fetching FRED series (18s cap)...")
+    ust, sov_10y, credit, macro_series = fetch_all_fred_bounded(errors, prev_data)
     payload.update({"ust_curve": ust, "sov_10y": sov_10y, "credit_oas": credit})
     diag["fred_ust_ok"] = sum(1 for v in ust.values() if v.get("latest") is not None)
     diag["fred_sov_ok"] = sum(1 for v in sov_10y.values() if v.get("latest") is not None)
@@ -1030,22 +1045,38 @@ def main():
     equities = fetch_yf_group(YF_TICKERS["equities"], errors=errors, start_ts=start_ts)
     commodities = fetch_yf_group(YF_TICKERS["commodities"], errors=errors, start_ts=start_ts)
     fx = fetch_yf_group(YF_TICKERS["fx"], errors=errors, start_ts=start_ts)
-    payload.update({"equities": equities, "commodities": commodities, "fx": fx})
-    diag["yf_ok"] = sum(1 for grp in (equities, commodities, fx) for x in grp if x.get("price") is not None)
+    if equities:
+        payload["equities"] = equities
+    if commodities:
+        payload["commodities"] = commodities
+    if fx:
+        payload["fx"] = fx
+    diag["yf_ok"] = sum(1 for grp in (payload["equities"], payload["commodities"], payload["fx"]) for x in grp if x.get("price") is not None)
     save_payload(payload)
 
     log_step("3/4 Fetching calendar & market-anchored news items...")
     payload["calendar"] = build_calendar_window(now_ist, now_utc, macro_series)
     news = fetch_news_feeds(now_utc, diag=diag, start_ts=start_ts)
-    payload["news"] = news
-    payload["mcx_news"] = extract_mcx_from_news(news)
+    if news:
+        payload["news"] = news
+        payload["mcx_news"] = extract_mcx_from_news(news)
     save_payload(payload)
 
     log_step("4/4 Synthesizing optional Gemini brief...")
     if not timed_out(start_ts):
-        payload["ai_notes"] = synthesize_gemini_brief(
-            ust, sov_10y, credit, equities, commodities, payload["mcx_news"], fx, news, errors
+        ai_notes = synthesize_gemini_brief(
+            payload["ust_curve"],
+            payload["sov_10y"],
+            payload["credit_oas"],
+            payload["equities"],
+            payload["commodities"],
+            payload["mcx_news"],
+            payload["fx"],
+            payload["news"],
+            errors,
         )
+        if ai_notes:
+            payload["ai_notes"] = ai_notes
     diag["elapsed_sec"] = round(time.monotonic() - start_ts, 1)
     save_payload(payload)
     log_step(f"Done in {diag['elapsed_sec']}s.")
