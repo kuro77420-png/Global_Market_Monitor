@@ -2,6 +2,7 @@ import datetime
 from email.utils import parsedate_to_datetime
 import html
 import json
+import os
 import re
 from urllib.parse import quote_plus
 from zoneinfo import ZoneInfo
@@ -96,6 +97,8 @@ NEWS_QUERIES = [
 ]
 
 REGION_PRIORITY = {"US": 1, "GCC": 2, "INDIA": 3, "EUROPE": 4, "OTHER": 5}
+CAL_COUNTRIES = ["US", "SA", "AE", "QA", "KW", "BH", "OM", "IN"]
+CAL_KEYWORDS = ("gdp", "cpi", "pce", "unemployment", "jobless", "claims", "nonfarm", "payrolls")
 
 
 def to_ist_str(dt_utc: datetime.datetime) -> str:
@@ -266,7 +269,7 @@ def make_two_sentence_summary(entry: dict, title: str, source: str, region: str)
     if len(sents) >= 2:
         combined = f"{sents[0]} {sents[1]}"
     elif len(sents) == 1:
-        combined = f"{sents[0]} Tracked under {region} finance coverage via {source}."
+        combined = f"{sents[0]} Tracked in {region} financial coverage via {source}."
     else:
         combined = f"{title}. Reported in {region} financial coverage by {source}."
     if len(combined) > 260:
@@ -275,7 +278,7 @@ def make_two_sentence_summary(entry: dict, title: str, source: str, region: str)
 
 
 def story_signature(title: str) -> str:
-    cleaned = re.sub(r"\s+-\s+[^-]+\$", "", title).lower()
+    cleaned = re.sub(r"\s+-\s+[^-]+$", "", title).lower()
     tokens = re.findall(r"[a-z0-9]+", cleaned)
     stop = {"the", "and", "for", "with", "from", "into", "amid", "after", "over", "says", "report", "news", "as", "to", "in", "of", "on"}
     key_tokens = [t for t in tokens if len(t) > 2 and t not in stop][:7]
@@ -347,6 +350,37 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
     return items
 
 
+def fmt_cal_num(val, unit="", mult=""):
+    if val is None or val == "":
+        return "--"
+    try:
+        num = float(val)
+        s = f"{num:.2f}".rstrip("0").rstrip(".") if abs(num) < 100 else f"{num:,.1f}"
+    except Exception:
+        s = str(val)
+    suffix = ""
+    if unit == "percent":
+        suffix = "%"
+    elif mult == "thousands":
+        suffix = "K"
+    elif mult == "millions":
+        suffix = "M"
+    elif mult == "billions":
+        suffix = "B"
+    return f"{s}{suffix}"
+
+
+def map_cal_region(cc: str) -> str:
+    c = (cc or "").upper()
+    if c == "US":
+        return "US"
+    if c == "IN":
+        return "INDIA"
+    if c in ("SA", "AE", "QA", "KW", "BH", "OM"):
+        return "GCC"
+    return "OTHER"
+
+
 def build_calendar_window(now_ist: datetime.datetime, macro_series: dict, news_items: list) -> dict:
     today_ist = now_ist.date()
     start_past = today_ist - datetime.timedelta(days=14)
@@ -364,134 +398,126 @@ def build_calendar_window(now_ist: datetime.datetime, macro_series: dict, news_i
                 }
         return {"news_title": fallback_title, "news_summary": fallback_summary, "news_link": ""}
 
-    def fmt_fred_metric(key: str, yoy: bool = False):
-        d = macro_series.get(key) or {}
-        if yoy and d.get("yoy_pct") is not None:
-            cur = f"{d['yoy_pct']:.2f}% YoY"
-            pr = f"{(d['yoy_pct'] - d['chg_1m']):.2f}% YoY" if isinstance(d.get("chg_1m"), (int, float)) else "--"
-            return cur, pr
-        if d.get("latest") is not None:
-            v = float(d["latest"])
-            pv = float(d["prior_1d"]) if d.get("prior_1d") is not None else None
-            if key == "us_claims":
-                return f"{int(round(v)):,}", f"{int(round(pv)):,}" if pv is not None else "--"
-            if key == "us_unemp":
-                return f"{v:.1f}%", f"{pv:.1f}%" if pv is not None else "--"
-            return f"{v:.2f}%", f"{pv:.2f}%" if pv is not None else "--"
-        return "--", "--"
+    recent = []
+    upcoming = []
 
-    gdp_act, gdp_pr = fmt_fred_metric("us_gdp")
-    pce_act, pce_pr = fmt_fred_metric("us_pce", yoy=True)
-    cpce_act, cpce_pr = fmt_fred_metric("us_core_pce", yoy=True)
-    clm_act, clm_pr = fmt_fred_metric("us_claims")
-    _, unemp_pr = fmt_fred_metric("us_unemp")
-    _, cpi_pr = fmt_fred_metric("us_cpi", yoy=True)
-    _, ccpi_pr = fmt_fred_metric("us_core_cpi", yoy=True)
+    try:
+        url = (
+            f"https://biquote.io/api/calendar?from={start_past.isoformat()}T00:00:00Z"
+            f"&to={end_future.isoformat()}T23:59:59Z&countries={','.join(CAL_COUNTRIES)}"
+        )
+        resp = requests.get(url, timeout=15)
+        resp.raise_for_status()
+        events = resp.json()
+        if isinstance(events, list):
+            for ev in events:
+                name = str(ev.get("name") or "")
+                low = name.lower()
+                if not any(k in low for k in CAL_KEYWORDS):
+                    continue
+                raw_time = ev.get("time") or ""
+                try:
+                    ev_dt_utc = datetime.datetime.fromisoformat(raw_time.replace("Z", "+00:00"))
+                    ev_dt_ist = ev_dt_utc.astimezone(IST)
+                    date_ist_str = ev_dt_ist.strftime("%d %b, %I:%M %p IST") if ev.get("timeMode") == "exact" else ev_dt_ist.strftime("%d %b %Y (IST)")
+                    is_past = ev_dt_ist.date() <= today_ist
+                except Exception:
+                    date_ist_str = raw_time or "--"
+                    is_past = False
 
-    recent = [
-        {
-            "date_ist": macro_series.get("us_gdp", {}).get("as_of") or str(today_ist - datetime.timedelta(days=2)),
-            "region": "US",
-            "indicator": "GDP Growth",
-            "actual": gdp_act,
-            "forecast": "--",
-            "prior": gdp_pr,
-            **match_note(["gdp"], "US growth & macro releases", "Tracks US output momentum alongside inflation and rate expectations. Relevant for curve pricing and credit risk."),
-        },
-        {
-            "date_ist": macro_series.get("us_pce", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4)),
-            "region": "US",
-            "indicator": "PCE (YoY)",
-            "actual": pce_act,
-            "forecast": "--",
-            "prior": pce_pr,
-            **match_note(["pce", "inflation"], "US inflation & Fed policy backdrop", "Monitors headline consumer inflation trends relevant to Fed rate decisions. Shapes front-end Treasury pricing."),
-        },
-        {
-            "date_ist": macro_series.get("us_core_pce", {}).get("as_of") or str(today_ist - datetime.timedelta(days=4)),
-            "region": "US",
-            "indicator": "Core PCE (YoY)",
-            "actual": cpce_act,
-            "forecast": "--",
-            "prior": cpce_pr,
-            **match_note(["core", "inflation", "fed"], "Core inflation & rate path", "Excludes volatile food and energy components to gauge underlying price pressure. Key input for monetary policy."),
-        },
-        {
-            "date_ist": macro_series.get("us_claims", {}).get("as_of") or str(today_ist - datetime.timedelta(days=3)),
-            "region": "US",
-            "indicator": "Initial Jobless Claims",
-            "actual": clm_act,
-            "forecast": "--",
-            "prior": clm_pr,
-            **match_note(["claims", "labor", "jobs"], "US labor market weekly check", "Tracks weekly unemployment filings as a high-frequency read on labor tightness. Influences Fed expectations and credit spreads."),
-        },
-        {
-            "date_ist": "Past 2W (IST)",
-            "region": "INDIA",
-            "indicator": "CPI (YoY)",
-            "actual": "6.09% YoY",
-            "forecast": "--",
-            "prior": "5.54% YoY",
-            **match_note(["india", "cpi", "rbi"], "India inflation & RBI policy watch", "Tracks headline consumer price inflation in India on a YoY basis. Key for RBI rate decisions, G-Secs, and INR."),
-        },
-        {
-            "date_ist": "Past 2W (IST)",
-            "region": "GCC",
-            "indicator": "CPI (YoY) / GDP",
-            "actual": "--",
-            "forecast": "--",
-            "prior": "--",
-            **match_note(["gcc", "saudi", "uae", "qatar"], "GCC macro & regional releases", "Covers regional inflation and growth dynamics across GCC economies. Relevant for sovereign/GRE sukuk and fiscal outlooks."),
-        },
-    ]
+                reg = map_cal_region(ev.get("countryCode") or "")
+                unit = str(ev.get("unit") or "")
+                mult = str(ev.get("multiplier") or "")
+                act_s = fmt_cal_num(ev.get("actual"), unit, mult)
+                fcst_s = fmt_cal_num(ev.get("forecast"), unit, mult)
+                prior_s = fmt_cal_num(ev.get("revisedPrevious") if ev.get("revisedPrevious") is not None else ev.get("previous"), unit, mult)
 
-    upcoming = [
-        {
-            "date_ist": "04 Dec 2026 (IST)",
-            "region": "INDIA",
-            "indicator": "CPI (YoY) / GDP & RBI MPC",
-            "actual": "--",
-            "forecast": "--",
-            "prior": "6.09% YoY",
-            **match_note(["rbi", "india", "mpc"], "RBI policy & India macro window", "Scheduled around the December RBI policy window with YoY inflation and growth in focus. Watched closely by bond and FX markets."),
-        },
-        {
-            "date_ist": "09–10 Dec 2026 (00:30 AM IST)",
-            "region": "US",
-            "indicator": "CPI (YoY) / Core CPI (YoY) & FOMC",
-            "actual": "--",
-            "forecast": "--",
-            "prior": f"CPI {cpi_pr} / Core {ccpi_pr}",
-            **match_note(["fomc", "fed", "cpi"], "US inflation & FOMC rate decision window", "US FOMC decision lands overnight in IST (early morning Dec 10 IST) alongside CPI YoY releases. Major catalyst for yields and USD."),
-        },
-        {
-            "date_ist": "Next 2W Window (IST)",
-            "region": "US",
-            "indicator": "Unemployment Rate & Labor",
-            "actual": "--",
-            "forecast": "--",
-            "prior": unemp_pr,
-            **match_note(["unemployment", "payroll", "labor"], "US labor releases in next 2 weeks", "Tracks monthly unemployment and labor conditions within the two-week window. Guides Fed rate path and risk sentiment."),
-        },
-        {
-            "date_ist": "Next 2W Window (IST)",
-            "region": "GCC",
-            "indicator": "CPI (YoY) / GDP / Labor",
-            "actual": "--",
-            "forecast": "--",
-            "prior": "--",
-            **match_note(["gcc", "sukuk", "opec"], "GCC macro & regional developments", "Covers upcoming GCC inflation, GDP, or labor prints and regional energy/market news. Relevant to GCC fixed income and sovereign credit."),
-        },
-    ]
+                note = match_note([reg.lower(), "cpi", "pce", "gdp", "jobs", "unemployment", "rate"], f"{reg} {name}", f"Tracks {name} ({reg}) across actual, forecast, and prior readings. Relevant to policy expectations, yields, and regional markets.")
+                row = {
+                    "date_ist": date_ist_str,
+                    "region": reg,
+                    "indicator": name,
+                    "actual": act_s,
+                    "forecast": fcst_s,
+                    "prior": prior_s,
+                    **note,
+                }
+                if is_past:
+                    recent.append(row)
+                else:
+                    upcoming.append(row)
+    except Exception:
+        pass
+
+    if not recent:
+        def fmt_fred_metric(key: str, yoy: bool = False):
+            d = macro_series.get(key) or {}
+            if yoy and d.get("yoy_pct") is not None:
+                cur = f"{d['yoy_pct']:.2f}% YoY"
+                pr = f"{(d['yoy_pct'] - d['chg_1m']):.2f}% YoY" if isinstance(d.get("chg_1m"), (int, float)) else "--"
+                return cur, pr
+            if d.get("latest") is not None:
+                v = float(d["latest"])
+                pv = float(d["prior_1d"]) if d.get("prior_1d") is not None else None
+                if key == "us_claims":
+                    return f"{int(round(v)):,}", f"{int(round(pv)):,}" if pv is not None else "--"
+                if key == "us_unemp":
+                    return f"{v:.1f}%", f"{pv:.1f}%" if pv is not None else "--"
+                return f"{v:.2f}%", f"{pv:.2f}%" if pv is not None else "--"
+            return "--", "--"
+
+        gdp_a, gdp_p = fmt_fred_metric("us_gdp")
+        pce_a, pce_p = fmt_fred_metric("us_pce", yoy=True)
+        cpce_a, cpce_p = fmt_fred_metric("us_core_pce", yoy=True)
+        clm_a, clm_p = fmt_fred_metric("us_claims")
+        recent = [
+            {"date_ist": macro_series.get("us_gdp", {}).get("as_of") or "--", "region": "US", "indicator": "GDP Growth", "actual": gdp_a, "forecast": "--", "prior": gdp_p, **match_note(["gdp"], "US GDP & growth", "Tracks US output momentum alongside inflation and rate expectations. Relevant for curve pricing and credit risk.")},
+            {"date_ist": macro_series.get("us_pce", {}).get("as_of") or "--", "region": "US", "indicator": "PCE (YoY)", "actual": pce_a, "forecast": "--", "prior": pce_p, **match_note(["pce", "inflation"], "US PCE inflation", "Monitors headline consumer inflation YoY trends relevant to Fed decisions. Shapes front-end Treasury pricing.")},
+            {"date_ist": macro_series.get("us_core_pce", {}).get("as_of") or "--", "region": "US", "indicator": "Core PCE (YoY)", "actual": cpce_a, "forecast": "--", "prior": cpce_p, **match_note(["core", "inflation", "fed"], "US Core PCE inflation", "Excludes volatile food and energy to gauge underlying price pressure. Key input for monetary policy.")},
+            {"date_ist": macro_series.get("us_claims", {}).get("as_of") or "--", "region": "US", "indicator": "Initial Jobless Claims", "actual": clm_a, "forecast": "--", "prior": clm_p, **match_note(["claims", "labor", "jobs"], "US jobless claims", "Tracks weekly unemployment filings as a high-frequency labor signal. Influences Fed expectations and credit spreads.")},
+        ]
 
     return {
-        "as_of_ist": to_ist_str(now_ist.astimezone(datetime.timezone.utc)),
+        "as_of_ist": to_ist_str(now_utc),
         "as_of_date_ist": today_ist.isoformat(),
         "window_start_ist": start_past.isoformat(),
         "window_end_ist": end_future.isoformat(),
-        "recent": recent,
-        "upcoming": upcoming,
+        "recent": recent[:12],
+        "upcoming": upcoming[:12],
     }
+
+
+def optional_gemini_briefs(ust: dict, credit: dict, equities: list, commodities: list, fx: list, news: list) -> dict | None:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    try:
+        compact_payload = {
+            "ust_10y": ust.get("10Y"),
+            "ust_2y": ust.get("2Y"),
+            "credit_sample": {k: v.get("latest") for k, v in list(credit.items())[:5]},
+            "top_headlines": [{"r": n["region"], "t": n["title"]} for n in news[:12]],
+        }
+        prompt = (
+            "Write concise 2-sentence institutional market takeaways as valid JSON with keys "
+            "'rates', 'credit', 'gcc', 'commodities', 'equities', 'fx'. Base only on this data: "
+            + json.dumps(compact_payload)
+        )
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        resp = requests.post(
+            url,
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+            },
+            timeout=20,
+        )
+        resp.raise_for_status()
+        txt = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(txt)
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        return None
 
 
 def main():
@@ -508,6 +534,7 @@ def main():
     commodities = fetch_yf_group(YF_TICKERS["commodities"])
     fx = fetch_yf_group(YF_TICKERS["fx"])
     news = fetch_news_feeds(now_utc)
+    ai_briefs = optional_gemini_briefs(ust, credit, equities, commodities, fx, news)
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
@@ -519,6 +546,7 @@ def main():
         "fx": fx,
         "calendar": build_calendar_window(now_ist, macro_series, news),
         "news": news,
+        "ai_briefs": ai_briefs,
     }
 
     with open("data.json", "w", encoding="utf-8") as f:
