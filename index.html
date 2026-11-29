@@ -72,6 +72,10 @@
     font-size: 12.5px; font-weight: 600; cursor: pointer; border: none;
   }
   .chip.active { background: var(--accent); color: #fff; }
+  .date-input {
+    padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 12.5px; font-family: inherit; color: var(--ink); background: #fff;
+  }
   .news-item { border-bottom: 1px solid #e2e8f0; padding: 8px 0; }
   .news-item:last-child { border-bottom: none; padding-bottom: 2px; }
   .news-meta {
@@ -92,12 +96,15 @@
   }
   .news-title { font-weight: 700; font-size: 14.8px; color: var(--ink); margin-bottom: 2px; }
   .news-body { font-size: 13.5px; color: #334155; }
-  .report-link { display: inline-block; margin-top: 3px; font-size: 12.5px; }
   .chart-box {
     background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
     padding: 8px 10px 4px; margin-bottom: 10px;
   }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; margin-bottom: 4px; color: var(--ink); }
+  .chart-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 6px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
   .dot { width: 14px; height: 3.5px; display: inline-block; border-radius: 2px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
@@ -116,7 +123,19 @@
     word-break: keep-all;
     font-size: 12.5px;
   }
-  .afp-stack { font-size: 12px; line-height: 1.32; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .date-cell {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .afp-stack {
+    font-size: 12px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
   .pos { color: var(--pos); font-weight: 700; }
   .neg { color: var(--neg); font-weight: 700; }
   .sub-line { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
@@ -197,9 +216,9 @@
         <colgroup>
           <col style="width:15%;">
           <col style="width:9%;">
-          <col style="width:24%;">
-          <col style="width:15%;">
-          <col style="width:37%;">
+          <col style="width:22%;">
+          <col style="width:18%;">
+          <col style="width:36%;">
         </colgroup>
         <thead>
           <tr><th>Date (IST)</th><th>Region</th><th>Indicator</th><th>A / F / P</th><th>Related News &amp; Summary</th></tr>
@@ -217,9 +236,9 @@
         <colgroup>
           <col style="width:15%;">
           <col style="width:9%;">
-          <col style="width:24%;">
-          <col style="width:15%;">
-          <col style="width:37%;">
+          <col style="width:22%;">
+          <col style="width:18%;">
+          <col style="width:36%;">
         </colgroup>
         <thead>
           <tr><th>Date / Time (IST)</th><th>Region</th><th>Indicator</th><th>A / F / P</th><th>Related News &amp; Summary</th></tr>
@@ -236,11 +255,18 @@
         <h2>3.1 U.S. Treasury Curve &amp; Key Spreads</h2>
         <span class="sub-note" id="ust-sub-note">FRED Constant Maturity Treasury yields &amp; bps shifts across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
+
       <div class="chart-box">
-        <div class="legend">
-          <span><i class="dot" style="background:#0f4c5c;height:3.5px;"></i> Latest</span>
-          <span><i class="dot" style="background:#0284c7;"></i> 1W Prior</span>
-          <span><i class="dot" style="background:#d97706;"></i> 1M Prior</span>
+        <div class="chart-top">
+          <div class="legend">
+            <span><i class="dot" style="background:#0f4c5c;height:3.5px;"></i> Latest</span>
+            <span><i class="dot" id="prior-legend-dot" style="background:#d97706;"></i> <span id="prior-legend-lbl">1M Prior</span></span>
+          </div>
+          <div class="filter-bar" id="prior-curve-bar" style="margin-bottom:0;">
+            <button class="chip" onclick="setPriorCurveMode('1W', this)">1W</button>
+            <button class="chip active" onclick="setPriorCurveMode('1M', this)">1M</button>
+            <button class="chip" onclick="setPriorCurveMode('3M', this)">3M</button>
+          </div>
         </div>
         <div id="ust-chart-wrap"></div>
       </div>
@@ -251,18 +277,39 @@
         <tbody id="ust-spreads-body"></tbody>
       </table>
 
+      <div class="filter-bar" id="ust-view-bar">
+        <button class="chip active" onclick="setUstView('CURRENT', this)">Current</button>
+        <button class="chip" onclick="setUstView('1W', this)">1W</button>
+        <button class="chip" onclick="setUstView('1M', this)">1M</button>
+        <button class="chip" onclick="setUstView('3M', this)">3M</button>
+        <button class="chip" onclick="setUstView('1Y', this)">1Y</button>
+        <input type="date" id="ust-custom-date" class="date-input" onchange="applyCustomUstDate(this.value)" title="Historical date (or prior working day)">
+      </div>
+
       <table>
         <colgroup>
-          <col style="width:10%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
+          <col style="width:9%;">
+          <col style="width:13%;">
+          <col style="width:16%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:8%;">
         </colgroup>
         <thead>
-          <tr><th>Tenor</th><th class="num">Yield</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
+          <tr>
+            <th>Tenor</th>
+            <th class="num" id="ust-lvl-hdr">Yield</th>
+            <th>Date</th>
+            <th class="num">1D</th>
+            <th class="num">1W</th>
+            <th class="num">1M</th>
+            <th class="num">3M</th>
+            <th class="num">1Y</th>
+            <th></th>
+          </tr>
         </thead>
         <tbody id="ust-table-body"></tbody>
       </table>
@@ -431,6 +478,16 @@
 <script>
 const REGION_ORDER = { US: 1, GCC: 2, INDIA: 3, EUROPE: 4, OTHER: 5 };
 const USD_QUOTE_PAIRS = new Set(["EUR/USD", "GBP/USD", "AUD/USD"]);
+const UST_FRED_IDS = {
+  "1M": "DGS1MO",
+  "3M": "DGS3MO",
+  "6M": "DGS6MO",
+  "1Y": "DGS1",
+  "2Y": "DGS2",
+  "5Y": "DGS5",
+  "10Y": "DGS10",
+  "30Y": "DGS30"
+};
 
 const OUTLOOK_GCC_REPORTS = [
   {
@@ -533,6 +590,10 @@ const GCC_AND_CDS_BENCHMARKS = [
 let state = {
   regionFilter: "ALL",
   topicFilter: "ALL",
+  priorCurveMode: "1M",
+  ustViewMode: "CURRENT",
+  customUstDate: "",
+  customUstRows: {},
   visibleCount: 15,
   generatedAtIst: null,
   news: [],
@@ -643,6 +704,72 @@ function setTopicFilter(topic, btn) {
   renderNews();
 }
 
+function setPriorCurveMode(mode, btn) {
+  state.priorCurveMode = mode;
+  document.querySelectorAll("#prior-curve-bar .chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("prior-legend-lbl").textContent = `${mode} Prior`;
+  renderUSTChart(["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"]);
+}
+
+function setUstView(mode, btn) {
+  state.ustViewMode = mode;
+  document.querySelectorAll("#ust-view-bar .chip").forEach(c => c.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderRates();
+}
+
+function shiftIsoDate(baseIso, daysDelta) {
+  if (!baseIso) return "--";
+  const d = new Date(baseIso + "T00:00:00Z");
+  if (Number.isNaN(d.getTime())) return baseIso;
+  d.setUTCDate(d.getUTCDate() + daysDelta);
+  return d.toISOString().slice(0, 10);
+}
+
+async function applyCustomUstDate(targetDate) {
+  if (!targetDate) return;
+  state.customUstDate = targetDate;
+  state.ustViewMode = "CUSTOM";
+  document.querySelectorAll("#ust-view-bar .chip").forEach(c => c.classList.remove("active"));
+  document.getElementById("status-bar").textContent = `Fetching UST on or before ${targetDate}...`;
+
+  const tenors = Object.keys(UST_FRED_IDS);
+  const nextRows = {};
+
+  await Promise.all(tenors.map(async t => {
+    const sid = UST_FRED_IDS[t];
+    try {
+      const resp = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${sid}`);
+      if (!resp.ok) return;
+      const txt = await resp.text();
+      const lines = txt.split(/\r?\n/).slice(1);
+      let matchedDate = null;
+      let matchedVal = null;
+      for (const line of lines) {
+        if (!line) continue;
+        const [dt, val] = line.split(",");
+        if (!dt || !val || val === "." || val === "NaN") continue;
+        if (dt <= targetDate) {
+          matchedDate = dt;
+          matchedVal = Number(val);
+        } else {
+          break;
+        }
+      }
+      if (matchedDate !== null && !Number.isNaN(matchedVal)) {
+        nextRows[t] = { date: matchedDate, val: matchedVal };
+      }
+    } catch (e) {}
+  }));
+
+  state.customUstRows = nextRows;
+  document.getElementById("status-bar").textContent = state.generatedAtIst
+    ? `Last Fetched: ${state.generatedAtIst}`
+    : "UST historical date loaded";
+  renderRates();
+}
+
 function fmtBps(val) {
   if (val === null || val === undefined || Number.isNaN(Number(val))) return "--";
   const bps = Math.round(Number(val) * 100);
@@ -743,25 +870,72 @@ function updateTakeaways() {
     buildSourceLinkHtml(fxNews);
 }
 
+function getTenorDisplayPoint(t) {
+  const r = state.ust[t] || {};
+  const latest = r.latest != null ? Number(r.latest) : null;
+  const asOf = r.as_of || "--";
+
+  if (state.ustViewMode === "CUSTOM") {
+    const c = state.customUstRows[t];
+    if (c && typeof c.val === "number") {
+      return { val: c.val, date: c.date };
+    }
+    return { val: null, date: state.customUstDate || "--" };
+  }
+
+  if (state.ustViewMode === "CURRENT" || latest === null) {
+    return { val: latest, date: asOf };
+  }
+
+  const mapCfg = {
+    "1W": { field: "chg_1w", days: -7 },
+    "1M": { field: "chg_1m", days: -30 },
+    "3M": { field: "chg_3m", days: -90 },
+    "1Y": { field: "chg_1y", days: -365 }
+  };
+  const cfg = mapCfg[state.ustViewMode];
+  const chg = cfg ? r[cfg.field] : null;
+  if (typeof chg !== "number") {
+    return { val: null, date: asOf !== "--" ? shiftIsoDate(asOf, cfg.days) : "--" };
+  }
+  return {
+    val: Number((latest - chg).toFixed(4)),
+    date: asOf !== "--" ? shiftIsoDate(asOf, cfg.days) : "--"
+  };
+}
+
 function renderRates() {
   const tenors = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
   const asOf10 = state.ust["10Y"]?.as_of;
   if (asOf10) {
-    document.getElementById("ust-sub-note").textContent = `As of ${asOf10} • Changes in bps across 1D, 1W, 1M, 3M, 1Y`;
+    document.getElementById("ust-sub-note").textContent = `Latest FRED print: ${asOf10} • Changes in bps across 1D, 1W, 1M, 3M, 1Y`;
   }
+
+  const hdrMap = {
+    CURRENT: "Yield",
+    "1W": "1W Yield",
+    "1M": "1M Yield",
+    "3M": "3M Yield",
+    "1Y": "1Y Yield",
+    CUSTOM: "Hist. Yield"
+  };
+  document.getElementById("ust-lvl-hdr").textContent = hdrMap[state.ustViewMode] || "Yield";
 
   document.getElementById("ust-table-body").innerHTML = tenors.map(t => {
     const r = state.ust[t] || {};
-    const y = r.latest != null ? Number(r.latest).toFixed(2) + "%" : "--";
+    const pt = getTenorDisplayPoint(t);
+    const yStr = pt.val != null ? pt.val.toFixed(2) + "%" : "--";
     return `
       <tr>
         <td><strong>${t}</strong></td>
-        <td class="num"><strong>${y}</strong></td>
+        <td class="num"><strong>${yStr}</strong></td>
+        <td class="date-cell">${pt.date}</td>
         <td class="num">${fmtBps(r.chg_1d)}</td>
         <td class="num">${fmtBps(r.chg_1w)}</td>
         <td class="num">${fmtBps(r.chg_1m)}</td>
         <td class="num">${fmtBps(r.chg_3m)}</td>
         <td class="num">${fmtBps(r.chg_1y)}</td>
+        <td></td>
       </tr>
     `;
   }).join("");
@@ -782,14 +956,10 @@ function renderRates() {
   const w5 = typeof state.ust["5Y"]?.chg_1w === "number" ? state.ust["5Y"].chg_1w * 100 : null;
   const w30 = typeof state.ust["30Y"]?.chg_1w === "number" ? state.ust["30Y"].chg_1w * 100 : null;
 
-  const reg2s10 = classifySlopeRegime(w2, w10);
-  const reg3m10 = classifySlopeRegime(w3m, w10);
-  const reg5s30 = classifySlopeRegime(w5, w30);
-
   document.getElementById("ust-spreads-body").innerHTML = `
-    <tr class="spread-row"><td>2s10s (10Y − 2Y)</td><td class="num">${formatSpreadLabel(s2s10)}</td><td>${reg2s10}</td></tr>
-    <tr class="spread-row"><td>3M10Y (10Y − 3M)</td><td class="num">${formatSpreadLabel(s3m10)}</td><td>${reg3m10}</td></tr>
-    <tr class="spread-row"><td>5s30s (30Y − 5Y)</td><td class="num">${formatSpreadLabel(s5s30)}</td><td>${reg5s30}</td></tr>
+    <tr class="spread-row"><td>2s10s (10Y − 2Y)</td><td class="num">${formatSpreadLabel(s2s10)}</td><td>${classifySlopeRegime(w2, w10)}</td></tr>
+    <tr class="spread-row"><td>3M10Y (10Y − 3M)</td><td class="num">${formatSpreadLabel(s3m10)}</td><td>${classifySlopeRegime(w3m, w10)}</td></tr>
+    <tr class="spread-row"><td>5s30s (30Y − 5Y)</td><td class="num">${formatSpreadLabel(s5s30)}</td><td>${classifySlopeRegime(w5, w30)}</td></tr>
   `;
 
   document.getElementById("g10-table-body").innerHTML = G10_AND_INDIA_ROWS.map(row => {
@@ -804,10 +974,15 @@ function renderUSTChart(tenors) {
   const wrap = document.getElementById("ust-chart-wrap");
   const W = 700, H = 172, padL = 48, padR = 20, padT = 20, padB = 26;
   const plotW = W - padL - padR, plotH = H - padT - padB;
+  const fieldMap = { "1W": "chg_1w", "1M": "chg_1m", "3M": "chg_3m" };
+  const colorMap = { "1W": "#0284c7", "1M": "#d97706", "3M": "#7c3aed" };
+  const activeField = fieldMap[state.priorCurveMode] || "chg_1m";
+  const activeColor = colorMap[state.priorCurveMode] || "#d97706";
+  document.getElementById("prior-legend-dot").style.background = activeColor;
+
   const nowVals = tenors.map(t => Number(state.ust[t]?.latest ?? 4.5));
-  const w1Vals = tenors.map(t => Number(state.ust[t]?.latest ?? 4.5) - Number(state.ust[t]?.chg_1w ?? 0));
-  const m1Vals = tenors.map(t => Number(state.ust[t]?.latest ?? 4.5) - Number(state.ust[t]?.chg_1m ?? 0));
-  const allV = [...nowVals, ...w1Vals, ...m1Vals];
+  const priorVals = tenors.map(t => Number(state.ust[t]?.latest ?? 4.5) - Number(state.ust[t]?.[activeField] ?? 0));
+  const allV = [...nowVals, ...priorVals];
   const minY = Math.floor((Math.min(...allV) - 0.15) * 10) / 10;
   const maxY = Math.ceil((Math.max(...allV) + 0.15) * 10) / 10;
   const xPos = i => padL + (i / (tenors.length - 1)) * plotW;
@@ -833,8 +1008,7 @@ function renderUSTChart(tenors) {
   });
   wrap.innerHTML =
     `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}${xLab}` +
-    `<path d="${pathFor(m1Vals)}" fill="none" stroke="#d97706" stroke-width="1.8"/>` +
-    `<path d="${pathFor(w1Vals)}" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"/>` +
+    `<path d="${pathFor(priorVals)}" fill="none" stroke="${activeColor}" stroke-width="2" stroke-dasharray="4,2"/>` +
     `<path d="${pathFor(nowVals)}" fill="none" stroke="#0f4c5c" stroke-width="2.8"/>${dots}</svg>`;
 }
 
