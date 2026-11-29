@@ -110,6 +110,30 @@ NEWS_QUERIES = [
     ("CONFLICT", "war OR ceasefire OR airstrike OR sanctions OR \"Strait of Hormuz\" OR \"Red Sea\" OR \"Middle East\" OR Ukraine OR military"),
 ]
 
+NEWS_QUERY_EXCLUSIONS = " -site:sports.yahoo.com -site:travelandleisure.com -site:espn.com"
+
+BLOCKED_NEWS_SOURCES = (
+    "yahoo sports",
+    "travel + leisure",
+    "travel and leisure",
+    "travelandleisure",
+    "espn",
+    "cbs sports",
+    "fox sports",
+    "bleacher report",
+    "essentially sports",
+    "goal.com",
+    "cricinfo",
+    "espncricinfo",
+    "lonely planet",
+    "conde nast traveler",
+    "cntraveler",
+    "people",
+    "variety",
+    "hollywood reporter",
+    "tmz",
+)
+
 SPORTS_LEISURE_BLOCKLIST = (
     "cricket", "football", "soccer", "nba", "nfl", "nhl", "mlb", "tennis", "golf",
     "olympics", "tournament", "championship", "match", "league", "world cup", "grand prix",
@@ -300,6 +324,11 @@ def fetch_yf_group(ticker_list: list) -> list:
     return results
 
 
+def is_blocked_source(source: str, link: str) -> bool:
+    s_low = f"{source} {link}".lower()
+    return any(b in s_low for b in BLOCKED_NEWS_SOURCES)
+
+
 def is_off_topic_sports_or_leisure(text_lower: str) -> bool:
     has_block = any(re.search(r"\b" + re.escape(w) + r"\b", text_lower) for w in SPORTS_LEISURE_BLOCKLIST)
     if not has_block:
@@ -400,7 +429,8 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
     items = []
 
     for q_bucket, query in NEWS_QUERIES:
-        rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
+        full_query = query + NEWS_QUERY_EXCLUSIONS
+        rss_url = f"https://news.google.com/rss/search?q={quote_plus(full_query)}&hl=en-US&gl=US&ceid=US:en"
         try:
             parsed = feedparser.parse(rss_url)
             candidates = []
@@ -416,16 +446,19 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
                 if " - " in raw_title:
                     parts = raw_title.rsplit(" - ", 1)
                     clean_title, source = parts[0].strip(), parts[1].strip()
+                link_url = entry.get("link", "")
+                if is_blocked_source(source, link_url):
+                    continue
                 summary_txt = make_two_sentence_summary(entry, clean_title, source)
                 hay_l = f"{clean_title} {summary_txt} {source}".lower()
                 if is_off_topic_sports_or_leisure(hay_l):
                     continue
                 imp = score_market_impact(clean_title.lower(), summary_txt.lower())
-                candidates.append((imp, entry_dt, clean_title, source, summary_txt, entry.get("link", "")))
+                candidates.append((imp, entry_dt, clean_title, source, summary_txt, link_url))
 
             candidates.sort(key=lambda c: (-c[0], -(c[1].timestamp() if c[1] else 0)))
             added = 0
-            for _, entry_dt, clean_title, source, summary_txt, link in candidates:
+            for _, entry_dt, clean_title, source, summary_txt, link_url in candidates:
                 if added >= MAX_ITEMS_PER_BUCKET:
                     break
                 sig = story_signature(clean_title)
@@ -445,7 +478,7 @@ def fetch_news_feeds(now_utc: datetime.datetime) -> list:
                     "source": source,
                     "published_ist": ist_label,
                     "ts_epoch": int(entry_dt.timestamp()),
-                    "link": link,
+                    "link": link_url,
                 })
                 added += 1
         except Exception:
@@ -512,6 +545,15 @@ def matches_calendar_event(name_lower: str) -> bool:
     return any(k in name_lower for k in allowed)
 
 
+def normalize_unit_symbol(unit: str) -> str:
+    u = str(unit or "").strip()
+    if not u or u.lower() in ("none", "null"):
+        return ""
+    if u.lower() in ("percent", "percentage", "pct"):
+        return "%"
+    return u
+
+
 def fmt_cal_num(val, unit: str = "", multiplier: str = "", is_yoy: bool = False) -> str:
     if val is None or val == "":
         return "--"
@@ -519,11 +561,20 @@ def fmt_cal_num(val, unit: str = "", multiplier: str = "", is_yoy: bool = False)
         num = float(val)
         s = f"{num:g}"
     except (TypeError, ValueError):
-        s = str(val)
-    if multiplier and multiplier.lower() not in ("none", ""):
-        s = f"{s} {multiplier}"
-    if unit and unit.lower() not in ("none", ""):
-        s = f"{s} {unit}"
+        s = str(val).strip()
+
+    s = re.sub(r"\s*\b(?:percent|percentage)\b", "%", s, flags=re.I)
+
+    u = normalize_unit_symbol(unit)
+    mult = str(multiplier or "").strip()
+    if mult and mult.lower() not in ("none", "null"):
+        s = f"{s} {mult}"
+    if u == "%":
+        if not s.endswith("%"):
+            s = f"{s}%"
+    elif u:
+        s = f"{s} {u}"
+
     if is_yoy and "yoy" not in s.lower():
         s = f"{s} YoY".strip()
     return s.strip()
@@ -553,7 +604,7 @@ def parse_cal_events(events: list, now_utc: datetime.datetime, force_future: boo
 
         is_future = force_future or bool(ev_dt and ev_dt > now_utc)
         mode = str(ev.get("timeMode") or "").lower()
-        date_ist = to_ist_str(ev_dt, include_time=(is_future and mode == "exact")) if ev_dt else "--"
+        date_ist = to_ist_str(ev_dt, include_time=(is_future and mode != "date")) if ev_dt else "--"
 
         is_yoy = any(k in name_l for k in ("cpi", "pce", "gdp"))
         unit = str(ev.get("unit") or "")
