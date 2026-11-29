@@ -1056,9 +1056,3 @@
   "ai_notes": null,
   "news": []
 }
-
-### How Override / Fallback Works Next
-* **FRED (`ust_curve`, `sov_10y`, `credit_oas`):** When a FRED fetch succeeds (`latest is not None`), it overrides the fallback entry with fresh numbers; if FRED times out or returns `None`, it keeps the existing entry from `data.json` instead of overwriting it with `null`[cite: 11, 12].
-* **News (`news`):** For the un-excluded test run, `news` is not backfilled with stale items when empty—so as soon as the un-excluded RSS fetch runs, any non-empty `news` array in `data.json` immediately proves live news items came through[cite: 12].
-
-Ready whenever you want the un-excluded `fetch_news_feeds` / `fetch_single_rss` code to test what gets returned.
