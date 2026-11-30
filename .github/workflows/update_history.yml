@@ -1,19 +1,21 @@
-name: Update History Store
+name: Build FRED History Store
 
 on:
   workflow_dispatch:
     inputs:
-      seed_history:
-        description: "1 = fetch full 2-year seed, 0 = 10-day incremental append"
-        required: false
-        default: "1"
+      chunk_index:
+        description: "3-month step backward: 0 = latest 3M, 1 = prior 3M, ... up to 9"
+        required: true
+        default: "0"
 
 permissions:
   contents: write
 
 jobs:
-  build-history:
+  build-fred-history:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,22 +26,24 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install requests yfinance
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
 
-      - name: Build or update History.json
+      - name: Fetch FRED 3-month chunk (single worker)
         env:
-          SEED_HISTORY: ${{ github.event.inputs.seed_history || '0' }}
+          CHUNK_INDEX: ${{ inputs.chunk_index }}
         run: python build_history.py
 
-      - name: Commit and push History.json
+      - name: Commit and push history.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add History.json
+          git add history.json
           if git diff --staged --quiet; then
-            echo "No changes to History.json"
+            echo "No changes to history.json"
           else
-            git commit -m "chore: update 2Y market & FRED history [skip ci]"
+            git commit -m "chore: append FRED history chunk ${{ inputs.chunk_index }} [skip ci]"
             git pull --rebase origin main || true
             git push
           fi
