@@ -1,18 +1,13 @@
-name: Build FRED History Store
+name: Build 1-Month News History Store
 
 on:
   workflow_dispatch:
-    inputs:
-      lookback_days:
-        description: "Days to fetch from FRED (e.g., 730 for 2Y, 7 for 1W)"
-        required: true
-        default: "730"
 
 permissions:
   contents: write
 
 jobs:
-  build-fred-history:
+  build-news-history:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -28,23 +23,22 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests
+          pip install requests feedparser
 
-      - name: Fetch FRED history (single worker)
+      - name: Fetch 1-month news & generate summaries
         env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          LOOKBACK_DAYS: ${{ inputs.lookback_days }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python build_history.py
 
-      - name: Commit and push history.json
+      - name: Commit and push news_history.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add history.json
+          git add news_history.json
           if git diff --staged --quiet; then
-            echo "No changes to history.json"
+            echo "No changes to news_history.json"
           else
-            git commit -m "chore: append FRED history (${{ inputs.lookback_days }}d) [skip ci]"
+            git commit -m "chore: build 30-day curated news_history.json [skip ci]"
             git pull --rebase origin main || true
             git push
           fi
