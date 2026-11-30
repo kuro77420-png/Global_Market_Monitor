@@ -2,7 +2,6 @@ import datetime
 import json
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 import yfinance as yf
 from zoneinfo import ZoneInfo
@@ -84,9 +83,9 @@ def merge_series_rows(existing_rows: list, new_rows: list, cutoff_date_str: str)
     return [[d, by_date[d]] for d in sorted(by_date.keys())]
 
 
-def fetch_fred_rows(series_id: str, start_date_str: str) -> tuple[str, list]:
+def fetch_fred_rows(series_id: str, start_date_str: str) -> list:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date_str}"
-    resp = requests.get(url, headers=HTTP_HEADERS, timeout=(4, 8))
+    resp = requests.get(url, headers=HTTP_HEADERS, timeout=(5, 15))
     resp.raise_for_status()
     rows = []
     for line in resp.text.splitlines()[1:]:
@@ -101,7 +100,7 @@ def fetch_fred_rows(series_id: str, start_date_str: str) -> tuple[str, list]:
             rows.append([dt_str, float(val_str)])
         except ValueError:
             continue
-    return series_id, rows
+    return rows
 
 
 def update_fred_history(store: dict, start_date_str: str, cutoff_date_str: str) -> None:
@@ -109,14 +108,19 @@ def update_fred_history(store: dict, start_date_str: str, cutoff_date_str: str) 
     for grp in ("ust", "sov_10y", "credit", "macro_series"):
         all_ids.extend(FRED_SERIES[grp].values())
 
-    pool = ThreadPoolExecutor(max_workers=6)
-    futs = [pool.submit(fetch_fred_rows, sid, start_date_str) for sid in all_ids]
-    try:
-        for fut in as_completed(futs, timeout=35):
-            sid, rows = fut.result()
-            store["fred"][sid] = merge_series_rows(store["fred"].get(sid), rows, cutoff_date_str)
-    finally:
-        pool.shutdown(wait=False, cancel_futures=True)
+    ok_count = 0
+    for sid in all_ids:
+        try:
+            rows = fetch_fred_rows(sid, start_date_str)
+            if rows:
+                store["fred"][sid] = merge_series_rows(store["fred"].get(sid), rows, cutoff_date_str)
+                ok_count += 1
+                print(f"FRED {sid}: ok ({len(rows)} rows)", flush=True)
+            else:
+                print(f"FRED {sid}: empty", flush=True)
+        except Exception as exc:
+            print(f"FRED {sid}: failed ({type(exc).__name__}), continuing...", flush=True)
+    print(f"FRED summary: {ok_count}/{len(all_ids)} updated.", flush=True)
 
 
 def extract_closes(df, symbol: str):
@@ -139,23 +143,31 @@ def extract_closes(df, symbol: str):
 
 def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str) -> None:
     all_syms = [s for grp in YF_GROUPS.values() for s in grp]
-    df = yf.download(
-        tickers=" ".join(all_syms),
-        start=start_date_str,
-        end=end_date_str,
-        interval="1d",
-        group_by="ticker",
-        auto_adjust=False,
-        threads=False,
-        progress=False,
-        timeout=15,
-    )
+    try:
+        df = yf.download(
+            tickers=" ".join(all_syms),
+            start=start_date_str,
+            end=end_date_str,
+            interval="1d",
+            group_by="ticker",
+            auto_adjust=False,
+            threads=False,
+            progress=False,
+            timeout=15,
+        )
+    except Exception as exc:
+        print(f"YF batch failed ({type(exc).__name__}), skipping...", flush=True)
+        return
+
     for sym in all_syms:
-        closes = extract_closes(df, sym)
-        if closes is None or closes.empty:
-            continue
-        new_rows = [[str(idx.date()), round(float(val), 4)] for idx, val in closes.items()]
-        store["yahoo"][sym] = merge_series_rows(store["yahoo"].get(sym), new_rows, cutoff_date_str)
+        try:
+            closes = extract_closes(df, sym)
+            if closes is None or closes.empty:
+                continue
+            new_rows = [[str(idx.date()), round(float(val), 4)] for idx, val in closes.items()]
+            store["yahoo"][sym] = merge_series_rows(store["yahoo"].get(sym), new_rows, cutoff_date_str)
+        except Exception as exc:
+            print(f"YF {sym}: failed ({type(exc).__name__}), continuing...", flush=True)
 
 
 def main():
@@ -171,18 +183,20 @@ def main():
 
     store = load_history()
     update_fred_history(store, start_date_str, cutoff_date_str)
+    store["meta"]["updated_at_ist"] = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+    store["meta"]["lookback_days_fetched"] = lookback_days
+    save_history(store)
+
     update_yahoo_history(store, start_date_str, end_date_str, cutoff_date_str)
 
-    # Prune news older than 30 days
     news_cutoff_ts = int((now_utc - datetime.timedelta(days=30)).timestamp())
     store["news"] = [
         n for n in (store.get("news") or [])
         if isinstance(n, dict) and int(n.get("ts_epoch") or 0) >= news_cutoff_ts
     ]
     store["meta"]["updated_at_ist"] = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
-    store["meta"]["lookback_days_fetched"] = lookback_days
     save_history(store)
-    print(f"Saved {HISTORY_FILE} (lookback={lookback_days}d) in {time.monotonic() - t0:.1f}s")
+    print(f"Saved {HISTORY_FILE} (lookback={lookback_days}d) in {time.monotonic() - t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":
