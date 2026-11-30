@@ -1,90 +1,93 @@
 import datetime
 import json
 import os
+import re
 import time
 from zoneinfo import ZoneInfo
 
 import requests
-import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
-HISTORY_FILE = "History.json"
-DEFAULT_CHUNK_DAYS = 200
-DEFAULT_INC_DAYS = 10
-RETENTION_DAYS = 730
-MAX_SCRIPT_SECONDS = 300
+HISTORY_FILE = "history.json"
+CHUNK_DAYS = 92  # ~3 months per step
+MAX_CHUNKS = 10
+REQUEST_SLEEP_SEC = 0.6
 
 FRED_SERIES = {
     "ust": {
-        "1M": "DGS1MO", "3M": "DGS3MO", "6M": "DGS6MO", "1Y": "DGS1",
-        "2Y": "DGS2", "5Y": "DGS5", "10Y": "DGS10", "30Y": "DGS30",
+        "1M": "DGS1MO",
+        "3M": "DGS3MO",
+        "6M": "DGS6MO",
+        "1Y": "DGS1",
+        "2Y": "DGS2",
+        "5Y": "DGS5",
+        "10Y": "DGS10",
+        "30Y": "DGS30",
     },
     "sov_10y": {
-        "Euro Area": "IRLTLT01DEM156N", "France": "IRLTLT01FRM156N", "Italy": "IRLTLT01ITM156N",
-        "United Kingdom": "IRLTLT01GBM156N", "Japan": "IRLTLT01JPM156N", "Switzerland": "IRLTLT01CHM156N",
-        "Canada": "IRLTLT01CAM156N", "Australia": "IRLTLT01AUM156N", "Sweden": "IRLTLT01SEM156N",
-        "Norway": "IRLTLT01NOM156N", "India": "INDIRLTLT01STM",
+        "Euro Area": "IRLTLT01DEM156N",
+        "France": "IRLTLT01FRM156N",
+        "Italy": "IRLTLT01ITM156N",
+        "United Kingdom": "IRLTLT01GBM156N",
+        "Japan": "IRLTLT01JPM156N",
+        "Switzerland": "IRLTLT01CHM156N",
+        "Canada": "IRLTLT01CAM156N",
+        "Australia": "IRLTLT01AUM156N",
+        "Sweden": "IRLTLT01SEM156N",
+        "Norway": "IRLTLT01NOM156N",
+        "India": "INDIRLTLT01STM",
     },
     "credit": {
-        "us_ig_oas": "BAMLC0A0CM", "us_hy_oas": "BAMLH0A0HYM2",
-        "euro_hy_oas": "BAMLHE00EHYIOAS", "euro_em_corp_oas": "BAMLEMEBCRPIEOAS",
+        "us_ig_oas": "BAMLC0A0CM",
+        "us_hy_oas": "BAMLH0A0HYM2",
+        "euro_hy_oas": "BAMLHE00EHYIOAS",
+        "euro_em_corp_oas": "BAMLEMEBCRPIEOAS",
         "em_corp_oas": "BAMLEMCBPIOAS",
     },
     "macro_series": {
-        "us_cpi": "CPIAUCSL", "us_core_cpi": "CPILFESL", "us_pce": "PCEPI",
-        "us_core_pce": "PCEPILFE", "us_unemp": "UNRATE", "us_claims": "ICSA",
+        "us_cpi": "CPIAUCSL",
+        "us_core_cpi": "CPILFESL",
+        "us_pce": "PCEPI",
+        "us_core_pce": "PCEPILFE",
+        "us_unemp": "UNRATE",
+        "us_claims": "ICSA",
         "us_gdp": "A191RL1Q225SBEA",
     },
 }
 
-YF_GROUPS = {
-    "equities": [
-        "^GSPC", "^NDX", "^DJI", "^RUT", "^BVSP", "^FTSE", "^GDAXI", "^FCHI",
-        "^STOXX50E", "^N225", "000001.SS", "^HSI", "^STI", "^AXJO", "^NSEI", "^BSESN",
-    ],
-    "commodities": ["BZ=F", "CL=F", "GC=F", "SI=F", "HG=F"],
-    "fx": [
-        "DX-Y.NYB", "EURUSD=X", "GBPUSD=X", "USDJPY=X", "USDCHF=X",
-        "USDCAD=X", "AUDUSD=X", "USDSEK=X", "USDNOK=X", "USDCNY=X", "USDINR=X",
-    ],
-    "ust_proxies": ["^IRX", "^FVX", "^TNX", "^TYX"],
-}
-
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-    "Accept": "text/csv,text/plain,*/*",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 }
 
 
-def log(msg: str) -> None:
-    print(msg, flush=True)
-
-
-def timed_out(start_ts: float) -> bool:
-    return (time.monotonic() - start_ts) >= MAX_SCRIPT_SECONDS
+def sanitize_err(msg: str) -> str:
+    txt = str(msg or "")
+    txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
+    txt = re.sub(r"(?:key|api_key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
+    txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted-key]", txt)
+    return txt[:240]
 
 
 def load_history() -> dict:
     if not os.path.exists(HISTORY_FILE):
         return {
-            "meta": {"window_days": RETENTION_DAYS, "news_window_days": 30},
+            "meta": {"created_at_ist": None, "last_updated_ist": None, "runs": []},
             "fred": {},
-            "yahoo": {},
-            "news": [],
         }
     try:
         with open(HISTORY_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-        if not isinstance(data, dict):
-            raise ValueError("Invalid JSON root")
-    except Exception as exc:
-        log(f"Warning: could not parse {HISTORY_FILE} ({exc}); starting fresh structure.")
-        data = {}
-    data.setdefault("meta", {"window_days": RETENTION_DAYS, "news_window_days": 30})
-    data.setdefault("fred", {})
-    data.setdefault("yahoo", {})
-    data.setdefault("news", [])
-    return data
+            if isinstance(data, dict):
+                data.setdefault("meta", {"created_at_ist": None, "last_updated_ist": None, "runs": []})
+                data["meta"].setdefault("runs", [])
+                data.setdefault("fred", {})
+                return data
+    except Exception:
+        pass
+    return {
+        "meta": {"created_at_ist": None, "last_updated_ist": None, "runs": []},
+        "fred": {},
+    }
 
 
 def save_history(data: dict) -> None:
@@ -92,170 +95,107 @@ def save_history(data: dict) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def merge_series_rows(existing_rows: list, new_rows: list, cutoff_date_str: str | None = None) -> list:
-    by_date = {}
-    for r in existing_rows or []:
-        if isinstance(r, list) and len(r) == 2:
-            if cutoff_date_str is None or r[0] >= cutoff_date_str:
-                by_date[r[0]] = r[1]
-    for dt_str, val in new_rows or []:
-        if cutoff_date_str is None or dt_str >= cutoff_date_str:
-            by_date[dt_str] = val
-    return [[d, by_date[d]] for d in sorted(by_date.keys())]
+def get_chunk_window(now_utc: datetime.datetime, chunk_idx: int) -> tuple[str, str]:
+    idx = max(0, min(chunk_idx, MAX_CHUNKS - 1))
+    end_date = now_utc.date() - datetime.timedelta(days=idx * CHUNK_DAYS)
+    start_date = end_date - datetime.timedelta(days=CHUNK_DAYS)
+    return start_date.isoformat(), end_date.isoformat()
 
 
-def fetch_fred_rows_unrestricted(series_id: str) -> tuple[list, str | None]:
-    # Pull full available FRED series without date query restrictions
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    last_err = None
-    for attempt in range(2):
-        try:
-            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(10, 30))
-            resp.raise_for_status()
-            rows = []
-            for line in resp.text.splitlines()[1:]:
-                parts = line.strip().split(",")
-                if len(parts) < 2:
-                    continue
-                dt_str, val_str = parts[0], parts[1]
-                if val_str in ("", ".", "NaN"):
-                    continue
-                try:
-                    datetime.date.fromisoformat(dt_str)
-                    rows.append([dt_str, float(val_str)])
-                except ValueError:
-                    continue
-            return rows, None
-        except Exception as exc:
-            last_err = str(exc)
-            if attempt == 0:
-                time.sleep(1.5)
-    return [], last_err
+def fetch_fred_chunk(series_id: str, cosd_str: str, coed_str: str) -> tuple[list[dict], str | None]:
+    url = (
+        f"https://fred.stlouisfed.org/graph/fredgraph.csv"
+        f"?id={series_id}&cosd={cosd_str}&coed={coed_str}"
+    )
+    try:
+        resp = requests.get(url, headers=HTTP_HEADERS, timeout=(5, 10))
+        resp.raise_for_status()
+        lines = [line.strip() for line in resp.text.splitlines() if line.strip()]
+        rows = []
+        for line in lines[1:]:
+            parts = line.split(",")
+            if len(parts) < 2:
+                continue
+            dt, val = parts[0].strip(), parts[1].strip()
+            if val in (".", "", "NaN", "None"):
+                continue
+            try:
+                datetime.date.fromisoformat(dt)
+                rows.append({"date": dt, "value": float(val)})
+            except ValueError:
+                continue
+        return rows, None
+    except Exception as exc:
+        return [], sanitize_err(exc)
 
 
-def update_fred_history(store: dict, cutoff_date_str: str | None, start_ts: float) -> list:
-    all_ids = []
-    for grp in ("ust", "sov_10y", "credit", "macro_series"):
-        all_ids.extend(FRED_SERIES[grp].values())
-
-    errs = []
-    updated = 0
-    # 1 worker sequential loop so FRED isn't hit with concurrent bursts
-    for sid in all_ids:
-        if timed_out(start_ts):
-            errs.append(f"FRED stopped at {sid}: 5m script budget reached ({updated}/{len(all_ids)} updated)")
-            break
-        rows, err = fetch_fred_rows_unrestricted(sid)
-        if err:
-            errs.append(f"FRED {sid}: {err}")
-        elif rows:
-            store["fred"][sid] = merge_series_rows(store["fred"].get(sid), rows, cutoff_date_str)
-            updated += 1
-            save_history(store)
-        time.sleep(0.4)
-
-    log(f"FRED updated {updated}/{len(all_ids)} series (errors={len(errs)})")
-    return errs
-
-
-def extract_closes(df, symbol: str):
-    if df is None or df.empty:
-        return None
-    if hasattr(df.columns, "nlevels") and df.columns.nlevels > 1:
-        if symbol in df.columns.get_level_values(0):
-            sub = df[symbol]
-            if "Close" in sub:
-                return sub["Close"].dropna()
-        if "Close" in df.columns.get_level_values(0):
-            c_df = df["Close"]
-            if symbol in c_df:
-                return c_df[symbol].dropna()
-        return None
-    if "Close" in df.columns:
-        return df["Close"].dropna()
-    return None
-
-
-def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str | None, start_ts: float) -> list:
-    errs = []
-    updated_syms = 0
-    for grp_name, syms in YF_GROUPS.items():
-        if timed_out(start_ts):
-            errs.append(f"YF {grp_name}: skipped (5m budget reached)")
-            break
-        try:
-            df = yf.download(
-                tickers=" ".join(syms),
-                start=start_date_str,
-                end=end_date_str,
-                interval="1d",
-                group_by="ticker",
-                auto_adjust=False,
-                threads=False,
-                progress=False,
-                timeout=20,
-            )
-            for sym in syms:
-                closes = extract_closes(df, sym)
-                if closes is None or closes.empty:
-                    continue
-                new_rows = [[str(idx.date()), round(float(val), 4)] for idx, val in closes.items()]
-                store["yahoo"][sym] = merge_series_rows(store["yahoo"].get(sym), new_rows, cutoff_date_str)
-                updated_syms += 1
-        except Exception as exc:
-            errs.append(f"YF {grp_name}: {exc}")
-    save_history(store)
-    log(f"Yahoo appended/updated {updated_syms} series (errors={len(errs)})")
-    return errs
-
-
-def resolve_window(today: datetime.date) -> tuple[str, str, str]:
-    env_start = os.environ.get("START_DATE", "").strip()
-    env_end = os.environ.get("END_DATE", "").strip()
-    if env_start and env_end:
-        return env_start, env_end, f"custom:{env_start}..{env_end}"
-
-    if os.environ.get("CHUNK_MODE", "0").strip() == "1":
-        chunk_days = int(os.environ.get("CHUNK_DAYS", str(DEFAULT_CHUNK_DAYS)))
-        offset_days = int(os.environ.get("OFFSET_DAYS", "0"))
-        end_d = today - datetime.timedelta(days=offset_days)
-        start_d = end_d - datetime.timedelta(days=chunk_days)
-        return start_d.isoformat(), (end_d + datetime.timedelta(days=1)).isoformat(), f"chunk:{offset_days}..{offset_days + chunk_days}d"
-
-    inc_days = int(os.environ.get("INC_DAYS", str(DEFAULT_INC_DAYS)))
-    start_d = today - datetime.timedelta(days=inc_days)
-    return start_d.isoformat(), (today + datetime.timedelta(days=1)).isoformat(), f"inc:{inc_days}d"
-
-
-def main():
-    t0 = time.monotonic()
+def main() -> None:
+    start_ts = time.monotonic()
     now_utc = datetime.datetime.now(datetime.timezone.utc)
-    today = now_utc.date()
-    keep_all = os.environ.get("KEEP_ALL_FRED", "0").strip() == "1"
-    cutoff_date_str = None if keep_all else (today - datetime.timedelta(days=RETENTION_DAYS)).isoformat()
-    start_date_str, end_date_str, mode_label = resolve_window(today)
-    log(f"Starting build_history [{mode_label}: YF {start_date_str}..{end_date_str} | FRED unrestricted] (budget={MAX_SCRIPT_SECONDS}s)")
+    now_ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
+    raw_chunk = os.environ.get("CHUNK_INDEX", "0").strip()
+    try:
+        chunk_idx = int(raw_chunk)
+    except ValueError:
+        chunk_idx = 0
+
+    cosd_str, coed_str = get_chunk_window(now_utc, chunk_idx)
     store = load_history()
-    all_errs = []
+    if not store["meta"].get("created_at_ist"):
+        store["meta"]["created_at_ist"] = now_ist_str
 
-    if os.environ.get("SKIP_FRED", "0").strip() != "1" and not timed_out(t0):
-        all_errs.extend(update_fred_history(store, cutoff_date_str, t0))
+    fred_store = store["fred"]
+    errors = []
+    series_ok = 0
+    rows_appended_total = 0
 
-    if os.environ.get("SKIP_YF", "0").strip() != "1" and not timed_out(t0):
-        all_errs.extend(update_yahoo_history(store, start_date_str, end_date_str, cutoff_date_str, t0))
+    # Single worker: strictly sequential requests
+    for group_name, mapping in FRED_SERIES.items():
+        fred_store.setdefault(group_name, {})
+        for label, series_id in mapping.items():
+            fred_store[group_name].setdefault(label, {
+                "series_id": series_id,
+                "observations": [],
+            })
+            entry = fred_store[group_name][label]
+            entry["series_id"] = series_id
+            obs_list = entry.setdefault("observations", [])
 
-    news_cutoff_ts = int((now_utc - datetime.timedelta(days=30)).timestamp())
-    store["news"] = [
-        n for n in (store.get("news") or [])
-        if isinstance(n, dict) and int(n.get("ts_epoch") or 0) >= news_cutoff_ts
-    ]
-    store["meta"]["updated_at_ist"] = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
-    store["meta"]["last_window_mode"] = mode_label
-    store["meta"]["last_window_dates"] = f"{start_date_str} to {end_date_str}"
-    store["meta"]["last_errors"] = all_errs
+            rows, err = fetch_fred_chunk(series_id, cosd_str, coed_str)
+            if err:
+                errors.append(f"{group_name}.{label} ({series_id}): {err}")
+            else:
+                series_ok += 1
+                for r in rows:
+                    obs_list.append({
+                        **r,
+                        "chunk_index": chunk_idx,
+                        "fetched_ist": now_ist_str,
+                    })
+                    rows_appended_total += 1
+
+            time.sleep(REQUEST_SLEEP_SEC)
+
+    store["meta"]["last_updated_ist"] = now_ist_str
+    store["meta"]["runs"].append({
+        "run_at_ist": now_ist_str,
+        "chunk_index": chunk_idx,
+        "window": {"cosd": cosd_str, "coed": coed_str},
+        "series_ok": series_ok,
+        "rows_appended": rows_appended_total,
+        "errors_count": len(errors),
+        "errors": errors,
+        "elapsed_sec": round(time.monotonic() - start_ts, 1),
+    })
+
     save_history(store)
-    log(f"Saved {HISTORY_FILE} in {time.monotonic() - t0:.1f}s | errors={len(all_errs)}")
+    print(
+        f"Chunk {chunk_idx} ({cosd_str} to {coed_str}): "
+        f"{series_ok} series ok, {rows_appended_total} rows appended, "
+        f"{len(errors)} errors in {store['meta']['runs'][-1]['elapsed_sec']}s.",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
