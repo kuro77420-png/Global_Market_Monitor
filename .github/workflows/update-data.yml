@@ -1,9 +1,9 @@
 name: Update Global Market Monitor Data
 
 on:
-  schedule:
+#  schedule:
     # Runs every 2 hours between 02:30 UTC (08:00 IST) and 16:30 UTC (22:00 IST)
-    - cron: "30 2,4,6,8,10,12,14,16 * * *"
+#    - cron: "30 2,4,6,8,10,12,14,16 * * *"
   workflow_dispatch:
     inputs:
       force_fred:
