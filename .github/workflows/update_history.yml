@@ -3,10 +3,10 @@ name: Build FRED History Store
 on:
   workflow_dispatch:
     inputs:
-      chunk_index:
-        description: "3-month step backward: 0 = latest 3M, 1 = prior 3M, ... up to 9"
+      lookback_days:
+        description: "Days to fetch from FRED (e.g., 730 for 2Y, 7 for 1W)"
         required: true
-        default: "0"
+        default: "730"
 
 permissions:
   contents: write
@@ -30,9 +30,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
 
-      - name: Fetch FRED 3-month chunk (single worker)
+      - name: Fetch FRED history (single worker)
         env:
-          CHUNK_INDEX: ${{ inputs.chunk_index }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          LOOKBACK_DAYS: ${{ inputs.lookback_days }}
         run: python build_history.py
 
       - name: Commit and push history.json
@@ -43,7 +44,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to history.json"
           else
-            git commit -m "chore: append FRED history chunk ${{ inputs.chunk_index }} [skip ci]"
+            git commit -m "chore: append FRED history (${{ inputs.lookback_days }}d) [skip ci]"
             git pull --rebase origin main || true
             git push
           fi
