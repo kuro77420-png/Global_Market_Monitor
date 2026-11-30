@@ -1,15 +1,18 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime
 import json
 import os
 import time
+from zoneinfo import ZoneInfo
+
 import requests
 import yfinance as yf
-from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
 HISTORY_FILE = "History.json"
-DEFAULT_SEED_DAYS = 730
+DEFAULT_CHUNK_DAYS = 200
 DEFAULT_INC_DAYS = 10
+RETENTION_DAYS = 730
 
 FRED_SERIES = {
     "ust": {
@@ -53,14 +56,14 @@ HTTP_HEADERS = {"User-Agent": "Mozilla/5.0"}
 def load_history() -> dict:
     if not os.path.exists(HISTORY_FILE):
         return {
-            "meta": {"window_days": 730, "news_window_days": 30},
+            "meta": {"window_days": RETENTION_DAYS, "news_window_days": 30},
             "fred": {},
             "yahoo": {},
             "news": [],
         }
     with open(HISTORY_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
-    data.setdefault("meta", {"window_days": 730, "news_window_days": 30})
+    data.setdefault("meta", {"window_days": RETENTION_DAYS, "news_window_days": 30})
     data.setdefault("fred", {})
     data.setdefault("yahoo", {})
     data.setdefault("news", [])
@@ -83,44 +86,58 @@ def merge_series_rows(existing_rows: list, new_rows: list, cutoff_date_str: str)
     return [[d, by_date[d]] for d in sorted(by_date.keys())]
 
 
-def fetch_fred_rows(series_id: str, start_date_str: str) -> list:
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date_str}"
-    resp = requests.get(url, headers=HTTP_HEADERS, timeout=(5, 15))
-    resp.raise_for_status()
-    rows = []
-    for line in resp.text.splitlines()[1:]:
-        parts = line.strip().split(",")
-        if len(parts) < 2:
-            continue
-        dt_str, val_str = parts[0], parts[1]
-        if val_str in ("", ".", "NaN"):
-            continue
+def fetch_fred_rows(series_id: str, start_date_str: str, end_date_str: str) -> tuple[str, list, str | None]:
+    url = (
+        f"https://fred.stlouisfed.org/graph/fredgraph.csv"
+        f"?id={series_id}&cosd={start_date_str}&coed={end_date_str}"
+    )
+    last_err = None
+    for attempt in range(2):
         try:
-            datetime.date.fromisoformat(dt_str)
-            rows.append([dt_str, float(val_str)])
-        except ValueError:
-            continue
-    return rows
+            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(5, 15))
+            resp.raise_for_status()
+            rows = []
+            for line in resp.text.splitlines()[1:]:
+                parts = line.strip().split(",")
+                if len(parts) < 2:
+                    continue
+                dt_str, val_str = parts[0], parts[1]
+                if val_str in ("", ".", "NaN"):
+                    continue
+                try:
+                    datetime.date.fromisoformat(dt_str)
+                    rows.append([dt_str, float(val_str)])
+                except ValueError:
+                    continue
+            return series_id, rows, None
+        except Exception as exc:
+            last_err = str(exc)
+            if attempt == 0:
+                time.sleep(1.5)
+    return series_id, [], last_err
 
 
-def update_fred_history(store: dict, start_date_str: str, cutoff_date_str: str) -> None:
+def update_fred_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str) -> list:
     all_ids = []
     for grp in ("ust", "sov_10y", "credit", "macro_series"):
         all_ids.extend(FRED_SERIES[grp].values())
 
-    ok_count = 0
-    for sid in all_ids:
-        try:
-            rows = fetch_fred_rows(sid, start_date_str)
-            if rows:
-                store["fred"][sid] = merge_series_rows(store["fred"].get(sid), rows, cutoff_date_str)
-                ok_count += 1
-                print(f"FRED {sid}: ok ({len(rows)} rows)", flush=True)
-            else:
-                print(f"FRED {sid}: empty", flush=True)
-        except Exception as exc:
-            print(f"FRED {sid}: failed ({type(exc).__name__}), continuing...", flush=True)
-    print(f"FRED summary: {ok_count}/{len(all_ids)} updated.", flush=True)
+    errs = []
+    pool = ThreadPoolExecutor(max_workers=4)
+    futs = [pool.submit(fetch_fred_rows, sid, start_date_str, end_date_str) for sid in all_ids]
+    try:
+        for fut in as_completed(futs, timeout=60):
+            try:
+                sid, rows, err = fut.result(timeout=2)
+                if err:
+                    errs.append(f"{sid}: {err}")
+                elif rows:
+                    store["fred"][sid] = merge_series_rows(store["fred"].get(sid), rows, cutoff_date_str)
+            except Exception as exc:
+                errs.append(str(exc))
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    return errs
 
 
 def extract_closes(df, symbol: str):
@@ -141,8 +158,9 @@ def extract_closes(df, symbol: str):
     return None
 
 
-def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str) -> None:
+def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str) -> list:
     all_syms = [s for grp in YF_GROUPS.values() for s in grp]
+    errs = []
     try:
         df = yf.download(
             tickers=" ".join(all_syms),
@@ -155,39 +173,48 @@ def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cu
             progress=False,
             timeout=15,
         )
-    except Exception as exc:
-        print(f"YF batch failed ({type(exc).__name__}), skipping...", flush=True)
-        return
-
-    for sym in all_syms:
-        try:
+        for sym in all_syms:
             closes = extract_closes(df, sym)
             if closes is None or closes.empty:
                 continue
             new_rows = [[str(idx.date()), round(float(val), 4)] for idx, val in closes.items()]
             store["yahoo"][sym] = merge_series_rows(store["yahoo"].get(sym), new_rows, cutoff_date_str)
-        except Exception as exc:
-            print(f"YF {sym}: failed ({type(exc).__name__}), continuing...", flush=True)
+    except Exception as exc:
+        errs.append(f"YF: {exc}")
+    return errs
+
+
+def resolve_window(today: datetime.date) -> tuple[str, str, str]:
+    # Optional explicit dates: START_DATE=YYYY-MM-DD, END_DATE=YYYY-MM-DD
+    env_start = os.environ.get("START_DATE", "").strip()
+    env_end = os.environ.get("END_DATE", "").strip()
+    if env_start and env_end:
+        return env_start, env_end, f"custom:{env_start}..{env_end}"
+
+    # 200-day chunked mode: CHUNK_DAYS=200, OFFSET_DAYS=0 (then 200, then 400)
+    if os.environ.get("CHUNK_MODE", "0").strip() == "1":
+        chunk_days = int(os.environ.get("CHUNK_DAYS", str(DEFAULT_CHUNK_DAYS)))
+        offset_days = int(os.environ.get("OFFSET_DAYS", "0"))
+        end_d = today - datetime.timedelta(days=offset_days)
+        start_d = end_d - datetime.timedelta(days=chunk_days)
+        return start_d.isoformat(), (end_d + datetime.timedelta(days=1)).isoformat(), f"chunk:{offset_days}..{offset_days + chunk_days}d"
+
+    # Default incremental window
+    inc_days = int(os.environ.get("INC_DAYS", str(DEFAULT_INC_DAYS)))
+    start_d = today - datetime.timedelta(days=inc_days)
+    return start_d.isoformat(), (today + datetime.timedelta(days=1)).isoformat(), f"inc:{inc_days}d"
 
 
 def main():
     t0 = time.monotonic()
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     today = now_utc.date()
-    seed_mode = os.environ.get("SEED_HISTORY", "0").strip() == "1"
-    lookback_days = DEFAULT_SEED_DAYS if seed_mode else DEFAULT_INC_DAYS
-
-    start_date_str = (today - datetime.timedelta(days=lookback_days)).isoformat()
-    end_date_str = (today + datetime.timedelta(days=1)).isoformat()
-    cutoff_date_str = (today - datetime.timedelta(days=730)).isoformat()
+    cutoff_date_str = (today - datetime.timedelta(days=RETENTION_DAYS)).isoformat()
+    start_date_str, end_date_str, mode_label = resolve_window(today)
 
     store = load_history()
-    update_fred_history(store, start_date_str, cutoff_date_str)
-    store["meta"]["updated_at_ist"] = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
-    store["meta"]["lookback_days_fetched"] = lookback_days
-    save_history(store)
-
-    update_yahoo_history(store, start_date_str, end_date_str, cutoff_date_str)
+    fred_errs = update_fred_history(store, start_date_str, end_date_str, cutoff_date_str)
+    yf_errs = update_yahoo_history(store, start_date_str, end_date_str, cutoff_date_str)
 
     news_cutoff_ts = int((now_utc - datetime.timedelta(days=30)).timestamp())
     store["news"] = [
@@ -195,8 +222,11 @@ def main():
         if isinstance(n, dict) and int(n.get("ts_epoch") or 0) >= news_cutoff_ts
     ]
     store["meta"]["updated_at_ist"] = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+    store["meta"]["last_window_mode"] = mode_label
+    store["meta"]["last_window_dates"] = f"{start_date_str} to {end_date_str}"
+    store["meta"]["last_errors"] = fred_errs + yf_errs
     save_history(store)
-    print(f"Saved {HISTORY_FILE} (lookback={lookback_days}d) in {time.monotonic() - t0:.1f}s", flush=True)
+    print(f"Saved {HISTORY_FILE} [{mode_label}: {start_date_str}..{end_date_str}] in {time.monotonic() - t0:.1f}s | errors={len(fred_errs) + len(yf_errs)}")
 
 
 if __name__ == "__main__":
