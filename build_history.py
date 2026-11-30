@@ -171,7 +171,7 @@ def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cu
             auto_adjust=False,
             threads=False,
             progress=False,
-            timeout=15,
+            timeout=60,
         )
         for sym in all_syms:
             closes = extract_closes(df, sym)
