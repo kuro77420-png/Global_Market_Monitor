@@ -9,9 +9,9 @@ import requests
 
 IST = ZoneInfo("Asia/Kolkata")
 HISTORY_FILE = "history.json"
-CHUNK_DAYS = 92  # ~3 months per step
-MAX_CHUNKS = 10
-REQUEST_SLEEP_SEC = 0.6
+HISTORY_DAYS = 730  # 2 years
+REQUEST_SLEEP_SEC = 0.5
+FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 
 FRED_SERIES = {
     "ust": {
@@ -56,15 +56,18 @@ FRED_SERIES = {
 }
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    "User-Agent": "GlobalMarketMonitor/1.0 (FRED 2Y History Builder)",
+    "Accept": "application/json",
 }
 
 
-def sanitize_err(msg: str) -> str:
+def sanitize_err(msg: str, api_key: str = "") -> str:
     txt = str(msg or "")
+    if api_key:
+        txt = txt.replace(api_key, "[redacted-key]")
     txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
-    txt = re.sub(r"(?:key|api_key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
-    txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted-key]", txt)
+    txt = re.sub(r"(?:api_key|key)=[^&\s]+", "api_key=[redacted]", txt, flags=re.I)
+    txt = re.sub(r"[a-z0-9]{32}", "[redacted-key]", txt)
     return txt[:240]
 
 
@@ -95,28 +98,23 @@ def save_history(data: dict) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def get_chunk_window(now_utc: datetime.datetime, chunk_idx: int) -> tuple[str, str]:
-    idx = max(0, min(chunk_idx, MAX_CHUNKS - 1))
-    end_date = now_utc.date() - datetime.timedelta(days=idx * CHUNK_DAYS)
-    start_date = end_date - datetime.timedelta(days=CHUNK_DAYS)
-    return start_date.isoformat(), end_date.isoformat()
-
-
-def fetch_fred_chunk(series_id: str, cosd_str: str, coed_str: str) -> tuple[list[dict], str | None]:
-    url = (
-        f"https://fred.stlouisfed.org/graph/fredgraph.csv"
-        f"?id={series_id}&cosd={cosd_str}&coed={coed_str}"
-    )
+def fetch_fred_2y(series_id: str, api_key: str, cosd_str: str, coed_str: str) -> tuple[list[dict], str | None]:
+    params = {
+        "series_id": series_id,
+        "api_key": api_key,
+        "file_type": "json",
+        "observation_start": cosd_str,
+        "observation_end": coed_str,
+    }
     try:
-        resp = requests.get(url, headers=HTTP_HEADERS, timeout=(5, 10))
+        resp = requests.get(FRED_OBS_URL, params=params, headers=HTTP_HEADERS, timeout=(5, 15))
         resp.raise_for_status()
-        lines = [line.strip() for line in resp.text.splitlines() if line.strip()]
+        payload = resp.json()
+        obs_raw = payload.get("observations") or []
         rows = []
-        for line in lines[1:]:
-            parts = line.split(",")
-            if len(parts) < 2:
-                continue
-            dt, val = parts[0].strip(), parts[1].strip()
+        for item in obs_raw:
+            dt = str(item.get("date") or "").strip()
+            val = str(item.get("value") or "").strip()
             if val in (".", "", "NaN", "None"):
                 continue
             try:
@@ -126,7 +124,7 @@ def fetch_fred_chunk(series_id: str, cosd_str: str, coed_str: str) -> tuple[list
                 continue
         return rows, None
     except Exception as exc:
-        return [], sanitize_err(exc)
+        return [], sanitize_err(exc, api_key=api_key)
 
 
 def main() -> None:
@@ -134,13 +132,19 @@ def main() -> None:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
-    raw_chunk = os.environ.get("CHUNK_INDEX", "0").strip()
-    try:
-        chunk_idx = int(raw_chunk)
-    except ValueError:
-        chunk_idx = 0
+    api_key = os.environ.get("FRED_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Missing FRED_API_KEY environment variable.")
 
-    cosd_str, coed_str = get_chunk_window(now_utc, chunk_idx)
+    raw_days = os.environ.get("LOOKBACK_DAYS", str(HISTORY_DAYS)).strip()
+    try:
+        lookback_days = max(1, int(raw_days))
+    except ValueError:
+        lookback_days = HISTORY_DAYS
+
+    coed_str = now_utc.date().isoformat()
+    cosd_str = (now_utc.date() - datetime.timedelta(days=lookback_days)).isoformat()
+
     store = load_history()
     if not store["meta"].get("created_at_ist"):
         store["meta"]["created_at_ist"] = now_ist_str
@@ -162,7 +166,7 @@ def main() -> None:
             entry["series_id"] = series_id
             obs_list = entry.setdefault("observations", [])
 
-            rows, err = fetch_fred_chunk(series_id, cosd_str, coed_str)
+            rows, err = fetch_fred_2y(series_id, api_key, cosd_str, coed_str)
             if err:
                 errors.append(f"{group_name}.{label} ({series_id}): {err}")
             else:
@@ -170,7 +174,7 @@ def main() -> None:
                 for r in rows:
                     obs_list.append({
                         **r,
-                        "chunk_index": chunk_idx,
+                        "lookback_days": lookback_days,
                         "fetched_ist": now_ist_str,
                     })
                     rows_appended_total += 1
@@ -180,7 +184,7 @@ def main() -> None:
     store["meta"]["last_updated_ist"] = now_ist_str
     store["meta"]["runs"].append({
         "run_at_ist": now_ist_str,
-        "chunk_index": chunk_idx,
+        "lookback_days": lookback_days,
         "window": {"cosd": cosd_str, "coed": coed_str},
         "series_ok": series_ok,
         "rows_appended": rows_appended_total,
@@ -191,7 +195,7 @@ def main() -> None:
 
     save_history(store)
     print(
-        f"Chunk {chunk_idx} ({cosd_str} to {coed_str}): "
+        f"FRED {lookback_days}d ({cosd_str} to {coed_str}): "
         f"{series_ok} series ok, {rows_appended_total} rows appended, "
         f"{len(errors)} errors in {store['meta']['runs'][-1]['elapsed_sec']}s.",
         flush=True,
