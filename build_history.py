@@ -1,4 +1,3 @@
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError, as_completed
 import datetime
 import json
 import os
@@ -51,7 +50,10 @@ YF_GROUPS = {
     "ust_proxies": ["^IRX", "^FVX", "^TNX", "^TYX"],
 }
 
-HTTP_HEADERS = {"User-Agent": "Mozilla/5.0"}
+HTTP_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Accept": "text/csv,text/plain,*/*",
+}
 
 
 def log(msg: str) -> None:
@@ -90,26 +92,25 @@ def save_history(data: dict) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def merge_series_rows(existing_rows: list, new_rows: list, cutoff_date_str: str) -> list:
+def merge_series_rows(existing_rows: list, new_rows: list, cutoff_date_str: str | None = None) -> list:
     by_date = {}
     for r in existing_rows or []:
-        if isinstance(r, list) and len(r) == 2 and r[0] >= cutoff_date_str:
-            by_date[r[0]] = r[1]
+        if isinstance(r, list) and len(r) == 2:
+            if cutoff_date_str is None or r[0] >= cutoff_date_str:
+                by_date[r[0]] = r[1]
     for dt_str, val in new_rows or []:
-        if dt_str >= cutoff_date_str:
+        if cutoff_date_str is None or dt_str >= cutoff_date_str:
             by_date[dt_str] = val
     return [[d, by_date[d]] for d in sorted(by_date.keys())]
 
 
-def fetch_fred_rows(series_id: str, start_date_str: str, end_date_str: str) -> tuple[str, list, str | None]:
-    url = (
-        f"https://fred.stlouisfed.org/graph/fredgraph.csv"
-        f"?id={series_id}&cosd={start_date_str}&coed={end_date_str}"
-    )
+def fetch_fred_rows_unrestricted(series_id: str) -> tuple[list, str | None]:
+    # Pull full available FRED series without date query restrictions
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     last_err = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
-            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(8, 25))
+            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(10, 30))
             resp.raise_for_status()
             rows = []
             for line in resp.text.splitlines()[1:]:
@@ -124,41 +125,34 @@ def fetch_fred_rows(series_id: str, start_date_str: str, end_date_str: str) -> t
                     rows.append([dt_str, float(val_str)])
                 except ValueError:
                     continue
-            return series_id, rows, None
+            return rows, None
         except Exception as exc:
             last_err = str(exc)
-            if attempt < 2:
-                time.sleep(1.5 * (attempt + 1))
-    return series_id, [], last_err
+            if attempt == 0:
+                time.sleep(1.5)
+    return [], last_err
 
 
-def update_fred_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str, start_ts: float) -> list:
+def update_fred_history(store: dict, cutoff_date_str: str | None, start_ts: float) -> list:
     all_ids = []
     for grp in ("ust", "sov_10y", "credit", "macro_series"):
         all_ids.extend(FRED_SERIES[grp].values())
 
     errs = []
     updated = 0
-    remaining = max(30.0, MAX_SCRIPT_SECONDS - (time.monotonic() - start_ts) - 30.0)
-    pool = ThreadPoolExecutor(max_workers=4)
-    fut_to_id = {pool.submit(fetch_fred_rows, sid, start_date_str, end_date_str): sid for sid in all_ids}
-    try:
-        for fut in as_completed(fut_to_id, timeout=remaining):
-            sid = fut_to_id[fut]
-            try:
-                _, rows, err = fut.result(timeout=10)
-                if err:
-                    errs.append(f"FRED {sid}: {err}")
-                elif rows:
-                    store["fred"][sid] = merge_series_rows(store["fred"].get(sid), rows, cutoff_date_str)
-                    updated += 1
-            except Exception as exc:
-                errs.append(f"FRED {sid}: {exc}")
-    except FuturesTimeoutError:
-        pending = [sid for f, sid in fut_to_id.items() if not f.done()]
-        errs.append(f"FRED pool reached budget; {updated}/{len(all_ids)} updated, pending={pending}")
-    finally:
-        pool.shutdown(wait=False, cancel_futures=True)
+    # 1 worker sequential loop so FRED isn't hit with concurrent bursts
+    for sid in all_ids:
+        if timed_out(start_ts):
+            errs.append(f"FRED stopped at {sid}: 5m script budget reached ({updated}/{len(all_ids)} updated)")
+            break
+        rows, err = fetch_fred_rows_unrestricted(sid)
+        if err:
+            errs.append(f"FRED {sid}: {err}")
+        elif rows:
+            store["fred"][sid] = merge_series_rows(store["fred"].get(sid), rows, cutoff_date_str)
+            updated += 1
+            save_history(store)
+        time.sleep(0.4)
 
     log(f"FRED updated {updated}/{len(all_ids)} series (errors={len(errs)})")
     return errs
@@ -182,7 +176,7 @@ def extract_closes(df, symbol: str):
     return None
 
 
-def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str, start_ts: float) -> list:
+def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cutoff_date_str: str | None, start_ts: float) -> list:
     errs = []
     updated_syms = 0
     for grp_name, syms in YF_GROUPS.items():
@@ -210,7 +204,8 @@ def update_yahoo_history(store: dict, start_date_str: str, end_date_str: str, cu
                 updated_syms += 1
         except Exception as exc:
             errs.append(f"YF {grp_name}: {exc}")
-    log(f"Yahoo updated {updated_syms} series (errors={len(errs)})")
+    save_history(store)
+    log(f"Yahoo appended/updated {updated_syms} series (errors={len(errs)})")
     return errs
 
 
@@ -236,20 +231,19 @@ def main():
     t0 = time.monotonic()
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     today = now_utc.date()
-    cutoff_date_str = (today - datetime.timedelta(days=RETENTION_DAYS)).isoformat()
+    keep_all = os.environ.get("KEEP_ALL_FRED", "0").strip() == "1"
+    cutoff_date_str = None if keep_all else (today - datetime.timedelta(days=RETENTION_DAYS)).isoformat()
     start_date_str, end_date_str, mode_label = resolve_window(today)
-    log(f"Starting build_history [{mode_label}: {start_date_str} to {end_date_str}] (budget={MAX_SCRIPT_SECONDS}s)")
+    log(f"Starting build_history [{mode_label}: YF {start_date_str}..{end_date_str} | FRED unrestricted] (budget={MAX_SCRIPT_SECONDS}s)")
 
     store = load_history()
     all_errs = []
 
     if os.environ.get("SKIP_FRED", "0").strip() != "1" and not timed_out(t0):
-        all_errs.extend(update_fred_history(store, start_date_str, end_date_str, cutoff_date_str, t0))
-        save_history(store)
+        all_errs.extend(update_fred_history(store, cutoff_date_str, t0))
 
     if os.environ.get("SKIP_YF", "0").strip() != "1" and not timed_out(t0):
         all_errs.extend(update_yahoo_history(store, start_date_str, end_date_str, cutoff_date_str, t0))
-        save_history(store)
 
     news_cutoff_ts = int((now_utc - datetime.timedelta(days=30)).timestamp())
     store["news"] = [
