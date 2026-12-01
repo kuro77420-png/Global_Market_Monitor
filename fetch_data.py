@@ -23,21 +23,24 @@ BQ_HISTORY_FILE = "bq_history.json"
 NEWS_HISTORY_FILE = "news_history.json"
 DATA_OUT_FILE = "data.json"
 
-MARKET_RETENTION_DAYS = 730   # 2 years for FRED & Yahoo Finance
-WINDOW_RETENTION_DAYS = 92    # 3 months for News & Biquote calendar
-MARKET_LOOKBACK_DAYS = 10     # ~1 week + buffer per run
-NEWS_LOOKBACK_DAYS = 3        # 3-day incremental RSS window
+MARKET_RETENTION_DAYS = 730   # 2 years in Fred_history.json & yf_history.json
+WINDOW_RETENTION_DAYS = 92    # 3 months in news_history.json & bq_history.json
+DATA_NEWS_DAYS = 30           # 1 month of news in lean data.json
+DATA_CAL_DAYS = 14            # 2 weeks past + 2 weeks upcoming in lean data.json
+MARKET_LOOKBACK_DAYS = 10     # ~1 week + overlap buffer per incremental run
+NEWS_LOOKBACK_DAYS = 3        # 3-day incremental RSS fetch window
 
 FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_SLEEP_SEC = 0.25
+YF_SLEEP_SEC = 0.15
 
-RSS_SLEEP_RANGE = (1.2, 2.2)
+RSS_SLEEP_RANGE = (1.3, 2.3)
 MAX_ITEMS_PER_QUERY = 25
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-GEMINI_BATCH_SIZE = 12
-GEMINI_BATCH_SLEEP_SEC = 3.5
+GEMINI_BATCH_SIZE = 10
+GEMINI_BATCH_SLEEP_SEC = 3.8
 
 FRED_SERIES = {
     "ust": {
@@ -265,6 +268,24 @@ def split_title_and_source(raw_title: str, entry) -> tuple[str, str]:
     return t, (src or "News")
 
 
+def extract_real_snippet(title: str, source: str, entry) -> str:
+    raw_desc = getattr(entry, "summary", "") or getattr(entry, "description", "")
+    snip = clean_html_text(raw_desc)
+    if not snip:
+        return ""
+    low_s = snip.lower()
+    low_t = title.lower().strip()
+    low_src = source.lower().strip()
+    if low_s == low_t or low_s == low_src:
+        return ""
+    if len(low_t) >= 25 and low_s.startswith(low_t[:30]):
+        rem = snip[min(len(snip), len(title)):].lstrip(" -–—:|")
+        if len(rem) < 20 or rem.lower() == low_src:
+            return ""
+        snip = rem.strip()
+    return snip[:340]
+
+
 def infer_region(hay: str, fallback: str) -> str:
     h = hay.lower()
     if any(k in h for k in ("saudi", "uae", "dubai", "abu dhabi", "qatar", "kuwait", "oman", "bahrain", "gcc", "aramco", "sukuk")):
@@ -357,7 +378,7 @@ def compute_changes_from_map(by_date: dict, is_bps_diff: bool = False, is_pct_re
     return out
 
 
-def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[str]) -> tuple[dict, dict]:
+def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[str]) -> tuple[dict, int]:
     cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
     obs_start_iso = (now_utc.date() - datetime.timedelta(days=MARKET_LOOKBACK_DAYS)).isoformat()
     obs_end_iso = now_utc.date().isoformat()
@@ -422,42 +443,36 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     fred_store["meta"]["series_ok_last_run"] = ok_count
     save_json_dict(FRED_HISTORY_FILE, fred_store)
 
-    ust_curve = {}
-    for label, sid in FRED_SERIES["ust"].items():
-        obs = series_map.get(sid, {}).get("observations") or {}
-        ust_curve[label] = compute_changes_from_map(obs, is_bps_diff=False, is_pct_return=False)
-
-    sov_10y = {}
-    for label, sid in FRED_SERIES["sov_10y"].items():
-        obs = series_map.get(sid, {}).get("observations") or {}
-        sov_10y[label] = compute_changes_from_map(obs, is_bps_diff=False, is_pct_return=False)
-
+    ust_curve = {
+        label: compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
+        for label, sid in FRED_SERIES["ust"].items()
+    }
+    sov_10y = {
+        label: compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
+        for label, sid in FRED_SERIES["sov_10y"].items()
+    }
     credit_oas = {}
     for key_name, sid in FRED_SERIES["credit"].items():
-        obs = series_map.get(sid, {}).get("observations") or {}
-        row = compute_changes_from_map(obs, is_bps_diff=False, is_pct_return=False)
+        row = compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
         row["label"] = CREDIT_OAS_LABELS.get(key_name, key_name)
         credit_oas[key_name] = row
 
-    # Derived curve spreads (2s10s, 3m10y in bps)
-    spreads = {}
     obs_2y = series_map.get("DGS2", {}).get("observations") or {}
     obs_10y = series_map.get("DGS10", {}).get("observations") or {}
     obs_3m = series_map.get("DGS3MO", {}).get("observations") or {}
     common_2s10s = {d: (obs_10y[d] - obs_2y[d]) for d in obs_10y.keys() & obs_2y.keys()}
     common_3m10y = {d: (obs_10y[d] - obs_3m[d]) for d in obs_10y.keys() & obs_3m.keys()}
-    spreads["2s10s_bps"] = compute_changes_from_map(common_2s10s, is_bps_diff=True)
-    spreads["3m10y_bps"] = compute_changes_from_map(common_3m10y, is_bps_diff=True)
+    yield_spreads = {
+        "2s10s_bps": compute_changes_from_map(common_2s10s, is_bps_diff=True),
+        "3m10y_bps": compute_changes_from_map(common_3m10y, is_bps_diff=True),
+    }
 
     return {
         "ust_curve": ust_curve,
         "sov_10y": sov_10y,
         "credit_oas": credit_oas,
-        "yield_spreads": spreads,
-    }, {
-        "fred_ok": ok_count,
-        "fred_series_total": len(series_map),
-    }
+        "yield_spreads": yield_spreads,
+    }, ok_count
 
 
 def update_yf_history(now_utc: datetime.datetime, ist_str: str, errors: list[str]) -> tuple[dict, int]:
@@ -493,6 +508,7 @@ def update_yf_history(now_utc: datetime.datetime, ist_str: str, errors: list[str
                     yf_ok += 1
             except Exception as exc:
                 errors.append(f"YF {sym}: {sanitize_err(exc)}")
+            time.sleep(YF_SLEEP_SEC)
 
     for sym, t_entry in tickers_store.items():
         t_entry["prices"] = prune_date_map(t_entry.get("prices") or {}, cutoff_iso)
@@ -520,21 +536,15 @@ def update_yf_history(now_utc: datetime.datetime, ist_str: str, errors: list[str
             })
         sections[cat] = rows
 
-    # Cross-asset ratios (Gold/Silver, Brent/Gold, Nasdaq/S&P 500)
     ratios = {}
-    ratio_defs = [
+    for r_key, num_sym, den_sym, r_label in [
         ("gold_silver", "GC=F", "SI=F", "Gold / Silver"),
         ("brent_gold", "BZ=F", "GC=F", "Brent / Gold"),
         ("ndx_spx", "^NDX", "^GSPC", "Nasdaq 100 / S&P 500"),
-    ]
-    for r_key, num_sym, den_sym, r_label in ratio_defs:
+    ]:
         p_num = tickers_store.get(num_sym, {}).get("prices") or {}
         p_den = tickers_store.get(den_sym, {}).get("prices") or {}
-        r_map = {
-            d: (p_num[d] / p_den[d])
-            for d in p_num.keys() & p_den.keys()
-            if p_den[d]
-        }
+        r_map = {d: (p_num[d] / p_den[d]) for d in p_num.keys() & p_den.keys() if p_den[d]}
         st = compute_changes_from_map(r_map, is_pct_return=True)
         st["label"] = r_label
         ratios[r_key] = st
@@ -543,9 +553,22 @@ def update_yf_history(now_utc: datetime.datetime, ist_str: str, errors: list[str
     return sections, yf_ok
 
 
+def parse_cal_date_ist(date_ist_str: str) -> datetime.datetime | None:
+    d_part = str(date_ist_str or "").split(",")[0].strip()
+    for fmt in ("%d %b %Y", "%d %B %Y", "%Y-%m-%d"):
+        try:
+            return datetime.datetime.strptime(d_part, fmt).replace(tzinfo=IST)
+        except ValueError:
+            continue
+    return None
+
+
 def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str) -> dict:
-    cutoff_date = now_utc.date() - datetime.timedelta(days=WINDOW_RETENTION_DAYS)
-    cutoff_ts = int(datetime.datetime.combine(cutoff_date, datetime.time.min, tzinfo=IST).timestamp())
+    now_ist = now_utc.astimezone(IST)
+    today_ist = now_ist.date()
+    cutoff_3m = today_ist - datetime.timedelta(days=WINDOW_RETENTION_DAYS)
+    cutoff_2w = today_ist - datetime.timedelta(days=DATA_CAL_DAYS)
+    horizon_2w = today_ist + datetime.timedelta(days=DATA_CAL_DAYS)
 
     bq_store = load_json_dict(BQ_HISTORY_FILE, {
         "meta": {"source": "biquote", "created_at_ist": ist_str, "last_updated_ist": ist_str, "retention_days": WINDOW_RETENTION_DAYS},
@@ -557,50 +580,62 @@ def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str)
     events_map = bq_store.setdefault("events", {})
 
     cal_src = prev_data.get("calendar") if isinstance(prev_data.get("calendar"), dict) else {}
-    for bucket in ("recent", "upcoming"):
-        for ev in cal_src.get(bucket) or []:
-            if not isinstance(ev, dict):
-                continue
-            dt_str = str(ev.get("date_ist") or "").strip()
-            reg = str(ev.get("region") or "").strip()
-            ind = str(ev.get("indicator") or "").strip()
-            if not (dt_str and ind):
-                continue
-            ev_id = f"{dt_str}|{reg}|{ind}"
-            old = events_map.get(ev_id, {})
-            act = ev.get("actual")
-            if act in (None, "", "--"):
-                act = old.get("actual", "--")
-            fc = ev.get("forecast")
-            if fc in (None, "", "--"):
-                fc = old.get("forecast", "--")
-            pr = ev.get("prior")
-            if pr in (None, "", "--"):
-                pr = old.get("prior", "--")
 
-            events_map[ev_id] = {
-                "date_ist": dt_str,
-                "region": reg,
-                "indicator": ind,
-                "actual": act,
-                "forecast": fc,
-                "prior": pr,
-                "bucket": bucket,
-                "updated_ist": ist_str,
-            }
+    # Refresh upcoming events unconditionally by removing stale upcoming entries first
+    events_map = {
+        k: v for k, v in events_map.items()
+        if isinstance(v, dict) and v.get("bucket") == "recent"
+    }
 
-    # Prune events older than 3 months (92 days)
+    for ev in cal_src.get("recent") or []:
+        if not isinstance(ev, dict):
+            continue
+        dt_str = str(ev.get("date_ist") or "").strip()
+        d_only = dt_str.split(",")[0].strip()
+        reg = str(ev.get("region") or "").strip()
+        ind = str(ev.get("indicator") or "").strip()
+        if not (d_only and ind):
+            continue
+        ev_id = f"{d_only}|{reg}|{ind}"
+        old = events_map.get(ev_id, {})
+        act = ev.get("actual") if ev.get("actual") not in (None, "", "--") else old.get("actual", "--")
+        fc = ev.get("forecast") if ev.get("forecast") not in (None, "", "--") else old.get("forecast", "--")
+        pr = ev.get("prior") if ev.get("prior") not in (None, "", "--") else old.get("prior", "--")
+        events_map[ev_id] = {
+            "date_ist": dt_str,
+            "region": reg,
+            "indicator": ind,
+            "actual": act,
+            "forecast": fc,
+            "prior": pr,
+            "bucket": "recent",
+            "updated_ist": ist_str,
+        }
+
+    for ev in cal_src.get("upcoming") or []:
+        if not isinstance(ev, dict):
+            continue
+        dt_str = str(ev.get("date_ist") or "").strip()
+        reg = str(ev.get("region") or "").strip()
+        ind = str(ev.get("indicator") or "").strip()
+        if not (dt_str and ind):
+            continue
+        ev_id = f"{dt_str}|{reg}|{ind}"
+        events_map[ev_id] = {
+            "date_ist": dt_str,
+            "region": reg,
+            "indicator": ind,
+            "actual": ev.get("actual") or "--",
+            "forecast": ev.get("forecast") or "--",
+            "prior": ev.get("prior") or "--",
+            "bucket": "upcoming",
+            "updated_ist": ist_str,
+        }
+
     pruned_events = {}
     for ev_id, ev in events_map.items():
-        d_part = str(ev.get("date_ist") or "").split(",")[0].strip()
-        parsed_d = None
-        for fmt in ("%d %b %Y", "%d %B %Y", "%Y-%m-%d"):
-            try:
-                parsed_d = datetime.datetime.strptime(d_part, fmt).replace(tzinfo=IST)
-                break
-            except ValueError:
-                continue
-        if parsed_d and int(parsed_d.timestamp()) < cutoff_ts:
+        parsed_dt = parse_cal_date_ist(ev.get("date_ist", ""))
+        if parsed_dt and parsed_dt.date() < cutoff_3m:
             continue
         pruned_events[ev_id] = ev
 
@@ -608,17 +643,29 @@ def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str)
     bq_store["meta"]["last_updated_ist"] = ist_str
     save_json_dict(BQ_HISTORY_FILE, bq_store)
 
-    all_evs = list(pruned_events.values())
-    recent_evs = [e for e in all_evs if e.get("actual") not in (None, "", "--") or e.get("bucket") == "recent"][:30]
-    upcoming_evs = [e for e in all_evs if e.get("actual") in (None, "", "--") and e.get("bucket") == "upcoming"][:30]
+    recent_2w = []
+    upcoming_2w = []
+    for ev in pruned_events.values():
+        parsed_dt = parse_cal_date_ist(ev.get("date_ist", ""))
+        ev_d = parsed_dt.date() if parsed_dt else None
+        if ev.get("bucket") == "recent":
+            if ev_d is None or (cutoff_2w <= ev_d <= today_ist):
+                recent_2w.append(ev)
+        else:
+            if ev_d is None or (today_ist <= ev_d <= horizon_2w):
+                upcoming_2w.append(ev)
+
+    recent_2w.sort(key=lambda e: parse_cal_date_ist(e.get("date_ist", "")) or datetime.datetime.min.replace(tzinfo=IST), reverse=True)
+    upcoming_2w.sort(key=lambda e: parse_cal_date_ist(e.get("date_ist", "")) or datetime.datetime.max.replace(tzinfo=IST))
 
     return {
         "source": cal_src.get("source") or "biquote",
         "as_of_ist": ist_str,
-        "as_of_date_ist": now_utc.astimezone(IST).strftime("%Y-%m-%d"),
-        "window_days": WINDOW_RETENTION_DAYS,
-        "recent": recent_evs,
-        "upcoming": upcoming_evs,
+        "as_of_date_ist": today_ist.isoformat(),
+        "window_start_ist": cutoff_2w.isoformat(),
+        "window_end_ist": horizon_2w.isoformat(),
+        "recent": recent_2w,
+        "upcoming": upcoming_2w,
     }
 
 
@@ -645,19 +692,15 @@ def fetch_rss_3d(bucket: str, query: str, cutoff_utc: datetime.datetime, now_utc
         if len(title) < 18 or EXCLUDE_TITLE_RE.search(title):
             continue
 
-        raw_desc = getattr(entry, "summary", "") or getattr(entry, "description", "")
-        snippet = clean_html_text(raw_desc)
-        if snippet.lower().startswith(title.lower()[:35]):
-            snippet = ""
-        snippet = snippet[:320]
-
+        snippet = extract_real_snippet(title, source, entry)
         hay = f"{title} {snippet}"
         matches = len(MACRO_FINANCE_RE.findall(hay))
         if matches == 0:
             continue
 
         link = normalize_link(getattr(entry, "link", ""))
-        uid = link or f"{re.sub(r'\\s+', ' ', title.lower().strip())}|{int(dt.timestamp())}"
+        clean_title = re.sub(r"\s+", " ", title.lower().strip())
+        uid = link or f"{clean_title}|{int(dt.timestamp())}"
         candidates.append({
             "score": matches,
             "id": uid,
@@ -674,8 +717,11 @@ def fetch_rss_3d(bucket: str, query: str, cutoff_utc: datetime.datetime, now_utc
             "link": link,
         })
 
-    candidates.sort(key=lambda x: (-x["score"], -x["ts_epoch"]))
-    return len(entries), candidates
+    # Conditional snippet rule: if RSS feed has items with snippet, keep only those; otherwise ignore snippet
+    with_snip = [c for c in candidates if bool(c.get("snippet"))]
+    chosen = with_snip if with_snip else candidates
+    chosen.sort(key=lambda x: (-x["score"], -x["ts_epoch"]))
+    return len(entries), chosen
 
 
 def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[int, dict], str | None]:
@@ -693,21 +739,21 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
     ]
 
     prompt = (
-        "You are an institutional fixed-income, sovereign credit, and macro research editor. "
+        "You are an institutional fixed-income, sovereign credit, and macro research editor.\n"
         "Review the items below and return ONLY valid JSON (no markdown fences) as a JSON array.\n"
         "For each item:\n"
-        "- idx: integer index from input\n"
-        "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, or major equity/bank risk; false for retail stock picks, fluff, local politics, or duplicate angles)\n"
+        "- idx: exact integer index from input\n"
+        "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, or major equity/bank risk; false for retail stock picks, fluff, local politics, or duplicate coverage)\n"
         "- region: one of [\"US\", \"GCC\", \"INDIA\", \"EUROPE\", \"ASIA\", \"GLOBAL\"]\n"
         "- topic: one of [\"Rates\", \"Credit\", \"Macro\", \"Commodities\", \"Equities\", \"FX\"]\n"
-        "- summary: if keep is true, write a concise 2-sentence summary grounded strictly in the provided title, source, and snippet (Sentence 1: concrete event/data point; Sentence 2: direct market implication for yields, spreads, policy path, or FX without inventing numbers). If keep is false, return \"\".\n\n"
+        "- summary: if keep is true, write EXACTLY 2 crisp sentences grounded strictly in the provided title, source, and snippet (when snippet is empty, rely only on the title/source/context without inventing numbers). Sentence 1: state the concrete event/release. Sentence 2: explain the direct market implication for yields, curve, credit spreads, sovereign risk, FX, or commodities. If keep is false, return \"\".\n\n"
         f"Items:\n{json.dumps(payload_items, ensure_ascii=False)}"
     )
 
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.15,
+            "temperature": 0.1,
             "maxOutputTokens": 2400,
             "responseMimeType": "application/json",
         },
@@ -739,8 +785,8 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
 
 
 def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[str]) -> tuple[list[dict], dict]:
-    retention_cutoff = now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)
-    retention_ts = int(retention_cutoff.timestamp())
+    retention_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
+    data_1m_ts = int((now_utc - datetime.timedelta(days=DATA_NEWS_DAYS)).timestamp())
     rss_cutoff_utc = now_utc - datetime.timedelta(days=NEWS_LOOKBACK_DAYS)
 
     news_store = load_json_dict(NEWS_HISTORY_FILE, {
@@ -752,7 +798,6 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     news_store["meta"]["retention_days"] = WINDOW_RETENTION_DAYS
     news_store["meta"]["gemini_model"] = GEMINI_MODEL
 
-    # Keep stored items within 3-month (92-day) window
     stored_items = [
         it for it in (news_store.get("items") or [])
         if isinstance(it, dict) and int(it.get("ts_epoch") or 0) >= retention_ts
@@ -848,12 +893,14 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     news_store["meta"]["total_items"] = len(kept_list)
     save_json_dict(NEWS_HISTORY_FILE, news_store)
 
-    return kept_list, {
+    recent_1m_news = [it for it in kept_list if int(it.get("ts_epoch") or 0) >= data_1m_ts]
+    return recent_1m_news, {
         "news_raw_entries": raw_total,
         "news_new_unseen": len(new_unseen),
         "news_gemini_kept": kept_new,
         "news_gemini_dropped": dropped_new,
-        "news_kept_items": len(kept_list),
+        "news_stored_3m": len(kept_list),
+        "news_in_data_1m": len(recent_1m_news),
     }
 
 
@@ -868,37 +915,47 @@ def build_takeaways(fred_sec: dict, yf_sec: dict, news_items: list[dict]) -> lis
         d10 = ust_10y.get("chg_1w")
         d2 = ust_2y.get("chg_1w")
         s_val = spread_2s10s.get("latest")
-        takeaways.append({
-            "theme": "Rates & Curve",
-            "text": (
-                f"10Y UST at {ust_10y['latest']:.2f}% (1W {d10:+.2f}pp) vs 2Y at "
-                f"{ust_2y['latest'] if ust_2y.get('latest') is not None else 0:.2f}% (1W {d2:+.2f}pp); "
-                f"2s10s spread at {s_val:+.1f} bps." if isinstance(d10, (int, float)) and isinstance(d2, (int, float)) and isinstance(s_val, (int, float))
-                else f"10Y UST at {ust_10y['latest']:.2f}%."
-            ),
-        })
+        if isinstance(d10, (int, float)) and isinstance(d2, (int, float)) and isinstance(s_val, (int, float)):
+            takeaways.append({
+                "theme": "Rates & Curve",
+                "text": f"10Y UST at {ust_10y['latest']:.2f}% (1W {d10:+.2f}pp) vs 2Y at {ust_2y.get('latest', 0):.2f}% (1W {d2:+.2f}pp); 2s10s spread sits at {s_val:+.1f} bps.",
+            })
 
     if hy_oas.get("latest") is not None:
         takeaways.append({
             "theme": "Credit",
-            "text": f"US HY OAS at {hy_oas['latest']:.2f}% (1W {hy_oas.get('chg_1w', 0):+.2f}pp, 1M {hy_oas.get('chg_1m', 0):+.2f}pp).",
+            "text": f"US HY OAS stands at {round(hy_oas['latest'] * 100)} bps (1W {round((hy_oas.get('chg_1w') or 0) * 100):+d} bps, 1M {round((hy_oas.get('chg_1m') or 0) * 100):+d} bps).",
         })
 
     commods = {r["symbol"]: r for r in (yf_sec.get("commodities") or [])}
     if "BZ=F" in commods and commods["BZ=F"].get("price") is not None:
         brent = commods["BZ=F"]
+        gold = commods.get("GC=F") or {}
+        g_txt = f"; Gold spot at ${gold['price']:.2f}/oz (1W {gold.get('pct_1w', 0):+.1f}%)" if gold.get("price") is not None else ""
         takeaways.append({
             "theme": "Commodities",
-            "text": f"Brent at ${brent['price']:.2f}/bbl (1D {brent.get('pct_1d', 0):+.2f}%, 1W {brent.get('pct_1w', 0):+.2f}%).",
+            "text": f"Brent crude at ${brent['price']:.2f}/bbl (1D {brent.get('pct_1d', 0):+.1f}%, 1W {brent.get('pct_1w', 0):+.1f}%){g_txt}.",
         })
 
-    if news_items:
-        top_titles = [n.get("title", "") for n in news_items[:3] if n.get("title")]
-        if top_titles:
-            takeaways.append({
-                "theme": "Top Headlines",
-                "text": " | ".join(top_titles),
-            })
+    eqs = {r["symbol"]: r for r in (yf_sec.get("equities") or [])}
+    if "^GSPC" in eqs and eqs["^GSPC"].get("price") is not None:
+        spx = eqs["^GSPC"]
+        nifty = eqs.get("^NSEI") or {}
+        n_txt = f"; Nifty 50 at {nifty['price']:,.0f} (1W {nifty.get('pct_1w', 0):+.1f}%)" if nifty.get("price") is not None else ""
+        takeaways.append({
+            "theme": "Equities",
+            "text": f"S&P 500 at {spx['price']:,.0f} (1D {spx.get('pct_1d', 0):+.1f}%, 1W {spx.get('pct_1w', 0):+.1f}%){n_txt}.",
+        })
+
+    fxs = {r["symbol"]: r for r in (yf_sec.get("fx") or [])}
+    if "DX-Y.NYB" in fxs and fxs["DX-Y.NYB"].get("price") is not None:
+        dxy = fxs["DX-Y.NYB"]
+        inr = fxs.get("USDINR=X") or {}
+        i_txt = f"; USD/INR at {inr['price']:.2f} (1W {inr.get('pct_1w', 0):+.1f}%)" if inr.get("price") is not None else ""
+        takeaways.append({
+            "theme": "FX",
+            "text": f"DXY at {dxy['price']:.2f} (1D {dxy.get('pct_1d', 0):+.1f}%, 1W {dxy.get('pct_1w', 0):+.1f}%){i_txt}.",
+        })
 
     return takeaways
 
@@ -909,43 +966,18 @@ def main() -> None:
     prev_data = load_json_dict(DATA_OUT_FILE, {})
     errors: list[str] = []
 
-    fred_sec, fred_stats = update_fred_history(now_utc, ist_str, errors)
+    fred_sec, fred_ok = update_fred_history(now_utc, ist_str, errors)
     yf_sec, yf_ok = update_yf_history(now_utc, ist_str, errors)
     calendar_sec = update_bq_history(prev_data, now_utc, ist_str)
-    news_items, news_stats = update_news_history(now_utc, ist_str, errors)
-
-    fred_store = load_json_dict(FRED_HISTORY_FILE, {"series": {}})
-    yf_store = load_json_dict(YF_HISTORY_FILE, {"tickers": {}})
-
-    # Compact series index for client-side fixed "As Of" historical date lookup (up to 2 years)
-    history_lookup = {
-        "fred": {
-            sid: {
-                "group": s.get("group"),
-                "label": s.get("label"),
-                "series": s.get("observations") or {},
-            }
-            for sid, s in (fred_store.get("series") or {}).items()
-        },
-        "yahoo": {
-            sym: {
-                "name": t.get("name"),
-                "category": t.get("category"),
-                "detail": t.get("detail"),
-                "series": t.get("prices") or {},
-            }
-            for sym, t in (yf_store.get("tickers") or {}).items()
-        },
-    }
-
-    takeaways = build_takeaways(fred_sec, yf_sec, news_items)
+    news_1m, news_stats = update_news_history(now_utc, ist_str, errors)
+    takeaways = build_takeaways(fred_sec, yf_sec, news_1m)
 
     out = {
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_ist": ist_str,
         "diagnostics": {
             "errors": errors,
-            "fred_ok": fred_stats["fred_ok"],
+            "fred_ok": fred_ok,
             "yf_ok": yf_ok,
             **news_stats,
             "elapsed_sec": round(time.monotonic() - START_TS, 1),
@@ -960,15 +992,14 @@ def main() -> None:
         "ratios": yf_sec["ratios"],
         "calendar": calendar_sec,
         "takeaways": takeaways,
-        "news": news_items,
-        "history_lookup": history_lookup,
+        "news": news_1m,
     }
 
     save_json_dict(DATA_OUT_FILE, out)
     print(
         f"Updated {DATA_OUT_FILE} in {out['diagnostics']['elapsed_sec']}s | "
-        f"FRED ok={fred_stats['fred_ok']}, YF ok={yf_ok}, "
-        f"News kept={news_stats['news_kept_items']}, Errors={len(errors)}",
+        f"FRED={fred_ok}, YF={yf_ok}, News(1M/3M)={news_stats['news_in_data_1m']}/{news_stats['news_stored_3m']}, "
+        f"Errors={len(errors)}",
         flush=True,
     )
 
