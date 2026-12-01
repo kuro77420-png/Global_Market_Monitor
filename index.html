@@ -59,6 +59,7 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  min-height: 36px;
 }
 header h1 {
   margin: 0;
@@ -72,7 +73,7 @@ header h1 {
   color: #93c5fd;
 }
 .asof-bar {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 6px;
   background: #1e293b;
@@ -80,6 +81,9 @@ header h1 {
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 12px;
+}
+.asof-bar.visible {
+  display: flex;
 }
 .asof-bar label {
   font-weight: 700;
@@ -389,7 +393,7 @@ a:hover { text-decoration: underline; }
       <h1>Global Credit, Rates &amp; Macro Monitor</h1>
       <span id="status-bar">Loading market &amp; macro data...</span>
     </div>
-    <div class="asof-bar" title="Historical As-Of Date Lookup (2-Year History)">
+    <div class="asof-bar" id="asof-bar" title="Historical As-Of Date Lookup (RATES & MARKETS tabs)">
       <label for="asof-date-input">As Of:</label>
       <input type="date" id="asof-date-input" aria-label="Historical As Of Date">
       <button type="button" class="asof-btn asof-apply" id="btn-asof-apply">Apply</button>
@@ -423,13 +427,12 @@ a:hover { text-decoration: underline; }
       </div>
       <div class="filter-bar" id="topic-filter-bar">
         <button class="chip active" data-topic="ALL">All Topics</button>
-        <button class="chip" data-topic="Market">Market</button>
-        <button class="chip" data-topic="Credit">Credit</button>
-        <button class="chip" data-topic="Outlook">Outlook</button>
-        <button class="chip" data-topic="Macro">Macro</button>
         <button class="chip" data-topic="Rates">Rates</button>
-        <button class="chip" data-topic="Politics">Politics</button>
-        <button class="chip" data-topic="Conflict">Conflict</button>
+        <button class="chip" data-topic="Credit">Credit</button>
+        <button class="chip" data-topic="Macro">Macro</button>
+        <button class="chip" data-topic="Commodities">Commodities</button>
+        <button class="chip" data-topic="Equities">Equities</button>
+        <button class="chip" data-topic="FX">FX</button>
       </div>
       <div id="news-list"></div>
     </div>
@@ -439,8 +442,8 @@ a:hover { text-decoration: underline; }
   <div id="t_cal" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2 id="cal-past-hdr">2.1 Past Releases — Last 1 Week (IST)</h2>
-        <span class="sub-note" id="cal-past-note">US, GCC &amp; India • Tap "Load +1W" below to step back week-by-week up to 3M (92d)</span>
+        <h2 id="cal-past-hdr">2.1 Past Releases — Last 2 Weeks (IST)</h2>
+        <span class="sub-note" id="cal-past-note">US, GCC &amp; India • Tap "Load +1W" below to load older weeks up to 3M (92d)</span>
       </div>
       <table>
         <colgroup>
@@ -677,6 +680,7 @@ a:hover { text-decoration: underline; }
 
 <script>
 const TENORS = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
+const MAX_WEEKS = 13; // ~92d / 3M
 const POLICY_META = [
   { key: "Euro Area", label: "Euro Area (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Anchored to German Bund 10Y; tracks euro inflation, growth, and rate path.", kw: ["ecb", "eurozone", "euro area", "bund", "germany"] },
   { key: "France", label: "France (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Under ECB rate (2.50%); OAT yields reflect fiscal dynamics and Bund spreads.", kw: ["france", "french", "oat"] },
@@ -699,21 +703,29 @@ const CREDIT_SID_TO_KEY = {
   "BAMLEMCBPIOAS": "em_corp_oas"
 };
 
-let RAW_DATA = null;
-let APP_DATA = null;
+let BASE_DATA = null;
+let VIEW_DATA = null;
+let HIST_CACHE = {
+  fred: null,
+  yf: null,
+  bq: null,
+  news: null
+};
+
+let activeTab = "t_nws";
 let selRegion = "ALL";
 let selTopic = "ALL";
-let weeksLoaded = 1;       // Starts at 1W (7d), steps +1W up to 13W (~92d / 3M)
-const MAX_WEEKS = 13;
+let newsWeeks = 1;
+let calWeeks = 2;       // data.json starts with 2W past releases
 let ustHorizon = "1W";
-let selectedAsOfDate = null; // null = latest available snapshot
+let selectedAsOfDate = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function fmtBps(val, invertColor = false) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return '<span class="">--</span>';
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return '<span>--</span>';
   const bps = Math.round(Number(val) * 100);
   if (bps === 0) return '<span>0</span>';
   const cls = invertColor ? (bps < 0 ? "pos" : "neg") : (bps > 0 ? "pos" : "neg");
@@ -735,6 +747,15 @@ function formatMonthLabel(isoDateStr) {
   return dt.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+async function ensureHistoryStore(storeKey, fileName) {
+  if (HIST_CACHE[storeKey]) return HIST_CACHE[storeKey];
+  const resp = await fetch(`${fileName}?t=${Date.now()}`, { cache: "no-store" });
+  if (!resp.ok) throw new Error(`Failed to fetch ${fileName}`);
+  const json = await resp.json();
+  HIST_CACHE[storeKey] = json;
+  return json;
+}
+
 function valueOnOrBefore(seriesObj, targetIso) {
   const entries = Object.entries(seriesObj || {})
     .filter(([d, v]) => d <= targetIso && typeof v === "number" && !Number.isNaN(v))
@@ -748,7 +769,7 @@ function computeStatsAsOf(seriesObj, chosenDateIso, isPctReturn) {
     .sort((a, b) => a[0].localeCompare(b[0]));
   if (!entries.length) return null;
 
-  const anchor = chosenDateIso ? valueOnOrBefore(seriesObj, chosenDateIso) : entries[entries.length - 1];
+  const anchor = valueOnOrBefore(seriesObj, chosenDateIso);
   if (!anchor) return null;
 
   const [anchorDate, anchorVal] = anchor;
@@ -779,41 +800,18 @@ function computeStatsAsOf(seriesObj, chosenDateIso, isPctReturn) {
   };
 }
 
-function applyAsOfDateTransform(raw, asOfIso) {
+function applyAsOfTransform(raw, asOfIso) {
   const clone = JSON.parse(JSON.stringify(raw || {}));
-  if (!asOfIso || !clone.history_lookup) return clone;
+  if (!asOfIso) return clone;
 
-  const fredLookup = clone.history_lookup.fred || {};
-  Object.entries(fredLookup).forEach(([sid, meta]) => {
-    const st = computeStatsAsOf(meta.series, asOfIso, false);
-    if (!st) return;
+  const fredStore = HIST_CACHE.fred;
+  if (fredStore && fredStore.series) {
+    Object.entries(fredStore.series).forEach(([sid, entry]) => {
+      const st = computeStatsAsOf(entry.observations, asOfIso, false);
+      if (!st) return;
 
-    if (meta.group === "ust" && meta.label && clone.ust_curve && clone.ust_curve[meta.label]) {
-      Object.assign(clone.ust_curve[meta.label], {
-        latest: st.latest,
-        as_of: st.as_of,
-        as_of_label: st.as_of,
-        chg_1d: st.chg_1d,
-        chg_1w: st.chg_1w,
-        chg_1m: st.chg_1m,
-        chg_3m: st.chg_3m,
-        chg_1y: st.chg_1y
-      });
-    } else if (meta.group === "sov_10y" && meta.label && clone.sov_10y && clone.sov_10y[meta.label]) {
-      Object.assign(clone.sov_10y[meta.label], {
-        latest: st.latest,
-        as_of: st.as_of,
-        as_of_label: formatMonthLabel(st.as_of),
-        chg_1d: st.chg_1d,
-        chg_1w: st.chg_1w,
-        chg_1m: st.chg_1m,
-        chg_3m: st.chg_3m,
-        chg_1y: st.chg_1y
-      });
-    } else if (meta.group === "credit") {
-      const cKey = CREDIT_SID_TO_KEY[sid] || meta.label;
-      if (cKey && clone.credit_oas && clone.credit_oas[cKey]) {
-        Object.assign(clone.credit_oas[cKey], {
+      if (entry.group === "ust" && entry.label && clone.ust_curve && clone.ust_curve[entry.label]) {
+        Object.assign(clone.ust_curve[entry.label], {
           latest: st.latest,
           as_of: st.as_of,
           as_of_label: st.as_of,
@@ -823,49 +821,72 @@ function applyAsOfDateTransform(raw, asOfIso) {
           chg_3m: st.chg_3m,
           chg_1y: st.chg_1y
         });
+      } else if (entry.group === "sov_10y" && entry.label && clone.sov_10y && clone.sov_10y[entry.label]) {
+        Object.assign(clone.sov_10y[entry.label], {
+          latest: st.latest,
+          as_of: st.as_of,
+          as_of_label: formatMonthLabel(st.as_of),
+          chg_1d: st.chg_1d,
+          chg_1w: st.chg_1w,
+          chg_1m: st.chg_1m,
+          chg_3m: st.chg_3m,
+          chg_1y: st.chg_1y
+        });
+      } else if (entry.group === "credit") {
+        const cKey = CREDIT_SID_TO_KEY[sid] || entry.label;
+        if (cKey && clone.credit_oas && clone.credit_oas[cKey]) {
+          Object.assign(clone.credit_oas[cKey], {
+            latest: st.latest,
+            as_of: st.as_of,
+            as_of_label: st.as_of,
+            chg_1d: st.chg_1d,
+            chg_1w: st.chg_1w,
+            chg_1m: st.chg_1m,
+            chg_3m: st.chg_3m,
+            chg_1y: st.chg_1y
+          });
+        }
       }
-    }
-  });
-
-  const yfLookup = clone.history_lookup.yahoo || {};
-  ["commodities", "equities", "fx"].forEach(cat => {
-    (clone[cat] || []).forEach(row => {
-      const meta = yfLookup[row.symbol];
-      if (!meta) return;
-      const st = computeStatsAsOf(meta.series, asOfIso, true);
-      if (!st) return;
-      row.price = st.latest;
-      row.as_of = st.as_of;
-      row.pct_1d = st.chg_1d;
-      row.pct_1w = st.chg_1w;
-      row.pct_1m = st.chg_1m;
-      row.pct_3m = st.chg_3m;
-      row.pct_1y = st.chg_1y;
     });
-  });
+  }
+
+  const yfStore = HIST_CACHE.yf;
+  if (yfStore && yfStore.tickers) {
+    ["commodities", "equities", "fx"].forEach(cat => {
+      (clone[cat] || []).forEach(row => {
+        const tEntry = yfStore.tickers[row.symbol];
+        if (!tEntry || !tEntry.prices) return;
+        const st = computeStatsAsOf(tEntry.prices, asOfIso, true);
+        if (!st) return;
+        row.price = Number(st.latest.toFixed(2));
+        row.as_of = st.as_of;
+        row.pct_1d = st.chg_1d;
+        row.pct_1w = st.chg_1w;
+        row.pct_1m = st.chg_1m;
+        row.pct_3m = st.chg_3m;
+        row.pct_1y = st.chg_1y;
+      });
+    });
+  }
 
   return clone;
 }
 
-function getTakeawayNote(legacyKey, themeNames) {
-  const ai = APP_DATA && APP_DATA.ai_notes;
-  if (ai && ai[legacyKey]) return ai[legacyKey];
-  const tList = (APP_DATA && Array.isArray(APP_DATA.takeaways)) ? APP_DATA.takeaways : [];
-  const found = tList.find(t => themeNames.includes((t.theme || "").toLowerCase()));
-  return found ? found.text : null;
+function getTakeawayNote(themeNames) {
+  const list = (VIEW_DATA && Array.isArray(VIEW_DATA.takeaways)) ? VIEW_DATA.takeaways : [];
+  const hit = list.find(t => themeNames.includes((t.theme || "").toLowerCase()));
+  return hit ? hit.text : null;
 }
 
 function findMatchingNews(keywords, preferredTopics = []) {
-  const list = (APP_DATA && APP_DATA.news) || [];
+  const list = (VIEW_DATA && VIEW_DATA.news) || [];
   const kws = keywords.map(k => k.toLowerCase());
   const byKw = list.find(n => {
     const hay = `${n.title || ""} ${n.summary || ""}`.toLowerCase();
     return kws.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(hay));
   });
   if (byKw) return byKw;
-  if (preferredTopics.length) {
-    return list.find(n => preferredTopics.includes(n.topic)) || null;
-  }
+  if (preferredTopics.length) return list.find(n => preferredTopics.includes(n.topic)) || null;
   return null;
 }
 
@@ -876,24 +897,27 @@ function newsLinkHtml(item) {
 }
 
 function renderNews() {
-  const all = (APP_DATA && APP_DATA.news) || [];
-  const maxTs = all.length ? Math.max(...all.map(n => Number(n.ts_epoch || 0))) : Math.floor(Date.now() / 1000);
-  const cutoffTs = maxTs - (weeksLoaded * 7 * 86400);
+  const sourceList = (newsWeeks > 1 && HIST_CACHE.news && Array.isArray(HIST_CACHE.news.items))
+    ? HIST_CACHE.news.items
+    : ((VIEW_DATA && VIEW_DATA.news) || []);
 
-  const filtered = all.filter(n => {
+  const maxTs = sourceList.length ? Math.max(...sourceList.map(n => Number(n.ts_epoch || 0))) : Math.floor(Date.now() / 1000);
+  const cutoffTs = maxTs - (newsWeeks * 7 * 86400);
+
+  const filtered = sourceList.filter(n => {
     const tsOk = Number(n.ts_epoch || 0) >= cutoffTs;
     const rOk = selRegion === "ALL" || (n.region || "").toUpperCase() === selRegion;
     const tOk = selTopic === "ALL" || (n.topic || "").toLowerCase() === selTopic.toLowerCase();
     return tsOk && rOk && tOk;
   });
 
-  const winLabel = weeksLoaded >= MAX_WEEKS ? "Full 3M (92d)" : `${weeksLoaded}W (${weeksLoaded * 7}d)`;
+  const winLabel = newsWeeks >= MAX_WEEKS ? "3M (92d)" : `${newsWeeks}W (${newsWeeks * 7}d)`;
   document.getElementById("news-count-label").textContent =
-    `Showing ${filtered.length} of ${all.length} stored • ${selRegion} × ${selTopic} • Window: ${winLabel} • IST`;
+    `Showing ${filtered.length} of ${sourceList.length} • ${selRegion} × ${selTopic} • Window: ${winLabel} • IST`;
 
   const wrap = document.getElementById("news-list");
   if (!filtered.length) {
-    wrap.innerHTML = `<div class="news-item"><div class="news-body">No headlines in the ${winLabel} window match ${selRegion} × ${selTopic}. Tap "Load +1W" below to load older items.</div></div>`;
+    wrap.innerHTML = `<div class="news-item"><div class="news-body">No news items in ${winLabel} match ${selRegion} × ${selTopic}. Tap "Load +1W" below to step back further.</div></div>`;
     return;
   }
   wrap.innerHTML = filtered.map((n, idx) => {
@@ -929,23 +953,30 @@ function parseCalDateMs(dateIstStr) {
 }
 
 function renderCalendar() {
-  const cal = (APP_DATA && APP_DATA.calendar) || {};
-  const recentAll = Array.isArray(cal.recent) ? cal.recent : [];
-  const winLabel = weeksLoaded >= MAX_WEEKS ? "Full 3M (92d)" : `Last ${weeksLoaded}W (${weeksLoaded * 7}d)`;
+  const cal = (VIEW_DATA && VIEW_DATA.calendar) || {};
+  const bqStore = HIST_CACHE.bq;
 
-  const refDateIso = selectedAsOfDate || cal.as_of_date_ist || new Date().toISOString().slice(0, 10);
+  let pastPool = Array.isArray(cal.recent) ? cal.recent : [];
+  if (calWeeks > 2 && bqStore && bqStore.events && typeof bqStore.events === "object") {
+    pastPool = Object.values(bqStore.events).filter(e => e && e.bucket === "recent");
+  }
+
+  const refDateIso = cal.as_of_date_ist || new Date().toISOString().slice(0, 10);
   const refMs = Date.parse(`${refDateIso}T23:59:59Z`);
-  const minMs = refMs - (weeksLoaded * 7 * 86400000);
+  const minMs = refMs - (calWeeks * 7 * 86400000);
 
-  const windowedRecent = recentAll.filter(r => {
-    const ms = parseCalDateMs(r.date_ist);
-    if (ms === null) return true;
-    return ms >= minMs && ms <= refMs;
-  });
+  const pastRows = pastPool
+    .filter(r => {
+      const ms = parseCalDateMs(r.date_ist);
+      if (ms === null) return true;
+      return ms >= minMs && ms <= refMs;
+    })
+    .sort((a, b) => (parseCalDateMs(b.date_ist) || 0) - (parseCalDateMs(a.date_ist) || 0));
 
+  const winLabel = calWeeks >= MAX_WEEKS ? "Full 3M (92d)" : `Last ${calWeeks}W (${calWeeks * 7}d)`;
   document.getElementById("cal-past-hdr").textContent = `2.1 Past Releases — ${winLabel} (IST)`;
   document.getElementById("cal-past-note").textContent =
-    `Showing ${windowedRecent.length} of ${recentAll.length} stored releases • US, GCC & India • Tap "Load +1W" below to load older weeks up to 3M (92d)`;
+    `Showing ${pastRows.length} releases • US, GCC & India • Tap "Load +1W" below to step back week-by-week up to 3M (92d)`;
 
   if (cal.as_of_date_ist && cal.window_end_ist) {
     document.getElementById("cal-next-hdr").textContent = `2.2 Next 2 Weeks (${cal.as_of_date_ist} to ${cal.window_end_ist} • IST)`;
@@ -969,13 +1000,13 @@ function renderCalendar() {
     `).join("");
   };
 
-  renderRows(windowedRecent, "cal-past-body", `No past releases in the ${winLabel} window. Tap "Load +1W" below to load earlier weeks.`);
-  renderRows(cal.upcoming || [], "cal-next-body", "No upcoming releases in this window.");
+  renderRows(pastRows, "cal-past-body", `No past releases in ${winLabel}. Tap "Load +1W" below to load older weeks.`);
+  renderRows(cal.upcoming || [], "cal-next-body", "No upcoming releases in the next 2 weeks.");
 }
 
 function renderUst() {
-  const ust = (APP_DATA && APP_DATA.ust_curve) || {};
-  const live = (APP_DATA && APP_DATA.ust_live) || {};
+  const ust = (VIEW_DATA && VIEW_DATA.ust_curve) || {};
+  const live = (VIEW_DATA && VIEW_DATA.ust_live) || {};
   const chgKey = { "1D": "chg_1d", "1W": "chg_1w", "1M": "chg_1m", "3M": "chg_3m", "1Y": "chg_1y" }[ustHorizon] || "chg_1w";
   document.getElementById("prior-legend-lbl").textContent = `${ustHorizon} Prior`;
   document.getElementById("spread-regime-hdr").textContent = `${ustHorizon} Regime & Spread Shift`;
@@ -1070,7 +1101,7 @@ function renderUst() {
     `;
   }).join("");
 
-  const aiRates = getTakeawayNote("rates_note", ["rates & curve", "rates"]);
+  const aiRates = getTakeawayNote(["rates & curve", "rates"]);
   const fallbackRates = `10Y UST sits at ${(ust["10Y"] && ust["10Y"].latest !== null) ? Number(ust["10Y"].latest).toFixed(2) + "%" : "--"} (2s10s ${(ust["10Y"] && ust["2Y"] && ust["10Y"].latest !== null && ust["2Y"].latest !== null) ? Math.round((ust["10Y"].latest - ust["2Y"].latest) * 100) + " bps" : "--"}). Curve shifts and central bank rate expectations remain the primary drivers across front-end and belly tenors.`;
   const rateNews = findMatchingNews(["treasury", "yield", "fomc", "fed", "rate"], ["Rates"]);
   document.getElementById("ust-takeaway").innerHTML =
@@ -1078,7 +1109,7 @@ function renderUst() {
 }
 
 function renderSovereigns() {
-  const sov = (APP_DATA && APP_DATA.sov_10y) || {};
+  const sov = (VIEW_DATA && VIEW_DATA.sov_10y) || {};
   document.getElementById("g10-table-body").innerHTML = POLICY_META.map(m => {
     const d = sov[m.key] || {};
     const yStr = d.latest !== null && d.latest !== undefined ? `${Number(d.latest).toFixed(2)}%` : "--";
@@ -1099,7 +1130,7 @@ function renderSovereigns() {
 }
 
 function renderMarkets() {
-  const crd = (APP_DATA && APP_DATA.credit_oas) || {};
+  const crd = (VIEW_DATA && VIEW_DATA.credit_oas) || {};
   const crdKeys = ["us_ig_oas", "us_hy_oas", "euro_hy_oas", "euro_em_corp_oas", "em_corp_oas"];
   const crdAsOf = (crd.us_ig_oas && crd.us_ig_oas.as_of) || "--";
   document.getElementById("credit-sub-note").textContent = `As of ${crdAsOf} • OAS moves in bps across 1D, 1W, 1M, 3M, 1Y`;
@@ -1120,11 +1151,11 @@ function renderMarkets() {
     `;
   }).join("");
   const crdNews = findMatchingNews(["credit", "rating", "sukuk", "spread", "default", "bank"], ["Credit"]);
-  const crdNote = getTakeawayNote("credit_note", ["credit"]);
+  const crdNote = getTakeawayNote(["credit"]);
   document.getElementById("credit-takeaway").innerHTML =
     `<strong>Takeaway:</strong> ${esc(crdNote || "Corporate OAS spreads reflect ongoing credit risk repricing across US, Euro, and EM issuers. Widening in high-yield and EM benchmarks signals tighter refinancing conditions for lower-rated borrowers.")}${newsLinkHtml(crdNews)}`;
 
-  const comm = (APP_DATA && APP_DATA.commodities) || [];
+  const comm = (VIEW_DATA && VIEW_DATA.commodities) || [];
   document.getElementById("comm-sub-note").textContent = `As of ${(comm[0] && comm[0].as_of) || "--"} • USD commodities & news-parsed MCX bullion across 1D, 1W, 1M, 3M, 1Y`;
   document.getElementById("commodities-table-body").innerHTML = comm.map(c => `
     <tr>
@@ -1138,16 +1169,16 @@ function renderMarkets() {
     </tr>
   `).join("");
 
-  const mcx = (APP_DATA && APP_DATA.mcx_news) || [];
+  const mcx = (VIEW_DATA && VIEW_DATA.mcx_news) || [];
   document.getElementById("mcx-news-box").innerHTML = mcx.length
     ? `<strong>MCX Bullion (From News):</strong> ` + mcx.map(m => `${esc(m.metal)}: ${esc(m.quote)} <a href="${esc(m.link)}" target="_blank" rel="noopener">[${esc(m.source)}] →</a>`).join(" • ")
     : `<strong>MCX Bullion (From News):</strong> No recent MCX ₹/10g or ₹/kg headline parsed in this run; see India / Market news items above.`;
   const commNews = findMatchingNews(["oil", "brent", "opec", "gold", "silver", "copper"], ["Market", "Commodities"]);
-  const commNote = getTakeawayNote("commodities_note", ["commodities"]);
+  const commNote = getTakeawayNote(["commodities"]);
   document.getElementById("commodities-takeaway").innerHTML =
     `<strong>Takeaway:</strong> ${esc(commNote || "Energy and precious metals continue to respond to OPEC supply signals, geopolitical risk, and real-yield shifts. Crude and bullion moves remain key inflation and external-balance drivers for India and the GCC.")}${newsLinkHtml(commNews)}`;
 
-  const eq = (APP_DATA && APP_DATA.equities) || [];
+  const eq = (VIEW_DATA && VIEW_DATA.equities) || [];
   document.getElementById("eq-sub-note").textContent = `As of ${(eq[0] && eq[0].as_of) || "--"} • Percentage moves across 1D, 1W, 1M, 3M, 1Y`;
   document.getElementById("equities-table-body").innerHTML = eq.map(e => `
     <tr>
@@ -1161,11 +1192,11 @@ function renderMarkets() {
     </tr>
   `).join("");
   const eqNews = findMatchingNews(["stocks", "equities", "s&p", "nasdaq", "nifty", "sensex"], ["Market", "Equities"]);
-  const eqNote = getTakeawayNote("equities_note", ["equities"]);
+  const eqNote = getTakeawayNote(["equities"]);
   document.getElementById("equities-takeaway").innerHTML =
     `<strong>Takeaway:</strong> ${esc(eqNote || "Global equity benchmarks reflect diverging regional growth, earnings durability, and rate-cut expectations. Index leadership remains sensitive to sovereign yield moves and foreign institutional flows.")}${newsLinkHtml(eqNews)}`;
 
-  const fx = (APP_DATA && APP_DATA.fx) || [];
+  const fx = (VIEW_DATA && VIEW_DATA.fx) || [];
   document.getElementById("fx-sub-note").textContent = `As of ${(fx[0] && fx[0].as_of) || "--"} • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, 1Y`;
   const usdQuotePairs = new Set(["EURUSD=X", "GBPUSD=X", "AUDUSD=X"]);
   document.getElementById("fx-table-body").innerHTML = fx.map(f => {
@@ -1184,25 +1215,36 @@ function renderMarkets() {
     `;
   }).join("");
   const fxNews = findMatchingNews(["dollar", "dxy", "rupee", "yen", "euro", "fx", "currency"], ["Market", "FX"]);
-  const fxNote = getTakeawayNote("fx_note", ["fx"]);
+  const fxNote = getTakeawayNote(["fx"]);
   document.getElementById("fx-takeaway").innerHTML =
     `<strong>Takeaway:</strong> ${esc(fxNote || "Dollar direction and G10/EM currency moves track rate differentials and central bank policy divergence. USD/INR and USD/JPY remain key transmission channels for imported inflation and capital flows.")}${newsLinkHtml(fxNews)}`;
 }
 
-function renderAll() {
-  if (!RAW_DATA) return;
-  APP_DATA = applyAsOfDateTransform(RAW_DATA, selectedAsOfDate);
-
-  const asOfTag = selectedAsOfDate ? ` • Lookup As Of: ${selectedAsOfDate}` : " • Viewing: Latest";
-  const winTag = weeksLoaded >= MAX_WEEKS ? " • Window: Full 3M" : ` • Window: ${weeksLoaded}W`;
-  document.getElementById("status-bar").textContent =
-    `Last Fetched: ${APP_DATA.generated_at_ist || "--"}${asOfTag}${winTag}`;
+function syncHeaderControls() {
+  const showAsOf = (activeTab === "t_yld" || activeTab === "t_crd");
+  document.getElementById("asof-bar").classList.toggle("visible", showAsOf);
 
   const loadBtn = document.getElementById("btn-load");
-  if (loadBtn) {
-    loadBtn.textContent = weeksLoaded >= MAX_WEEKS ? "Max 3M" : `Load +1W (${weeksLoaded}W)`;
+  if (activeTab === "t_nws") {
+    loadBtn.textContent = newsWeeks >= MAX_WEEKS ? "Max 3M" : `Load +1W (${newsWeeks}W)`;
+  } else if (activeTab === "t_cal") {
+    loadBtn.textContent = calWeeks >= MAX_WEEKS ? "Max 3M" : `Load +1W (${calWeeks}W)`;
+  } else {
+    loadBtn.textContent = selectedAsOfDate ? `As Of: ${selectedAsOfDate}` : "Load (As Of)";
   }
+}
 
+function renderAll() {
+  if (!BASE_DATA) return;
+  VIEW_DATA = applyAsOfTransform(BASE_DATA, selectedAsOfDate);
+
+  const asOfTag = ((activeTab === "t_yld" || activeTab === "t_crd") && selectedAsOfDate)
+    ? ` • As Of: ${selectedAsOfDate}`
+    : "";
+  document.getElementById("status-bar").textContent =
+    `Last Fetched: ${VIEW_DATA.generated_at_ist || "--"}${asOfTag}`;
+
+  syncHeaderControls();
   renderNews();
   renderCalendar();
   renderUst();
@@ -1214,10 +1256,10 @@ async function loadData(bustCache = false) {
   const url = bustCache ? `data.json?t=${Date.now()}` : "data.json";
   try {
     const resp = await fetch(url, { cache: "no-store" });
-    RAW_DATA = await resp.json();
+    BASE_DATA = await resp.json();
     const dateInput = document.getElementById("asof-date-input");
-    if (dateInput && !dateInput.value && RAW_DATA.generated_at_utc) {
-      dateInput.value = RAW_DATA.generated_at_utc.slice(0, 10);
+    if (dateInput && !dateInput.value && BASE_DATA.generated_at_utc) {
+      dateInput.value = BASE_DATA.generated_at_utc.slice(0, 10);
     }
     renderAll();
   } catch (e) {
@@ -1230,7 +1272,9 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
-    document.getElementById(btn.dataset.tab).classList.add("active");
+    activeTab = btn.dataset.tab;
+    document.getElementById(activeTab).classList.add("active");
+    renderAll();
   });
 });
 
@@ -1239,7 +1283,7 @@ document.querySelectorAll("#news-filter-bar .chip").forEach(ch => {
     document.querySelectorAll("#news-filter-bar .chip").forEach(c => c.classList.remove("active"));
     ch.classList.add("active");
     selRegion = ch.dataset.region;
-    weeksLoaded = 1;
+    newsWeeks = 1;
     renderAll();
   });
 });
@@ -1249,7 +1293,7 @@ document.querySelectorAll("#topic-filter-bar .chip").forEach(ch => {
     document.querySelectorAll("#topic-filter-bar .chip").forEach(c => c.classList.remove("active"));
     ch.classList.add("active");
     selTopic = ch.dataset.topic;
-    weeksLoaded = 1;
+    newsWeeks = 1;
     renderAll();
   });
 });
@@ -1263,39 +1307,93 @@ document.querySelectorAll("#ust-horizon-bar .chip").forEach(ch => {
   });
 });
 
-document.getElementById("btn-asof-apply").addEventListener("click", () => {
+document.getElementById("btn-asof-apply").addEventListener("click", async () => {
+  if (activeTab !== "t_yld" && activeTab !== "t_crd") return;
   const val = document.getElementById("asof-date-input").value;
-  selectedAsOfDate = val || null;
+  if (!val) return;
+  selectedAsOfDate = val;
+  document.getElementById("status-bar").textContent = `Loading 2Y history for As Of ${val}...`;
+  try {
+    await Promise.all([
+      ensureHistoryStore("fred", "Fred_history.json"),
+      ensureHistoryStore("yf", "yf_history.json")
+    ]);
+  } catch (e) {
+    document.getElementById("status-bar").textContent = "Failed to load history stores for As Of date";
+    return;
+  }
   renderAll();
 });
 
 document.getElementById("btn-asof-latest").addEventListener("click", () => {
   selectedAsOfDate = null;
   const dateInput = document.getElementById("asof-date-input");
-  if (dateInput && RAW_DATA && RAW_DATA.generated_at_utc) {
-    dateInput.value = RAW_DATA.generated_at_utc.slice(0, 10);
+  if (dateInput && BASE_DATA && BASE_DATA.generated_at_utc) {
+    dateInput.value = BASE_DATA.generated_at_utc.slice(0, 10);
   }
   renderAll();
 });
 
-document.getElementById("btn-load").addEventListener("click", () => {
-  if (weeksLoaded < MAX_WEEKS) {
-    weeksLoaded += 1;
+document.getElementById("btn-load").addEventListener("click", async () => {
+  if (activeTab === "t_nws") {
+    if (newsWeeks >= MAX_WEEKS) return;
+    if (newsWeeks === 1) {
+      document.getElementById("status-bar").textContent = "Loading 3M news history...";
+      try {
+        await ensureHistoryStore("news", "news_history.json");
+      } catch (e) {
+        document.getElementById("status-bar").textContent = "Failed to load news_history.json";
+        return;
+      }
+    }
+    newsWeeks = Math.min(MAX_WEEKS, newsWeeks + 1);
+    renderAll();
+  } else if (activeTab === "t_cal") {
+    if (calWeeks >= MAX_WEEKS) return;
+    if (calWeeks === 2) {
+      document.getElementById("status-bar").textContent = "Loading 3M calendar history...";
+      try {
+        await ensureHistoryStore("bq", "bq_history.json");
+      } catch (e) {
+        document.getElementById("status-bar").textContent = "Failed to load bq_history.json";
+        return;
+      }
+    }
+    calWeeks = Math.min(MAX_WEEKS, calWeeks + 1);
+    renderAll();
+  } else if (activeTab === "t_yld" || activeTab === "t_crd") {
+    // If no date is entered, make no change
+    const val = document.getElementById("asof-date-input").value;
+    if (!val) return;
+    selectedAsOfDate = val;
+    document.getElementById("status-bar").textContent = `Loading 2Y history for As Of ${val}...`;
+    try {
+      await Promise.all([
+        ensureHistoryStore("fred", "Fred_history.json"),
+        ensureHistoryStore("yf", "yf_history.json")
+      ]);
+    } catch (e) {
+      document.getElementById("status-bar").textContent = "Failed to load history stores for As Of date";
+      return;
+    }
     renderAll();
   }
 });
 
 document.getElementById("btn-refresh").addEventListener("click", () => {
   document.getElementById("status-bar").textContent = "Refreshing data.json...";
+  HIST_CACHE = { fred: null, yf: null, bq: null, news: null };
+  newsWeeks = 1;
+  calWeeks = 2;
   loadData(true);
 });
 
 document.getElementById("btn-save").addEventListener("click", () => {
-  if (!APP_DATA) return;
-  const blob = new Blob([JSON.stringify(APP_DATA, null, 2)], { type: "application/json" });
+  if (!VIEW_DATA) return;
+  const blob = new Blob([JSON.stringify(VIEW_DATA, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `market_monitor_${(APP_DATA.generated_at_ist || "snapshot").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+  a.download = `market_monitor_${(VIEW_DATA.generated_at_ist || "snapshot").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
   a.click();
 });
 
