@@ -473,7 +473,8 @@ def fetch_rss_query_3m(bucket: str, query: str, cutoff_utc: datetime.datetime, n
             continue
 
         link = normalize_link(getattr(entry, "link", ""))
-        uid = link or f"{re.sub(r'\\s+', ' ', title.lower().strip())}|{int(dt.timestamp())}"
+        clean_title = re.sub(r"\s+", " ", title.lower().strip())
+        uid = link or f"{clean_title}|{int(dt.timestamp())}"
         filtered.append({
             "score": matches,
             "id": uid,
