@@ -173,7 +173,7 @@ NEWS_QUERIES = [
     ("MENA", "FICC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (sukuk OR "bond sale" OR "debt issuance" OR spreads OR yields)'),
     ("L.AM", "MACRO", '(Brazil OR Mexico OR Chile OR Colombia OR Argentina OR Banxico OR BCB) (rate OR inflation OR bond OR real OR peso)'),
     ("OTH", "FICC", '(Brent OR WTI OR OPEC OR gold OR silver OR copper OR XAU OR XAG) (price OR rally OR slump OR output OR Hormuz)'),
-    ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR Moody's OR Fitch OR "S&P Global Ratings" OR S&P) (downgrade OR upgrade OR outlook OR affirmed OR watchlist)'),
+    ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR "Moody's" OR Fitch OR "S&P Global Ratings" OR S&P) (downgrade OR upgrade OR outlook OR affirmed OR watchlist)'),
     ("OTH", "EQTY", '(stocks OR equities OR "S&P 500" OR Nasdaq OR Nifty OR Sensex OR KOSPI) (selloff OR rally OR record OR earnings)'),
     ("OTH", "OTLK", '("global outlook" OR "macro outlook" OR "fixed income outlook" OR "credit outlook" OR "rate outlook" OR "2027 outlook" OR "research report") (bonds OR yields OR economy OR Fed OR RBI)'),
 ]
