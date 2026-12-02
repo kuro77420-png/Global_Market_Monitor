@@ -1,19 +1,22 @@
 {
-  "generated_at_utc": "2026-12-02T16:35:15.344400+00:00",
-  "generated_at_ist": "02 Dec 2026, 10:05 PM IST",
+  "generated_at_utc": "2026-12-02T16:44:46.333164+00:00",
+  "generated_at_ist": "02 Dec 2026, 10:14 PM IST",
   "takeaways_updated_utc": "2026-12-02T16:35:15.344400+00:00",
   "diagnostics": {
-    "errors": [],
-    "fred_ok": 38,
+    "errors": [
+      "FRED BAMLH0A3HYC: 500 Server Error: Internal Server Error for url: [redacted-url]",
+      "Gemini batch 2: 503 Server Error: Service Unavailable for url: [redacted-url]"
+    ],
+    "fred_ok": 37,
     "yf_ok": 25,
-    "news_raw_entries": 673,
-    "news_new_unseen": 28,
-    "news_gemini_batches": 3,
-    "news_gemini_kept": 15,
-    "news_gemini_dropped": 13,
-    "news_stored_3m": 921,
-    "news_in_data_1m": 841,
-    "elapsed_sec": 55.9
+    "news_raw_entries": 669,
+    "news_new_unseen": 42,
+    "news_gemini_batches": 4,
+    "news_gemini_kept": 12,
+    "news_gemini_dropped": 18,
+    "news_stored_3m": 945,
+    "news_in_data_1m": 865,
+    "elapsed_sec": 67.8
   },
   "ust_curve": {
     "1M": {
@@ -448,59 +451,59 @@
       "symbol": "^GSPC",
       "name": "S&P 500",
       "detail": "N.AM",
-      "price": 7402.45,
-      "pct_1d": -0.02,
-      "pct_1w": 3.06,
-      "pct_1m": -1.84,
-      "pct_3m": -3.45,
-      "pct_1y": 8.39,
+      "price": 7400.27,
+      "pct_1d": -0.05,
+      "pct_1w": 3.03,
+      "pct_1m": -1.87,
+      "pct_3m": -3.47,
+      "pct_1y": 8.36,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "^NDX",
       "name": "Nasdaq 100",
       "detail": "N.AM",
-      "price": 27321.45,
-      "pct_1d": -0.74,
-      "pct_1w": 4.89,
-      "pct_1m": -2.39,
-      "pct_3m": -6.25,
-      "pct_1y": 6.91,
+      "price": 27340.53,
+      "pct_1d": -0.67,
+      "pct_1w": 4.97,
+      "pct_1m": -2.32,
+      "pct_3m": -6.19,
+      "pct_1y": 6.98,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "^DJI",
       "name": "Dow Jones Industrial Average",
       "detail": "N.AM",
-      "price": 51334.4,
-      "pct_1d": 0.78,
-      "pct_1w": 2.29,
-      "pct_1m": -1.25,
-      "pct_3m": -3.26,
-      "pct_1y": 8.13,
+      "price": 51280.53,
+      "pct_1d": 0.68,
+      "pct_1w": 2.19,
+      "pct_1m": -1.35,
+      "pct_3m": -3.36,
+      "pct_1y": 8.02,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "^RUT",
       "name": "Russell 2000",
       "detail": "N.AM",
-      "price": 2777.99,
-      "pct_1d": 0.43,
-      "pct_1w": 2.73,
+      "price": 2778.2,
+      "pct_1d": 0.44,
+      "pct_1w": 2.74,
       "pct_1m": -0.99,
-      "pct_3m": -5.93,
-      "pct_1y": 12.7,
+      "pct_3m": -5.92,
+      "pct_1y": 12.71,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "^FTSE",
       "name": "FTSE 100",
       "detail": "EURO",
-      "price": 10936.96,
-      "pct_1d": 1.41,
+      "price": 10936.49,
+      "pct_1d": 1.4,
       "pct_1w": 4.89,
       "pct_1m": 1.63,
-      "pct_3m": 1.68,
+      "pct_3m": 1.67,
       "pct_1y": 12.73,
       "as_of": "2026-12-02"
     },
@@ -508,24 +511,24 @@
       "symbol": "^GDAXI",
       "name": "DAX",
       "detail": "EURO",
-      "price": 25814.49,
+      "price": 25815.47,
       "pct_1d": 1.0,
-      "pct_1w": 4.5,
+      "pct_1w": 4.51,
       "pct_1m": -0.64,
-      "pct_3m": -0.1,
-      "pct_1y": 8.87,
+      "pct_3m": -0.09,
+      "pct_1y": 8.88,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "^STOXX50E",
       "name": "EURO STOXX 50",
       "detail": "EURO",
-      "price": 6217.49,
-      "pct_1d": 1.31,
-      "pct_1w": 5.48,
-      "pct_1m": 0.67,
-      "pct_3m": -2.27,
-      "pct_1y": 9.34,
+      "price": 6212.75,
+      "pct_1d": 1.23,
+      "pct_1w": 5.4,
+      "pct_1m": 0.59,
+      "pct_3m": -2.35,
+      "pct_1y": 9.26,
       "as_of": "2026-12-02"
     },
     {
@@ -606,48 +609,48 @@
       "symbol": "BZ=F",
       "name": "Brent Crude",
       "detail": "USD / bbl",
-      "price": 92.67,
-      "pct_1d": -2.24,
-      "pct_1w": -2.05,
-      "pct_1m": -11.55,
-      "pct_3m": -3.1,
-      "pct_1y": 48.39,
+      "price": 92.36,
+      "pct_1d": -2.56,
+      "pct_1w": -2.38,
+      "pct_1m": -11.84,
+      "pct_3m": -3.42,
+      "pct_1y": 47.89,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "CL=F",
       "name": "WTI Crude",
       "detail": "USD / bbl",
-      "price": 86.9,
-      "pct_1d": 0.57,
-      "pct_1w": 3.85,
-      "pct_1m": -9.91,
-      "pct_3m": -4.52,
-      "pct_1y": 48.19,
+      "price": 86.53,
+      "pct_1d": 0.14,
+      "pct_1w": 3.41,
+      "pct_1m": -10.29,
+      "pct_3m": -4.92,
+      "pct_1y": 47.56,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "GC=F",
       "name": "Gold Spot",
       "detail": "USD / oz",
-      "price": 3669.0,
-      "pct_1d": 1.14,
-      "pct_1w": 3.77,
-      "pct_1m": -7.57,
-      "pct_3m": -16.89,
-      "pct_1y": -13.07,
+      "price": 3670.1,
+      "pct_1d": 1.17,
+      "pct_1w": 3.8,
+      "pct_1m": -7.54,
+      "pct_3m": -16.86,
+      "pct_1y": -13.05,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "SI=F",
       "name": "Silver",
       "detail": "USD / oz",
-      "price": 44.31,
-      "pct_1d": 3.53,
-      "pct_1w": 10.63,
-      "pct_1m": -12.64,
-      "pct_3m": -31.54,
-      "pct_1y": -23.58,
+      "price": 44.37,
+      "pct_1d": 3.67,
+      "pct_1w": 10.78,
+      "pct_1m": -12.52,
+      "pct_3m": -31.45,
+      "pct_1y": -23.48,
       "as_of": "2026-12-02"
     },
     {
@@ -655,11 +658,11 @@
       "name": "Copper",
       "detail": "USD / lb",
       "price": 5.64,
-      "pct_1d": 2.4,
-      "pct_1w": 5.69,
-      "pct_1m": -13.87,
-      "pct_3m": -13.31,
-      "pct_1y": 9.2,
+      "pct_1d": 2.42,
+      "pct_1w": 5.71,
+      "pct_1m": -13.85,
+      "pct_3m": -13.29,
+      "pct_1y": 9.22,
       "as_of": "2026-12-02"
     }
   ],
@@ -669,12 +672,12 @@
       "symbol": "DX-Y.NYB",
       "name": "DXY",
       "detail": "",
-      "price": 104.81,
-      "pct_1d": 0.09,
-      "pct_1w": 1.1,
-      "pct_1m": 3.01,
-      "pct_3m": 5.28,
-      "pct_1y": 5.49,
+      "price": 104.8,
+      "pct_1d": 0.07,
+      "pct_1w": 1.09,
+      "pct_1m": 2.99,
+      "pct_3m": 5.26,
+      "pct_1y": 5.47,
       "as_of": "2026-12-02"
     },
     {
@@ -682,11 +685,11 @@
       "name": "EUR/USD",
       "detail": "",
       "price": 1.08,
-      "pct_1d": -0.31,
-      "pct_1w": -1.03,
-      "pct_1m": -2.75,
-      "pct_3m": -6.43,
-      "pct_1y": -6.53,
+      "pct_1d": -0.36,
+      "pct_1w": -1.08,
+      "pct_1m": -2.81,
+      "pct_3m": -6.48,
+      "pct_1y": -6.58,
       "as_of": "2026-12-02"
     },
     {
@@ -694,23 +697,23 @@
       "name": "GBP/USD",
       "detail": "",
       "price": 1.3,
-      "pct_1d": -0.19,
-      "pct_1w": -0.73,
-      "pct_1m": -2.76,
-      "pct_3m": -3.69,
-      "pct_1y": -1.46,
+      "pct_1d": -0.22,
+      "pct_1w": -0.76,
+      "pct_1m": -2.79,
+      "pct_3m": -3.72,
+      "pct_1y": -1.49,
       "as_of": "2026-12-02"
     },
     {
       "symbol": "USDJPY=X",
       "name": "USD/JPY",
       "detail": "",
-      "price": 160.89,
-      "pct_1d": 0.8,
-      "pct_1w": 1.02,
-      "pct_1m": 2.04,
-      "pct_3m": 0.43,
-      "pct_1y": 3.43,
+      "price": 160.97,
+      "pct_1d": 0.85,
+      "pct_1w": 1.07,
+      "pct_1m": 2.09,
+      "pct_3m": 0.48,
+      "pct_1y": 3.48,
       "as_of": "2026-12-02"
     },
     {
@@ -718,11 +721,11 @@
       "name": "USD/CHF",
       "detail": "",
       "price": 0.85,
-      "pct_1d": 0.94,
-      "pct_1w": 1.62,
-      "pct_1m": 2.98,
-      "pct_3m": 4.63,
-      "pct_1y": 5.56,
+      "pct_1d": 0.98,
+      "pct_1w": 1.66,
+      "pct_1m": 3.02,
+      "pct_3m": 4.68,
+      "pct_1y": 5.6,
       "as_of": "2026-12-02"
     },
     {
@@ -752,45 +755,45 @@
   ],
   "ratios": {
     "gold_silver": {
-      "latest": 82.803,
+      "latest": 82.7158,
       "prior_1d": 84.7633,
       "as_of": "2026-12-02",
       "as_of_label": "2026-12-02",
-      "pct_1d": -2.31,
-      "pct_1w": -6.2,
-      "pct_1m": 5.8,
-      "pct_3m": 21.4,
-      "pct_1y": 13.75,
+      "pct_1d": -2.42,
+      "pct_1w": -6.3,
+      "pct_1m": 5.69,
+      "pct_3m": 21.27,
+      "pct_1y": 13.63,
       "label": "Gold / Silver"
     },
     "brent_gold": {
-      "latest": 0.0253,
+      "latest": 0.0252,
       "prior_1d": 0.0261,
       "as_of": "2026-12-02",
       "as_of_label": "2026-12-02",
-      "pct_1d": -3.34,
-      "pct_1w": -5.61,
-      "pct_1m": -4.3,
-      "pct_3m": 16.6,
-      "pct_1y": 70.71,
+      "pct_1d": -3.69,
+      "pct_1w": -5.95,
+      "pct_1m": -4.65,
+      "pct_3m": 16.17,
+      "pct_1y": 70.09,
       "label": "Brent / Gold"
     },
     "ndx_spx": {
-      "latest": 3.6909,
+      "latest": 3.6945,
       "prior_1d": 3.7173,
       "as_of": "2026-12-02",
       "as_of_label": "2026-12-02",
-      "pct_1d": -0.71,
-      "pct_1w": 1.78,
-      "pct_1m": -0.56,
-      "pct_3m": -2.91,
-      "pct_1y": -1.37,
+      "pct_1d": -0.61,
+      "pct_1w": 1.88,
+      "pct_1m": -0.46,
+      "pct_3m": -2.81,
+      "pct_1y": -1.27,
       "label": "Nasdaq 100 / S&P 500"
     }
   },
   "calendar": {
     "source": "biquote+ff",
-    "as_of_ist": "02 Dec 2026, 10:05 PM IST",
+    "as_of_ist": "02 Dec 2026, 10:14 PM IST",
     "as_of_date_ist": "2026-12-02",
     "window_start_ist": "2026-11-18",
     "window_end_ist": "2026-12-16",
@@ -803,7 +806,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026",
@@ -813,7 +816,7 @@
         "forecast": "0%",
         "prior": "-0.5%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:30 PM IST",
@@ -823,7 +826,7 @@
         "forecast": "7.44M",
         "prior": "7.52M",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:15 PM IST",
@@ -833,7 +836,7 @@
         "forecast": "54.5",
         "prior": "54.5",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:30 PM IST",
@@ -843,7 +846,7 @@
         "forecast": "55.0",
         "prior": "55.5",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:30 PM IST",
@@ -853,7 +856,7 @@
         "forecast": "0.7%",
         "prior": "-1.9%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:30 PM IST",
@@ -863,7 +866,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:30 PM IST",
@@ -873,7 +876,7 @@
         "forecast": "71.4",
         "prior": "75.2",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:32 PM IST",
@@ -883,7 +886,7 @@
         "forecast": "49.3",
         "prior": "48.5",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "01 Dec 2026, 08:45 PM IST",
@@ -893,7 +896,7 @@
         "forecast": "15.8M",
         "prior": "15.5M",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "30 Nov 2026",
@@ -903,7 +906,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "30 Nov 2026",
@@ -913,7 +916,7 @@
         "forecast": "6.5% YoY",
         "prior": "7.8% YoY",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "30 Nov 2026, 08:15 PM IST",
@@ -923,7 +926,7 @@
         "forecast": "54.2",
         "prior": "55.3",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "26 Nov 2026",
@@ -933,7 +936,7 @@
         "forecast": "17% YoY",
         "prior": "16.5% YoY",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -943,7 +946,7 @@
         "forecast": "1.9%",
         "prior": "2.2%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -953,7 +956,7 @@
         "forecast": "0.3%",
         "prior": "0.3%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -963,7 +966,7 @@
         "forecast": "3.1% YoY",
         "prior": "3.1% YoY",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -973,7 +976,7 @@
         "forecast": "0.4%",
         "prior": "0.5%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -983,7 +986,7 @@
         "forecast": "3.6% YoY",
         "prior": "3.7% YoY",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -993,7 +996,7 @@
         "forecast": "0.2%",
         "prior": "0.1%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1003,7 +1006,7 @@
         "forecast": "3.4%",
         "prior": "3.4%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1013,7 +1016,7 @@
         "forecast": "2.3%",
         "prior": "2.3%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1023,7 +1026,7 @@
         "forecast": "2.5%",
         "prior": "2.5%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1033,7 +1036,7 @@
         "forecast": "2.1%",
         "prior": "2.1%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1043,7 +1046,7 @@
         "forecast": "3.8%",
         "prior": "3.8%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1053,7 +1056,7 @@
         "forecast": "1.7%",
         "prior": "1.7%",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1063,7 +1066,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1073,7 +1076,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "25 Nov 2026",
@@ -1083,7 +1086,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "19 Nov 2026",
@@ -1093,7 +1096,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "19 Nov 2026",
@@ -1103,7 +1106,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "19 Nov 2026",
@@ -1113,7 +1116,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "19 Nov 2026",
@@ -1123,7 +1126,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "recent",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       }
     ],
     "upcoming": [
@@ -1135,7 +1138,7 @@
         "forecast": "0.2%",
         "prior": "0.3%",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 07:00 PM IST",
@@ -1145,7 +1148,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 07:00 PM IST",
@@ -1155,7 +1158,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 01:00 AM IST",
@@ -1165,7 +1168,7 @@
         "forecast": "4.75%",
         "prior": "4.5%",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 01:00 AM IST",
@@ -1175,7 +1178,7 @@
         "forecast": "4.15%",
         "prior": "3.9%",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 01:00 AM IST",
@@ -1185,7 +1188,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 12:30 AM IST",
@@ -1195,7 +1198,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 12:30 AM IST",
@@ -1205,7 +1208,7 @@
         "forecast": "--",
         "prior": "--",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "10 Dec 2026, 12:30 AM IST",
@@ -1215,7 +1218,7 @@
         "forecast": "--",
         "prior": "4%",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "08 Dec 2026, 11:30 AM IST",
@@ -1225,7 +1228,7 @@
         "forecast": "-3.8% YoY",
         "prior": "-4.7% YoY",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "04 Dec 2026, 07:00 PM IST",
@@ -1235,7 +1238,7 @@
         "forecast": "4.1%",
         "prior": "4.1%",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "04 Dec 2026, 07:00 PM IST",
@@ -1245,7 +1248,7 @@
         "forecast": "37 thousands",
         "prior": "165 thousands",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "04 Dec 2026, 10:00 AM IST",
@@ -1255,7 +1258,7 @@
         "forecast": "--",
         "prior": "5.5%",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "04 Dec 2026, 10:00 AM IST",
@@ -1265,7 +1268,7 @@
         "forecast": "--",
         "prior": "3%",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "03 Dec 2026, 08:30 PM IST",
@@ -1275,7 +1278,7 @@
         "forecast": "54.6",
         "prior": "54.5",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       },
       {
         "date_ist": "03 Dec 2026, 08:15 PM IST",
@@ -1285,7 +1288,7 @@
         "forecast": "54.7",
         "prior": "54.7",
         "bucket": "upcoming",
-        "updated_ist": "02 Dec 2026, 10:05 PM IST"
+        "updated_ist": "02 Dec 2026, 10:14 PM IST"
       }
     ]
   },
@@ -1333,6 +1336,20 @@
     }
   ],
   "news": [
+    {
+      "id": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQMEczZjZNSmloTnN2N3dxOWRUNklHdDk5R0xqRHpvN1FtdmpXR0JDakpYX2IxODhQSG10NGJCUmVYc0ltRnR4dmIwcVRqZ1pKenBJVjBBZkFSdU1iMXhLTVhtNTA2X0JEUlM3Q0V4MGdBenAyZmtVVDFJODYzR3pYTWhwbHZGaEZZajNWM2FzRzRhVHNS",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "Moody’s Ratings Revises GM Credit Outlook To Positive - GM Authority",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "GM Authority",
+      "published_ist": "02 Dec 2026, 09:57 PM IST",
+      "ts_epoch": 1796228836,
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQMEczZjZNSmloTnN2N3dxOWRUNklHdDk5R0xqRHpvN1FtdmpXR0JDakpYX2IxODhQSG10NGJCUmVYc0ltRnR4dmIwcVRqZ1pKenBJVjBBZkFSdU1iMXhLTVhtNTA2X0JEUlM3Q0V4MGdBenAyZmtVVDFJODYzR3pYTWhwbHZGaEZZajNWM2FzRzRhVHNS"
+    },
     {
       "id": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5ldjBuRVZKZWhhN0ptYjNPMktWQzZ5VUlQZ0ZKb3dJTFZiVGpRNjdHU0dlMDMtcHBOYlltTzE3UHBCb0hxV01YZGstTXdfRV91ajNz",
       "bucket": "FICC",
@@ -1452,6 +1469,20 @@
       "ts_epoch": 1796227200,
       "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPWTY3X3Bqd2x1bEZnT2hNRGNfZjE0blFGNmRiTFlqV3FXNnVTQnV4eGN0cDhmdHZzcFRkSy1BMHpLQ0dnazhaX01kcVpjVzNHTElOTnNMVFB3MV96ODFMUnMyUXJYZmprdjQwMDNLcll6T0pmUHRNQlFCQ2tONlAzVU9OSHdpX1JOTWNiZXNJemY2dlkyZkY4MmxuLW5LbDZ3ckttSkl0eDJjcXppSFZMVUVzMEFtTURmZ3dKQUJYOHdJOXRLdDk2M01XVTVILWtFcDJwQVVmWQ",
       "importance": 2
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPRG5wbThTb1MzajdoQWtZV0xicmFUUENjbEdVeHdRdC13MlRyODhzUndxOG96d0NzckdEYnh6TTlmUThBUkhfVXNiRzJXSTNUVDhJSE5xUFUzVUpHazB4VFJxQWF6ZXYzY0hULS1ielVlRGRqa2VuVWxBcDFGTG1pU1hDQTY1ckxQWGdfYW5DMUFvUjNoOUJfN3p1VWFQazE2ZEs2RlJ3MXYzVTFMbkp1SHNHS3lEeFJJQXVycGx1Ylp6NUJ3YWJhUnQwcWNqRmVodUZlSmZHaG0za2U3U05BeXZWOUlibDJfTlZ4Q1JlNExUX2JqYmpYNEQ5VFpCQXUtVzhaR2t4Z0FLa2ZMVUxV",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "KBRA Releases Research – Private Credit: Business Development Company (BDC) Ratings Compendium: Third-Quarter 2026 and 2027 Outlook - Business Wire",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "Business Wire",
+      "published_ist": "02 Dec 2026, 09:18 PM IST",
+      "ts_epoch": 1796226480,
+      "link": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPRG5wbThTb1MzajdoQWtZV0xicmFUUENjbEdVeHdRdC13MlRyODhzUndxOG96d0NzckdEYnh6TTlmUThBUkhfVXNiRzJXSTNUVDhJSE5xUFUzVUpHazB4VFJxQWF6ZXYzY0hULS1ielVlRGRqa2VuVWxBcDFGTG1pU1hDQTY1ckxQWGdfYW5DMUFvUjNoOUJfN3p1VWFQazE2ZEs2RlJ3MXYzVTFMbkp1SHNHS3lEeFJJQXVycGx1Ylp6NUJ3YWJhUnQwcWNqRmVodUZlSmZHaG0za2U3U05BeXZWOUlibDJfTlZ4Q1JlNExUX2JqYmpYNEQ5VFpCQXUtVzhaR2t4Z0FLa2ZMVUxV"
     },
     {
       "id": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPeVBDdzVTS19HbHZRS3RlT0pvRXFQNThLS19rM2JHWERxbzBibU1XVmpHWEtOeVIyVGptMXQtcUdiano1dEFwc3I3czZOUnpZVnlSSm9nMDk1Tkx0cUdTTk5yQWlpcDljSmZlRWpsX19aLWZSNlJLcVEtNjNRdkVFRw",
@@ -1574,6 +1605,21 @@
       "importance": 2
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBmYmd3UDNEVXBHdFZDdktKNFZYdndqNFVhLU4tbTNySXliS0U5aGhhdkx6MzZZbzQ4UTNpSG9iNHNJNTdCdHVXOE9peHI5QQ",
+      "bucket": "OTLK",
+      "region": "APAC",
+      "topic": "OTLK",
+      "title": "South Korea's 2027 Outlook Favors Semiconductors, Shipbuilding, Power Over Phones, Cards - 매일경제",
+      "snippet": "",
+      "summary": "South Korea's 2027 sector outlook favors semiconductors, shipbuilding, and power industries over mobile phones and credit cards. The report highlights shifting structural growth drivers within the country's industrial economy.",
+      "summarized": true,
+      "source": "매일경제",
+      "published_ist": "02 Dec 2026, 08:53 PM IST",
+      "ts_epoch": 1796224988,
+      "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBmYmd3UDNEVXBHdFZDdktKNFZYdndqNFVhLU4tbTNySXliS0U5aGhhdkx6MzZZbzQ4UTNpSG9iNHNJNTdCdHVXOE9peHI5QQ",
+      "importance": 2
+    },
+    {
       "id": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOdkE5VUNiWFVBdDU0RU1FaW9hdUlFRkZtaGw5eHhnZlRYcWktM0NoNTEzUXdlQS1CT3l5eUdrLVFpdkxvOTdHSmVtcUJZZlZjcFIzX2Q5TmxFTk5PcTZGR3Y5bW9jS3dNOEVnajZRZTZXLXFRbkpCNkMtc3hXM01DcUFUVE5jM05NTHpLVEsybGdQWkdiNFpJNjJTdVFwN2FK",
       "bucket": "FICC",
       "region": "EURO",
@@ -1664,6 +1710,50 @@
       "importance": 3
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1jYjdxbWNpT1FWd0k2R3I0WkdoTEtQdXhmN3NPek80b1lDLWg3N3pkUlgtRmh4RHlEcFotMG1oNmJkX28xMHhnNUMzYmVFZ3NZVWd6dDh4UFF1cXFtY21WZW5YQ3l6REJIUmdyMg",
+      "bucket": "OTLK",
+      "region": "N.AM",
+      "topic": "EQTY",
+      "title": "Enbridge Raises Dividend 3.1 Percent and Sets 2027 Outlook - cwibc.co.id",
+      "snippet": "",
+      "summary": "Enbridge has announced a 3.1 percent dividend increase alongside its updated 2027 corporate outlook. The announcement provides insight into the company's capital return strategy and forward guidance.",
+      "summarized": true,
+      "source": "cwibc.co.id",
+      "published_ist": "02 Dec 2026, 08:08 PM IST",
+      "ts_epoch": 1796222280,
+      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1jYjdxbWNpT1FWd0k2R3I0WkdoTEtQdXhmN3NPek80b1lDLWg3N3pkUlgtRmh4RHlEcFotMG1oNmJkX28xMHhnNUMzYmVFZ3NZVWd6dDh4UFF1cXFtY21WZW5YQ3l6REJIUmdyMg",
+      "importance": 2
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPRUhDTXJ1RlVhNUZnZ2psQWgxbnFzNE4tYzlqVzVJT0pnZXlraTdkV245blhDMVhzVmwwaFVfUVFadDFQNktNTzZEVDlialRNTWtTMGZXV19JVlctTkNZZmJya05zanV1b0ZRWGd4RW9kYnM4LVUzMWJuMFltQmt5UUNNYVp0c2V4R09KTkNHVERJTy1hc0otRjYxazF4Z3NHWkRwTy1TZDkzcEg2dWRhc0V3V25lU3Nt",
+      "bucket": "FICC",
+      "region": "EURO",
+      "topic": "FICC",
+      "title": "Apple wins UK Supreme Court appeal over $502m FRAND rate - Managing Intellectual Property",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "Managing Intellectual Property",
+      "published_ist": "02 Dec 2026, 08:03 PM IST",
+      "ts_epoch": 1796222017,
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPRUhDTXJ1RlVhNUZnZ2psQWgxbnFzNE4tYzlqVzVJT0pnZXlraTdkV245blhDMVhzVmwwaFVfUVFadDFQNktNTzZEVDlialRNTWtTMGZXV19JVlctTkNZZmJya05zanV1b0ZRWGd4RW9kYnM4LVUzMWJuMFltQmt5UUNNYVp0c2V4R09KTkNHVERJTy1hc0otRjYxazF4Z3NHWkRwTy1TZDkzcEg2dWRhc0V3V25lU3Nt"
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMijAFBVV95cUxORUQ4dEQxeWVqNzlKcHE1VUNfZVlURXZIcEZvUEp0Z1QzZVFjcFotNkgtOWRLLWdfeW1zd3JSN0dkeXN6bml5aVV0aVV5SWIwR01aTGs2Rzd2eWJ2YlNkaEMxVXpJUVQ1TjNURlBsaWVRMEZ4SktkMmZPN290ekFXZ1Z6TXR3QVd6aDU1aQ",
+      "bucket": "OTLK",
+      "region": "APAC",
+      "topic": "OTLK",
+      "title": "The 2027 Outlook for China-US Strategic Competition - The Diplomat – Asia-Pacific Current Affairs Magazine",
+      "snippet": "",
+      "summary": "The Diplomat published an analysis detailing the 2027 outlook for strategic competition between China and the US. The report evaluates geopolitical drivers and macro risks relevant to cross-border capital flows.",
+      "summarized": true,
+      "source": "The Diplomat – Asia-Pacific Current Affairs Magazine",
+      "published_ist": "02 Dec 2026, 08:02 PM IST",
+      "ts_epoch": 1796221937,
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxORUQ4dEQxeWVqNzlKcHE1VUNfZVlURXZIcEZvUEp0Z1QzZVFjcFotNkgtOWRLLWdfeW1zd3JSN0dkeXN6bml5aVV0aVV5SWIwR01aTGs2Rzd2eWJ2YlNkaEMxVXpJUVQ1TjNURlBsaWVRMEZ4SktkMmZPN290ekFXZ1Z6TXR3QVd6aDU1aQ",
+      "importance": 2
+    },
+    {
       "id": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPWUctdHhPanFTazhDazFmbHpieHE5cEJ4cENPY05IZ2l3bl82X0pVUnhQUFRKNExvNjY3T1pUa3NYWC01OElBRFVEM3MteEtDS3Jac01haGZFelFMcE5Mc2RmRzVMN2JuVk5MZTZQa3EtSzluWGo5NmFCNXBtSDNCY05kUTMySHVQMXdBcW9ldG5OT1BwcjVKVkh2RXZQZGo2UTdCbw",
       "bucket": "FICC",
       "region": "N.AM",
@@ -1722,6 +1812,36 @@
       "ts_epoch": 1796220934,
       "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPckR0VmhBcjdKVF9hSUw2cmtBemhsTVpWSjNZaUpJTExsaTVHdF9lR18wLWdWc3g3SF9sSXJ0Q0FYckNPd1QzT05NdU5KNXhlYVdYd0lFU2ZvUXI1WjlvTHFXUkdOblBCZ3lQUzYtb3c1OWpEUjBDR1NBT09oUFBvVGMyXzd2dm5xeHU4S09KdEdPRnptbkE",
       "importance": 1
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPYkNjZVFEZVQ4VDhuZDFpQ1M0VDhMZ0xvcU5MT1U2a1hxaDYzaDdSSzBKOGV1ZTJKa1dabTJQRlJtcXQxdHJHaXo0eW94Mlp3OVVQTTZIMkRxbFZRTkZkWDJNc212S05DWXhLbFZ6MzA3TnRqckZ0UjFHRzlmSDRWTU5zeHQwWTBGWHdJS1JEOHFEVHNMdzNXZGk3YlFETHRXSkVjNGFZbU5ud0dMX3YxMzZjRjZJamFsOWc",
+      "bucket": "FICC",
+      "region": "N.AM",
+      "topic": "FICC",
+      "title": "Gold rallies toward $3,700, silver surges as U.S. private hiring remains subdued - Kitco AM Report - Kitco",
+      "snippet": "",
+      "summary": "Gold (XAU/USD) rallied toward $3,700 and silver surged as U.S. private hiring remained subdued. The Kitco AM Report highlights precious metals strength driven by softer labor market conditions.",
+      "summarized": true,
+      "source": "Kitco",
+      "published_ist": "02 Dec 2026, 07:43 PM IST",
+      "ts_epoch": 1796220797,
+      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPYkNjZVFEZVQ4VDhuZDFpQ1M0VDhMZ0xvcU5MT1U2a1hxaDYzaDdSSzBKOGV1ZTJKa1dabTJQRlJtcXQxdHJHaXo0eW94Mlp3OVVQTTZIMkRxbFZRTkZkWDJNc212S05DWXhLbFZ6MzA3TnRqckZ0UjFHRzlmSDRWTU5zeHQwWTBGWHdJS1JEOHFEVHNMdzNXZGk3YlFETHRXSkVjNGFZbU5ud0dMX3YxMzZjRjZJamFsOWc",
+      "importance": 2
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPaURxVmF0OGZsek5GS1M4TEtVeEFoelhRSTQ1YkpJOFhUanBmVGJILVNjVXpfdndqaEd2dWNSekozVE0tYXpLSmJGZmgyRUY4ZzVjSnY1b1UwUWViMVRTblF3aUx0UldTSjRrNTRPaTFwRjFURk9CaXc1ZHlQM09NWHhEclFoanNDQmdEeldoMlp5N2M",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "EQTY",
+      "title": "Sprinklr cuts 2027 outlook as shares fall 17% - grafa.com",
+      "snippet": "",
+      "summary": "Sprinklr has lowered its 2027 financial outlook, prompting a 17 percent decline in its share price. The downward revision reflects deteriorating forward earnings expectations.",
+      "summarized": true,
+      "source": "grafa.com",
+      "published_ist": "02 Dec 2026, 07:42 PM IST",
+      "ts_epoch": 1796220727,
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPaURxVmF0OGZsek5GS1M4TEtVeEFoelhRSTQ1YkpJOFhUanBmVGJILVNjVXpfdndqaEd2dWNSekozVE0tYXpLSmJGZmgyRUY4ZzVjSnY1b1UwUWViMVRTblF3aUx0UldTSjRrNTRPaTFwRjFURk9CaXc1ZHlQM09NWHhEclFoanNDQmdEeldoMlp5N2M",
+      "importance": 2
     },
     {
       "id": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPQmJoZlFmOC1nNmI2NTJJSFQ1S1JQcFZHS0hMRWpmbWJWdXJSQVVHLWxCX0hmRzZQZ3NFaXRBMjdoSEExSUl0VDRnbW1VQWlDWWhOU0VRSWRpVUhPX0NjNUJ6WThMNkloblAyUlpwMmZZNWFycGFRcXRJMUJlYVRJX0VxZEROZDUwaXhkMDZhdzJQUV9NNHNnVnMwNTE4S0k1aXRmN00yRDY2SHdZQjA2alR5eGs",
@@ -1784,6 +1904,35 @@
       "importance": 2
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPQmtuWjZ4cXE4SFN5YXBCR3paaU1iN2JxWGZfSThOVnRORzJFOXo4dW5DZlB0bkdZUk1vZWlSTnhySmMtNTEtaDhpYWY2YVNVQmxFM2FyQk1BYnUxWGt3Nm42VGl5REJqdHVsYUdDT3FkdmtxZm9DOXptYTl4RzRKX2hBc2VpUWtmU054U3Z0XzhTWWtWRDJZM29aQ2x2Tloxd1NCSldDUjltN1lhZDVGVEJ5R1dmbWtyek1lQlFWMGZSaF9iZ2dkZ0Y5U2hYOExKS1VaMFo5dlJvT3l0c08yWHozNjhGeWlvS19wQmhHVnp5a0hFM3c",
+      "bucket": "OTLK",
+      "region": "N.AM",
+      "topic": "EQTY",
+      "title": "Macy's raises 2026 outlook after sixth straight quarter of comparable sales growth, boosted by luxury - Yahoo Finance",
+      "snippet": "",
+      "summary": "Macy's has raised its 2026 earnings outlook following its sixth consecutive quarter of comparable sales growth. The positive revision was primarily driven by strong performance in the luxury segment.",
+      "summarized": true,
+      "source": "Yahoo Finance",
+      "published_ist": "02 Dec 2026, 07:22 PM IST",
+      "ts_epoch": 1796219543,
+      "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPQmtuWjZ4cXE4SFN5YXBCR3paaU1iN2JxWGZfSThOVnRORzJFOXo4dW5DZlB0bkdZUk1vZWlSTnhySmMtNTEtaDhpYWY2YVNVQmxFM2FyQk1BYnUxWGt3Nm42VGl5REJqdHVsYUdDT3FkdmtxZm9DOXptYTl4RzRKX2hBc2VpUWtmU054U3Z0XzhTWWtWRDJZM29aQ2x2Tloxd1NCSldDUjltN1lhZDVGVEJ5R1dmbWtyek1lQlFWMGZSaF9iZ2dkZ0Y5U2hYOExKS1VaMFo5dlJvT3l0c08yWHozNjhGeWlvS19wQmhHVnp5a0hFM3c",
+      "importance": 2
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQQXNONzhmVm9LQ21pMGVQMGpUbXVidU9FcWhmSGRMSE9mbmNwcDlqYmtId3doalpiRUFWV04zRmdiSURmbFMwM0IzY0ZLYnNCdTBiVG02T0NiM0Q1ZkV2UEZkSHBNcnowZmJxZjNYaHNGMzJiUlRrcjlCa1VaN3AwcTVBNk9WdVRwUHJLWVhsYjdVM3BTclNoRHNEWFNGSUxLWTdhZHBmZldfRVY3UjBWWkFNLXFHUFBjOVc2OHlBZw",
+      "bucket": "OTLK",
+      "region": "N.AM",
+      "topic": "OTLK",
+      "title": "Deluxe Corporation Introduces Preliminary 2027 Outlook and Multi-Year Targets Through 2030 - Nasdaq",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "Nasdaq",
+      "published_ist": "02 Dec 2026, 07:20 PM IST",
+      "ts_epoch": 1796219400,
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQQXNONzhmVm9LQ21pMGVQMGpUbXVidU9FcWhmSGRMSE9mbmNwcDlqYmtId3doalpiRUFWV04zRmdiSURmbFMwM0IzY0ZLYnNCdTBiVG02T0NiM0Q1ZkV2UEZkSHBNcnowZmJxZjNYaHNGMzJiUlRrcjlCa1VaN3AwcTVBNk9WdVRwUHJLWVhsYjdVM3BTclNoRHNEWFNGSUxLWTdhZHBmZldfRVY3UjBWWkFNLXFHUFBjOVc2OHlBZw"
+    },
+    {
       "id": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9jV01WTUllYXU5LXdwVFlabFV4UlZBVm5Ea2JRZ1Q4elVIR3RRVndjSDRPVy1fbzVQejBOempNYWFtUE5PMW1VTlZiYnIyRUprWFR4VEY0a0I0RTlJWU9rdmRKdWlxLURFQ0JHZV81b0loRXFo",
       "bucket": "FICC",
       "region": "N.AM",
@@ -1814,6 +1963,20 @@
       "importance": 2
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPcXVpZFB1YkcwQjA4clNVV2FFVU94YVJhbzJub09uUTgyempkMVN6STE4ZUNKMTNzVXNqU2REVlU0cHNtR3BNWUE1NGROVG1CTWlsZF9WcDZodG9jT0dwdVcxd25CRFRad2pkXzhHTUxYVFVvQ19JUFlrSzFBS2VJQll4UWhuVXRENGtsbVdUd2xRR0RrYTRN",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "Gold’s 2027 Outlook Splits Analysts Amid Wild Forecast Range - NAI500",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "NAI500",
+      "published_ist": "02 Dec 2026, 07:13 PM IST",
+      "ts_epoch": 1796219031,
+      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPcXVpZFB1YkcwQjA4clNVV2FFVU94YVJhbzJub09uUTgyempkMVN6STE4ZUNKMTNzVXNqU2REVlU0cHNtR3BNWUE1NGROVG1CTWlsZF9WcDZodG9jT0dwdVcxd25CRFRad2pkXzhHTUxYVFVvQ19JUFlrSzFBS2VJQll4UWhuVXRENGtsbVdUd2xRR0RrYTRN"
+    },
+    {
       "id": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNTGJSR2x2dnlOX2dSUjJ2VzVBb05OcXhMRFpPZnV3ZUVNV3NwNi10SFNlVF96X1RRREd1Y0hhazRxZWpoQllVZW5ORUQ2SlRzVUthUENGZlFoZmJoWmFQM3ZwelhISDl5MEdlVlNEdWVzLWlEQnJ1eEhDdjJrblJoOEJORXNlcjg3WjlRYWJkWEIwcl9ENFVpdFpuaWE",
       "bucket": "FICC",
       "region": "MENA",
@@ -1827,6 +1990,20 @@
       "ts_epoch": 1796218769,
       "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNTGJSR2x2dnlOX2dSUjJ2VzVBb05OcXhMRFpPZnV3ZUVNV3NwNi10SFNlVF96X1RRREd1Y0hhazRxZWpoQllVZW5ORUQ2SlRzVUthUENGZlFoZmJoWmFQM3ZwelhISDl5MEdlVlNEdWVzLWlEQnJ1eEhDdjJrblJoOEJORXNlcjg3WjlRYWJkWEIwcl9ENFVpdFpuaWE",
       "importance": 1
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOc25mTzlZOV9DT2tUQkxfeUdILU9XZExwOGRmQ21WWUpzWG1xa3VTSjNkb0ZkQUNlMjlKMW83MFV4YmxtSFZlLVF5bFRVWmFFSVZNX0JpREVyTnVUb1hKcE5GTk9qem55UnVySVdyRlZiVjFQbF9hTG9CbGtuRkVvUnZ1ekFnMnU1dkFyNTU4bjI4MVUxNUp2dVhR",
+      "bucket": "FICC",
+      "region": "EURO",
+      "topic": "MACRO",
+      "title": "EXEC: UK’s SportsShoes.com Sees Annual Growth Rate Double for Fiscal 2026 - SGB Media Online",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "SGB Media Online",
+      "published_ist": "02 Dec 2026, 07:04 PM IST",
+      "ts_epoch": 1796218470,
+      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOc25mTzlZOV9DT2tUQkxfeUdILU9XZExwOGRmQ21WWUpzWG1xa3VTSjNkb0ZkQUNlMjlKMW83MFV4YmxtSFZlLVF5bFRVWmFFSVZNX0JpREVyTnVUb1hKcE5GTk9qem55UnVySVdyRlZiVjFQbF9hTG9CbGtuRkVvUnZ1ekFnMnU1dkFyNTU4bjI4MVUxNUp2dVhR"
     },
     {
       "id": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQQnAyVFJHMTlSRjBFeEd2YmZVT2RKZ1ZIR1FhTUlUa2ZndHl4OXpTR2hfMGFKOGhUMm5FX3YtdUVkVHJ6em95Q1p3V3hWWHo1UEQ4a0p2YWdpaE5HcUdNc3R4aVN4b3RqaXVBUFlrX0dCOUJacmtKMURRTVZLekNDOEw5WU8wb0pzdlJ4RGZLekJTWTRXX3pDWGh0azJhUFZJTll2YWJ0VWE5QjkwS1ZuM3NCLWlCcGFtY3hRQXp3",
@@ -2324,6 +2501,20 @@
       "importance": 2
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPU1E5Snh2TjNSaUhRTURJVVBzYzBXQUtYeFFLaGZOeGJyOXFTVTl3djZmX0FBVXQzaUd3R2UzM0dTR2pOQkxtZHp1SldPRlhEdGI4cDhMZ01IemZOUzRGUTRUV2l6aXF4azVLaXJ1NDloMDdWem1jelBwWVhJZ1p0V3Z2RTBHcFJPNlpXanNDc1JfTExOa29tYTBJSkc0VFFzUlJEN2lYRHVFWTBiZkE",
+      "bucket": "FICC",
+      "region": "APAC",
+      "topic": "FICC",
+      "title": "Estimated Glucose Disposal Rate Outperforms Eight Indices in UK Multimorbidity Study - Bioengineer.org",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "Bioengineer.org",
+      "published_ist": "02 Dec 2026, 03:28 PM IST",
+      "ts_epoch": 1796205505,
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPU1E5Snh2TjNSaUhRTURJVVBzYzBXQUtYeFFLaGZOeGJyOXFTVTl3djZmX0FBVXQzaUd3R2UzM0dTR2pOQkxtZHp1SldPRlhEdGI4cDhMZ01IemZOUzRGUTRUV2l6aXF4azVLaXJ1NDloMDdWem1jelBwWVhJZ1p0V3Z2RTBHcFJPNlpXanNDc1JfTExOa29tYTBJSkc0VFFzUlJEN2lYRHVFWTBiZkE"
+    },
+    {
       "id": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQekROTTI3MF95aGpnVVNLa0U5TW1hcnJPV3dDQ3hoV2Z4ZTNVaERJb2czZmY1TWR1NG1yNzROTEpwbWlpdm9nRXBNdUJNbTR6aTdsanYxd3ZKZl92V0ppb1JrTmJ6U3dqOHBFb3o3ajB5WGtqQmk0VWF6MkUzaENnelpPSmcxUQ",
       "bucket": "EQTY",
       "region": "EURO",
@@ -2531,6 +2722,21 @@
       "published_ist": "02 Dec 2026, 02:33 PM IST",
       "ts_epoch": 1796202191,
       "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOdktyT21oRzlSYWY1Skp6YUZacGNlRHg1Q2lTb0FtOXpSM0d2OWpVRkpXX0RSTm50TUxMZzBxU1pfY1hwM2tZNDcxdk1KM21hNWlOUUY1NG14bWpkYTkzdG9fblVSbWtpR3V2MlFsYTE2d2hvOUZWeTN6VTRndkViTDU5cTJtYjBldy1DcFN4MV9wSG1KWUVDOFQ0MGM4clRoOVUwMHBEbm91TjZXUHFhTFptZjBwYUJRRldyc3YzcGtmRzJ2RDNTMWpCOGtYdUJH",
+      "importance": 2
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPT3QzZTlvbTUzNER3UXdwaHpmNk12M0JDZkVtaHo3T18xSjFhYW5WQnRZbFlOWGFtZnBlRHNQaTVObVJjUElHelJ0WnZ5RXpOeXN5bjVrbmh2SHpxQjRkenBFSk1qeUZ3R0FKaF9yMWhhczhSalkybzREUTNnSERDQUxOdi03cVhrQUN5UEZwMlljcmxCeWhJM2duaURQaFcwV205aWI4aTdPWjNQTXVv",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "CoinShares 2027 Outlook: Bitcoin Expected to Trade Between $60,000 and $90,000 Until Inflation Clearly Eases - Quantisnow",
+      "snippet": "",
+      "summary": "CoinShares published its 2027 outlook, projecting Bitcoin to trade between $60,000 and $90,000. The forecast suggests this range will hold until inflation clearly eases.",
+      "summarized": true,
+      "source": "Quantisnow",
+      "published_ist": "02 Dec 2026, 02:31 PM IST",
+      "ts_epoch": 1796202105,
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPT3QzZTlvbTUzNER3UXdwaHpmNk12M0JDZkVtaHo3T18xSjFhYW5WQnRZbFlOWGFtZnBlRHNQaTVObVJjUElHelJ0WnZ5RXpOeXN5bjVrbmh2SHpxQjRkenBFSk1qeUZ3R0FKaF9yMWhhczhSalkybzREUTNnSERDQUxOdi03cVhrQUN5UEZwMlljcmxCeWhJM2duaURQaFcwV205aWI4aTdPWjNQTXVv",
       "importance": 2
     },
     {
@@ -2756,6 +2962,21 @@
       "published_ist": "02 Dec 2026, 12:46 PM IST",
       "ts_epoch": 1796195761,
       "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPaEVPWDNIYlU1cVNodTFVSmpfZE85d3VVeGM0SW1uX1M0ZVY5TkczRlpGWjNJTUdrc2l3WjJYSUFEMEJIQk9hc3MzNlJkV0lJZkdFXzg1U2VEcmh5N3RvcTd4MC0zZU9EQUZGR0pEc1pMSy1lM3RfVDREeVA3U01XTHpTOWNEU1I1QXJuWFdBSW9NSU90cGJ5bWVPbkx5d2tpbTY5MU1Cc1Via013OFplbVUtdVFndS0zSXJ5N1NIX2VYVU0tOF84",
+      "importance": 2
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNbkZScExGUVh1QWtpQXlSRjJuR19Falhaam9FaTI3ZXViLVROWllfSTNiMkZIdVFydHViTi1EMmNURHF2YWV1ZHVtYXV0V2Q5Y2psTGtHbHFGUHhrOW1jclhBWUZwc0xjdE9zQkxweWxBUEpIWk1GdWF4RVZKLUZrVUY4dUtzWHgzVUpLSzFkLUduNmJ3VHB3aE5QcElNcG1RQUJabTB5a1dURHlEeHhCZU1PcFc3bXYwcVRGb2g5Zmc0OEk",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "December Market Outlook: Key Factors Shaping Gold, Bitcoin and Stock Market Trends - Investing.com",
+      "snippet": "",
+      "summary": "Investing.com released its December market outlook analyzing key factors shaping gold, Bitcoin, and broader stock market trends. The report provides directional insights into asset performance for the final month of the year.",
+      "summarized": true,
+      "source": "Investing.com",
+      "published_ist": "02 Dec 2026, 12:39 PM IST",
+      "ts_epoch": 1796195393,
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNbkZScExGUVh1QWtpQXlSRjJuR19Falhaam9FaTI3ZXViLVROWllfSTNiMkZIdVFydHViTi1EMmNURHF2YWV1ZHVtYXV0V2Q5Y2psTGtHbHFGUHhrOW1jclhBWUZwc0xjdE9zQkxweWxBUEpIWk1GdWF4RVZKLUZrVUY4dUtzWHgzVUpLSzFkLUduNmJ3VHB3aE5QcElNcG1RQUJabTB5a1dURHlEeHhCZU1PcFc3bXYwcVRGb2g5Zmc0OEk",
       "importance": 2
     },
     {
@@ -3218,6 +3439,20 @@
       "bucket": "FICC"
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQbmx4OVV4b1AwT0FkN0ZheWpWSXZMQlQwX0tEU0dVTWdhcGtxZkt4YllxZ0V0YzM1LVVQNTI0VlRTS3Zreno1d09USnd3cVc3TEFYNjY4T3ZZUUpxaWFqOUJlMXdnbTNCSTZMWWM1Y0tnRGU3U1p5eU81UFJkX3J0M0Zn",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "Deutsche Bank Research Report: Tesla FSD V15 Takeover Rate Improves 25x, Maintains Buy Rating - 深潮TechFlow",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "深潮TechFlow",
+      "published_ist": "02 Dec 2026, 08:19 AM IST",
+      "ts_epoch": 1796179744,
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQbmx4OVV4b1AwT0FkN0ZheWpWSXZMQlQwX0tEU0dVTWdhcGtxZkt4YllxZ0V0YzM1LVVQNTI0VlRTS3Zreno1d09USnd3cVc3TEFYNjY4T3ZZUUpxaWFqOUJlMXdnbTNCSTZMWWM1Y0tnRGU3U1p5eU81UFJkX3J0M0Zn"
+    },
+    {
       "tier": 1,
       "id": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQdW0zNGM1MGdNT3Q1UjdydkxhYU5xc1VJUk9LbU0xRWozeE9kYlVqUXBGekp6NTZNenFuRzRsY0x6YzhpSV9NSHd6MzFxeFI5YmN3bXRYQWF0YzZWUHFuel9LYWxSUUlReDcwZS13YzI5VVJQYVg4ajlVWEtKaVMyU004cFFkcmVOT2JQODR1aktIbkQ3bGg0a3ZnS0FHdjgxeHpjanN0cEdFTmhqbVZDRXRoN0RiajA",
       "region": "APAC",
@@ -3327,6 +3562,21 @@
       "bucket": "EQTY"
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNV2dCc3c2RWc0ZWI2dWViaTNJdGs1UERXWkFrQnoxMngwMEZmZ1BpMnJsN3Y5X1FkZmo0OHBDWUNzZEhudlZ3YWZBdS0zQW54ODlaUnp3TmJXUDJ6N2ppYnE4Q0FFbzBoOUUyOGJJQnFVN1BKOFd1cWZpSjM5bG81VVpYdTZEVkJ5X1RqVmVBN2tHOVhmblVpbWMzTDRiMDNYbktWWDlnNEFZbzNrMm9tWWlfY25IVk9Dc1MxYl9jSTNFRXA3N0hVMTFPNm5CVlBPbUhTc08yTnFrak9wZEhGM2JxVXBJUQ",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "BlackRock’s 2027 Outlook: Gold and Bitcoin Failed to Diversify Risk During Asset Selloffs - TradingView",
+      "snippet": "",
+      "summary": "BlackRock's 2027 outlook highlights that gold and Bitcoin failed to effectively diversify risk during recent asset selloffs. The findings challenge traditional safe-haven assumptions in multi-asset portfolio management.",
+      "summarized": true,
+      "source": "TradingView",
+      "published_ist": "02 Dec 2026, 08:02 AM IST",
+      "ts_epoch": 1796178720,
+      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNV2dCc3c2RWc0ZWI2dWViaTNJdGs1UERXWkFrQnoxMngwMEZmZ1BpMnJsN3Y5X1FkZmo0OHBDWUNzZEhudlZ3YWZBdS0zQW54ODlaUnp3TmJXUDJ6N2ppYnE4Q0FFbzBoOUUyOGJJQnFVN1BKOFd1cWZpSjM5bG81VVpYdTZEVkJ5X1RqVmVBN2tHOVhmblVpbWMzTDRiMDNYbktWWDlnNEFZbzNrMm9tWWlfY25IVk9Dc1MxYl9jSTNFRXA3N0hVMTFPNm5CVlBPbUhTc08yTnFrak9wZEhGM2JxVXBJUQ",
+      "importance": 2
+    },
+    {
       "tier": 3,
       "id": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPSDFUU21aSTBpRC1fTVF2ZDA1S19GVDJCRllONzJ6MFNLd3BUOVVXcmI4VXhQZnphcVJtT01fV2hHd2JvN0VLUE9kT2kyQ3dISjF2aHZybGYyeHFMSTVQbl85NnNpajFza3JfUi00TnlRVURNUTBCenpjSUc1RjAyemloZ29tWW9JRGhuMXJuR0YxTjNMbVpOdFV0VXM4V3FvbXpJMTNn",
       "region": "EURO",
@@ -3341,6 +3591,20 @@
       "ts_epoch": 1796178420,
       "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPSDFUU21aSTBpRC1fTVF2ZDA1S19GVDJCRllONzJ6MFNLd3BUOVVXcmI4VXhQZnphcVJtT01fV2hHd2JvN0VLUE9kT2kyQ3dISjF2aHZybGYyeHFMSTVQbl85NnNpajFza3JfUi00TnlRVURNUTBCenpjSUc1RjAyemloZ29tWW9JRGhuMXJuR0YxTjNMbVpOdFV0VXM4V3FvbXpJMTNn",
       "bucket": "FICC"
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9Oal9ZY1pYRC1PRWtmN2trd29OQU41SzFCbm5OVHlTV3U1cVlkVGw4T0RsT3pMblpLYlJnNV9VbjItTU10U3NlNUg2blo1MDFIRjVheEQ3Y3FGanVuQ2NLRDFVYWg4dw",
+      "bucket": "FICC",
+      "region": "EURO",
+      "topic": "FICC",
+      "title": "Multi Units France - Lyxor Bund Daily (-2X) Inverse UCITS ETF (0MS7.IL) Seasonal returns chart - Yahoo Finance UK",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "Yahoo Finance UK",
+      "published_ist": "02 Dec 2026, 07:55 AM IST",
+      "ts_epoch": 1796178301,
+      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9Oal9ZY1pYRC1PRWtmN2trd29OQU41SzFCbm5OVHlTV3U1cVlkVGw4T0RsT3pMblpLYlJnNV9VbjItTU10U3NlNUg2blo1MDFIRjVheEQ3Y3FGanVuQ2NLRDFVYWg4dw"
     },
     {
       "tier": 3,
@@ -3778,6 +4042,20 @@
       "published_ist": "02 Dec 2026, 05:42 AM IST",
       "ts_epoch": 1796170320,
       "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNMW9URzRxdkZoWmdVU1pIak4yb0YyTHdQM0Fhd2x0RUVKLVVQZnFwbm1FX0ZKMUJBM2tEUjU4VTI5Q0FqSUx4cmdEbXFJM01xc3h1R1ZYR2VqQkdYalVaY0dNRkhXQ1RvLXJvWldCZTF4RlJPbWdQQ1BKT1dCakt4VdIBlAFBVV95cUxOeUs3Y2d0WjcyNE1yTHVack5ZMVcyN0VlbW4ybnZrckJ5NElqUC1jQ1JKa3hjYU8wRXllMXRBOVAzN0dzaUdVX1JtWkRiZzBwTjVvMEtYZmFEVm9HaXhzb0M2dHNxVGNocWVkV0ZaVDhQQ2thZEh6X3NEMVc0ZnY4bFRiU0ljMVh2VXBEdm5rV1cyRldW"
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNQVE4cmRmdk8xRXI3azlvcmhRZEd6NXowQ2xPRGEwUVpuVEI1TkhvRTJiRkdfazlhSm93RlFFZTdSX3B4TWUtYlp3NmJsQ3YyVFZISE94YTI1SUw5R0Q2UFdQRXZsX1pqdVV2YjdLaTZpaXFjS21xdUhKWl9nQ3FRRDFXYmlEc09feC1wdjktTTFwckE2QkNia05XYWJOZ2toVG5kLTVlTnZuamVOS0V3WWZB",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "Gold futures fall for 2nd day as strong JOLTS data lifts rate outlook. - CME Group",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "CME Group",
+      "published_ist": "02 Dec 2026, 05:37 AM IST",
+      "ts_epoch": 1796170050,
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNQVE4cmRmdk8xRXI3azlvcmhRZEd6NXowQ2xPRGEwUVpuVEI1TkhvRTJiRkdfazlhSm93RlFFZTdSX3B4TWUtYlp3NmJsQ3YyVFZISE94YTI1SUw5R0Q2UFdQRXZsX1pqdVV2YjdLaTZpaXFjS21xdUhKWl9nQ3FRRDFXYmlEc09feC1wdjktTTFwckE2QkNia05XYWJOZ2toVG5kLTVlTnZuamVOS0V3WWZB"
     },
     {
       "id": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNelBmbVFjRjdpWmc3a1VXdDNJdjBGWnJBRkFGc3hwakNXQVBka0NiQ1dRSjd4WHc2Q2NwNHZPQllIYTZ1ZzluMWtOV2RZdDA1RFA0R1ppekVVZFBNXzVmbTRYNEhRTkFxVl9zTTlQX01teHBtYVBtOUdyYjNuRzZNcC0zdk9iYjJEeVVjVVdCcG5wWE9hZTdfcDZXT1p3UFk4dWRrV1ByMDd5YU96eXc",
@@ -4968,6 +5246,21 @@
       "published_ist": "01 Dec 2026, 10:20 PM IST",
       "ts_epoch": 1796143825,
       "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1ZR1U0Q25jV2JYZmFHTS1WWm16Vmt3OEZQM1pVbmROT0h1UE1qWGg3a0NaRFMxcllYQmk1QTZ5WGpKenNrSlEwc1VkSWFHOVItNlhYVUtjcjhDWDdSWmRSSzNEZWZHUlpfZGhmenNFWWVoN3IxVG5RSGVUU1RQZw"
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPRjRtZjhVVWRvY09SS0NUSlFwNl81RHJoUVBYV1lCR2hQZnpjbzFmY21hMDVONUNkLWxxRk5yUzUxcjlBR2pUWmdYVVlZUFY3RWp2VjRaQ081UWFmeG0yblZpZGFldFpWRmdsdEdUQ2NpczdkQkhwT0lFN3ltaDlxbkk4NHR0TzdIOUxTN1A3dHFrcjBYNy0ycHNqREtod2NueDZOLUVZWlJEMENyZnJSdUQxMkhjVFhRS29MdFgyQjh6NVpTeExoZFBkTmFTRGtsU1JuVDhrMnhNekhENE96NnBGX0puX2NZ",
+      "bucket": "OTLK",
+      "region": "MENA",
+      "topic": "RATC",
+      "title": "Fitch Revises 2027 Outlook For Emerging EMEA Govt-Related Entities To 'deteriorating - TradingView",
+      "snippet": "",
+      "summary": "Fitch Ratings has revised its 2027 outlook for emerging EMEA government-related entities to deteriorating. This shift reflects growing macroeconomic pressures and sovereign credit constraints across the region.",
+      "summarized": true,
+      "source": "TradingView",
+      "published_ist": "01 Dec 2026, 10:14 PM IST",
+      "ts_epoch": 1796143488,
+      "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPRjRtZjhVVWRvY09SS0NUSlFwNl81RHJoUVBYV1lCR2hQZnpjbzFmY21hMDVONUNkLWxxRk5yUzUxcjlBR2pUWmdYVVlZUFY3RWp2VjRaQ081UWFmeG0yblZpZGFldFpWRmdsdEdUQ2NpczdkQkhwT0lFN3ltaDlxbkk4NHR0TzdIOUxTN1A3dHFrcjBYNy0ycHNqREtod2NueDZOLUVZWlJEMENyZnJSdUQxMkhjVFhRS29MdFgyQjh6NVpTeExoZFBkTmFTRGtsU1JuVDhrMnhNekhENE96NnBGX0puX2NZ",
+      "importance": 3
     },
     {
       "tier": 1,
@@ -6842,6 +7135,20 @@
       "importance": 2
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPWVJXNmZPaFQ4dGdLSVN1VGJwSXlxNE9YQUpNLU1MWVgzb2thNy1CLU5yQ1BGZXpBVWJYLU1UUjNQU3lzcmlmU0cyMTNKQTAzekVMb1RQWUN6Wld4SGt6R0FxaUhQenZNaVVOZW5xLUtpUHl0emxzXzhuZF9VN2taeFprQzVwaThDYXZuNXkzSlBVSkFPa1FkMGRlZmF6dDdvdDdHcERhbHpfbW9wRDZTUQ",
+      "bucket": "FICC",
+      "region": "MENA",
+      "topic": "FICC",
+      "title": "60 Yemeni soldiers killed in Houthi cross-border attack near Saudi border - OnlineKhabar English News",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "OnlineKhabar English News",
+      "published_ist": "01 Dec 2026, 04:22 PM IST",
+      "ts_epoch": 1796122366,
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPWVJXNmZPaFQ4dGdLSVN1VGJwSXlxNE9YQUpNLU1MWVgzb2thNy1CLU5yQ1BGZXpBVWJYLU1UUjNQU3lzcmlmU0cyMTNKQTAzekVMb1RQWUN6Wld4SGt6R0FxaUhQenZNaVVOZW5xLUtpUHl0emxzXzhuZF9VN2taeFprQzVwaThDYXZuNXkzSlBVSkFPa1FkMGRlZmF6dDdvdDdHcERhbHpfbW9wRDZTUQ"
+    },
+    {
       "id": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPRnNXR3ZXU1Y2WS1mNnpza2phRUJIU29LaTU0T3FBbXpTNXlmai1jdVRpRjVTYi1CdUxvQk9yQTFfLWY0NjlyekRtWWpBTl9rQVl4dHI5eVBWUi1fN2lPaUJ3UVZNT3JIbWVTWENnaW16TS1Sa0pkY2hrZkpyZ2cyWnNETQ",
       "bucket": "FICC",
       "region": "EURO",
@@ -6932,6 +7239,20 @@
       "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNWUNTdHI2WTNkbzQyYVFSN2k4RV9XMDJUNWw2NGd5WlVoVXJiUDl1Z3NHRkJLWFMzZjNVVTVfN2lBQ2ZXajN0UlJkdWstcUt6dU9nR2llWEFiRnJfZ1FMc3UyYU1uTnZLUDFFT29CN1pBbW44cldhOGsxVUlUZXU4LUlsYlpncEJKVFBjc3NCTjJ3Y0pIeGpMcURpTHhEa1RSYXI1dk9RT1cwa0c3am9BQkxR",
       "importance": 2,
       "tier": 1
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSFNSN1o1QWswb0gwQzNMZFg1NXFGNmZQZ042TndnZ2szd29MZEJvNFpaVW9GWUVTS1VWTkFiRlpkSDV6MWZSTU53RTVVYjNBVEtqQnpVQzJsQjdwc19VRGI1NzJvdjliZEtrVzZ6WnNKd3R5M2pVbUQ5eXlkY05zZHB0SGdLS2FzZUZvdXAxdnpIcUFKb3Rtcm1WREI5aG5NajVwM1dQcVJQengxMnc",
+      "bucket": "OTLK",
+      "region": "OTH",
+      "topic": "OTLK",
+      "title": "2027 Market Outlook: Oil Price Forecast Drives Bullish 9,000 S&P Target - Seeking Alpha",
+      "snippet": "",
+      "summary": "",
+      "summarized": false,
+      "source": "Seeking Alpha",
+      "published_ist": "01 Dec 2026, 04:06 PM IST",
+      "ts_epoch": 1796121360,
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSFNSN1o1QWswb0gwQzNMZFg1NXFGNmZQZ042TndnZ2szd29MZEJvNFpaVW9GWUVTS1VWTkFiRlpkSDV6MWZSTU53RTVVYjNBVEtqQnpVQzJsQjdwc19VRGI1NzJvdjliZEtrVzZ6WnNKd3R5M2pVbUQ5eXlkY05zZHB0SGdLS2FzZUZvdXAxdnpIcUFKb3Rtcm1WREI5aG5NajVwM1dQcVJQengxMnc"
     },
     {
       "id": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPZk1nSUJkT3k3NHNZa1BqajhZdW9GdUVFZHB4aEg2X1IyWWdtcjJnMnpEWkRQbmVSbDA1Z1ZsdXVJWnVMZ0pzVXBiX3M4bTR3Z0twaGtBWENObncwWTJLRXdyN2NLY09PbWhkdC0wRUw1bVVTS2dfeHVMUTNKWUxIUzA4NzlPX0NFMy1lTA",
@@ -9817,6 +10138,21 @@
       "tier": 3
     },
     {
+      "id": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQdWktTWNJTmozTUM0LXlsX1o2Rl8zXzVlbE9mQTIzRVl0TDFvQWV1OTBiR09pbldnZVdMYUZDQjNUTXNkMWtmUkQ0TzRfUW1ZMTNOc3pIQWE5NUJmN1dZZW5zaXBzbDI2bU9WWkRJZEZkVVlmdE5sa1plZ2hsR25waWZpN2RVSHRVVVVMZWdGSlQzZmR4TmxuSzQ5NGZQMVg1WG9KMG5BQzg",
+      "bucket": "FICC",
+      "region": "MENA",
+      "topic": "OTH",
+      "title": "The Day with Brent Goff: Are the Houthis winning against Saudi Arabia? - DW.com",
+      "snippet": "",
+      "summary": "DW.com discusses regional geopolitical developments involving the Houthis and Saudi Arabia. The report covers ongoing security dynamics in the Middle East.",
+      "summarized": true,
+      "source": "DW.com",
+      "published_ist": "01 Dec 2026, 02:02 AM IST",
+      "ts_epoch": 1796070773,
+      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQdWktTWNJTmozTUM0LXlsX1o2Rl8zXzVlbE9mQTIzRVl0TDFvQWV1OTBiR09pbldnZVdMYUZDQjNUTXNkMWtmUkQ0TzRfUW1ZMTNOc3pIQWE5NUJmN1dZZW5zaXBzbDI2bU9WWkRJZEZkVVlmdE5sa1plZ2hsR25waWZpN2RVSHRVVVVMZWdGSlQzZmR4TmxuSzQ5NGZQMVg1WG9KMG5BQzg",
+      "importance": 1
+    },
+    {
       "id": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPRXNBTjdoTnM3ZTNuVm5VSXRqM2Y1eFF6d2tXWVlkM25CX3VGcmFuSDY5d082Z05qSE5Jal9xN2RtMnRuLTFyekFXbDllSVpyQUhNbmhpdWVISEdHWWFlWVNudXA0anVvYzBVdTZwdVpZWXQ5VkJGQ192Q1d3R3Q4SWwzaURCZnU0Y1BNX0NIV19OZw",
       "bucket": "GCC",
       "region": "MENA",
@@ -11531,6 +11867,21 @@
       "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNOV9ETG1QYzMwa1BSWnczZk1uMTZ1Z1pPamc4RlUtZmc1NW1lRTBnUDd4N19YV2dNYjM4X1Z4UDU1UllwRy13U1N4WHowRUtRQV9jak02U3pUXzEzbjA1OGllRWRBMDdLMjgzU21JcS14N2ZPLXlBVkVESUFuVUl4RjZUdmtzZDRZbXBVczcyTHNHYzZIc193ZERnRGxEblY5SmdvSmdEM1V6dzF5aVY3Qw",
       "importance": 2,
       "tier": 3
+    },
+    {
+      "id": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNeXk0NGdxMXd4WWpNS2pRYmQzTnljLWl1c0ZpN242NjN3V2E5V0VDZlpPbjVEWnBTTlE3aHh6amRHb2RYTTBzLXNoeGE3aUNwdDN1OVJBMzVYVXF2SktXSHZRMFFRVkhiLWw4MGk3VVJIOVpKc0dzYkVrc0JmOERWZ1ZabW5iYlpla1BqU0RQTzN1bl9lRjYtRHVKMzBHb3VmbW4tdXduRF9tQ3dSemdMbg",
+      "bucket": "OTLK",
+      "region": "EURO",
+      "topic": "FICC",
+      "title": "Sterling steadies as investors weigh risk appetite, rate outlook - Reuters",
+      "snippet": "",
+      "summary": "Sterling steadied in foreign exchange markets as investors carefully weighed shifting risk appetite and interest rate expectations. Market participants continue to evaluate monetary policy signals affecting the UK currency.",
+      "summarized": true,
+      "source": "Reuters",
+      "published_ist": "30 Nov 2026, 03:47 PM IST",
+      "ts_epoch": 1796033864,
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNeXk0NGdxMXd4WWpNS2pRYmQzTnljLWl1c0ZpN242NjN3V2E5V0VDZlpPbjVEWnBTTlE3aHh6amRHb2RYTTBzLXNoeGE3aUNwdDN1OVJBMzVYVXF2SktXSHZRMFFRVkhiLWw4MGk3VVJIOVpKc0dzYkVrc0JmOERWZ1ZabW5iYlpla1BqU0RQTzN1bl9lRjYtRHVKMzBHb3VmbW4tdXduRF9tQ3dSemdMbg",
+      "importance": 2
     },
     {
       "id": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBxUG1KVlh2UkduSjB5X0oxX1BkeUVibXota292a2FDY1Q3aEYtM3RFQkxCRkVvcHNaWmNZNlM2aWp0ZzRxSHFianBiY1h4WlMwaXc5UnhtZUZ5T0l4U1RzdjNkWnRTNGNZUWNTcXRxd9IBdEFVX3lxTE0tXy13MV9RR1RzUTJQN1lwbUh4eWxKT3lWdW5FaGYzNVhMNEZPb0FFYnlxOHhpSTdXbGNXNVY3djVoNjUwbU1FNy1RUkFzY3NDTVhQeEk5X0dfVXgxaGppa2htX2xZZzc5MTAxQTItd0d1bHE1",
