@@ -56,7 +56,7 @@ def sanitize_err(msg: str, api_key: str = "") -> str:
     txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
     txt = re.sub(r"(?:api_key|key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
     txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted-key]", txt)
-    txt = re.sub(r"\b[a-z0-9]{32}\b", "[redacted-key]", txt)
+    txt = re.sub(r"[a-z0-9]{32}", "[redacted-key]", txt)
     return txt[:240]
 
 
@@ -152,6 +152,8 @@ def infer_region(hay: str, fallback: str) -> str:
 def detect_topic(hay: str, title: str, fallback: str) -> str:
     if spec.OUTLOOK_REPORT_RE.search(title) or spec.OUTLOOK_REPORT_RE.search(hay):
         return "OTLK"
+    if spec.RATING_ACTION_RE.search(title) or spec.RATING_ACTION_RE.search(hay):
+        return "RATC"
     h = hay.lower()
     for top_code, kws in spec.TOPIC_RULES:
         if any(k in h for k in kws):
@@ -211,7 +213,6 @@ def extract_real_snippet(title: str, source: str, entry) -> str:
 
 
 def seed_fred_2y(now_utc: datetime.datetime, ist_str: str) -> dict:
-    # Fetch 745d buffer so 1Y comparisons at the 730d edge have valid prior observations
     fetch_start_iso = (now_utc.date() - datetime.timedelta(days=spec.MARKET_RETENTION_DAYS + 15)).isoformat()
     prune_cutoff_iso = (now_utc.date() - datetime.timedelta(days=spec.MARKET_RETENTION_DAYS)).isoformat()
     end_iso = now_utc.date().isoformat()
@@ -272,7 +273,7 @@ def seed_fred_2y(now_utc: datetime.datetime, ist_str: str) -> dict:
 
     store = {
         "meta": {
-            "schema_version": 2,
+            "schema_version": 3,
             "source": "fred",
             "mode": "seed_2y",
             "retention_days": spec.MARKET_RETENTION_DAYS,
@@ -335,7 +336,7 @@ def seed_yf_2y(now_utc: datetime.datetime, ist_str: str) -> dict:
 
     store = {
         "meta": {
-            "schema_version": 2,
+            "schema_version": 3,
             "source": "yahoo_finance",
             "mode": "seed_2y",
             "retention_days": spec.MARKET_RETENTION_DAYS,
@@ -364,10 +365,6 @@ def parse_cal_date_ist(date_ist_str: str) -> datetime.datetime | None:
 
 
 def seed_bq_merge_3m(now_utc: datetime.datetime, ist_str: str) -> dict:
-    """
-    Merge-only calendar seed: preserves existing bq_history.json events within 92d,
-    normalizes fields, and pulls current/next week ForexFactory macro/CB events.
-    """
     now_ist = now_utc.astimezone(IST)
     today_ist = now_ist.date()
     cutoff_3m = today_ist - datetime.timedelta(days=spec.WINDOW_RETENTION_DAYS)
@@ -390,7 +387,7 @@ def seed_bq_merge_3m(now_utc: datetime.datetime, ist_str: str) -> dict:
             rows = r.json() if isinstance(r.json(), list) else []
             for row in rows:
                 ccy = str(row.get("country") or "").upper()
-                reg = spec.FF_COUNTRY_REGION.get(ccy)
+                reg = spec.FF_CURRENCY_REGION.get(ccy)
                 title = clean_html_text(row.get("title", ""))
                 if not reg or not title:
                     continue
@@ -427,7 +424,7 @@ def seed_bq_merge_3m(now_utc: datetime.datetime, ist_str: str) -> dict:
 
     store = {
         "meta": {
-            "schema_version": 2,
+            "schema_version": 3,
             "source": "biquote+ff",
             "mode": "merge_seed_3m",
             "retention_days": spec.WINDOW_RETENTION_DAYS,
@@ -495,7 +492,6 @@ def fetch_rss_query_3m(reg_hint: str, top_hint: str, base_q: str, cutoff_utc: da
             "link": link,
         })
 
-    # Conditional snippet rule: prefer items with real snippets if present in feed, else keep headline-only
     with_snippet = [c for c in filtered if bool(c.get("snippet"))]
     chosen = with_snippet if with_snippet else filtered
     chosen.sort(key=lambda x: (-x["score"], -x["ts_epoch"]))
@@ -517,19 +513,42 @@ def gemini_summarize_batch(batch: list[dict], api_key: str) -> tuple[dict[int, d
     ]
 
     prompt = (
-        "You are an institutional fixed-income, sovereign credit, and macro research analyst.\n"
-        "Evaluate each item and return ONLY a valid JSON array (no markdown fences).\n"
-        "Rules per object:\n"
-        "- idx: exact integer index from input\n"
+        "You are an institutional fixed-income, sovereign credit, and macro research analyst.
+"
+        "Note on FX/Commodity tickers: XAU/USD is Gold and XAG/USD is Silver.
+"
+        "Evaluate each item and return ONLY a valid JSON array (no markdown fences).
+"
+        "Rules per object:
+"
+        "- idx: exact integer index from input
+"
         "- keep: boolean. Set true ONLY for central banks, rates/yields, sovereign/corporate credit, OAS/spreads, "
         "sukuk, ratings, macro prints (CPI/PCE/GDP/jobs/PMI), FX, oil/bullion/commodities, equities, or outlook/research reports. "
-        "Set false for retail stock picks, celebrity/sports/lifestyle, or duplicate coverage.\n"
-        "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
-        "- topic: one of [\"MACRO\", \"FICC\", \"EQTY\", \"CMDTY\", \"OTLK\", \"OTH\"] (use OTLK for outlook articles, 2026/2027 house views, and research reports)\n"
-        "- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)\n"
+        "Set false for retail stock picks, celebrity/sports/lifestyle, or duplicate coverage.
+"
+        "- region: one of ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
+"
+        "- topic: one of ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"] where:
+"
+        "  * FICC = Fixed Income, Interest Rates, Currencies (FX), and Commodities (including XAU/USD Gold, XAG/USD Silver, oil, copper)
+"
+        "  * RATC = Credit ratings, rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)
+"
+        "  * OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports
+"
+        "  * MACRO = Economic data prints (CPI, PCE, GDP, jobs, PMI, fiscal budgets)
+"
+        "  * EQTY = Equities and stock indices
+"
+        "- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)
+"
         "- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet "
-        "(do NOT invent numbers or facts not in the input). If keep is false, set summary to \"\".\n\n"
-        f"Items:\n{json.dumps(payload_items, ensure_ascii=False)}"
+        "(do NOT invent numbers or facts not in the input; remember XAU/USD = Gold and XAG/USD = Silver). If keep is false, set summary to "".
+
+"
+        f"Items:
+{json.dumps(payload_items, ensure_ascii=False)}"
     )
 
     body = {
@@ -567,10 +586,6 @@ def gemini_summarize_batch(batch: list[dict], api_key: str) -> tuple[dict[int, d
 
 
 def seed_news_merge_3m(now_utc: datetime.datetime, ist_str: str) -> dict:
-    """
-    Merge-only 3M (92d) news backfill: keeps all existing summarized items within 92d,
-    normalizes legacy region/topic tags to 3-5 letter codes, and backfills unseen 3M items.
-    """
     cutoff_utc = now_utc - datetime.timedelta(days=spec.WINDOW_RETENTION_DAYS)
     cutoff_ts = int(cutoff_utc.timestamp())
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -589,7 +604,7 @@ def seed_news_merge_3m(now_utc: datetime.datetime, ist_str: str) -> dict:
         if source_tier(it.get("source", "")) >= 99:
             continue
         it["region"] = normalize_region_code(it.get("region", ""))
-        it["topic"] = "OTLK" if spec.OUTLOOK_REPORT_RE.search(it.get("title", "")) else normalize_topic_code(it.get("topic", ""))
+        it["topic"] = detect_topic(f"{it.get('title', '')} {it.get('summary', '')}", it.get("title", ""), it.get("topic", ""))
         it.setdefault("importance", 2)
         it.setdefault("tier", source_tier(it.get("source", "")))
         uid = str(it.get("id") or normalize_link(it.get("link", ""))).strip()
@@ -656,7 +671,8 @@ def seed_news_merge_3m(now_utc: datetime.datetime, ist_str: str) -> dict:
                 dropped_cnt += 1
                 continue
             item["region"] = normalize_region_code(dec.get("region") or item["region"])
-            item["topic"] = "OTLK" if spec.OUTLOOK_REPORT_RE.search(item["title"]) else normalize_topic_code(dec.get("topic") or item["topic"])
+            raw_top = dec.get("topic") or item["topic"]
+            item["topic"] = detect_topic(item["title"], item["title"], raw_top)
             imp = dec.get("importance")
             if isinstance(imp, int) and 1 <= imp <= 3:
                 item["importance"] = imp
@@ -669,7 +685,7 @@ def seed_news_merge_3m(now_utc: datetime.datetime, ist_str: str) -> dict:
     kept_items.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
     store = {
         "meta": {
-            "schema_version": 2,
+            "schema_version": 3,
             "source": "news",
             "mode": "merge_seed_3m",
             "retention_days": spec.WINDOW_RETENTION_DAYS,

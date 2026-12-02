@@ -55,7 +55,7 @@ def sanitize_err(msg: str, api_key: str = "") -> str:
     txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
     txt = re.sub(r"(?:api_key|key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
     txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted-key]", txt)
-    txt = re.sub(r"\b[a-z0-9]{32}\b", "[redacted-key]", txt)
+    txt = re.sub(r"[a-z0-9]{32}", "[redacted-key]", txt)
     return txt[:240]
 
 
@@ -151,6 +151,8 @@ def infer_region(hay: str, fallback: str) -> str:
 def detect_topic(hay: str, title: str, fallback: str) -> str:
     if spec.OUTLOOK_REPORT_RE.search(title) or spec.OUTLOOK_REPORT_RE.search(hay):
         return "OTLK"
+    if spec.RATING_ACTION_RE.search(title) or spec.RATING_ACTION_RE.search(hay):
+        return "RATC"
     h = hay.lower()
     for top_code, kws in spec.TOPIC_RULES:
         if any(k in h for k in kws):
@@ -291,11 +293,11 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     obs_end_iso = now_utc.date().isoformat()
 
     fred_store = load_json_dict(FRED_HISTORY_FILE, {
-        "meta": {"schema_version": 2, "source": "fred", "created_at_ist": ist_str, "last_updated_ist": ist_str, "window_days": spec.MARKET_RETENTION_DAYS},
+        "meta": {"schema_version": 3, "source": "fred", "created_at_ist": ist_str, "last_updated_ist": ist_str, "window_days": spec.MARKET_RETENTION_DAYS},
         "series": {},
     })
     fred_store.setdefault("meta", {})
-    fred_store["meta"]["schema_version"] = 2
+    fred_store["meta"]["schema_version"] = 3
     fred_store["meta"]["window_days"] = spec.MARKET_RETENTION_DAYS
     series_map = fred_store.setdefault("series", {})
 
@@ -320,7 +322,6 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
             entry["group"] = grp
             entry["label"] = lbl
             obs_dict = entry.setdefault("observations", {})
-            # If series was newly added (e.g., rating sub-tiers), backfill 2Y once
             req_start = cutoff_iso if len(obs_dict) < 30 else obs_start_iso
             try:
                 resp = requests.get(
@@ -390,20 +391,23 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     hy_ig_row["is_derived"] = True
     credit_oas["hy_minus_ig"] = hy_ig_row
 
-    # Curve spreads in bps (2s10s, 3M10Y, 5s30s)
+    # Curve spreads in bps: 2s5s, 2s10s, 5s10s, 2s30s, 5s30s
     obs_2y = series_map.get("DGS2", {}).get("observations") or {}
-    obs_10y = series_map.get("DGS10", {}).get("observations") or {}
-    obs_3m = series_map.get("DGS3MO", {}).get("observations") or {}
     obs_5y = series_map.get("DGS5", {}).get("observations") or {}
+    obs_10y = series_map.get("DGS10", {}).get("observations") or {}
     obs_30y = series_map.get("DGS30", {}).get("observations") or {}
 
+    common_2s5s = {d: (obs_5y[d] - obs_2y[d]) for d in obs_5y.keys() & obs_2y.keys()}
     common_2s10s = {d: (obs_10y[d] - obs_2y[d]) for d in obs_10y.keys() & obs_2y.keys()}
-    common_3m10y = {d: (obs_10y[d] - obs_3m[d]) for d in obs_10y.keys() & obs_3m.keys()}
+    common_5s10s = {d: (obs_10y[d] - obs_5y[d]) for d in obs_10y.keys() & obs_5y.keys()}
+    common_2s30s = {d: (obs_30y[d] - obs_2y[d]) for d in obs_30y.keys() & obs_2y.keys()}
     common_5s30s = {d: (obs_30y[d] - obs_5y[d]) for d in obs_30y.keys() & obs_5y.keys()}
 
     yield_spreads = {
+        "2s5s_bps": compute_changes_from_map(common_2s5s, is_bps_diff=True),
         "2s10s_bps": compute_changes_from_map(common_2s10s, is_bps_diff=True),
-        "3m10y_bps": compute_changes_from_map(common_3m10y, is_bps_diff=True),
+        "5s10s_bps": compute_changes_from_map(common_5s10s, is_bps_diff=True),
+        "2s30s_bps": compute_changes_from_map(common_2s30s, is_bps_diff=True),
         "5s30s_bps": compute_changes_from_map(common_5s30s, is_bps_diff=True),
     }
 
@@ -422,15 +426,14 @@ def update_yf_history(now_utc: datetime.datetime, ist_str: str, errors: list[str
     end_iso = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
 
     yf_store = load_json_dict(YF_HISTORY_FILE, {
-        "meta": {"schema_version": 2, "source": "yahoo_finance", "created_at_ist": ist_str, "last_updated_ist": ist_str, "window_days": spec.MARKET_RETENTION_DAYS},
+        "meta": {"schema_version": 3, "source": "yahoo_finance", "created_at_ist": ist_str, "last_updated_ist": ist_str, "window_days": spec.MARKET_RETENTION_DAYS},
         "tickers": {},
     })
     yf_store.setdefault("meta", {})
-    yf_store["meta"]["schema_version"] = 2
+    yf_store["meta"]["schema_version"] = 3
     yf_store["meta"]["window_days"] = spec.MARKET_RETENTION_DAYS
     tickers_store = yf_store.setdefault("tickers", {})
 
-    # Prune retired tickers (e.g., LATAM/extra tickers) from active store
     active_syms = {sym for items in spec.YF_ASSETS.values() for sym, _, _, _ in items}
     for old_sym in list(tickers_store.keys()):
         if old_sym not in active_syms:
@@ -496,7 +499,6 @@ def update_yf_history(now_utc: datetime.datetime, ist_str: str, errors: list[str
         ratios[r_key] = st
     sections["ratios"] = ratios
 
-    # Deterministic MCX implied per-gram parity (Gold USD/oz * USDINR / 31.1035; Silver USD/oz * USDINR / 31.1035)
     gold_px = next((r["price"] for r in sections["commodities"] if r["symbol"] == "GC=F"), None)
     silver_px = next((r["price"] for r in sections["commodities"] if r["symbol"] == "SI=F"), None)
     usdinr_px = next((r["price"] for r in sections["fx"] if r["symbol"] == "USDINR=X"), None)
@@ -538,7 +540,6 @@ def is_core_calendar_event(region: str, indicator: str, bucket: str, actual: str
         pat = spec.CAL_CORE.get(reg)
         if not pat or not pat.search(ind):
             return False
-    # Hide past rows with missing "--" actuals unless they are non-numeric event types (statements/minutes/auctions)
     if bucket == "recent" and str(actual or "--").strip() in ("", "--", "None", "null"):
         if not spec.CAL_NO_NUMERIC_ACTUAL_RE.search(ind):
             return False
@@ -553,15 +554,14 @@ def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str)
     horizon_2w = today_ist + datetime.timedelta(days=spec.DATA_CAL_DAYS)
 
     bq_store = load_json_dict(BQ_HISTORY_FILE, {
-        "meta": {"schema_version": 2, "source": "biquote+ff", "created_at_ist": ist_str, "last_updated_ist": ist_str, "retention_days": spec.WINDOW_RETENTION_DAYS},
+        "meta": {"schema_version": 3, "source": "biquote+ff", "created_at_ist": ist_str, "last_updated_ist": ist_str, "retention_days": spec.WINDOW_RETENTION_DAYS},
         "events": {},
     })
     bq_store.setdefault("meta", {})
-    bq_store["meta"]["schema_version"] = 2
+    bq_store["meta"]["schema_version"] = 3
     bq_store["meta"]["retention_days"] = spec.WINDOW_RETENTION_DAYS
     raw_events = bq_store.get("events") or {}
 
-    # Preserve past/recent items; refresh upcoming items unconditionally
     events_map = {}
     for k, v in raw_events.items():
         if not isinstance(v, dict):
@@ -569,7 +569,6 @@ def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str)
         pdt = parse_cal_date_ist(v.get("date_ist", ""))
         if pdt and pdt.date() < cutoff_3m:
             continue
-        # Promote past upcoming events into recent bucket so actuals can be preserved
         if pdt and pdt.date() < today_ist:
             v["bucket"] = "recent"
         if v.get("bucket") == "recent":
@@ -577,7 +576,6 @@ def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str)
             ev_id = f"{d_only}|{v.get('region', '')}|{v.get('indicator', '')}"
             events_map[ev_id] = v
 
-    # Ingest any previous data.json calendar rows
     cal_src = prev_data.get("calendar") if isinstance(prev_data.get("calendar"), dict) else {}
     for ev in (cal_src.get("recent") or []) + (cal_src.get("upcoming") or []):
         if not isinstance(ev, dict):
@@ -614,7 +612,6 @@ def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str)
             "updated_ist": ist_str,
         }
 
-    # Fetch live ForexFactory feed to update actuals on recent prints & refresh upcoming 2W
     for url in spec.FF_URLS:
         try:
             r = requests.get(url, headers={"User-Agent": HTTP_HEADERS["User-Agent"]}, timeout=(6, 12))
@@ -676,7 +673,6 @@ def update_bq_history(prev_data: dict, now_utc: datetime.datetime, ist_str: str)
             if ev_d is None or (today_ist <= ev_d <= horizon_2w):
                 upcoming_2w.append(ev)
 
-    # Option B: Sort newest to oldest for both Past and Upcoming releases
     recent_2w.sort(key=lambda e: parse_cal_date_ist(e.get("date_ist", "")) or datetime.datetime.min.replace(tzinfo=IST), reverse=True)
     upcoming_2w.sort(key=lambda e: parse_cal_date_ist(e.get("date_ist", "")) or datetime.datetime.min.replace(tzinfo=IST), reverse=True)
 
@@ -742,7 +738,6 @@ def fetch_rss_3d(reg_hint: str, top_hint: str, base_q: str, cutoff_utc: datetime
             "link": link,
         })
 
-    # Conditional snippet rule: if any items have a real snippet, prioritize those; else keep headline-only
     with_snip = [c for c in candidates if bool(c.get("snippet"))]
     chosen = with_snip if with_snip else candidates
     chosen.sort(key=lambda x: (-x["score"], -x["ts_epoch"]))
@@ -764,16 +759,39 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
     ]
 
     prompt = (
-        "You are an institutional fixed-income, sovereign credit, and macro research editor.\n"
-        "Review the items below and return ONLY valid JSON (no markdown fences) as a JSON array.\n"
-        "For each item:\n"
-        "- idx: exact integer index from input\n"
-        "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, equities, or outlook/research reports; false for retail stock picks, fluff, or duplicates)\n"
-        "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
-        "- topic: one of [\"MACRO\", \"FICC\", \"EQTY\", \"CMDTY\", \"OTLK\", \"OTH\"] (use OTLK for outlook articles, 2026/2027 house views, and research reports)\n"
-        "- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)\n"
-        "- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet (when snippet is empty, rely ONLY on the title/source without inventing numbers or details). If keep is false, return \"\".\n\n"
-        f"Items:\n{json.dumps(payload_items, ensure_ascii=False)}"
+        "You are an institutional fixed-income, sovereign credit, and macro research editor.
+"
+        "Note on FX/Commodity tickers: XAU/USD is Gold and XAG/USD is Silver.
+"
+        "Review the items below and return ONLY valid JSON (no markdown fences) as a JSON array.
+"
+        "For each item:
+"
+        "- idx: exact integer index from input
+"
+        "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, equities, or outlook/research reports; false for retail stock picks, fluff, or duplicates)
+"
+        "- region: one of ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
+"
+        "- topic: one of ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"] where:
+"
+        "  * FICC = Fixed Income, Interest Rates, Currencies (FX), and Commodities (including XAU/USD Gold, XAG/USD Silver, oil, copper)
+"
+        "  * RATC = Credit ratings, rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)
+"
+        "  * OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports
+"
+        "  * MACRO = Economic data prints (CPI, PCE, GDP, jobs, PMI, fiscal budgets)
+"
+        "  * EQTY = Equities and stock indices
+"
+        "- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)
+"
+        "- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet (when snippet is empty, rely ONLY on the title/source without inventing numbers or details; remember XAU/USD = Gold and XAG/USD = Silver). If keep is false, return "".
+
+"
+        f"Items:
+{json.dumps(payload_items, ensure_ascii=False)}"
     )
 
     body = {
@@ -816,11 +834,11 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     rss_cutoff_utc = now_utc - datetime.timedelta(days=spec.NEWS_LOOKBACK_DAYS)
 
     news_store = load_json_dict(NEWS_HISTORY_FILE, {
-        "meta": {"schema_version": 2, "source": "news", "created_at_ist": ist_str, "last_updated_ist": ist_str, "retention_days": spec.WINDOW_RETENTION_DAYS, "gemini_model": GEMINI_MODEL},
+        "meta": {"schema_version": 3, "source": "news", "created_at_ist": ist_str, "last_updated_ist": ist_str, "retention_days": spec.WINDOW_RETENTION_DAYS, "gemini_model": GEMINI_MODEL},
         "items": [],
     })
     news_store.setdefault("meta", {})
-    news_store["meta"]["schema_version"] = 2
+    news_store["meta"]["schema_version"] = 3
     news_store["meta"]["retention_days"] = spec.WINDOW_RETENTION_DAYS
     news_store["meta"]["gemini_model"] = GEMINI_MODEL
 
@@ -831,7 +849,7 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
         if source_tier(it.get("source", "")) >= 99:
             continue
         it["region"] = normalize_region_code(it.get("region", ""))
-        it["topic"] = "OTLK" if spec.OUTLOOK_REPORT_RE.search(it.get("title", "")) else normalize_topic_code(it.get("topic", ""))
+        it["topic"] = detect_topic(f"{it.get('title', '')} {it.get('summary', '')}", it.get("title", ""), it.get("topic", ""))
         it.setdefault("importance", 2)
         it.setdefault("tier", source_tier(it.get("source", "")))
         stored_items.append(it)
@@ -904,7 +922,8 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
                         dropped_new += 1
                         continue
                     item["region"] = normalize_region_code(dec.get("region") or item["region"])
-                    item["topic"] = "OTLK" if spec.OUTLOOK_REPORT_RE.search(item["title"]) else normalize_topic_code(dec.get("topic") or item["topic"])
+                    raw_top = dec.get("topic") or item["topic"]
+                    item["topic"] = detect_topic(item["title"], item["title"], raw_top)
                     imp = dec.get("importance")
                     if isinstance(imp, int) and 1 <= imp <= 3:
                         item["importance"] = imp
@@ -926,7 +945,6 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     news_store["meta"]["total_items"] = len(kept_list)
     save_json_dict(NEWS_HISTORY_FILE, news_store)
 
-    # Lean 30d window for data.json (prioritizing importance >= 2, capped at MAX_DATA_NEWS_ITEMS)
     within_30d = [it for it in kept_list if int(it.get("ts_epoch") or 0) >= data_1m_ts]
     high_sig = [it for it in within_30d if int(it.get("importance") or 2) >= 2]
     lean_pool = high_sig if len(high_sig) >= 40 else within_30d
@@ -942,35 +960,8 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     }
 
 
-def extract_news_enrichment(news_items: list[dict], sov_10y: dict, mcx_parity: dict) -> dict:
-    """
-    Extracts:
-    1. Daily sovereign 10Y yield quotes from news where available (especially India G-Sec / JGB / Bund / Gilt).
-    2. News-driven US Rate Expectations (FOMC hike/cut/hold commentary & FedWatch percentages) + 2-3 links.
-    3. News-parsed MCX bullion quotes alongside deterministic parity.
-    """
-    # 1. Sovereign daily yield extraction from news
-    yield_re = re.compile(r"10-year[^.]{0,55}?(\d+\.\d{2,3})\s*%", re.I)
-    for item in news_items[:120]:
-        hay = f"{item.get('title', '')} {item.get('summary', '')}"
-        m = yield_re.search(hay)
-        if not m:
-            continue
-        val = float(m.group(1))
-        if not (0.1 <= val <= 15.0):
-            continue
-        low_h = hay.lower()
-        for country, aliases in spec.SOV_ALIASES.items():
-            if country in sov_10y and sov_10y[country].get("source") == "FRED Monthly":
-                if any(re.search(rf"\b{re.escape(a)}\b", low_h) for a in aliases):
-                    pub_date = str(item.get("published_ist") or "")[:11]
-                    sov_10y[country]["latest"] = round(val, 2)
-                    sov_10y[country]["as_of_label"] = pub_date or "News"
-                    sov_10y[country]["source"] = f"News ({item.get('source', 'Wrap')})"
-                    break
-
-    # 2. News-driven US Rate Expectations (no paid CME API)
-    fed_kw = re.compile(r"\b(fed|fomc|powell|fedwatch|rate cut|rate hike|basis points|bps|hold rates|steady rates)\b", re.I)
+def extract_fed_expectations(news_items: list[dict]) -> dict:
+    fed_kw = re.compile(r"(fed|fomc|powell|fedwatch|rate cut|rate hike|basis points|bps|hold rates|steady rates)", re.I)
     fed_items = []
     for it in news_items:
         hay = f"{it.get('title', '')} {it.get('summary', '')}"
@@ -985,57 +976,33 @@ def extract_news_enrichment(news_items: list[dict], sov_10y: dict, mcx_parity: d
     else:
         fed_summary = "Markets are pricing FOMC rate expectations around incoming US labor, CPI/PCE inflation prints, and Fed speaker guidance."
 
-    us_rate_expectations = {
+    return {
         "summary": fed_summary,
         "links": [
             {
                 "title": it.get("title", ""),
                 "source": it.get("source", "News"),
-                "published_ist": it.get("published_ist", ""),
                 "link": it.get("link", ""),
             }
             for it in fed_items[:3]
         ],
     }
 
-    # 3. MCX bullion quote parsing
-    mcx_quotes = []
-    mcx_re = re.compile(r"\b(gold|silver)\b[^.]{0,50}?(?:₹|rs\.?|inr)\s*([0-9,]{4,7})", re.I)
-    for it in news_items[:120]:
-        hay = f"{it.get('title', '')} {it.get('summary', '')}"
-        if "mcx" not in hay.lower() and it.get("region") != "APAC":
-            continue
-        m = mcx_re.search(hay)
-        if m:
-            mcx_quotes.append({
-                "metal": m.group(1).title(),
-                "quote": f"₹{m.group(2)}",
-                "source": it.get("source", "News"),
-                "link": it.get("link", ""),
-            })
-            if len(mcx_quotes) >= 2:
-                break
-
-    return {
-        "us_rate_expectations": us_rate_expectations,
-        "mcx_quotes": mcx_quotes,
-        "mcx_parity": mcx_parity,
-    }
-
 
 def pick_links(news_items: list[dict], keywords: list[str], topics: list[str], limit: int = 3) -> list[dict]:
-    kw_re = re.compile("|".join(rf"\b{re.escape(k)}\b" for k in keywords), re.I)
+    kw_re = re.compile("|".join(rf"{re.escape(k)}" for k in keywords), re.I)
     picked = []
-    seen_t = set()
+    seen_s = set()
     for it in news_items:
         if it.get("topic") not in topics:
             continue
         hay = f"{it.get('title', '')} {it.get('summary', '')}"
         if kw_re.search(hay):
-            t_key = it.get("title", "")[:45].lower()
-            if t_key in seen_t:
+            src_key = (it.get("source") or "News").lower()
+            t_key = it.get("title", "")[:40].lower()
+            if (src_key, t_key) in seen_s:
                 continue
-            seen_t.add(t_key)
+            seen_s.add((src_key, t_key))
             picked.append({
                 "title": it.get("title", ""),
                 "source": it.get("source", "News"),
@@ -1045,9 +1012,10 @@ def pick_links(news_items: list[dict], keywords: list[str], topics: list[str], l
                 return picked
     for it in news_items:
         if it.get("topic") in topics and len(picked) < limit:
-            t_key = it.get("title", "")[:45].lower()
-            if t_key not in seen_t:
-                seen_t.add(t_key)
+            src_key = (it.get("source") or "News").lower()
+            t_key = it.get("title", "")[:40].lower()
+            if (src_key, t_key) not in seen_s:
+                seen_s.add((src_key, t_key))
                 picked.append({
                     "title": it.get("title", ""),
                     "source": it.get("source", "News"),
@@ -1061,21 +1029,25 @@ def build_section_takeaways(fred_sec: dict, yf_sec: dict, news_items: list[dict]
     spreads = fred_sec.get("yield_spreads") or {}
     crd = fred_sec.get("credit_oas") or {}
 
-    # 1. UST Rates & Curve takeaway (fixed bps unit consistency)
-    y10 = (ust.get("10Y") or {}).get("latest")
+    # 1. UST Rates & Curve takeaway (2s5s, 2s10s, 5s10s, 2s30s, 5s30s)
     y2 = (ust.get("2Y") or {}).get("latest")
-    d10_bps = round(((ust.get("10Y") or {}).get("chg_1w") or 0) * 100)
+    y5 = (ust.get("5Y") or {}).get("latest")
+    y10 = (ust.get("10Y") or {}).get("latest")
+    y30 = (ust.get("30Y") or {}).get("latest")
     d2_bps = round(((ust.get("2Y") or {}).get("chg_1w") or 0) * 100)
+    d10_bps = round(((ust.get("10Y") or {}).get("chg_1w") or 0) * 100)
+    s2s5 = (spreads.get("2s5s_bps") or {}).get("latest")
     s2s10 = (spreads.get("2s10s_bps") or {}).get("latest")
-    s3m10 = (spreads.get("3m10y_bps") or {}).get("latest")
+    s5s10 = (spreads.get("5s10s_bps") or {}).get("latest")
+    s2s30 = (spreads.get("2s30s_bps") or {}).get("latest")
     s5s30 = (spreads.get("5s30s_bps") or {}).get("latest")
+
     rates_links = pick_links(news_items, ["treasury", "yield", "fomc", "fed", "curve", "rate"], ["FICC", "MACRO", "OTLK"], 3)
-    rates_rationale = f" Recent drivers: {rates_links[0]['title']}." if rates_links else ""
     rates_text = (
-        f"10Y UST sits at {y10:.2f}% (1W {d10_bps:+d} bps) vs 2Y at {y2:.2f}% (1W {d2_bps:+d} bps). "
-        f"Curve spreads: 2s10s at {s2s10:+.1f} bps, 3M10Y at {s3m10:+.1f} bps, and 5s30s at {s5s30:+.1f} bps.{rates_rationale}"
-        if (y10 is not None and y2 is not None and s2s10 is not None)
-        else "U.S. Treasury curve movements reflect evolving FOMC policy expectations and macro data prints."
+        f"2Y UST is at {y2:.2f}% (1W {d2_bps:+d} bps), 5Y at {y5:.2f}%, 10Y at {y10:.2f}% (1W {d10_bps:+d} bps), and 30Y at {y30:.2f}%. "
+        f"Key spreads: 2s5s {s2s5:+.1f} bps, 2s10s {s2s10:+.1f} bps, 5s10s {s5s10:+.1f} bps, 2s30s {s2s30:+.1f} bps, and 5s30s {s5s30:+.1f} bps."
+        if all(v is not None for v in (y2, y5, y10, y30, s2s5, s2s10, s5s10, s2s30, s5s30))
+        else "U.S. Treasury curve levels and spreads reflect evolving FOMC policy expectations and macro data prints."
     )
 
     # 2. Credit OAS takeaway
@@ -1084,10 +1056,10 @@ def build_section_takeaways(fred_sec: dict, yf_sec: dict, news_items: list[dict]
     hy_ig = (crd.get("hy_minus_ig") or {}).get("latest")
     hy_1w = round(((crd.get("us_hy_oas") or {}).get("chg_1w") or 0) * 100)
     hy_1m = round(((crd.get("us_hy_oas") or {}).get("chg_1m") or 0) * 100)
-    crd_links = pick_links(news_items, ["credit", "spread", "oas", "sukuk", "rating", "downgrade", "bank", "high yield"], ["FICC", "OTLK"], 3)
+    crd_links = pick_links(news_items, ["credit", "spread", "oas", "sukuk", "rating", "downgrade", "bank", "high yield"], ["FICC", "RATC", "OTLK"], 3)
     crd_text = (
-        f"US IG OAS is at {round(ig * 100)} bps and US HY OAS at {round(hy * 100)} bps (1W {hy_1w:+d} bps, 1M {hy_1m:+d} bps), "
-        f"putting the HY − IG compression/decompression spread at {round(hy_ig * 100)} bps."
+        f"US IG OAS sits at {round(ig * 100)} bps and US HY OAS at {round(hy * 100)} bps (1W {hy_1w:+d} bps, 1M {hy_1m:+d} bps), "
+        f"with the HY − IG spread at {round(hy_ig * 100)} bps."
         if (ig is not None and hy is not None and hy_ig is not None)
         else "Corporate OAS spreads reflect ongoing credit risk repricing across IG, HY, and EM cohorts."
     )
@@ -1096,10 +1068,10 @@ def build_section_takeaways(fred_sec: dict, yf_sec: dict, news_items: list[dict]
     commods = {r["symbol"]: r for r in (yf_sec.get("commodities") or [])}
     brent = commods.get("BZ=F") or {}
     gold = commods.get("GC=F") or {}
-    comm_links = pick_links(news_items, ["oil", "brent", "wti", "opec", "gold", "silver", "copper", "hormuz"], ["CMDTY", "OTLK"], 3)
+    comm_links = pick_links(news_items, ["oil", "brent", "wti", "opec", "gold", "silver", "copper", "xau", "xag", "hormuz"], ["FICC", "OTLK"], 3)
     comm_text = (
         f"Brent crude trades at ${brent['price']:.2f}/bbl (1D {brent.get('pct_1d', 0):+.1f}%, 1W {brent.get('pct_1w', 0):+.1f}%), "
-        f"while Spot Gold is at ${gold.get('price', 0):,.2f}/oz (1W {gold.get('pct_1w', 0):+.1f}%)."
+        f"while Gold (XAU) is at ${gold.get('price', 0):,.2f}/oz (1W {gold.get('pct_1w', 0):+.1f}%)."
         if brent.get("price") is not None
         else "Energy and bullion benchmarks reflect OPEC+ supply discipline, geopolitical risk, and real-yield shifts."
     )
@@ -1151,11 +1123,11 @@ def main() -> None:
     calendar_sec = update_bq_history(prev_data, now_utc, ist_str)
     news_1m, news_stats = update_news_history(now_utc, ist_str, errors)
 
-    enrichment = extract_news_enrichment(news_1m, fred_sec["sov_10y"], yf_sec["mcx_parity"])
+    fed_expectations = extract_fed_expectations(news_1m)
     takeaways = build_section_takeaways(fred_sec, yf_sec, news_1m)
 
     out = {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_ist": ist_str,
         "diagnostics": {
@@ -1168,14 +1140,13 @@ def main() -> None:
         "ust_curve": fred_sec["ust_curve"],
         "ust_ctx": fred_sec["ust_ctx"],
         "yield_spreads": fred_sec["yield_spreads"],
-        "us_rate_expectations": enrichment["us_rate_expectations"],
+        "us_rate_expectations": fed_expectations,
         "sov_10y": fred_sec["sov_10y"],
         "policy_registry": spec.POLICY_REGISTRY,
         "credit_oas": fred_sec["credit_oas"],
         "equities": yf_sec["equities"],
         "commodities": yf_sec["commodities"],
-        "mcx_parity": enrichment["mcx_parity"],
-        "mcx_quotes": enrichment["mcx_quotes"],
+        "mcx_parity": yf_sec["mcx_parity"],
         "fx": yf_sec["fx"],
         "ratios": yf_sec["ratios"],
         "calendar": calendar_sec,

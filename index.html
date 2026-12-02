@@ -33,6 +33,8 @@
   --tag-oth-ink: #334155;
   --tag-otlk-bg: #ffedd5;
   --tag-otlk-ink: #9a3412;
+  --tag-ratc-bg: #fee2e2;
+  --tag-ratc-ink: #991b1b;
   --tag-top-bg: #f1f5f9;
   --tag-top-ink: #0f172a;
 }
@@ -241,6 +243,11 @@ header h1 {
   color: var(--tag-otlk-ink);
   border-color: #fdba74;
 }
+.topic-pill.ratc {
+  background: var(--tag-ratc-bg);
+  color: var(--tag-ratc-ink);
+  border-color: #fca5a5;
+}
 .news-title {
   font-weight: 700;
   font-size: 14.8px;
@@ -436,7 +443,7 @@ a:hover { text-decoration: underline; }
   <div id="t_nws" class="panel active">
     <div class="card">
       <div class="card-hdr">
-        <h2>1. Global Macro, FICC, Equities, Commodities &amp; Outlook Feed</h2>
+        <h2>1. Global Macro, FICC, Ratings, Equities &amp; Outlook Feed</h2>
         <span class="sub-note" id="news-count-label">Showing 0 of 0 matching • ALL × ALL • Window: 1W (7d) • IST</span>
       </div>
       <div class="filter-bar" id="news-filter-bar">
@@ -452,8 +459,8 @@ a:hover { text-decoration: underline; }
         <button class="chip active" data-topic="ALL">ALL</button>
         <button class="chip" data-topic="MACRO">MACRO</button>
         <button class="chip" data-topic="FICC">FICC</button>
+        <button class="chip" data-topic="RATC">RATC</button>
         <button class="chip" data-topic="EQTY">EQTY</button>
-        <button class="chip" data-topic="CMDTY">CMDTY</button>
         <button class="chip" data-topic="OTLK">OTLK</button>
         <button class="chip" data-topic="OTH">OTH</button>
       </div>
@@ -574,23 +581,23 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>3.3 Non-US Sovereign &amp; India — Policy Rate &amp; 10Y Yields</h2>
-        <span class="sub-note">Combines calendar rate decisions &amp; targeted yield news with FRED (sov_10y) fallback; each row shows its as_of date</span>
+        <span class="sub-note" id="sov-sub-note">-- • FRED Monthly</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:19%;">
+          <col style="width:20%;">
+          <col style="width:13%;">
           <col style="width:12%;">
-          <col style="width:14%;">
-          <col style="width:8%;">
-          <col style="width:8%;">
-          <col style="width:8%;">
-          <col style="width:31%;">
+          <col style="width:8.5%;">
+          <col style="width:8.5%;">
+          <col style="width:8.5%;">
+          <col style="width:29.5%;">
         </colgroup>
         <thead>
           <tr>
             <th>Market / CB</th>
             <th>Policy</th>
-            <th class="num">10Y (As Of)</th>
+            <th class="num">10Y</th>
             <th class="num">1M</th>
             <th class="num">3M</th>
             <th class="num">1Y</th>
@@ -750,10 +757,10 @@ const REGION_NORM = {
 };
 
 const TOPIC_NORM = {
-  "RATES": "FICC", "CREDIT": "FICC", "FX": "FICC", "FICC": "FICC",
+  "RATES": "FICC", "CREDIT": "FICC", "FX": "FICC", "COMMODITIES": "FICC", "COMMODITY": "FICC", "CMDTY": "FICC", "FICC": "FICC",
+  "RATING": "RATC", "RATINGS": "RATC", "RATC": "RATC",
   "MACRO": "MACRO",
   "EQUITIES": "EQTY", "EQUITY": "EQTY", "EQTY": "EQTY",
-  "COMMODITIES": "CMDTY", "COMMODITY": "CMDTY", "CMDTY": "CMDTY",
   "OUTLOOK": "OTLK", "OTLK": "OTLK",
   "OTHER": "OTH", "OTHERS": "OTH", "OTH": "OTH"
 };
@@ -780,8 +787,11 @@ function normReg(r) {
 }
 
 function normTop(t, title = "") {
-  if (/\b(global outlook|macro outlook|fixed income outlook|credit outlook|rate outlook|2027 outlook|2026 outlook|economic outlook|research report)\b/i.test(title)) {
+  if (/(global outlook|macro outlook|fixed income outlook|credit outlook|rate outlook|2027 outlook|2026 outlook|economic outlook|research report)/i.test(title)) {
     return "OTLK";
+  }
+  if (/(credit rating|sovereign rating|moody'?s|fitch|s&p global|downgraded?|upgraded?|affirmed|watchlist)/i.test(title)) {
+    return "RATC";
   }
   const up = String(t || "OTH").trim().toUpperCase();
   return TOPIC_NORM[up] || "OTH";
@@ -810,11 +820,12 @@ function formatMonthLabel(isoDateStr) {
   return dt.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+// Mention just source name for links in takeaways
 function renderLinksBlock(links) {
   if (!Array.isArray(links) || !links.length) return "";
   const items = links.slice(0, 3).map(l => {
-    const shortT = (l.title || "Article").length > 58 ? l.title.slice(0, 55) + "..." : (l.title || "Article");
-    return `<a href="${esc(l.link || "#")}" target="_blank" rel="noopener">[${esc(l.source || "News")}: ${esc(shortT)}] →</a>`;
+    const src = l.source || "Source";
+    return `<a href="${esc(l.link || "#")}" target="_blank" rel="noopener">[${esc(src)}] →</a>`;
   }).join("");
   return `<div class="takeaway-links">${items}</div>`;
 }
@@ -904,7 +915,6 @@ function applyAsOfTransform(raw, asOfIso) {
       }
     });
 
-    // Recompute HY - IG spread for As-Of date
     const hyObs = (fredStore.series["BAMLH0A0HYM2"] || {}).observations || {};
     const igObs = (fredStore.series["BAMLC0A0CM"] || {}).observations || {};
     const diffMap = {};
@@ -972,7 +982,7 @@ function renderNews() {
     const reg = normReg(n.region);
     const regCls = reg.replace(".", "").toLowerCase();
     const top = normTop(n.topic, n.title);
-    const topCls = top === "OTLK" ? " otlk" : "";
+    const topCls = top === "OTLK" ? " otlk" : (top === "RATC" ? " ratc" : "");
     const srcHtml = n.link
       ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.source || "Source")}</a>`
       : `<span>${esc(n.source || "Source")}</span>`;
@@ -1016,7 +1026,6 @@ function renderCalendar() {
   const refMs = Date.parse(`${refDateIso}T23:59:59Z`);
   const minMs = refMs - (calWeeks * 7 * 86400000);
 
-  // Option B: Newest to Oldest for both Past and Upcoming releases
   const pastRows = pastPool
     .filter(r => {
       const ms = parseCalDateMs(r.date_ist);
@@ -1110,9 +1119,12 @@ function renderUst() {
     chartWrap.innerHTML = `<svg viewBox="0 0 700 172" style="width:100%;height:auto;display:block;">${grid}${priorPath}${latestPath}${dots}</svg>`;
   }
 
+  // Spreads: 2s5s, 2s10s, 5s10s, 2s30s, 5s30s
   const spreadDefs = [
+    { name: "2s5s (5Y − 2Y)", s: "2Y", l: "5Y" },
     { name: "2s10s (10Y − 2Y)", s: "2Y", l: "10Y" },
-    { name: "3M10Y (10Y − 3M)", s: "3M", l: "10Y" },
+    { name: "5s10s (10Y − 5Y)", s: "5Y", l: "10Y" },
+    { name: "2s30s (30Y − 2Y)", s: "2Y", l: "30Y" },
     { name: "5s30s (30Y − 5Y)", s: "5Y", l: "30Y" }
   ];
   document.getElementById("ust-spreads-body").innerHTML = spreadDefs.map(sp => {
@@ -1132,7 +1144,6 @@ function renderUst() {
     return `<tr class="spread-row"><td>${sp.name}</td><td class="num">${lvlBps >= 0 ? "+" : ""}${lvlBps} bps</td><td>${desc}</td></tr>`;
   }).join("");
 
-  // UST table without Recent column
   document.getElementById("ust-table-body").innerHTML = TENORS.map(t => {
     const row = ust[t] || {};
     const fredStr = row.latest !== null && row.latest !== undefined ? `${Number(row.latest).toFixed(2)}%` : "--";
@@ -1153,7 +1164,6 @@ function renderUst() {
   document.getElementById("ust-takeaway").innerHTML =
     `<strong>Takeaway:</strong> ${esc(secTk.text || "U.S. Treasury yields and curve spreads reflect shifting FOMC policy expectations.")}${renderLinksBlock(secTk.links)}`;
 
-  // News-driven US Rate Expectations block
   const fedExp = (VIEW_DATA && VIEW_DATA.us_rate_expectations) || {};
   document.getElementById("fed-expectations-box").innerHTML =
     `<strong>FOMC &amp; Rate Path Pricing:</strong> ${esc(fedExp.summary || "Tracking FOMC rate hike/cut/hold commentary from recent macro and rates coverage.")}${renderLinksBlock(fedExp.links)}`;
@@ -1164,15 +1174,18 @@ function renderSovereigns() {
   const regList = (VIEW_DATA && VIEW_DATA.policy_registry) || [];
   const newsList = (VIEW_DATA && VIEW_DATA.news) || [];
 
+  // Shift "Oct 2026 • FRED Monthly" to top of section 3.3
+  const sampleSov = sov["Euro Area"] || sov["India"] || Object.values(sov)[0] || {};
+  const monthLbl = sampleSov.as_of_label || formatMonthLabel(sampleSov.as_of);
+  document.getElementById("sov-sub-note").textContent = `${monthLbl} • FRED Monthly`;
+
   document.getElementById("g10-table-body").innerHTML = regList.map(m => {
     const d = sov[m.key] || {};
     const yStr = d.latest !== null && d.latest !== undefined ? `${Number(d.latest).toFixed(2)}%` : "--";
-    const asOfLbl = d.as_of_label || formatMonthLabel(d.as_of);
-    const srcTag = d.source ? ` • ${d.source}` : "";
     const kws = (m.kw || []).map(k => k.toLowerCase());
     const matched = newsList.find(n => {
       const hay = `${n.title || ""} ${n.summary || ""}`.toLowerCase();
-      return kws.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(hay));
+      return kws.some(k => new RegExp(`\b${k.replace(/[.*+?^${}()|[\]\]/g, "\$&")}\b`, "i").test(hay));
     });
     const linkHtml = matched && matched.link
       ? ` <a href="${esc(matched.link)}" target="_blank" rel="noopener">[${esc(matched.source || "News")}] →</a>`
@@ -1181,7 +1194,7 @@ function renderSovereigns() {
       <tr>
         <td><strong>${esc(m.label)}</strong></td>
         <td><strong>${esc(m.rate)}</strong><span class="sub-line">1M: ${esc(m.chg_1m)}</span></td>
-        <td class="num"><strong>${yStr}</strong><span class="sub-line">${esc(asOfLbl)}${esc(srcTag)}</span></td>
+        <td class="num"><strong>${yStr}</strong></td>
         <td class="num">${fmtBps(d.chg_1m, true)}</td>
         <td class="num">${fmtBps(d.chg_3m, true)}</td>
         <td class="num">${fmtBps(d.chg_1y, true)}</td>
@@ -1194,7 +1207,7 @@ function renderSovereigns() {
 function renderMarkets() {
   const tkAll = (VIEW_DATA && VIEW_DATA.section_takeaways) || {};
 
-  // 4.1 Corporate Credit OAS with indented sub-classifications & HY - IG spread
+  // 4.1 Corporate Credit OAS
   const crd = (VIEW_DATA && VIEW_DATA.credit_oas) || {};
   const crdAsOf = (crd.us_ig_oas && crd.us_ig_oas.as_of) || "--";
   document.getElementById("credit-sub-note").textContent = `As of ${crdAsOf} • Rating sub-tiers indented; moves in bps across 1D, 1W, 1M, 3M, 1Y`;
@@ -1256,22 +1269,18 @@ function renderMarkets() {
   document.getElementById("commodities-table-body").innerHTML = commRowsHtml + ratioRowsHtml;
 
   const parity = (VIEW_DATA && VIEW_DATA.mcx_parity) || {};
-  const mcxQ = (VIEW_DATA && VIEW_DATA.mcx_quotes) || [];
   let mcxLine = "";
   if (parity.gold_inr_per_g) {
-    mcxLine += `Implied Parity: Gold ₹${Number(parity.gold_inr_per_g).toLocaleString()}/g (₹${Number(parity.gold_inr_per_10g).toLocaleString()}/10g) • Silver ₹${Number(parity.silver_inr_per_g).toLocaleString()}/g (₹${Number(parity.silver_inr_per_kg).toLocaleString()}/kg)`;
-  }
-  if (mcxQ.length) {
-    mcxLine += (mcxLine ? " | " : "") + "News Quote: " + mcxQ.map(q => `${esc(q.metal)} ${esc(q.quote)} (${esc(q.source)})`).join(", ");
+    mcxLine = `Implied Parity: Gold ₹${Number(parity.gold_inr_per_g).toLocaleString()}/g (₹${Number(parity.gold_inr_per_10g).toLocaleString()}/10g) • Silver ₹${Number(parity.silver_inr_per_g).toLocaleString()}/g (₹${Number(parity.silver_inr_per_kg).toLocaleString()}/kg)`;
   }
   document.getElementById("mcx-news-box").innerHTML =
-    `<strong>Indian MCX Bullion (Per-Gram):</strong> ${mcxLine || "Tracking USD/INR implied parity & MCX news quotes."}`;
+    `<strong>Indian MCX Bullion (Per-Gram):</strong> ${mcxLine || "Tracking USD/INR implied parity."}`;
 
   const commTk = tkAll.commodities || {};
   document.getElementById("commodities-takeaway").innerHTML =
     `<strong>Takeaway:</strong> ${esc(commTk.text || "Crude oil and precious metals respond to OPEC supply signals, geopolitical risk, and real yields.")}${renderLinksBlock(commTk.links)}`;
 
-  // 4.3 Equities segregated by region (excluding LATAM, including South Korea)
+  // 4.3 Equities segregated by region
   const eq = (VIEW_DATA && VIEW_DATA.equities) || [];
   document.getElementById("eq-sub-note").textContent = `As of ${(eq[0] && eq[0].as_of) || "--"} • North America, Europe, Asia/India (incl. South Korea) & Global`;
   const eqGroups = [
@@ -1414,7 +1423,7 @@ document.querySelectorAll("#ust-horizon-bar .chip").forEach(ch => {
 async function runAsOfLookup() {
   if (activeTab !== "t_yld" && activeTab !== "t_crd") return;
   const val = document.getElementById("asof-date-input").value;
-  if (!val) return; // If no date is entered, make no change
+  if (!val) return;
   selectedAsOfDate = val;
   document.getElementById("status-bar").textContent = `Loading 2Y history for As Of ${val}...`;
   try {
