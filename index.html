@@ -19,22 +19,20 @@
   --row-alt: #f8fafc;
   --pos: #15803d;
   --neg: #b91c1c;
-  --tag-nam-bg: #e0f2fe;
-  --tag-nam-ink: #075985;
-  --tag-mena-bg: #dcfce7;
-  --tag-mena-ink: #166534;
+  --tag-mena-bg: #e0f2fe;
+  --tag-mena-ink: #075985;
   --tag-apac-bg: #fef3c7;
   --tag-apac-ink: #92400e;
   --tag-euro-bg: #ede9fe;
   --tag-euro-ink: #5b21b6;
-  --tag-lam-bg: #fce7f3;
-  --tag-lam-ink: #9d174d;
+  --tag-lam-bg: #dcfce7;
+  --tag-lam-ink: #166534;
   --tag-oth-bg: #f1f5f9;
   --tag-oth-ink: #334155;
-  --tag-otlk-bg: #ffedd5;
-  --tag-otlk-ink: #9a3412;
   --tag-ratc-bg: #fee2e2;
   --tag-ratc-ink: #991b1b;
+  --tag-otlk-bg: #e0e7ff;
+  --tag-otlk-ink: #3730a3;
   --tag-top-bg: #f1f5f9;
   --tag-top-ink: #0f172a;
 }
@@ -178,18 +176,17 @@ header h1 {
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-bottom: 8px;
   align-items: center;
 }
 .chip {
   background: #e2e8f0;
   color: #1e293b;
-  padding: 5px 10px;
-  border-radius: 14px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+  padding: 5px 11px;
+  border-radius: 15px;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
   border: none;
 }
@@ -223,7 +220,6 @@ header h1 {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.region-pill.nam { background: var(--tag-nam-bg); color: var(--tag-nam-ink); }
 .region-pill.mena { background: var(--tag-mena-bg); color: var(--tag-mena-ink); }
 .region-pill.apac { background: var(--tag-apac-bg); color: var(--tag-apac-ink); }
 .region-pill.euro { background: var(--tag-euro-bg); color: var(--tag-euro-ink); }
@@ -238,15 +234,15 @@ header h1 {
   color: var(--tag-top-ink);
   border: 1px solid #cbd5e1;
 }
-.topic-pill.otlk {
-  background: var(--tag-otlk-bg);
-  color: var(--tag-otlk-ink);
-  border-color: #fdba74;
-}
 .topic-pill.ratc {
   background: var(--tag-ratc-bg);
   color: var(--tag-ratc-ink);
   border-color: #fca5a5;
+}
+.topic-pill.otlk {
+  background: var(--tag-otlk-bg);
+  color: var(--tag-otlk-ink);
+  border-color: #c7d2fe;
 }
 .news-title {
   font-weight: 700;
@@ -318,15 +314,22 @@ th {
   white-space: nowrap;
 }
 tbody tr:nth-child(2n) td { background: var(--row-alt); }
-tr.spread-row td, tr.group-row td {
-  font-weight: 700;
+tr.spread-row td {
+  font-weight: 600;
   background: #e6f0f3 !important;
-  color: var(--accent);
 }
-tr.child-row td:first-child {
-  padding-left: 20px;
+tr.sub-row td:first-child {
+  padding-left: 18px;
   color: #334155;
-  font-weight: 500;
+  font-size: 12.5px;
+}
+tr.region-hdr-row td {
+  background: #e2e8f0 !important;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  padding: 5px 6px;
 }
 .num {
   text-align: right;
@@ -364,11 +367,7 @@ tr.child-row td:first-child {
 .takeaway-links {
   margin-top: 5px;
   font-size: 12.5px;
-  line-height: 1.5;
-}
-.takeaway-links a {
-  display: inline-block;
-  margin-right: 10px;
+  line-height: 1.45;
 }
 a {
   color: var(--accent);
@@ -422,7 +421,7 @@ a:hover { text-decoration: underline; }
       <h1>Global Credit, Rates &amp; Macro Monitor</h1>
       <span id="status-bar">Loading market &amp; macro data...</span>
     </div>
-    <div class="asof-bar" id="asof-bar" title="Historical As-Of Date Lookup (RATES & MARKETS tabs)">
+    <div class="asof-bar" id="asof-bar" title="Historical As-Of Date Lookup (RATES &amp; MARKETS tabs)">
       <label for="asof-date-input">As Of:</label>
       <input type="date" id="asof-date-input" aria-label="Historical As Of Date">
       <button type="button" class="asof-btn asof-apply" id="btn-asof-apply">Apply</button>
@@ -443,11 +442,11 @@ a:hover { text-decoration: underline; }
   <div id="t_nws" class="panel active">
     <div class="card">
       <div class="card-hdr">
-        <h2>1. Global Macro, FICC, Ratings, Equities &amp; Outlook Feed</h2>
-        <span class="sub-note" id="news-count-label">Showing 0 of 0 matching • ALL × ALL • Window: 1W (7d) • IST</span>
+        <h2>1. Macro, FICC, Rating Actions, Equities &amp; Outlook News</h2>
+        <span class="sub-note" id="news-count-label">Showing 0 of 0 • ALL × ALL • Window: 1W (7d) • IST</span>
       </div>
       <div class="filter-bar" id="news-filter-bar">
-        <button class="chip active" data-region="ALL">ALL</button>
+        <button class="chip active" data-region="ALL">All Regions</button>
         <button class="chip" data-region="N.AM">N.AM</button>
         <button class="chip" data-region="MENA">MENA</button>
         <button class="chip" data-region="EURO">EURO</button>
@@ -456,7 +455,7 @@ a:hover { text-decoration: underline; }
         <button class="chip" data-region="OTH">OTH</button>
       </div>
       <div class="filter-bar" id="topic-filter-bar">
-        <button class="chip active" data-topic="ALL">ALL</button>
+        <button class="chip active" data-topic="ALL">All Topics</button>
         <button class="chip" data-topic="MACRO">MACRO</button>
         <button class="chip" data-topic="FICC">FICC</button>
         <button class="chip" data-topic="RATC">RATC</button>
@@ -473,16 +472,16 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2 id="cal-past-hdr">2.1 Past Releases — Last 2 Weeks (IST)</h2>
-        <span class="sub-note" id="cal-past-note">Newest to Oldest • US, GCC, India &amp; G10 CBs • Tap "Load +1W" below up to 3M (92d)</span>
+        <span class="sub-note" id="cal-past-note">Sorted newest to oldest • Tap "Load +1W" below to step back up to 3M (92d)</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:20%;">
+          <col style="width:16%;">
           <col style="width:10%;">
-          <col style="width:28%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
+          <col style="width:29%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
         </colgroup>
         <thead>
           <tr><th>Date (IST)</th><th>Region</th><th>Indicator</th><th class="afp-col">Actual</th><th class="afp-col">Forecast</th><th class="afp-col">Prior</th></tr>
@@ -494,7 +493,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2 id="cal-next-hdr">2.2 Next 2 Weeks (IST)</h2>
-        <span class="sub-note">Newest to Oldest • US, GCC, India &amp; G10 CBs • A / F / P side-by-side</span>
+        <span class="sub-note">Sorted newest to oldest • Upcoming releases; Actual / Forecast / Prior side-by-side</span>
       </div>
       <table>
         <colgroup>
@@ -518,7 +517,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>3.1 U.S. Treasury Curve &amp; Key Spreads</h2>
-        <span class="sub-note">FRED Constant Maturity Treasury yields, curve spreads &amp; bps shifts</span>
+        <span class="sub-note" id="ust-as-of-line">FRED As of: -- • Constant Maturity Treasury yields &amp; bps shifts</span>
       </div>
 
       <div class="chart-box">
@@ -539,15 +538,15 @@ a:hover { text-decoration: underline; }
       </div>
 
       <table style="margin-bottom:12px;">
-        <colgroup><col style="width:28%;"><col style="width:18%;"><col style="width:54%;"></colgroup>
+        <colgroup><col style="width:28%;"><col style="width:17%;"><col style="width:55%;"></colgroup>
         <thead><tr><th>Curve Spread</th><th class="num">Level</th><th id="spread-regime-hdr">1W Regime &amp; Spread Shift</th></tr></thead>
         <tbody id="ust-spreads-body"></tbody>
       </table>
 
       <table>
         <colgroup>
-          <col style="width:14%;">
-          <col style="width:16%;">
+          <col style="width:13%;">
+          <col style="width:17%;">
           <col style="width:14%;">
           <col style="width:14%;">
           <col style="width:14%;">
@@ -557,7 +556,7 @@ a:hover { text-decoration: underline; }
         <thead>
           <tr>
             <th>Tenor</th>
-            <th class="num">FRED</th>
+            <th class="num">FRED Yield</th>
             <th class="num">1D</th>
             <th class="num">1W</th>
             <th class="num">1M</th>
@@ -568,36 +567,29 @@ a:hover { text-decoration: underline; }
         <tbody id="ust-table-body"></tbody>
       </table>
       <div class="section-takeaway" id="ust-takeaway"></div>
+      <div class="section-takeaway" id="fed-expectations-box" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>3.2 US Rate Expectations (News-Driven FOMC Path)</h2>
-        <span class="sub-note">Synthesized from recent FOMC, Fed speaker &amp; rate-pricing news coverage</span>
-      </div>
-      <div class="section-takeaway" id="fed-expectations-box" style="margin-top:0;"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <h2>3.3 Non-US Sovereign &amp; India — Policy Rate &amp; 10Y Yields</h2>
-        <span class="sub-note" id="sov-sub-note">-- • FRED Monthly</span>
+        <h2>3.2 Non-US Sovereign &amp; India — Policy Rate &amp; 10Y Backdrop</h2>
+        <span class="sub-note">Euro Area (ECB) 10Y uses German Bund benchmark; France &amp; Italy under ECB rate; FRED monthly dates shown per row</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:20%;">
-          <col style="width:13%;">
+          <col style="width:18%;">
+          <col style="width:11%;">
           <col style="width:12%;">
-          <col style="width:8.5%;">
-          <col style="width:8.5%;">
-          <col style="width:8.5%;">
-          <col style="width:29.5%;">
+          <col style="width:8%;">
+          <col style="width:8%;">
+          <col style="width:8%;">
+          <col style="width:35%;">
         </colgroup>
         <thead>
           <tr>
             <th>Market / CB</th>
-            <th>Policy</th>
-            <th class="num">10Y</th>
+            <th>Rate (1M)</th>
+            <th class="num">10Y (As Of)</th>
             <th class="num">1M</th>
             <th class="num">3M</th>
             <th class="num">1Y</th>
@@ -614,7 +606,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>4.1 Corporate Credit OAS Spreads (ICE BofA via FRED)</h2>
-        <span class="sub-note" id="credit-sub-note">As of -- • Rating sub-tiers indented; moves in bps across 1D, 1W, 1M, 3M, 1Y</span>
+        <span class="sub-note" id="credit-sub-note">As of -- • Main benchmarks, indented rating tiers &amp; HY−IG spread in bps across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <table>
         <colgroup>
@@ -627,7 +619,7 @@ a:hover { text-decoration: underline; }
           <col style="width:11%;">
         </colgroup>
         <thead>
-          <tr><th>Credit Index</th><th class="num">OAS</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
+          <tr><th>Credit Index / Tier</th><th class="num">OAS</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="credit-table-body"></tbody>
       </table>
@@ -636,42 +628,42 @@ a:hover { text-decoration: underline; }
 
     <div class="card">
       <div class="card-hdr">
-        <h2>4.2 Commodities (USD), Key Ratios &amp; MCX Bullion</h2>
-        <span class="sub-note" id="comm-sub-note">As of -- • USD commodities, ratios &amp; Indian MCX per-gram tracking</span>
+        <h2>4.2 Commodities (USD) &amp; Indian MCX Bullion</h2>
+        <span class="sub-note" id="comm-sub-note">As of -- • USD commodities &amp; news-parsed MCX bullion across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:27%;">
-          <col style="width:18%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
+          <col style="width:25%;">
+          <col style="width:17%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
         </colgroup>
         <thead>
-          <tr><th>Commodity / Ratio</th><th class="num">Price</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
+          <tr><th>Commodity</th><th class="num">Price</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="commodities-table-body"></tbody>
       </table>
-      <div id="mcx-news-box" class="section-takeaway" style="margin-top:8px;"></div>
+      <div id="mcx-news-box" class="section-takeaway" style="margin-top:8px;display:none;"></div>
       <div class="section-takeaway" id="commodities-takeaway"></div>
     </div>
 
     <div class="card">
       <div class="card-hdr">
-        <h2>4.3 Global Equity Indices (By Region)</h2>
-        <span class="sub-note" id="eq-sub-note">As of -- • North America, Europe, Asia/India (incl. South Korea) &amp; Global</span>
+        <h2>4.3 Core Global Equity Indices (By Region)</h2>
+        <span class="sub-note" id="eq-sub-note">As of -- • North America, Europe &amp; APAC core indices across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:28%;">
-          <col style="width:17%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
+          <col style="width:27%;">
+          <col style="width:15%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
+          <col style="width:11.6%;">
         </colgroup>
         <thead>
           <tr><th>Index</th><th class="num">Level</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
@@ -683,7 +675,7 @@ a:hover { text-decoration: underline; }
 
     <div class="card">
       <div class="card-hdr">
-        <h2>4.4 Currencies (FX)</h2>
+        <h2>4.4 Core Currencies (FX)</h2>
         <span class="sub-note" id="fx-sub-note">As of -- • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, 1Y</span>
       </div>
       <table>
@@ -714,31 +706,870 @@ a:hover { text-decoration: underline; }
 
 <script>
 const TENORS = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
-const MAX_WEEKS = 13;
+const MAX_WEEKS = 13; // ~92d / 3M
 
-const DEFAULT_POLICY_REGISTRY = [
-  { key: "Euro Area", label: "Euro Area (ECB)", rate: "2.50%", chg_1m: "0 bps", note: "Anchored to German Bund 10Y; tracks euro inflation and ECB path.", kw: ["ecb", "eurozone", "bund", "germany"] },
-  { key: "France", label: "France (ECB)", rate: "2.50%", chg_1m: "0 bps", note: "Under ECB rate; OAT yields reflect fiscal dynamics and Bund spreads.", kw: ["france", "french", "oat"] },
-  { key: "Italy", label: "Italy (ECB)", rate: "2.50%", chg_1m: "0 bps", note: "Under ECB rate; BTP yields track euro policy and fiscal spreads.", kw: ["italy", "italian", "btp"] },
-  { key: "United Kingdom", label: "United Kingdom (BoE)", rate: "4.00%", chg_1m: "0 bps", note: "Bank Rate; Gilts weigh UK inflation persistence and BoE path.", kw: ["uk", "britain", "boe", "gilt"] },
-  { key: "Japan", label: "Japan (BoJ)", rate: "1.25%", chg_1m: "0 bps", note: "Policy rate; JGBs track BoJ normalization, inflation, and JPY.", kw: ["japan", "boj", "jgb", "yen"] },
-  { key: "Switzerland", label: "Switzerland (SNB)", rate: "0.50%", chg_1m: "0 bps", note: "SNB rate; low yields reflect CHF strength and defensive flows.", kw: ["switzerland", "swiss", "snb", "chf"] },
-  { key: "Canada", label: "Canada (BoC)", rate: "3.25%", chg_1m: "0 bps", note: "BoC rate; weighs domestic growth/inflation vs US rates and oil.", kw: ["canada", "canadian", "boc"] },
-  { key: "Australia", label: "Australia (RBA)", rate: "4.85%", chg_1m: "0 bps", note: "RBA rate; ACGB yields track domestic inflation and global rate bets.", kw: ["australia", "australian", "rba"] },
-  { key: "Sweden", label: "Sweden (Riksbank)", rate: "2.25%", chg_1m: "0 bps", note: "Riksbank rate; tracks inflation, SEK moves, and Eurozone rates.", kw: ["sweden", "swedish", "riksbank", "sek"] },
-  { key: "Norway", label: "Norway (Norges Bank)", rate: "4.25%", chg_1m: "0 bps", note: "Norges Bank rate; tracks wage/price trends and energy links.", kw: ["norway", "norwegian", "norges bank", "nok"] },
-  { key: "India", label: "India (RBI)", rate: "5.50%", chg_1m: "0 bps", note: "Repo rate; G-Secs weigh CPI vs RBI stance, USD/INR, and oil.", kw: ["india", "indian", "rbi", "g-sec", "rupee"] }
+const POLICY_META = [
+  { key: "Euro Area", label: "Euro Area (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Anchored to German Bund 10Y; tracks euro inflation, growth, and rate path.", kw: ["ecb", "eurozone", "euro area", "bund", "germany"] },
+  { key: "France", label: "France (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Under ECB rate (2.50%); OAT yields reflect fiscal dynamics and Bund spreads.", kw: ["france", "french", "oat"] },
+  { key: "Italy", label: "Italy (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Under ECB rate (2.50%); BTP yields track euro policy, fiscal plans, and spread tone.", kw: ["italy", "italian", "btp"] },
+  { key: "United Kingdom", label: "United Kingdom (BoE)", rate: "4.00%", chg1m: "1M: 0 bps", note: "Bank Rate at 4.00%; Gilts weigh UK inflation persistence, supply, and BoE path.", kw: ["uk", "u.k.", "britain", "boe", "gilt"] },
+  { key: "Japan", label: "Japan (BoJ)", rate: "1.25%", chg1m: "1M: 0 bps", note: "Policy rate at 1.25%; JGBs track BoJ normalization, inflation/oil, and JPY moves.", kw: ["japan", "boj", "jgb", "yen"] },
+  { key: "Switzerland", label: "Switzerland (SNB)", rate: "0.50%", chg1m: "1M: 0 bps", note: "SNB rate at 0.50%; low yields reflect CHF strength and defensive positioning.", kw: ["switzerland", "swiss", "snb", "chf"] },
+  { key: "Canada", label: "Canada (BoC)", rate: "3.25%", chg1m: "1M: 0 bps", note: "BoC rate at 3.25%; weighs domestic growth/inflation against US rates and commodities.", kw: ["canada", "canadian", "boc"] },
+  { key: "Australia", label: "Australia (RBA)", rate: "4.85%", chg1m: "1M: 0 bps", note: "RBA rate at 4.85%; ACGB yields track domestic inflation and global rate bets.", kw: ["australia", "australian", "rba"] },
+  { key: "Sweden", label: "Sweden (Riksbank)", rate: "2.25%", chg1m: "1M: 0 bps", note: "Riksbank rate at 2.25%; tracks inflation, SEK moves, and Eurozone rates.", kw: ["sweden", "swedish", "riksbank", "sek"] },
+  { key: "Norway", label: "Norway (Norges Bank)", rate: "4.25%", chg1m: "1M: 0 bps", note: "Norges Bank rate at 4.25%; tracks wage/price trends and energy market links.", kw: ["norway", "norwegian", "norges bank", "nok"] },
+  { key: "India", label: "India (RBI)", rate: "5.50%", chg1m: "1M: 0 bps", note: "Repo rate at 5.50%; G-Secs weigh CPI vs. RBI stance, USD/INR, oil, and debt flows.", kw: ["india", "indian", "rbi", "g-sec", "rupee"] }
 ];
 
-const CREDIT_ORDER = [
-  { key: "us_ig_oas", label: "US Corporate IG OAS", child: false, derived: false },
-  { key: "us_aaa_oas", label: "AAA", child: true, derived: false },
-  { key: "us_aa_oas", label: "AA", child: true, derived: false },
-  { key: "us_a_oas", label: "A", child: true, derived: false },
-  { key: "us_bbb_oas", label: "BBB", child: true, derived: false },
-  { key: "us_hy_oas", label: "US High Yield OAS", child: false, derived: false },
-  { key: "us_bb_oas", label: "BB", child: true, derived: false },
-  { key: "us_b_oas", label: "Single-B", child: true, derived: false },
-  { key: "us_ccc_oas", label: "CCC & Lower", child: true, derived: false },
-  { key: "us_hy_ig_spread", label: "US HY − IG Spread", child: false, derived: true },
-  { key: "euro_hy_oas", label: "Euro High Yield
+const CREDIT_ROWS = [
+  { key: "us_ig_oas", label: "US Corporate IG OAS", sub: false },
+  { key: "us_aaa_oas", label: "US IG AAA OAS", sub: true },
+  { key: "us_aa_oas", label: "US IG AA OAS", sub: true },
+  { key: "us_a_oas", label: "US IG A OAS", sub: true },
+  { key: "us_bbb_oas", label: "US IG BBB OAS", sub: true },
+  { key: "us_hy_oas", label: "US High Yield OAS", sub: false },
+  { key: "us_bb_oas", label: "US HY BB OAS", sub: true },
+  { key: "us_b_oas", label: "US HY Single-B OAS", sub: true },
+  { key: "us_ccc_oas", label: "US HY CCC & Lower OAS", sub: true },
+  { key: "us_hy_ig_spread", label: "US HY − IG Spread", sub: true, isSpread: true },
+  { key: "euro_hy_oas", label: "Euro High Yield OAS", sub: false },
+  { key: "euro_em_corp_oas", label: "Euro EM Corporate Plus OAS", sub: false },
+  { key: "em_corp_oas", label: "EM Corporate Plus OAS", sub: false }
+];
+
+const CREDIT_SID_TO_KEY = {
+  "BAMLC0A0CM": "us_ig_oas",
+  "BAMLC0A1CAAA": "us_aaa_oas",
+  "BAMLC0A2CAA": "us_aa_oas",
+  "BAMLC0A3CA": "us_a_oas",
+  "BAMLC0A4CBBB": "us_bbb_oas",
+  "BAMLH0A0HYM2": "us_hy_oas",
+  "BAMLH0A1HYBB": "us_bb_oas",
+  "BAMLH0A2HYB": "us_b_oas",
+  "BAMLH0A3HYC": "us_ccc_oas",
+  "BAMLHE00EHYIOAS": "euro_hy_oas",
+  "BAMLEMEBCRPIEOAS": "euro_em_corp_oas",
+  "BAMLEMCBPIOAS": "em_corp_oas"
+};
+
+let BASE_DATA = null;
+let VIEW_DATA = null;
+let HIST_CACHE = { fred: null, yf: null, bq: null, news: null };
+
+let activeTab = "t_nws";
+let selRegion = "ALL";
+let selTopic = "ALL";
+let newsWeeks = 1;
+let calWeeks = 2;
+let ustHorizon = "1W";
+let selectedAsOfDate = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function fmtBps(val, invertColor = false) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return '<span>--</span>';
+  const bps = Math.round(Number(val) * 100);
+  if (bps === 0) return '<span>0</span>';
+  const cls = invertColor ? (bps < 0 ? "pos" : "neg") : (bps > 0 ? "pos" : "neg");
+  return `<span class="${cls}">${bps > 0 ? "+" + bps : bps}</span>`;
+}
+
+function fmtPct(val, invertColor = false) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return '<span>--</span>';
+  const n = Number(val);
+  if (Math.abs(n) < 0.005) return '<span>0.0%</span>';
+  const cls = invertColor ? (n < 0 ? "pos" : "neg") : (n > 0 ? "pos" : "neg");
+  return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
+}
+
+function formatMonthLabel(isoDateStr) {
+  if (!isoDateStr || isoDateStr.length < 7) return isoDateStr || "--";
+  const dt = new Date(`${isoDateStr.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return isoDateStr;
+  return dt.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+function normRegionCode(raw) {
+  const r = String(raw || "").trim().toUpperCase();
+  const map = {
+    "US": "N.AM",
+    "NORTH AMERICA": "N.AM",
+    "GCC": "MENA",
+    "MIDDLE EAST": "MENA",
+    "EUROPE": "EURO",
+    "EU": "EURO",
+    "UK": "EURO",
+    "INDIA": "APAC",
+    "ASIA": "APAC",
+    "LATAM": "L.AM",
+    "GLOBAL": "OTH",
+    "OTHER": "OTH"
+  };
+  return map[r] || (["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"].includes(r) ? r : "OTH");
+}
+
+function normTopicCode(raw) {
+  const t = String(raw || "").trim().toUpperCase();
+  const map = {
+    "RATES": "FICC",
+    "FIXED INCOME": "FICC",
+    "COMMODITIES": "FICC",
+    "COMMODITY": "FICC",
+    "FX": "FICC",
+    "CURRENCY": "FICC",
+    "CREDIT": "FICC",
+    "RATING": "RATC",
+    "RATINGS": "RATC",
+    "EQUITIES": "EQTY",
+    "EQUITY": "EQTY",
+    "MARKET": "EQTY",
+    "OUTLOOK": "OTLK",
+    "POLITICS": "OTH",
+    "CONFLICT": "OTH"
+  };
+  return map[t] || (["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"].includes(t) ? t : "OTH");
+}
+
+async function ensureHistoryStore(storeKey, fileName) {
+  if (HIST_CACHE[storeKey]) return HIST_CACHE[storeKey];
+  const resp = await fetch(`${fileName}?t=${Date.now()}`, { cache: "no-store" });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${fileName}`);
+  const json = await resp.json();
+  HIST_CACHE[storeKey] = json;
+  return json;
+}
+
+function valueOnOrBefore(seriesObj, targetIso) {
+  const entries = Object.entries(seriesObj || {})
+    .filter(([d, v]) => d <= targetIso && typeof v === "number" && !Number.isNaN(v))
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  return entries.length ? entries[entries.length - 1] : null;
+}
+
+function computeStatsAsOf(seriesObj, chosenDateIso, isPctReturn) {
+  const entries = Object.entries(seriesObj || {})
+    .filter(([d, v]) => typeof v === "number" && !Number.isNaN(v))
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  if (!entries.length) return null;
+
+  const anchor = valueOnOrBefore(seriesObj, chosenDateIso);
+  if (!anchor) return null;
+
+  const [anchorDate, anchorVal] = anchor;
+  const anchorIdx = entries.findIndex(([d]) => d === anchorDate);
+  const prior1d = anchorIdx > 0 ? entries[anchorIdx - 1][1] : null;
+  const baseMs = new Date(`${anchorDate}T00:00:00Z`).getTime();
+
+  const valDaysBack = (days) => {
+    const iso = new Date(baseMs - days * 86400000).toISOString().slice(0, 10);
+    const hit = valueOnOrBefore(seriesObj, iso);
+    return hit ? hit[1] : null;
+  };
+
+  const diff = (refVal) => {
+    if (refVal === null || refVal === undefined) return null;
+    if (isPctReturn) return refVal ? Number((((anchorVal - refVal) / refVal) * 100).toFixed(2)) : null;
+    return Number((anchorVal - refVal).toFixed(4));
+  };
+
+  return {
+    latest: anchorVal,
+    as_of: anchorDate,
+    chg_1d: diff(prior1d),
+    chg_1w: diff(valDaysBack(7)),
+    chg_1m: diff(valDaysBack(30)),
+    chg_3m: diff(valDaysBack(91)),
+    chg_1y: diff(valDaysBack(365))
+  };
+}
+
+function applyAsOfTransform(raw, asOfIso) {
+  const clone = JSON.parse(JSON.stringify(raw || {}));
+  if (!asOfIso) return clone;
+
+  const fredStore = HIST_CACHE.fred;
+  if (fredStore && fredStore.series) {
+    Object.entries(fredStore.series).forEach(([sid, entry]) => {
+      const st = computeStatsAsOf(entry.observations, asOfIso, false);
+      if (!st) return;
+
+      if (entry.group === "ust" && entry.label && clone.ust_curve && clone.ust_curve[entry.label]) {
+        Object.assign(clone.ust_curve[entry.label], {
+          latest: st.latest,
+          as_of: st.as_of,
+          as_of_label: st.as_of,
+          chg_1d: st.chg_1d,
+          chg_1w: st.chg_1w,
+          chg_1m: st.chg_1m,
+          chg_3m: st.chg_3m,
+          chg_1y: st.chg_1y
+        });
+      } else if (entry.group === "sov_10y" && entry.label && clone.sov_10y && clone.sov_10y[entry.label]) {
+        Object.assign(clone.sov_10y[entry.label], {
+          latest: st.latest,
+          as_of: st.as_of,
+          as_of_label: formatMonthLabel(st.as_of),
+          chg_1d: st.chg_1d,
+          chg_1w: st.chg_1w,
+          chg_1m: st.chg_1m,
+          chg_3m: st.chg_3m,
+          chg_1y: st.chg_1y
+        });
+      } else if (entry.group === "credit") {
+        const cKey = CREDIT_SID_TO_KEY[sid] || entry.label;
+        if (cKey && clone.credit_oas && clone.credit_oas[cKey]) {
+          Object.assign(clone.credit_oas[cKey], {
+            latest: st.latest,
+            as_of: st.as_of,
+            as_of_label: st.as_of,
+            chg_1d: st.chg_1d,
+            chg_1w: st.chg_1w,
+            chg_1m: st.chg_1m,
+            chg_3m: st.chg_3m,
+            chg_1y: st.chg_1y
+          });
+        }
+      }
+    });
+
+    // Recompute derived US HY - IG Spread as of date
+    const igObs = fredStore.series["BAMLC0A0CM"] && fredStore.series["BAMLC0A0CM"].observations;
+    const hyObs = fredStore.series["BAMLH0A0HYM2"] && fredStore.series["BAMLH0A0HYM2"].observations;
+    if (igObs && hyObs && clone.credit_oas && clone.credit_oas.us_hy_ig_spread) {
+      const common = {};
+      Object.keys(hyObs).forEach(d => {
+        if (typeof igObs[d] === "number" && typeof hyObs[d] === "number") {
+          common[d] = hyObs[d] - igObs[d];
+        }
+      });
+      const stSpread = computeStatsAsOf(common, asOfIso, false);
+      if (stSpread) {
+        Object.assign(clone.credit_oas.us_hy_ig_spread, {
+          latest: stSpread.latest,
+          as_of: stSpread.as_of,
+          chg_1d: stSpread.chg_1d,
+          chg_1w: stSpread.chg_1w,
+          chg_1m: stSpread.chg_1m,
+          chg_3m: stSpread.chg_3m,
+          chg_1y: stSpread.chg_1y
+        });
+      }
+    }
+  }
+
+  const yfStore = HIST_CACHE.yf;
+  if (yfStore && yfStore.tickers) {
+    ["commodities", "equities", "fx"].forEach(cat => {
+      (clone[cat] || []).forEach(row => {
+        const tEntry = yfStore.tickers[row.symbol];
+        if (!tEntry || !tEntry.prices) return;
+        const st = computeStatsAsOf(tEntry.prices, asOfIso, true);
+        if (!st) return;
+        row.price = Number(st.latest.toFixed(2));
+        row.as_of = st.as_of;
+        row.pct_1d = st.chg_1d;
+        row.pct_1w = st.chg_1w;
+        row.pct_1m = st.chg_1m;
+        row.pct_3m = st.chg_3m;
+        row.pct_1y = st.chg_1y;
+      });
+    });
+  }
+
+  return clone;
+}
+
+function getTakeawayObj(themeNames) {
+  const list = (VIEW_DATA && Array.isArray(VIEW_DATA.takeaways)) ? VIEW_DATA.takeaways : [];
+  return list.find(t => themeNames.includes((t.theme || "").toLowerCase())) || null;
+}
+
+function findMatchingNewsList(keywords, preferredTopics = [], limit = 3) {
+  const list = (VIEW_DATA && Array.isArray(VIEW_DATA.news)) ? VIEW_DATA.news : [];
+  const kws = keywords.map(k => k.toLowerCase());
+  const matches = list.filter(n => {
+    const hay = `${n.title || ""} ${n.summary || ""}`.toLowerCase();
+    return kws.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(hay));
+  });
+  if (matches.length >= limit) return matches.slice(0, limit);
+  const seen = new Set(matches.map(m => m.link || m.title));
+  if (preferredTopics.length) {
+    list.forEach(n => {
+      if (matches.length < limit && !seen.has(n.link || n.title) && preferredTopics.includes(normTopicCode(n.topic))) {
+        seen.add(n.link || n.title);
+        matches.push(n);
+      }
+    });
+  }
+  return matches.slice(0, limit);
+}
+
+function renderLinksBlock(items) {
+  if (!items || !items.length) return "";
+  const anchors = items
+    .filter(it => it && it.link)
+    .map(it => {
+      const shortTitle = it.title.length > 72 ? it.title.slice(0, 69) + "..." : it.title;
+      return `<a href="${esc(it.link)}" target="_blank" rel="noopener">[${esc(it.source || "News")}: ${esc(shortTitle)}] →</a>`;
+    });
+  return anchors.length ? `<div class="takeaway-links">${anchors.join("<br>")}</div>` : "";
+}
+
+function renderNews() {
+  const sourceList = (newsWeeks > 1 && HIST_CACHE.news && Array.isArray(HIST_CACHE.news.items))
+    ? HIST_CACHE.news.items
+    : ((VIEW_DATA && Array.isArray(VIEW_DATA.news)) ? VIEW_DATA.news : []);
+
+  const maxTs = sourceList.length ? Math.max(...sourceList.map(n => Number(n.ts_epoch || 0))) : Math.floor(Date.now() / 1000);
+  const cutoffTs = maxTs - (newsWeeks * 7 * 86400);
+
+  const filtered = sourceList.filter(n => {
+    const reg = normRegionCode(n.region);
+    const top = normTopicCode(n.topic);
+    const tsOk = Number(n.ts_epoch || 0) >= cutoffTs;
+    const rOk = selRegion === "ALL" || reg === selRegion;
+    const tOk = selTopic === "ALL" || top === selTopic;
+    return tsOk && rOk && tOk;
+  });
+
+  const winLabel = newsWeeks >= MAX_WEEKS ? "3M (92d)" : `${newsWeeks}W (${newsWeeks * 7}d)`;
+  document.getElementById("news-count-label").textContent =
+    `Showing ${filtered.length} of ${sourceList.length} • ${selRegion} × ${selTopic} • Window: ${winLabel} • IST`;
+
+  const wrap = document.getElementById("news-list");
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="news-item"><div class="news-body">No headlines in ${winLabel} match ${selRegion} × ${selTopic}. Tap "Load +1W" below to step back further.</div></div>`;
+    return;
+  }
+  wrap.innerHTML = filtered.map((n, idx) => {
+    const reg = normRegionCode(n.region);
+    const regCls = reg.replace(".", "").toLowerCase();
+    const top = normTopicCode(n.topic);
+    const topCls = top.toLowerCase();
+    const srcHtml = n.link
+      ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.source || "Source")}</a>`
+      : `<span>${esc(n.source || "Source")}</span>`;
+    const bodyHtml = n.summary ? `<div class="news-body">${esc(n.summary)}</div>` : "";
+    return `
+      <div class="news-item">
+        <div class="news-meta">
+          <span>#${idx + 1}</span>
+          <span class="region-pill ${esc(regCls)}">${esc(reg)}</span>
+          <span class="topic-pill ${esc(topCls)}">${esc(top)}</span>
+          ${srcHtml}
+          <span>${esc(n.published_ist || "")}</span>
+        </div>
+        <div class="news-title"><a href="${esc(n.link || "#")}" target="_blank" rel="noopener">${esc(n.title || "")}</a></div>
+        ${bodyHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+function parseCalDateMs(dateIstStr) {
+  if (!dateIstStr) return null;
+  const dPart = String(dateIstStr).split(",")[0].trim();
+  const parsed = Date.parse(`${dPart} UTC`);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function renderCalendar() {
+  const cal = (VIEW_DATA && VIEW_DATA.calendar) || {};
+  const bqStore = HIST_CACHE.bq;
+
+  let pastPool = Array.isArray(cal.recent) ? cal.recent : [];
+  if (calWeeks > 2 && bqStore && bqStore.events && typeof bqStore.events === "object") {
+    pastPool = Object.values(bqStore.events).filter(e => e && e.bucket === "recent");
+  }
+
+  const refDateIso = cal.as_of_date_ist || new Date().toISOString().slice(0, 10);
+  const refMs = Date.parse(`${refDateIso}T23:59:59Z`);
+  const minMs = refMs - (calWeeks * 7 * 86400000);
+
+  const pastRows = pastPool
+    .filter(r => {
+      const ms = parseCalDateMs(r.date_ist);
+      if (ms === null) return true;
+      return ms >= minMs && ms <= refMs;
+    })
+    .sort((a, b) => (parseCalDateMs(b.date_ist) || 0) - (parseCalDateMs(a.date_ist) || 0));
+
+  const upcomingRows = (Array.isArray(cal.upcoming) ? [...cal.upcoming] : [])
+    .sort((a, b) => (parseCalDateMs(b.date_ist) || 0) - (parseCalDateMs(a.date_ist) || 0));
+
+  const winLabel = calWeeks >= MAX_WEEKS ? "Full 3M (92d)" : `Last ${calWeeks}W (${calWeeks * 7}d)`;
+  document.getElementById("cal-past-hdr").textContent = `2.1 Past Releases — ${winLabel} (IST)`;
+  document.getElementById("cal-past-note").textContent =
+    `Showing ${pastRows.length} releases • Sorted newest to oldest • Tap "Load +1W" below up to 3M (92d)`;
+
+  if (cal.as_of_date_ist && cal.window_end_ist) {
+    document.getElementById("cal-next-hdr").textContent = `2.2 Next 2 Weeks (${cal.as_of_date_ist} to ${cal.window_end_ist} • IST)`;
+  }
+
+  const renderRows = (rows, elId, emptyMsg) => {
+    const tb = document.getElementById(elId);
+    if (!rows || !rows.length) {
+      tb.innerHTML = `<tr><td colspan="6">${esc(emptyMsg)}</td></tr>`;
+      return;
+    }
+    tb.innerHTML = rows.map(r => `
+      <tr>
+        <td><strong>${esc(r.date_ist || "--")}</strong></td>
+        <td><strong>${esc(r.region || "--")}</strong></td>
+        <td><strong>${esc(r.indicator || "--")}</strong></td>
+        <td class="afp-col">${esc(r.actual || "--")}</td>
+        <td class="afp-col">${esc(r.forecast || "--")}</td>
+        <td class="afp-col">${esc(r.prior || "--")}</td>
+      </tr>
+    `).join("");
+  };
+
+  renderRows(pastRows, "cal-past-body", `No past releases in ${winLabel}. Tap "Load +1W" below to load older weeks.`);
+  renderRows(upcomingRows, "cal-next-body", "No upcoming releases in the next 2 weeks.");
+}
+
+function renderUst() {
+  const ust = (VIEW_DATA && VIEW_DATA.ust_curve) || {};
+  const chgKey = { "1D": "chg_1d", "1W": "chg_1w", "1M": "chg_1m", "3M": "chg_3m", "1Y": "chg_1y" }[ustHorizon] || "chg_1w";
+  document.getElementById("prior-legend-lbl").textContent = `${ustHorizon} Prior`;
+  document.getElementById("spread-regime-hdr").textContent = `${ustHorizon} Regime & Spread Shift`;
+
+  const asOfFred = (ust["10Y"] && ust["10Y"].as_of) || "--";
+  document.getElementById("ust-as-of-line").textContent = `FRED As of: ${asOfFred} • Constant Maturity Treasury yields & bps shifts`;
+
+  const latestPts = TENORS.map(t => (ust[t] && ust[t].latest !== null && ust[t].latest !== undefined ? Number(ust[t].latest) : null));
+  const priorPts = TENORS.map((t, i) => {
+    const cur = latestPts[i];
+    const chg = ust[t] && ust[t][chgKey] !== null && ust[t][chgKey] !== undefined ? Number(ust[t][chgKey]) : null;
+    return cur !== null && chg !== null ? Number((cur - chg).toFixed(4)) : null;
+  });
+
+  const validVals = [...latestPts, ...priorPts].filter(v => v !== null);
+  const chartWrap = document.getElementById("ust-chart-wrap");
+  if (!validVals.length) {
+    chartWrap.innerHTML = '<div class="sub-note">UST curve data unavailable.</div>';
+  } else {
+    const minV = Math.max(0, Math.floor((Math.min(...validVals) - 0.25) * 10) / 10);
+    const maxV = Math.ceil((Math.max(...validVals) + 0.25) * 10) / 10;
+    const span = Math.max(0.4, maxV - minV);
+    const xAt = idx => 48 + (idx * (632 / (TENORS.length - 1)));
+    const yAt = val => 146 - (((val - minV) / span) * 126);
+
+    let grid = "";
+    for (let i = 0; i <= 4; i++) {
+      const v = minV + (span * i) / 4;
+      const y = yAt(v).toFixed(1);
+      grid += `<line x1="48" y1="${y}" x2="680" y2="${y}" stroke="#e2e8f0" stroke-width="1"></line>`;
+      grid += `<text x="42" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#475569">${v.toFixed(2)}%</text>`;
+    }
+    TENORS.forEach((t, i) => {
+      grid += `<text x="${xAt(i).toFixed(1)}" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${t}</text>`;
+    });
+
+    const buildPath = pts => pts.map((v, i) => v === null ? null : `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).filter(Boolean).join(" L");
+    const pStr = buildPath(priorPts);
+    const lStr = buildPath(latestPts);
+    const priorPath = pStr ? `<path d="M${pStr}" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"></path>` : "";
+    const latestPath = lStr ? `<path d="M${lStr}" fill="none" stroke="#0f4c5c" stroke-width="2.8"></path>` : "";
+    const dots = latestPts.map((v, i) => {
+      if (v === null) return "";
+      const x = xAt(i).toFixed(1);
+      const y = yAt(v).toFixed(1);
+      return `<circle cx="${x}" cy="${y}" r="4" fill="#0f4c5c" stroke="#fff" stroke-width="1.2"></circle>
+              <text x="${x}" y="${(Number(y) - 8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c5c">${v.toFixed(2)}%</text>`;
+    }).join("");
+
+    chartWrap.innerHTML = `<svg viewBox="0 0 700 172" style="width:100%;height:auto;display:block;">${grid}${priorPath}${latestPath}${dots}</svg>`;
+  }
+
+  const spreadDefs = [
+    { name: "2s5s (5Y − 2Y)", s: "2Y", l: "5Y" },
+    { name: "2s10s (10Y − 2Y)", s: "2Y", l: "10Y" },
+    { name: "5s10s (10Y − 5Y)", s: "5Y", l: "10Y" },
+    { name: "2s30s (30Y − 2Y)", s: "2Y", l: "30Y" },
+    { name: "5s30s (30Y − 5Y)", s: "5Y", l: "30Y" }
+  ];
+  document.getElementById("ust-spreads-body").innerHTML = spreadDefs.map(sp => {
+    const sv = ust[sp.s] && ust[sp.s].latest !== null && ust[sp.s].latest !== undefined ? Number(ust[sp.s].latest) : null;
+    const lv = ust[sp.l] && ust[sp.l].latest !== null && ust[sp.l].latest !== undefined ? Number(ust[sp.l].latest) : null;
+    const sc = ust[sp.s] && ust[sp.s][chgKey] !== null && ust[sp.s][chgKey] !== undefined ? Math.round(Number(ust[sp.s][chgKey]) * 100) : null;
+    const lc = ust[sp.l] && ust[sp.l][chgKey] !== null && ust[sp.l][chgKey] !== undefined ? Math.round(Number(ust[sp.l][chgKey]) * 100) : null;
+    if (sv === null || lv === null) return `<tr class="spread-row"><td>${sp.name}</td><td class="num">--</td><td>--</td></tr>`;
+    const lvlBps = Math.round((lv - sv) * 100);
+    let desc = "--";
+    if (sc !== null && lc !== null) {
+      const sh = lc - sc;
+      const dir = (sc + lc) <= 0 ? "Bull" : "Bear";
+      const shape = Math.abs(sh) <= 3 ? "parallel shift" : (sh > 0 ? "steepening" : "flattening");
+      desc = `${dir} ${shape} (${sh >= 0 ? "+" : ""}${sh} bps spread shift)`;
+    }
+    return `<tr class="spread-row"><td>${sp.name}</td><td class="num">${lvlBps >= 0 ? "+" : ""}${lvlBps} bps</td><td>${desc}</td></tr>`;
+  }).join("");
+
+  document.getElementById("ust-table-body").innerHTML = TENORS.map(t => {
+    const row = ust[t] || {};
+    const fredStr = row.latest !== null && row.latest !== undefined ? `${Number(row.latest).toFixed(2)}%` : "--";
+    return `
+      <tr>
+        <td><strong>${t}</strong></td>
+        <td class="num"><strong>${fredStr}</strong></td>
+        <td class="num">${fmtBps(row.chg_1d, true)}</td>
+        <td class="num">${fmtBps(row.chg_1w, true)}</td>
+        <td class="num">${fmtBps(row.chg_1m, true)}</td>
+        <td class="num">${fmtBps(row.chg_3m, true)}</td>
+        <td class="num">${fmtBps(row.chg_1y, true)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const rateObj = getTakeawayObj(["rates & curve", "rates"]);
+  const y10 = ust["10Y"] && ust["10Y"].latest != null ? Number(ust["10Y"].latest).toFixed(2) + "%" : "--";
+  const y2 = ust["2Y"] && ust["2Y"].latest != null ? Number(ust["2Y"].latest).toFixed(2) + "%" : "--";
+  const s210 = (ust["10Y"] && ust["2Y"] && ust["10Y"].latest != null && ust["2Y"].latest != null)
+    ? `${Math.round((Number(ust["10Y"].latest) - Number(ust["2Y"].latest)) * 100)} bps`
+    : "--";
+  const fallbackRates = `10Y UST sits at ${y10} vs 2Y at ${y2} (2s10s spread: ${s210}). Curve shape and front-end repricing reflect incoming macro prints and central bank rate expectations.`;
+  const rateLinks = (rateObj && rateObj.links) ? rateObj.links : findMatchingNewsList(["treasury", "yield", "curve", "bond"], ["FICC"], 3);
+  document.getElementById("ust-takeaway").innerHTML =
+    `<strong>Rates &amp; Curve Takeaway:</strong> ${esc((rateObj && rateObj.text) || fallbackRates)}${renderLinksBlock(rateLinks)}`;
+
+  const fedObj = getTakeawayObj(["us rate expectations", "fed expectations"]);
+  const fedLinks = (fedObj && fedObj.links) ? fedObj.links : findMatchingNewsList(["fed", "fomc", "powell", "rate hike", "rate cut"], ["FICC", "MACRO"], 3);
+  const fedLead = fedLinks[0];
+  const fallbackFed = fedLead
+    ? `U.S. rate expectations remain anchored to upcoming FOMC guidance and employment/inflation prints (${fedLead.source}: ${fedLead.title}).`
+    : `U.S. rate expectations remain sensitive to FOMC guidance, payrolls, and core inflation releases.`;
+  document.getElementById("fed-expectations-box").innerHTML =
+    `<strong>US Rate Expectations (News-Based):</strong> ${esc((fedObj && fedObj.text) || fallbackFed)}${renderLinksBlock(fedLinks)}`;
+}
+
+function renderSovereigns() {
+  const sov = (VIEW_DATA && VIEW_DATA.sov_10y) || {};
+  document.getElementById("g10-table-body").innerHTML = POLICY_META.map(m => {
+    const d = sov[m.key] || {};
+    const yStr = d.latest !== null && d.latest !== undefined ? `${Number(d.latest).toFixed(2)}%` : "--";
+    const asOfLbl = d.as_of_label || formatMonthLabel(d.as_of);
+    const matched = findMatchingNewsList(m.kw, ["FICC", "MACRO"], 1);
+    return `
+      <tr>
+        <td><strong>${esc(m.label)}</strong></td>
+        <td><strong>${esc(m.rate)}</strong><span class="sub-line">${esc(m.chg1m)}</span></td>
+        <td class="num"><strong>${yStr}</strong><span class="sub-line">${esc(asOfLbl)}</span></td>
+        <td class="num">${fmtBps(d.chg_1m, true)}</td>
+        <td class="num">${fmtBps(d.chg_3m, true)}</td>
+        <td class="num">${fmtBps(d.chg_1y, true)}</td>
+        <td>${esc(m.note)}${renderLinksBlock(matched)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderMarkets() {
+  const crd = (VIEW_DATA && VIEW_DATA.credit_oas) || {};
+  const crdAsOf = (crd.us_ig_oas && crd.us_ig_oas.as_of) || "--";
+  document.getElementById("credit-sub-note").textContent =
+    `As of ${crdAsOf} • Main benchmarks, indented rating tiers & HY−IG spread in bps across 1D, 1W, 1M, 3M, 1Y`;
+
+  document.getElementById("credit-table-body").innerHTML = CREDIT_ROWS.map(row => {
+    const d = crd[row.key] || {};
+    const oasBps = d.latest !== null && d.latest !== undefined ? `${Math.round(Number(d.latest) * 100)} bps` : "--";
+    const trCls = row.isSpread ? "spread-row sub-row" : (row.sub ? "sub-row" : "");
+    const titleHtml = row.sub ? `↳ ${esc(row.label)}` : `<strong>${esc(row.label)}</strong>`;
+    return `
+      <tr class="${trCls}">
+        <td>${titleHtml}</td>
+        <td class="num"><strong>${oasBps}</strong></td>
+        <td class="num">${fmtBps(d.chg_1d, true)}</td>
+        <td class="num">${fmtBps(d.chg_1w, true)}</td>
+        <td class="num">${fmtBps(d.chg_1m, true)}</td>
+        <td class="num">${fmtBps(d.chg_3m, true)}</td>
+        <td class="num">${fmtBps(d.chg_1y, true)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const crdObj = getTakeawayObj(["credit"]);
+  const crdLinks = (crdObj && crdObj.links) ? crdObj.links : findMatchingNewsList(["credit", "rating", "sukuk", "spread", "default", "bank"], ["RATC", "FICC"], 3);
+  document.getElementById("credit-takeaway").innerHTML =
+    `<strong>Credit Takeaway:</strong> ${esc((crdObj && crdObj.text) || "Corporate OAS spreads reflect ongoing credit quality differentiation across IG and HY tiers. Spread widening in lower-rated tiers signals tighter refinancing conditions.")}${renderLinksBlock(crdLinks)}`;
+
+  const comm = (VIEW_DATA && Array.isArray(VIEW_DATA.commodities)) ? VIEW_DATA.commodities : [];
+  document.getElementById("comm-sub-note").textContent = `As of ${(comm[0] && comm[0].as_of) || "--"} • USD commodities & news-parsed MCX bullion across 1D, 1W, 1M, 3M, 1Y`;
+  document.getElementById("commodities-table-body").innerHTML = comm.map(c => {
+    const pStr = (c.price !== null && c.price !== undefined && !Number.isNaN(Number(c.price)))
+      ? `$${Number(c.price).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+      : "--";
+    return `
+      <tr>
+        <td><strong>${esc(c.name)}</strong><span class="sub-line">${esc(c.detail || "")}</span></td>
+        <td class="num"><strong>${pStr}</strong></td>
+        <td class="num">${fmtPct(c.pct_1d)}</td>
+        <td class="num">${fmtPct(c.pct_1w)}</td>
+        <td class="num">${fmtPct(c.pct_1m)}</td>
+        <td class="num">${fmtPct(c.pct_3m)}</td>
+        <td class="num">${fmtPct(c.pct_1y)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const mcx = (VIEW_DATA && Array.isArray(VIEW_DATA.mcx_news)) ? VIEW_DATA.mcx_news : [];
+  const mcxBox = document.getElementById("mcx-news-box");
+  if (mcx.length) {
+    mcxBox.style.display = "block";
+    mcxBox.innerHTML = `<strong>MCX Bullion (From News):</strong> ` + mcx.map(m => `${esc(m.metal)}: ${esc(m.quote)} <a href="${esc(m.link)}" target="_blank" rel="noopener">[${esc(m.source)}] →</a>`).join(" • ");
+  } else {
+    mcxBox.style.display = "none";
+  }
+
+  const commObj = getTakeawayObj(["commodities"]);
+  const commLinks = (commObj && commObj.links) ? commObj.links : findMatchingNewsList(["oil", "brent", "opec", "gold", "silver", "copper"], ["FICC"], 3);
+  document.getElementById("commodities-takeaway").innerHTML =
+    `<strong>Commodities Takeaway:</strong> ${esc((commObj && commObj.text) || "Energy and precious metals continue to respond to OPEC supply signals, geopolitical risk, and real-yield shifts.")}${renderLinksBlock(commLinks)}`;
+
+  const eq = (VIEW_DATA && Array.isArray(VIEW_DATA.equities)) ? VIEW_DATA.equities : [];
+  document.getElementById("eq-sub-note").textContent = `As of ${(eq[0] && eq[0].as_of) || "--"} • North America, Europe & APAC core indices across 1D, 1W, 1M, 3M, 1Y`;
+
+  const eqGroups = [
+    { code: "N.AM", label: "North America" },
+    { code: "EURO", label: "Europe" },
+    { code: "APAC", label: "Asia-Pacific (APAC)" }
+  ];
+  let eqHtml = "";
+  eqGroups.forEach(grp => {
+    const rows = eq.filter(e => normRegionCode(e.detail) === grp.code);
+    if (!rows.length) return;
+    eqHtml += `<tr class="region-hdr-row"><td colspan="7">${esc(grp.label)}</td></tr>`;
+    eqHtml += rows.map(e => {
+      const lvlStr = (e.price !== null && e.price !== undefined && !Number.isNaN(Number(e.price)))
+        ? Math.round(Number(e.price)).toLocaleString()
+        : "--";
+      return `
+        <tr>
+          <td><strong>${esc(e.name)}</strong></td>
+          <td class="num"><strong>${lvlStr}</strong></td>
+          <td class="num">${fmtPct(e.pct_1d)}</td>
+          <td class="num">${fmtPct(e.pct_1w)}</td>
+          <td class="num">${fmtPct(e.pct_1m)}</td>
+          <td class="num">${fmtPct(e.pct_3m)}</td>
+          <td class="num">${fmtPct(e.pct_1y)}</td>
+        </tr>
+      `;
+    }).join("");
+  });
+  document.getElementById("equities-table-body").innerHTML = eqHtml || '<tr><td colspan="7">Equity index data unavailable.</td></tr>';
+
+  const eqObj = getTakeawayObj(["equities"]);
+  const eqLinks = (eqObj && eqObj.links) ? eqObj.links : findMatchingNewsList(["stocks", "equities", "s&p", "nasdaq", "nifty", "sensex", "kospi"], ["EQTY"], 3);
+  document.getElementById("equities-takeaway").innerHTML =
+    `<strong>Equities Takeaway:</strong> ${esc((eqObj && eqObj.text) || "Global equity benchmarks reflect diverging regional growth, earnings durability, and rate expectations.")}${renderLinksBlock(eqLinks)}`;
+
+  const fx = (VIEW_DATA && Array.isArray(VIEW_DATA.fx)) ? VIEW_DATA.fx : [];
+  document.getElementById("fx-sub-note").textContent = `As of ${(fx[0] && fx[0].as_of) || "--"} • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, 1Y`;
+  const usdQuotePairs = new Set(["EURUSD=X", "GBPUSD=X", "AUDUSD=X"]);
+  document.getElementById("fx-table-body").innerHTML = fx.map(f => {
+    const inv = usdQuotePairs.has(f.symbol);
+    const hasPrice = (f.price !== null && f.price !== undefined && !Number.isNaN(Number(f.price)));
+    const pStr = hasPrice ? (Number(f.price) >= 10 ? Number(f.price).toFixed(2) : Number(f.price).toFixed(3)) : "--";
+    return `
+      <tr>
+        <td><strong>${esc(f.name)}</strong></td>
+        <td class="num"><strong>${pStr}</strong></td>
+        <td class="num">${fmtPct(f.pct_1d, inv)}</td>
+        <td class="num">${fmtPct(f.pct_1w, inv)}</td>
+        <td class="num">${fmtPct(f.pct_1m, inv)}</td>
+        <td class="num">${fmtPct(f.pct_3m, inv)}</td>
+        <td class="num">${fmtPct(f.pct_1y, inv)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const fxObj = getTakeawayObj(["fx"]);
+  const fxLinks = (fxObj && fxObj.links) ? fxObj.links : findMatchingNewsList(["dollar", "dxy", "rupee", "yen", "euro", "fx", "currency"], ["FICC"], 3);
+  document.getElementById("fx-takeaway").innerHTML =
+    `<strong>FX Takeaway:</strong> ${esc((fxObj && fxObj.text) || "Dollar direction and G10/Asian currency moves track rate differentials and central bank policy divergence.")}${renderLinksBlock(fxLinks)}`;
+}
+
+function syncHeaderControls() {
+  const showAsOf = (activeTab === "t_yld" || activeTab === "t_crd");
+  document.getElementById("asof-bar").classList.toggle("visible", showAsOf);
+
+  const loadBtn = document.getElementById("btn-load");
+  if (activeTab === "t_nws") {
+    loadBtn.textContent = newsWeeks >= MAX_WEEKS ? "Max 3M" : `Load +1W (${newsWeeks}W)`;
+  } else if (activeTab === "t_cal") {
+    loadBtn.textContent = calWeeks >= MAX_WEEKS ? "Max 3M" : `Load +1W (${calWeeks}W)`;
+  } else {
+    loadBtn.textContent = selectedAsOfDate ? `As Of: ${selectedAsOfDate}` : "Load (As Of)";
+  }
+}
+
+function renderAll() {
+  if (!BASE_DATA) return;
+  VIEW_DATA = applyAsOfTransform(BASE_DATA, selectedAsOfDate);
+
+  const asOfTag = ((activeTab === "t_yld" || activeTab === "t_crd") && selectedAsOfDate)
+    ? ` • As Of: ${selectedAsOfDate}`
+    : "";
+  document.getElementById("status-bar").textContent =
+    `Last Fetched: ${VIEW_DATA.generated_at_ist || "--"}${asOfTag}`;
+
+  syncHeaderControls();
+  renderNews();
+  renderCalendar();
+  renderUst();
+  renderSovereigns();
+  renderMarkets();
+}
+
+async function loadData(bustCache = false) {
+  const url = bustCache ? `data.json?t=${Date.now()}` : "data.json";
+  try {
+    const resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    BASE_DATA = await resp.json();
+    const dateInput = document.getElementById("asof-date-input");
+    if (dateInput && !dateInput.value && BASE_DATA.generated_at_utc) {
+      dateInput.value = BASE_DATA.generated_at_utc.slice(0, 10);
+    }
+    renderAll();
+  } catch (e) {
+    document.getElementById("status-bar").textContent = `Error loading data.json: ${e && e.message ? e.message : e}`;
+  }
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    document.getElementById(activeTab).classList.add("active");
+    renderAll();
+  });
+});
+
+document.querySelectorAll("#news-filter-bar .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#news-filter-bar .chip").forEach(c => c.classList.remove("active"));
+    ch.classList.add("active");
+    selRegion = ch.dataset.region;
+    newsWeeks = 1;
+    renderAll();
+  });
+});
+
+document.querySelectorAll("#topic-filter-bar .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#topic-filter-bar .chip").forEach(c => c.classList.remove("active"));
+    ch.classList.add("active");
+    selTopic = ch.dataset.topic;
+    newsWeeks = 1;
+    renderAll();
+  });
+});
+
+document.querySelectorAll("#ust-horizon-bar .chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll("#ust-horizon-bar .chip").forEach(c => c.classList.remove("active"));
+    ch.classList.add("active");
+    ustHorizon = ch.dataset.horizon;
+    renderUst();
+  });
+});
+
+document.getElementById("btn-asof-apply").addEventListener("click", async () => {
+  if (activeTab !== "t_yld" && activeTab !== "t_crd") return;
+  const val = document.getElementById("asof-date-input").value;
+  if (!val) return;
+  selectedAsOfDate = val;
+  document.getElementById("status-bar").textContent = `Loading 2Y history for As Of ${val}...`;
+  try {
+    await Promise.all([
+      ensureHistoryStore("fred", "Fred_history.json"),
+      ensureHistoryStore("yf", "yf_history.json")
+    ]);
+  } catch (e) {
+    document.getElementById("status-bar").textContent = `As Of load error: ${e.message}`;
+    return;
+  }
+  renderAll();
+});
+
+document.getElementById("btn-asof-latest").addEventListener("click", () => {
+  selectedAsOfDate = null;
+  const dateInput = document.getElementById("asof-date-input");
+  if (dateInput && BASE_DATA && BASE_DATA.generated_at_utc) {
+    dateInput.value = BASE_DATA.generated_at_utc.slice(0, 10);
+  }
+  renderAll();
+});
+
+document.getElementById("btn-load").addEventListener("click", async () => {
+  if (activeTab === "t_nws") {
+    if (newsWeeks >= MAX_WEEKS) return;
+    if (newsWeeks === 1) {
+      document.getElementById("status-bar").textContent = "Loading 3M news history...";
+      try {
+        await ensureHistoryStore("news", "news_history.json");
+      } catch (e) {
+        document.getElementById("status-bar").textContent = `News load error: ${e.message}`;
+        return;
+      }
+    }
+    newsWeeks = Math.min(MAX_WEEKS, newsWeeks + 1);
+    renderAll();
+  } else if (activeTab === "t_cal") {
+    if (calWeeks >= MAX_WEEKS) return;
+    if (calWeeks === 2) {
+      document.getElementById("status-bar").textContent = "Loading 3M calendar history...";
+      try {
+        await ensureHistoryStore("bq", "bq_history.json");
+      } catch (e) {
+        document.getElementById("status-bar").textContent = `Calendar load error: ${e.message}`;
+        return;
+      }
+    }
+    calWeeks = Math.min(MAX_WEEKS, calWeeks + 1);
+    renderAll();
+  } else if (activeTab === "t_yld" || activeTab === "t_crd") {
+    const val = document.getElementById("asof-date-input").value;
+    if (!val) return;
+    selectedAsOfDate = val;
+    document.getElementById("status-bar").textContent = `Loading 2Y history for As Of ${val}...`;
+    try {
+      await Promise.all([
+        ensureHistoryStore("fred", "Fred_history.json"),
+        ensureHistoryStore("yf", "yf_history.json")
+      ]);
+    } catch (e) {
+      document.getElementById("status-bar").textContent = `As Of load error: ${e.message}`;
+      return;
+    }
+    renderAll();
+  }
+});
+
+document.getElementById("btn-refresh").addEventListener("click", () => {
+  document.getElementById("status-bar").textContent = "Refreshing data.json...";
+  HIST_CACHE = { fred: null, yf: null, bq: null, news: null };
+  newsWeeks = 1;
+  calWeeks = 2;
+  loadData(true);
+});
+
+document.getElementById("btn-save").addEventListener("click", () => {
+  if (!VIEW_DATA) return;
+  const blob = new Blob([JSON.stringify(VIEW_DATA, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `market_monitor_${(VIEW_DATA.generated_at_ist || "snapshot").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+  a.click();
+});
+
+loadData(false);
+</script>
+</body>
+</html>
