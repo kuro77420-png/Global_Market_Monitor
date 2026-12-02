@@ -757,24 +757,43 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
         }
         for i, item in enumerate(batch)
     ]
-prompt = (
-        "You are an institutional fixed-income, sovereign credit, and macro research editor.\n"
-        "Note on FX/Commodity tickers: XAU/USD is Gold and XAG/USD is Silver.\n"
-        "Review the items below and return ONLY valid JSON (no markdown fences) as a JSON array.\n"
-        "For each item:\n"
-        "- idx: exact integer index from input\n"
-        "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, equities, or outlook/research reports; false for retail stock picks, fluff, or duplicates)\n"
-        "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
-        "- topic: one of [\"MACRO\", \"FICC\", \"RATC\", \"EQTY\", \"OTLK\", \"OTH\"] where:\n"
-        "  * FICC = Fixed Income, Interest Rates, Currencies (FX), and Commodities (including XAU/USD Gold, XAG/USD Silver, oil, copper)\n"
-        "  * RATC = Credit ratings, rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)\n"
-        "  * OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports\n"
-        "  * MACRO = Economic data prints (CPI, PCE, GDP, jobs, PMI, fiscal budgets)\n"
-        "  * EQTY = Equities and stock indices\n"
-        "- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)\n"
-        "- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet (when snippet is empty, rely ONLY on the title/source without inventing numbers or details; remember XAU/USD = Gold and XAG/USD = Silver). If keep is false, return \"\".\n\n"
-        f"Items:\n{json.dumps(payload_items, ensure_ascii=False)}"
+
+    prompt = (
+        "You are an institutional fixed-income, sovereign credit, and macro research editor.
+"
+        "Note on FX/Commodity tickers: XAU/USD is Gold and XAG/USD is Silver.
+"
+        "Review the items below and return ONLY valid JSON (no markdown fences) as a JSON array.
+"
+        "For each item:
+"
+        "- idx: exact integer index from input
+"
+        "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, equities, or outlook/research reports; false for retail stock picks, fluff, or duplicates)
+"
+        "- region: one of ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
+"
+        "- topic: one of ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"] where:
+"
+        "  * FICC = Fixed Income, Interest Rates, Currencies (FX), and Commodities (including XAU/USD Gold, XAG/USD Silver, oil, copper)
+"
+        "  * RATC = Credit ratings, rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)
+"
+        "  * OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports
+"
+        "  * MACRO = Economic data prints (CPI, PCE, GDP, jobs, PMI, fiscal budgets)
+"
+        "  * EQTY = Equities and stock indices
+"
+        "- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)
+"
+        "- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet (when snippet is empty, rely ONLY on the title/source without inventing numbers or details; remember XAU/USD = Gold and XAG/USD = Silver). If keep is false, return "".
+
+"
+        f"Items:
+{json.dumps(payload_items, ensure_ascii=False)}"
     )
+
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
