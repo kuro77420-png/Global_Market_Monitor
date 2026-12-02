@@ -513,42 +513,25 @@ def gemini_summarize_batch(batch: list[dict], api_key: str) -> tuple[dict[int, d
     ]
 
     prompt = (
-        "You are an institutional fixed-income, sovereign credit, and macro research analyst.
-"
-        "Note on FX/Commodity tickers: XAU/USD is Gold and XAG/USD is Silver.
-"
-        "Evaluate each item and return ONLY a valid JSON array (no markdown fences).
-"
-        "Rules per object:
-"
-        "- idx: exact integer index from input
-"
-        "- keep: boolean. Set true ONLY for central banks, rates/yields, sovereign/corporate credit, OAS/spreads, "
-        "sukuk, ratings, macro prints (CPI/PCE/GDP/jobs/PMI), FX, oil/bullion/commodities, equities, or outlook/research reports. "
-        "Set false for retail stock picks, celebrity/sports/lifestyle, or duplicate coverage.
-"
-        "- region: one of ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
-"
-        "- topic: one of ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"] where:
-"
-        "  * FICC = Fixed Income, Interest Rates, Currencies (FX), and Commodities (including XAU/USD Gold, XAG/USD Silver, oil, copper)
-"
-        "  * RATC = Credit ratings, rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)
-"
-        "  * OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports
-"
-        "  * MACRO = Economic data prints (CPI, PCE, GDP, jobs, PMI, fiscal budgets)
-"
-        "  * EQTY = Equities and stock indices
-"
-        "- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)
-"
-        "- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet "
-        "(do NOT invent numbers or facts not in the input; remember XAU/USD = Gold and XAG/USD = Silver). If keep is false, set summary to "".
+        """You are an institutional fixed-income, sovereign credit, and macro research analyst.
+Note on FX/Commodity tickers: XAU/USD is Gold and XAG/USD is Silver.
+Evaluate each item and return ONLY a valid JSON array (no markdown fences).
+Rules per object:
+- idx: exact integer index from input
+- keep: boolean. Set true ONLY for central banks, rates/yields, sovereign/corporate credit, OAS/spreads, sukuk, ratings, macro prints (CPI/PCE/GDP/jobs/PMI), FX, oil/bullion/commodities, equities, or outlook/research reports. Set false for retail stock picks, celebrity/sports/lifestyle, or duplicate coverage.
+- region: one of ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
+- topic: one of ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"] where:
+  * FICC = Fixed Income, Interest Rates, Currencies (FX), and Commodities (including XAU/USD Gold, XAG/USD Silver, oil, copper)
+  * RATC = Credit ratings, rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)
+  * OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports
+  * MACRO = Economic data prints (CPI, PCE, GDP, jobs, PMI, fiscal budgets)
+  * EQTY = Equities and stock indices
+- importance: integer 1 to 3 (3 = central bank decision, rating action, major macro print, systemic bank event; 2 = actionable market/credit/commodity/outlook item; 1 = minor chatter)
+- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet (do NOT invent numbers or facts not in the input; remember XAU/USD = Gold and XAG/USD = Silver). If keep is false, set summary to "".
 
-"
-        f"Items:
-{json.dumps(payload_items, ensure_ascii=False)}"
+Items:
+"""
+        + json.dumps(payload_items, ensure_ascii=False)
     )
 
     body = {
