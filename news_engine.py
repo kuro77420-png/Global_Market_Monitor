@@ -5,16 +5,16 @@ Uses rating agency names + rating/credit context words for RATC classification.
 import re
 from datetime import datetime, timezone
 from monitor_spec import (
-    REGION_SIGNALS,
-    THEME_SIGNALS,
-    THEME_TOPIC,
-    RATING_AGENCY_RE,
-    RATING_CONTEXT_WORDS_RE,
     ANALYST_NOISE_RE,
-    OUTLOOK_REPORT_RE,
     BANK_KEYS,
     COMMODITY_KEYS,
+    OUTLOOK_REPORT_RE,
+    RATING_AGENCY_RE,
+    RATING_CONTEXT_WORDS_RE,
+    REGION_SIGNALS,
     SOURCE_TIERS,
+    THEME_SIGNALS,
+    THEME_TOPIC,
 )
 
 TITLE_W, BODY_W = 2.0, 0.8
