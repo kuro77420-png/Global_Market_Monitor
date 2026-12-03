@@ -1,8 +1,10 @@
+import csv
 import datetime
 import json
 import os
 import re
 import time
+import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
 import requests
@@ -21,16 +23,37 @@ START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 300.0
 
 FRED_HISTORY_FILE = "Fred_history.json"
+UST_HISTORY_FILE = "ust_par_history.json"
+WGB_HISTORY_FILE = "wgb_history.json"
 YF_HISTORY_FILE = "yf_history.json"
-BQ_HISTORY_FILE = "bq_history.json"
 NEWS_HISTORY_FILE = "news_history.json"
 DATA_OUT_FILE = "data.json"
+UST_CSV_SEED_FILE = "ust_par_seed.csv"  # Optional local/repo CSV with Date + tenor columns
 
 RETAG_EXISTING_NEWS_DAYS = 14
 
 FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_SLEEP_SEC = 0.25
 YF_SLEEP_SEC = 0.18
+
+TREASURY_XML_URL_TMPL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "daily-treasury-rate-archives/par-yield-curve-rates-{year}.xml"
+)
+TREASURY_TENOR_TAGS = {
+    "1M": ("BC_1MONTH",),
+    "2M": ("BC_2MONTH",),
+    "3M": ("BC_3MONTH",),
+    "6M": ("BC_6MONTH",),
+    "1Y": ("BC_1YEAR",),
+    "2Y": ("BC_2YEAR",),
+    "3Y": ("BC_3YEAR",),
+    "5Y": ("BC_5YEAR",),
+    "7Y": ("BC_7YEAR",),
+    "10Y": ("BC_10YEAR",),
+    "20Y": ("BC_20YEAR",),
+    "30Y": ("BC_30YEAR",),
+}
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
@@ -40,17 +63,17 @@ GEMINI_BATCH_SLEEP_SEC = 4.2
 
 HTTP_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
+    "Accept": "application/xml, text/xml, application/json, text/plain, */*",
 }
 
 
 def sanitize_err(msg: str, api_key: str = "") -> str:
     txt = str(msg or "")
     if api_key:
-        txt = txt.replace(api_key, "[redacted-key]")
+        txt = txt.replace(api_key, "[redacted]")
     txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
     txt = re.sub(r"(?:api_key|key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
-    txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted-key]", txt)
+    txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted]", txt)
     return txt[:240]
 
 
@@ -87,6 +110,179 @@ def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
     return dict(sorted(cleaned.items()))
 
 
+def _local_name(tag: str) -> str:
+    return tag.split("}", 1)[-1].strip().upper()
+
+
+def parse_treasury_xml_text(xml_text: str, cutoff_iso: str) -> dict[str, dict[str, float]]:
+    """Parse Treasury par-yield-curve-rates-{year}.xml into {tenor: {YYYY-MM-DD: float}}."""
+    out: dict[str, dict[str, float]] = {t: {} for t in TREASURY_TENOR_TAGS}
+    tag_to_tenor = {}
+    for tenor, tags in TREASURY_TENOR_TAGS.items():
+        for tg in tags:
+            tag_to_tenor[tg.upper()] = tenor
+
+    root = ET.fromstring(xml_text)
+    for elem in root.iter():
+        if _local_name(elem.tag) != "PROPERTIES":
+            continue
+        row_map: dict[str, str] = {}
+        for child in elem:
+            row_map[_local_name(child.tag)] = (child.text or "").strip()
+
+        raw_dt = row_map.get("NEW_DATE") or row_map.get("DATE") or row_map.get("TD_DATE") or ""
+        dt_iso = ""
+        m_iso = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", raw_dt)
+        if m_iso:
+            dt_iso = m_iso.group(1)
+        else:
+            for fmt in ("%m/%d/%Y", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f"):
+                try:
+                    dt_iso = datetime.datetime.strptime(raw_dt[:19], fmt).date().isoformat()
+                    break
+                except ValueError:
+                    continue
+        if not dt_iso or dt_iso < cutoff_iso:
+            continue
+
+        for k, v_str in row_map.items():
+            tenor = tag_to_tenor.get(k)
+            if not tenor or not v_str:
+                continue
+            try:
+                out[tenor][dt_iso] = float(v_str)
+            except ValueError:
+                continue
+    return out
+
+
+def import_treasury_csv_if_present(by_tenor: dict[str, dict[str, float]], cutoff_iso: str) -> int:
+    """Import optional CSV file (e.g. Date,1M,3M,6M,1Y,2Y,5Y,10Y,30Y) so seeding can skip slow pulls."""
+    if not os.path.exists(UST_CSV_SEED_FILE):
+        return 0
+    imported_rows = 0
+    col_aliases = {
+        "1M": ("1M", "1 MO", "1 MONTH", "BC_1MONTH", "DGS1MO"),
+        "2M": ("2M", "2 MO", "2 MONTH", "BC_2MONTH"),
+        "3M": ("3M", "3 MO", "3 MONTH", "BC_3MONTH", "DGS3MO"),
+        "6M": ("6M", "6 MO", "6 MONTH", "BC_6MONTH", "DGS6MO"),
+        "1Y": ("1Y", "1 YR", "1 YEAR", "BC_1YEAR", "DGS1"),
+        "2Y": ("2Y", "2 YR", "2 YEAR", "BC_2YEAR", "DGS2"),
+        "3Y": ("3Y", "3 YR", "3 YEAR", "BC_3YEAR", "DGS3"),
+        "5Y": ("5Y", "5 YR", "5 YEAR", "BC_5YEAR", "DGS5"),
+        "7Y": ("7Y", "7 YR", "7 YEAR", "BC_7YEAR", "DGS7"),
+        "10Y": ("10Y", "10 YR", "10 YEAR", "BC_10YEAR", "DGS10"),
+        "20Y": ("20Y", "20 YR", "20 YEAR", "BC_20YEAR", "DGS20"),
+        "30Y": ("30Y", "30 YR", "30 YEAR", "BC_30YEAR", "DGS30"),
+    }
+    try:
+        with open(UST_CSV_SEED_FILE, "r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            if not reader.fieldnames:
+                return 0
+            date_cols = [c for c in reader.fieldnames if c.strip().lower() in ("date", "observation_date", "td_date", "new_date")]
+            if not date_cols:
+                date_cols = [reader.fieldnames[0]]
+            d_col = date_cols[0]
+
+            tenor_col_map: dict[str, str] = {}
+            norm_headers = {h.strip().upper(): h for h in reader.fieldnames if h}
+            for tenor, aliases in col_aliases.items():
+                for al in aliases:
+                    if al in norm_headers:
+                        tenor_col_map[tenor] = norm_headers[al]
+                        break
+
+            for row in reader:
+                raw_dt = str(row.get(d_col) or "").strip()
+                dt_iso = ""
+                m_iso = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", raw_dt)
+                if m_iso:
+                    dt_iso = m_iso.group(1)
+                else:
+                    for fmt in ("%m/%d/%Y", "%d-%m-%Y", "%d/%m/%Y"):
+                        try:
+                            dt_iso = datetime.datetime.strptime(raw_dt, fmt).date().isoformat()
+                            break
+                        except ValueError:
+                            continue
+                if not dt_iso or dt_iso < cutoff_iso:
+                    continue
+                row_used = False
+                for tenor, h_name in tenor_col_map.items():
+                    raw_v = str(row.get(h_name) or "").strip().rstrip("%")
+                    if raw_v in ("", ".", "NA", "N/A", "--", "None", "nan"):
+                        continue
+                    try:
+                        by_tenor.setdefault(tenor, {})[dt_iso] = float(raw_v)
+                        row_used = True
+                    except ValueError:
+                        continue
+                if row_used:
+                    imported_rows += 1
+    except Exception as exc:
+        print(f"UST CSV seed warning: {sanitize_err(exc)}", flush=True)
+    return imported_rows
+
+
+def seed_treasury_par_xml(now_utc: datetime.datetime, ist_str: str) -> int:
+    cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
+    store = load_json_dict(UST_HISTORY_FILE, {
+        "meta": {
+            "source": "us_treasury_par_curve",
+            "created_at_ist": ist_str,
+            "last_updated_ist": ist_str,
+            "window_days": MARKET_RETENTION_DAYS,
+        },
+        "tenors": {},
+    })
+    store.setdefault("meta", {})
+    store["meta"].setdefault("created_at_ist", ist_str)
+    store["meta"]["window_days"] = MARKET_RETENTION_DAYS
+    tenors_map = store.setdefault("tenors", {})
+
+    merged: dict[str, dict[str, float]] = {
+        t: dict((tenors_map.get(t) or {}).get("observations") or {})
+        for t in TREASURY_TENOR_TAGS
+    }
+
+    csv_rows = import_treasury_csv_if_present(merged, cutoff_iso)
+    years = sorted({2024, 2025, 2026, now_utc.year})
+    xml_ok = 0
+
+    for yr in years:
+        if time_left() < 25:
+            break
+        url = TREASURY_XML_URL_TMPL.format(year=yr)
+        try:
+            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(6, 20))
+            if resp.status_code == 404:
+                continue
+            resp.raise_for_status()
+            parsed = parse_treasury_xml_text(resp.text, cutoff_iso)
+            for tenor, obs_map in parsed.items():
+                merged.setdefault(tenor, {}).update(obs_map)
+            xml_ok += 1
+        except Exception as exc:
+            print(f"Treasury XML {yr} warning: {sanitize_err(exc)}", flush=True)
+        time.sleep(0.25)
+
+    for tenor, obs_map in merged.items():
+        pruned = prune_date_map(obs_map, cutoff_iso)
+        tenors_map[tenor] = {
+            "label": tenor,
+            "source": "us_treasury_par_curve",
+            "observations": pruned,
+        }
+
+    store["meta"]["last_updated_ist"] = ist_str
+    store["meta"]["xml_years_loaded"] = xml_ok
+    store["meta"]["csv_rows_imported"] = csv_rows
+    save_json_dict(UST_HISTORY_FILE, store)
+    print(f"Seeded {UST_HISTORY_FILE}: xml_years={xml_ok}, csv_rows={csv_rows}", flush=True)
+    return xml_ok + (1 if csv_rows else 0)
+
+
 def seed_fred_2y(now_utc: datetime.datetime, ist_str: str) -> int:
     cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
     end_iso = now_utc.date().isoformat()
@@ -104,7 +300,7 @@ def seed_fred_2y(now_utc: datetime.datetime, ist_str: str) -> int:
     ok = 0
     fetched_sids: set[str] = set()
     if not api_key:
-        print("FRED seed skipped: FRED_API_KEY not set", flush=True)
+        print("FRED seed skipped: FRED_API_KEY not configured", flush=True)
         return 0
 
     for group_name, mapping in FRED_GROUPS.items():
@@ -291,7 +487,6 @@ def retag_existing_news(now_utc: datetime.datetime, ist_str: str) -> None:
     target_items = [it for it in items if int(it.get("ts_epoch") or 0) >= retag_cutoff_ts]
     older_items = [it for it in items if int(it.get("ts_epoch") or 0) < retag_cutoff_ts]
 
-    # Pre-score with news_engine so hints reflect agency+keyword RATC rules
     for item in target_items:
         cls_out = classify(item, region_hint=item.get("region"))
         if cls_out["region"] != "OTH":
@@ -369,6 +564,7 @@ def main() -> None:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
+    seed_treasury_par_xml(now_utc, ist_str)
     seed_fred_2y(now_utc, ist_str)
     seed_yf_2y(now_utc, ist_str)
     retag_existing_news(now_utc, ist_str)
