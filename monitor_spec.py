@@ -5,12 +5,12 @@ Shared by news_engine.py, fetch_data.py, and seed_all.py.
 import re
 
 # ------------------------------------------------------------------ Retention & Windows
-MARKET_RETENTION_DAYS = 730     # 2 years in Fred_history.json & yf_history.json
-WINDOW_RETENTION_DAYS = 92      # 3 months in news_history.json & bq_history.json
+MARKET_RETENTION_DAYS = 730     # 2 years in Fred_history.json, ust_par_history.json & yf_history.json
+WINDOW_RETENTION_DAYS = 92      # 3 months in news_history.json
 MARKET_LOOKBACK_DAYS = 14       # Incremental overlap window
 NEWS_LOOKBACK_DAYS = 3          # Incremental RSS fetch window
 DATA_NEWS_DAYS = 30             # Lean data.json news window (1M)
-DATA_CAL_DAYS = 14              # Lean data.json calendar window (+/- 2W)
+DATA_CAL_DAYS = 14              # Lean data.json calendar window
 MAX_DATA_NEWS_ITEMS = 140       # Cap lean data.json news items
 
 
@@ -20,21 +20,34 @@ def _wb(*terms, cs=False):
     return re.compile(pat, 0 if cs else re.I)
 
 
-# ------------------------------------------------------------------ FRED Series
+# ------------------------------------------------------------------ FRED Series (CMT kept alongside Treasury par XML)
 FRED_GROUPS = {
     "ust": {
         "1M": "DGS1MO",
+        "2M": "DGS2MO",
         "3M": "DGS3MO",
         "6M": "DGS6MO",
         "1Y": "DGS1",
         "2Y": "DGS2",
+        "3Y": "DGS3",
         "5Y": "DGS5",
+        "7Y": "DGS7",
         "10Y": "DGS10",
+        "20Y": "DGS20",
         "30Y": "DGS30",
+    },
+    "ctx": {
+        "real_10y": "DFII10",
+        "breakeven_10y": "T10YIE",
+        "effr": "EFFR",
+        "sofr": "SOFR",
+        "fed_low": "DFEDTARL",
+        "fed_high": "DFEDTARU",
     },
     "sov_10y": {
         "United States": "DGS10",
         "Euro Area": "IRLTLT01DEM156N",
+        "Germany": "IRLTLT01DEM156N",
         "France": "IRLTLT01FRM156N",
         "Italy": "IRLTLT01ITM156N",
         "United Kingdom": "IRLTLT01GBM156N",
@@ -248,7 +261,7 @@ THEME_TOPIC = {
     "FX": "FICC", "CREDIT": "FICC", "MACRO": "MACRO", "EQTY": "EQTY",
 }
 
-# Rating agency names + credit/rating action words (explicitly excluding stock-analyst noise)
+# Rating agency names + credit/rating context words (excluding stock-analyst noise)
 RATING_AGENCY_RE = _wb(
     "Moody'?s(?! Analytics)", "Fitch(?: Ratings)?", "S&P Global Ratings", "S&P Global",
     "S&P Ratings", "DBRS(?: Morningstar)?", "KBRA", "Scope Ratings", "CRISIL", "ICRA",
@@ -333,17 +346,4 @@ SOURCE_BLOCK = [
     "tmgm", "pocketoption", "exness", "fxpro", "iforex", "xm.com", "stockhouse",
     "benzinga", "motley fool", "seeking alpha", "zerohedge", "tipranks", "marketbeat",
     "stocktwits", "pinterest", "youtube", "reddit", "medium.com",
-]
-
-POLICY_REGISTRY = [
-    {"key": "United States", "label": "United States (Fed)", "cb": "Fed", "rate": "3.75–4.00%", "chg_1m": "0 bps", "note": "Daily 10Y UST (FRED DGS10); tracks Fed rate path, inflation & Treasury supply.", "kw": ["fed", "fomc", "powell", "treasury", "10-year"]},
-    {"key": "Euro Area", "label": "Euro Area (ECB)", "cb": "ECB", "rate": "2.50%", "chg_1m": "0 bps", "note": "10Y benchmarked to German Bund; tracks Eurozone inflation & ECB path.", "kw": ["ecb", "eurozone", "euro area", "bund", "germany"]},
-    {"key": "France", "label": "France (ECB)", "cb": "ECB", "rate": "2.50%", "chg_1m": "0 bps", "note": "Under ECB policy rate; OAT spreads reflect fiscal & budget trajectory.", "kw": ["france", "french", "oat"]},
-    {"key": "Italy", "label": "Italy (ECB)", "cb": "ECB", "rate": "2.50%", "chg_1m": "0 bps", "note": "Under ECB policy rate; BTP yields track sovereign spread & fiscal path.", "kw": ["italy", "italian", "btp"]},
-    {"key": "United Kingdom", "label": "United Kingdom (BoE)", "cb": "BoE", "rate": "4.00%", "chg_1m": "0 bps", "note": "Gilts weigh UK services inflation, fiscal supply & BoE rate path.", "kw": ["uk", "u.k.", "britain", "boe", "gilt"]},
-    {"key": "Japan", "label": "Japan (BoJ)", "cb": "BoJ", "rate": "1.25%", "chg_1m": "0 bps", "note": "JGBs track BoJ normalization, wage/CPI momentum & USD/JPY.", "kw": ["japan", "boj", "jgb", "yen"]},
-    {"key": "Switzerland", "label": "Switzerland (SNB)", "cb": "SNB", "rate": "0.50%", "chg_1m": "0 bps", "note": "Low Swiss yields reflect CHF safe-haven demand & muted CPI.", "kw": ["switzerland", "swiss", "snb", "chf"]},
-    {"key": "Canada", "label": "Canada (BoC)", "cb": "BoC", "rate": "3.25%", "chg_1m": "0 bps", "note": "GoC yields balance domestic growth/CPI against UST & oil.", "kw": ["canada", "canadian", "boc"]},
-    {"key": "Australia", "label": "Australia (RBA)", "cb": "RBA", "rate": "4.85%", "chg_1m": "0 bps", "note": "ACGBs track sticky domestic inflation & RBA rate guidance.", "kw": ["australia", "australian", "rba"]},
-    {"key": "India", "label": "India (RBI)", "cb": "RBI", "rate": "5.50%", "chg_1m": "0 bps", "note": "IGB 10Y weighs GDP/CPI prints, RBI repo stance, INR & FPI debt flows.", "kw": ["india", "indian", "rbi", "g-sec", "rupee"]},
 ]
