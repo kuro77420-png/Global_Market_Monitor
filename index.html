@@ -233,6 +233,11 @@ header h1 {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+.collated-row {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
 .chart-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -405,7 +410,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>1. Global Macro, Fixed Income, Credit Ratings, Equities &amp; Outlook Feed</h2>
-        <span class="sub-note" id="news-count-label">Showing 0 of 0 • ALL × ALL • Window: 1W (7d) • IST</span>
+        <span class="sub-note" id="news-count-label">Showing 0 of 0 • ALL × ALL • IST</span>
       </div>
       <div class="filter-bar" id="news-filter-bar">
         <button class="chip active" data-region="ALL">All Regions</button>
@@ -433,43 +438,22 @@ a:hover { text-decoration: underline; }
   <div id="t_cal" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2 id="cal-past-hdr">2.1 Completed Macro Releases — Last 2 Weeks (IST)</h2>
-        <span class="sub-note" id="cal-past-note">Sorted newest to oldest • Actual vs. Forecast &amp; Prior • Tap "Load +1W" for up to 3M</span>
+        <h2 id="cal-window-hdr">2. Global Economic Calendar (−7d to +7d • IST)</h2>
+        <span class="sub-note" id="cal-window-note">Grouped into US &amp; Europe, GCC, and APAC • GCC unfiltered; US/EU/APAC high importance</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:16%;">
-          <col style="width:10%;">
-          <col style="width:29%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-        </colgroup>
-        <thead>
-          <tr><th>Date (IST)</th><th>Region</th><th>Indicator</th><th class="afp-col">Actual</th><th class="afp-col">Forecast</th><th class="afp-col">Prior</th></tr>
-        </thead>
-        <tbody id="cal-past-body"></tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <h2 id="cal-next-hdr">2.2 Scheduled Macro Releases — Next 2 Weeks (IST)</h2>
-        <span class="sub-note">Upcoming releases with consensus forecast &amp; prior print</span>
-      </div>
-      <table>
-        <colgroup>
-          <col style="width:22%;">
-          <col style="width:10%;">
-          <col style="width:26%;">
+          <col style="width:20%;">
+          <col style="width:8%;">
+          <col style="width:30%;">
           <col style="width:14%;">
           <col style="width:14%;">
           <col style="width:14%;">
         </colgroup>
         <thead>
-          <tr><th>Date / Time (IST)</th><th>Region</th><th>Indicator</th><th class="afp-col">Actual</th><th class="afp-col">Forecast</th><th class="afp-col">Prior</th></tr>
+          <tr><th>Date / Time (IST)</th><th>Ctry</th><th>Indicator</th><th class="afp-col">Actual</th><th class="afp-col">Forecast</th><th class="afp-col">Prior</th></tr>
         </thead>
-        <tbody id="cal-next-body"></tbody>
+        <tbody id="cal-grouped-body"></tbody>
       </table>
     </div>
   </div>
@@ -478,8 +462,8 @@ a:hover { text-decoration: underline; }
   <div id="t_yld" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>3.1 U.S. Treasury Yield Curve, Spreads &amp; Tenor Shifts</h2>
-        <span class="sub-note" id="ust-as-of-line">FRED As of: -- • Daily CMT yields, previous close &amp; shifts (1D / 1W / 1M / 3M / YTD / 1Y)</span>
+        <h2>3.1 U.S. Treasury Par Yield Curve, Spreads &amp; Tenor Shifts</h2>
+        <span class="sub-note" id="ust-as-of-line">Latest as of: -- • Previous Close as of: -- • U.S. Treasury Par Yield Curve</span>
       </div>
 
       <div class="chart-box">
@@ -539,33 +523,61 @@ a:hover { text-decoration: underline; }
 
     <div class="card">
       <div class="card-hdr">
-        <h2>3.2 Global Sovereign 10Y Yields &amp; Central Bank Policy Rates</h2>
-        <span class="sub-note">Source: FRED (US 10Y daily DGS10; global 10Y monthly series with exact as-of dates) &amp; central bank policy reference</span>
+        <h2>3.2 Sovereign Policy Rates, 10Y Yields &amp; CDS (World Government Bonds)</h2>
+        <span class="sub-note" id="wgb-sub-note">Latest as of: -- • Policy rate, change from last move, latest 10Y yield &amp; CDS (-- where unavailable)</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:18%;">
-          <col style="width:11%;">
+          <col style="width:19%;">
+          <col style="width:13%;">
+          <col style="width:13%;">
+          <col style="width:16%;">
           <col style="width:12%;">
-          <col style="width:7.5%;">
-          <col style="width:7.5%;">
-          <col style="width:7.5%;">
-          <col style="width:7.5%;">
-          <col style="width:29%;">
+          <col style="width:27%;">
         </colgroup>
         <thead>
           <tr>
-            <th>Market / CB</th>
+            <th>Sovereign</th>
             <th>Policy Rate</th>
-            <th class="num">10Y (As Of)</th>
-            <th class="num">1M</th>
-            <th class="num">3M</th>
-            <th class="num">YTD</th>
-            <th class="num">1Y</th>
-            <th>Rate &amp; Yield Backdrop</th>
+            <th>Rate Change</th>
+            <th class="num">Latest 10Y</th>
+            <th class="num">10Y CDS</th>
+            <th>As Of / Notes</th>
           </tr>
         </thead>
-        <tbody id="g10-table-body"></tbody>
+        <tbody id="wgb-table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <h2>3.3 Sovereign 10Y Repricing &amp; Gap vs. FRED Reference</h2>
+        <span class="sub-note" id="repricing-sub-note">Sorted by repricing gap vs. FRED • FRED monthly series use YYYY-MM-01 period dates &amp; typically publish mid-month</span>
+      </div>
+      <table>
+        <colgroup>
+          <col style="width:20%;">
+          <col style="width:13%;">
+          <col style="width:14%;">
+          <col style="width:13%;">
+          <col style="width:10%;">
+          <col style="width:10%;">
+          <col style="width:10%;">
+          <col style="width:10%;">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Sovereign</th>
+            <th class="num">WGB 10Y</th>
+            <th class="num">FRED 10Y</th>
+            <th class="num">Gap (bps)</th>
+            <th class="num">1W</th>
+            <th class="num">1M</th>
+            <th class="num">YTD</th>
+            <th class="num">1Y</th>
+          </tr>
+        </thead>
+        <tbody id="repricing-table-body"></tbody>
       </table>
     </div>
   </div>
@@ -575,7 +587,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>4.1 Corporate Credit OAS &amp; HY−IG Spreads (FRED)</h2>
-        <span class="sub-note" id="credit-sub-note">As of -- • Option-adjusted spreads (bps) &amp; shifts across 1D, 1W, 1M, 3M, YTD, 1Y</span>
+        <span class="sub-note" id="credit-sub-note">Latest as of: -- • Previous Close as of: -- • Option-adjusted spreads (bps)</span>
       </div>
       <table>
         <colgroup>
@@ -590,7 +602,7 @@ a:hover { text-decoration: underline; }
           <col style="width:8.4%;">
         </colgroup>
         <thead>
-          <tr><th>Credit Index / Tier</th><th class="num">OAS</th><th class="num">Prev Close</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">YTD</th><th class="num">1Y</th></tr>
+          <tr><th>Credit Index / Tier</th><th class="num">Latest</th><th class="num">Prev Close</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">YTD</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="credit-table-body"></tbody>
       </table>
@@ -600,7 +612,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>4.2 Commodities (USD) &amp; News-Tracked MCX Bullion</h2>
-        <span class="sub-note" id="comm-sub-note">As of -- • USD commodity prices, prev close &amp; % moves + MCX news quotes</span>
+        <span class="sub-note" id="comm-sub-note">Latest as of: -- • Previous Close as of: -- • USD commodity prices &amp; % moves</span>
       </div>
       <table>
         <colgroup>
@@ -626,7 +638,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>4.3 Core Global Equity Indices (By Region)</h2>
-        <span class="sub-note" id="eq-sub-note">As of -- • North America, Europe &amp; APAC index levels, prev close &amp; % returns</span>
+        <span class="sub-note" id="eq-sub-note">Latest as of: -- • Previous Close as of: -- • North America, Europe &amp; APAC indices</span>
       </div>
       <table>
         <colgroup>
@@ -651,7 +663,7 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>4.4 Core Currencies (FX)</h2>
-        <span class="sub-note" id="fx-sub-note">As of -- • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, YTD, 1Y</span>
+        <span class="sub-note" id="fx-sub-note">Latest as of: -- • Previous Close as of: -- • Green = USD strengthening; Red = USD weakening</span>
       </div>
       <table>
         <colgroup>
@@ -678,25 +690,11 @@ a:hover { text-decoration: underline; }
 <div class="thumb-dock">
   <button class="dock-btn dock-save" id="btn-save">Save</button>
   <button class="dock-btn dock-ref" id="btn-refresh">Refresh</button>
-  <button class="dock-btn dock-load" id="btn-load">Load +1W</button>
+  <button class="dock-btn dock-load" id="btn-load">Load More</button>
 </div>
 
 <script>
 const TENORS = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
-const MAX_WEEKS = 13;
-
-const POLICY_META = [
-  { key: "United States", label: "United States (Fed)", rate: "3.75–4.00%", chg1m: "Daily UST", note: "Daily 10Y UST (FRED DGS10); tracks Fed rate path, inflation & Treasury supply.", kw: ["fed", "fomc", "powell", "treasury", "10-year"] },
-  { key: "Euro Area", label: "Euro Area (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Anchored to German Bund 10Y; tracks euro inflation, growth, and rate path.", kw: ["ecb", "eurozone", "euro area", "bund", "germany"] },
-  { key: "France", label: "France (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Under ECB rate (2.50%); OAT yields reflect fiscal dynamics and Bund spreads.", kw: ["france", "french", "oat"] },
-  { key: "Italy", label: "Italy (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Under ECB rate (2.50%); BTP yields track euro policy, fiscal plans, and spread tone.", kw: ["italy", "italian", "btp"] },
-  { key: "United Kingdom", label: "United Kingdom (BoE)", rate: "4.00%", chg1m: "1M: 0 bps", note: "Bank Rate at 4.00%; Gilts weigh UK inflation persistence, supply, and BoE path.", kw: ["uk", "u.k.", "britain", "boe", "gilt"] },
-  { key: "Japan", label: "Japan (BoJ)", rate: "1.25%", chg1m: "1M: 0 bps", note: "Policy rate at 1.25%; JGBs track BoJ normalization, inflation/oil, and JPY moves.", kw: ["japan", "boj", "jgb", "yen"] },
-  { key: "Switzerland", label: "Switzerland (SNB)", rate: "0.50%", chg1m: "1M: 0 bps", note: "SNB rate at 0.50%; low yields reflect CHF strength and defensive positioning.", kw: ["switzerland", "swiss", "snb", "chf"] },
-  { key: "Canada", label: "Canada (BoC)", rate: "3.25%", chg1m: "1M: 0 bps", note: "BoC rate at 3.25%; weighs domestic growth/inflation against US rates and commodities.", kw: ["canada", "canadian", "boc"] },
-  { key: "Australia", label: "Australia (RBA)", rate: "4.85%", chg1m: "1M: 0 bps", note: "RBA rate at 4.85%; ACGB yields track domestic inflation and global rate bets.", kw: ["australia", "australian", "rba"] },
-  { key: "India", label: "India (RBI)", rate: "5.50%", chg1m: "1M: 0 bps", note: "Repo rate at 5.50%; G-Secs weigh CPI vs. RBI stance, USD/INR, oil, and debt flows.", kw: ["india", "indian", "rbi", "g-sec", "rupee"] }
-];
 
 const CREDIT_ROWS = [
   { key: "us_ig_oas", label: "US Corporate IG OAS", sub: false },
@@ -731,13 +729,13 @@ const CREDIT_SID_TO_KEY = {
 
 let BASE_DATA = null;
 let VIEW_DATA = null;
-let HIST_CACHE = { fred: null, yf: null, bq: null, news: null };
+let HIST_CACHE = { fred: null, yf: null };
 
 let activeTab = "t_nws";
 let selRegion = "ALL";
 let selTopic = "ALL";
-let newsWeeks = 1;
-let calWeeks = 2;
+let allPerComboLimit = 3;
+let filteredNewsLimit = 15;
 let ustHorizon = "1W";
 let selectedAsOfDate = null;
 
@@ -759,14 +757,6 @@ function fmtPct(val, invertColor = false) {
   if (Math.abs(n) < 0.005) return '<span>0.0%</span>';
   const cls = invertColor ? (n < 0 ? "pos" : "neg") : (n > 0 ? "pos" : "neg");
   return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
-}
-
-function formatAsOfLabel(isoDateStr, isDaily = false) {
-  if (!isoDateStr || isoDateStr.length < 7) return isoDateStr || "--";
-  if (isDaily) return isoDateStr.slice(0, 10);
-  const dt = new Date(`${isoDateStr.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return isoDateStr;
-  return dt.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 function normRegionCode(raw) {
@@ -852,10 +842,6 @@ function computeStatsAsOf(seriesObj, chosenDateIso, isPctReturn) {
 
 function applyAsOfTransform(raw, asOfIso) {
   const clone = JSON.parse(JSON.stringify(raw || {}));
-  clone.sov_10y = clone.sov_10y || {};
-  if (clone.ust_curve && clone.ust_curve["10Y"]) {
-    clone.sov_10y["United States"] = Object.assign({}, clone.ust_curve["10Y"], { _isDaily: true });
-  }
   if (!asOfIso) return clone;
 
   const fredStore = HIST_CACHE.fred;
@@ -866,13 +852,6 @@ function applyAsOfTransform(raw, asOfIso) {
 
       if (entry.group === "ust" && entry.label && clone.ust_curve && clone.ust_curve[entry.label]) {
         Object.assign(clone.ust_curve[entry.label], st);
-        if (entry.label === "10Y") {
-          clone.sov_10y["United States"] = Object.assign({}, st, { _isDaily: true });
-        }
-      } else if (entry.group === "sov_10y" && entry.label && clone.sov_10y && clone.sov_10y[entry.label]) {
-        Object.assign(clone.sov_10y[entry.label], st, {
-          as_of_label: formatAsOfLabel(st.as_of, sid === "DGS10")
-        });
       } else if (entry.group === "credit") {
         const cKey = CREDIT_SID_TO_KEY[sid] || entry.label;
         if (cKey && clone.credit_oas && clone.credit_oas[cKey]) {
@@ -946,33 +925,64 @@ function renderSourceLinks(items) {
   return anchors.length ? `<span class="takeaway-sources">(${anchors.join(" · ")})</span>` : "";
 }
 
-function renderNews() {
-  const sourceList = (newsWeeks > 1 && HIST_CACHE.news && Array.isArray(HIST_CACHE.news.items))
-    ? HIST_CACHE.news.items
-    : ((VIEW_DATA && Array.isArray(VIEW_DATA.news)) ? VIEW_DATA.news : []);
-
-  const maxTs = sourceList.length ? Math.max(...sourceList.map(n => Number(n.ts_epoch || 0))) : Math.floor(Date.now() / 1000);
-  const cutoffTs = maxTs - (newsWeeks * 7 * 86400);
-
-  const filtered = sourceList.filter(n => {
+function selectPaginatedNews(allItems) {
+  const matching = allItems.filter(n => {
     const reg = normRegionCode(n.region);
     const top = normTopicCode(n.topic);
-    const tsOk = Number(n.ts_epoch || 0) >= cutoffTs;
     const rOk = selRegion === "ALL" || reg === selRegion;
     const tOk = selTopic === "ALL" || top === selTopic;
-    return tsOk && rOk && tOk;
+    return rOk && tOk;
   });
 
-  const winLabel = newsWeeks >= MAX_WEEKS ? "3M (92d)" : `${newsWeeks}W (${newsWeeks * 7}d)`;
+  if (selRegion === "ALL" && selTopic === "ALL") {
+    const buckets = new Map();
+    matching.forEach(item => {
+      const comboKey = `${normRegionCode(item.region)}|${normTopicCode(item.topic)}`;
+      if (!buckets.has(comboKey)) buckets.set(comboKey, []);
+      buckets.get(comboKey).push(item);
+    });
+
+    const picked = [];
+    let hasMoreInAnyBucket = false;
+    buckets.forEach(arr => {
+      arr.sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
+      if (arr.length > allPerComboLimit) hasMoreInAnyBucket = true;
+      picked.push(...arr.slice(0, allPerComboLimit));
+    });
+
+    picked.sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
+    return {
+      visible: picked,
+      totalMatching: matching.length,
+      hasMore: hasMoreInAnyBucket
+    };
+  }
+
+  const sortedFiltered = [...matching].sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
+  return {
+    visible: sortedFiltered.slice(0, filteredNewsLimit),
+    totalMatching: sortedFiltered.length,
+    hasMore: sortedFiltered.length > filteredNewsLimit
+  };
+}
+
+function renderNews() {
+  const sourceList = (VIEW_DATA && Array.isArray(VIEW_DATA.news)) ? VIEW_DATA.news : [];
+  const { visible, totalMatching, hasMore } = selectPaginatedNews(sourceList);
+
+  const modeNote = (selRegion === "ALL" && selTopic === "ALL")
+    ? `up to ${allPerComboLimit}/combo`
+    : `cap ${filteredNewsLimit}`;
   document.getElementById("news-count-label").textContent =
-    `Showing ${filtered.length} of ${sourceList.length} • ${selRegion} × ${selTopic} • Window: ${winLabel} • IST`;
+    `Showing ${visible.length} of ${totalMatching} matching (${sourceList.length} total) • ${selRegion} × ${selTopic} (${modeNote}) • IST`;
 
   const wrap = document.getElementById("news-list");
-  if (!filtered.length) {
-    wrap.innerHTML = `<div class="news-item"><div class="news-body">No headlines in ${winLabel} match ${selRegion} × ${selTopic}. Tap "Load +1W" below to step back further.</div></div>`;
-    return;
+  if (!visible.length) {
+    wrap.innerHTML = `<div class="news-item"><div class="news-body">No headlines match ${selRegion} × ${selTopic}.</div></div>`;
+    return { hasMore: false };
   }
-  wrap.innerHTML = filtered.map((n, idx) => {
+
+  wrap.innerHTML = visible.map((n, idx) => {
     const reg = normRegionCode(n.region);
     const regCls = reg.replace(".", "").toLowerCase();
     const top = normTopicCode(n.topic);
@@ -981,6 +991,11 @@ function renderNews() {
       ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.source || "Source")}</a>`
       : `<span>${esc(n.source || "Source")}</span>`;
     const bodyHtml = n.summary ? `<div class="news-body">${esc(n.summary)}</div>` : "";
+    const relList = Array.isArray(n.related_sources) ? n.related_sources.filter(r => r && r.source) : [];
+    const relHtml = relList.length
+      ? `<div class="collated-row">Also covered by: ${relList.map(r => r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">[${esc(r.source)}]</a>` : `[${esc(r.source)}]`).join(" · ")}</div>`
+      : "";
+
     return `
       <div class="news-item">
         <div class="news-meta">
@@ -992,71 +1007,48 @@ function renderNews() {
         </div>
         <div class="news-title"><a href="${esc(n.link || "#")}" target="_blank" rel="noopener">${esc(n.title || "")}</a></div>
         ${bodyHtml}
+        ${relHtml}
       </div>
     `;
   }).join("");
-}
 
-function parseCalDateMs(dateIstStr) {
-  if (!dateIstStr) return null;
-  const dPart = String(dateIstStr).split(",")[0].trim();
-  const parsed = Date.parse(`${dPart} UTC`);
-  return Number.isNaN(parsed) ? null : parsed;
+  return { hasMore };
 }
 
 function renderCalendar() {
   const cal = (VIEW_DATA && VIEW_DATA.calendar) || {};
-  const bqStore = HIST_CACHE.bq;
+  const groups = cal.groups || {};
+  const order = ["US & Europe", "GCC", "APAC"];
+  const tb = document.getElementById("cal-grouped-body");
 
-  let pastPool = Array.isArray(cal.recent) ? cal.recent : [];
-  if (calWeeks > 2 && bqStore && bqStore.events && typeof bqStore.events === "object") {
-    pastPool = Object.values(bqStore.events).filter(e => e && e.bucket === "recent");
+  if (cal.gcc_note) {
+    document.getElementById("cal-window-note").textContent = cal.gcc_note;
   }
 
-  const refDateIso = cal.as_of_date_ist || new Date().toISOString().slice(0, 10);
-  const refMs = Date.parse(`${refDateIso}T23:59:59Z`);
-  const minMs = refMs - (calWeeks * 7 * 86400000);
+  let html = "";
+  let totalCount = 0;
 
-  const pastRows = pastPool
-    .filter(r => {
-      const ms = parseCalDateMs(r.date_ist);
-      if (ms === null) return true;
-      return ms >= minMs && ms <= refMs;
-    })
-    .sort((a, b) => (parseCalDateMs(b.date_ist) || 0) - (parseCalDateMs(a.date_ist) || 0));
-
-  const upcomingRows = (Array.isArray(cal.upcoming) ? [...cal.upcoming] : [])
-    .sort((a, b) => (parseCalDateMs(b.date_ist) || 0) - (parseCalDateMs(a.date_ist) || 0));
-
-  const winLabel = calWeeks >= MAX_WEEKS ? "Full 3M (92d)" : `Last ${calWeeks}W (${calWeeks * 7}d)`;
-  document.getElementById("cal-past-hdr").textContent = `2.1 Completed Macro Releases — ${winLabel} (IST)`;
-  document.getElementById("cal-past-note").textContent =
-    `Showing ${pastRows.length} releases • Sorted newest to oldest • Tap "Load +1W" below up to 3M (92d)`;
-
-  if (cal.as_of_date_ist && cal.window_end_ist) {
-    document.getElementById("cal-next-hdr").textContent = `2.2 Scheduled Macro Releases — Next 2 Weeks (${cal.as_of_date_ist} to ${cal.window_end_ist} • IST)`;
-  }
-
-  const renderRows = (rows, elId, emptyMsg) => {
-    const tb = document.getElementById(elId);
-    if (!rows || !rows.length) {
-      tb.innerHTML = `<tr><td colspan="6">${esc(emptyMsg)}</td></tr>`;
-      return;
+  order.forEach(grpName => {
+    const rows = Array.isArray(groups[grpName]) ? groups[grpName] : [];
+    totalCount += rows.length;
+    html += `<tr class="region-hdr-row"><td colspan="6">${esc(grpName)} (${rows.length})</td></tr>`;
+    if (!rows.length) {
+      html += `<tr><td colspan="6">No events in −7d to +7d window for ${esc(grpName)}.</td></tr>`;
+    } else {
+      html += rows.map(r => `
+        <tr>
+          <td><strong>${esc(r.date_ist || "--")}</strong></td>
+          <td><strong>${esc(r.country || "--")}</strong></td>
+          <td><strong>${esc(r.indicator || "--")}</strong></td>
+          <td class="afp-col">${esc(r.actual || "--")}</td>
+          <td class="afp-col">${esc(r.forecast || "--")}</td>
+          <td class="afp-col">${esc(r.prior || "--")}</td>
+        </tr>
+      `).join("");
     }
-    tb.innerHTML = rows.map(r => `
-      <tr>
-        <td><strong>${esc(r.date_ist || "--")}</strong></td>
-        <td><strong>${esc(r.region || "--")}</strong></td>
-        <td><strong>${esc(r.indicator || "--")}</strong></td>
-        <td class="afp-col">${esc(r.actual || "--")}</td>
-        <td class="afp-col">${esc(r.forecast || "--")}</td>
-        <td class="afp-col">${esc(r.prior || "--")}</td>
-      </tr>
-    `).join("");
-  };
+  });
 
-  renderRows(pastRows, "cal-past-body", `No past releases in ${winLabel}. Tap "Load +1W" below to load older weeks.`);
-  renderRows(upcomingRows, "cal-next-body", "No upcoming releases in the next 2 weeks.");
+  tb.innerHTML = html || `<tr><td colspan="6">No calendar data available (${totalCount} items).</td></tr>`;
 }
 
 function renderUst() {
@@ -1065,8 +1057,10 @@ function renderUst() {
   document.getElementById("prior-legend-lbl").textContent = `${ustHorizon} Prior`;
   document.getElementById("spread-regime-hdr").textContent = `${ustHorizon} Regime & Spread Shift`;
 
-  const asOfFred = (ust["10Y"] && ust["10Y"].as_of) || "--";
-  document.getElementById("ust-as-of-line").textContent = `FRED As of: ${asOfFred} • Daily CMT yields, previous close & shifts (1D / 1W / 1M / 3M / YTD / 1Y)`;
+  const latestAsOf = (ust["10Y"] && ust["10Y"].as_of) || "--";
+  const prevAsOf = (ust["10Y"] && ust["10Y"].prev_as_of) || "--";
+  document.getElementById("ust-as-of-line").textContent =
+    VIEW_DATA.ust_summary_line || `Latest as of: ${latestAsOf} • Previous Close as of: ${prevAsOf} • U.S. Treasury Par Yield Curve`;
 
   const latestPts = TENORS.map(t => (ust[t] && ust[t].latest !== null && ust[t].latest !== undefined ? Number(ust[t].latest) : null));
   const priorPts = TENORS.map((t, i) => {
@@ -1139,7 +1133,7 @@ function renderUst() {
 
   document.getElementById("ust-table-body").innerHTML = TENORS.map(t => {
     const row = ust[t] || {};
-    const fredStr = row.latest !== null && row.latest !== undefined ? `${Number(row.latest).toFixed(2)}%` : "--";
+    const latestStr = row.latest !== null && row.latest !== undefined ? `${Number(row.latest).toFixed(2)}%` : "--";
     const prevVal = row.prev_close !== null && row.prev_close !== undefined
       ? row.prev_close
       : (row.latest !== null && row.latest !== undefined && row.chg_1d !== null && row.chg_1d !== undefined
@@ -1149,7 +1143,7 @@ function renderUst() {
     return `
       <tr>
         <td><strong>${t}</strong></td>
-        <td class="num"><strong>${fredStr}</strong></td>
+        <td class="num"><strong>${latestStr}</strong></td>
         <td class="num">${prevStr}</td>
         <td class="num">${fmtBps(row.chg_1d, true)}</td>
         <td class="num">${fmtBps(row.chg_1w, true)}</td>
@@ -1180,32 +1174,65 @@ function renderUst() {
 }
 
 function renderSovereigns() {
-  const sov = (VIEW_DATA && VIEW_DATA.sov_10y) || {};
-  document.getElementById("g10-table-body").innerHTML = POLICY_META.map(m => {
-    const d = sov[m.key] || {};
-    const yStr = d.latest !== null && d.latest !== undefined ? `${Number(d.latest).toFixed(2)}%` : "--";
-    const asOfLbl = d.as_of_label || formatAsOfLabel(d.as_of, m.key === "United States" || Boolean(d._isDaily));
-    const matched = findMatchingNewsList(m.kw, ["FICC", "MACRO"], 2);
-    return `
-      <tr>
-        <td><strong>${esc(m.label)}</strong></td>
-        <td><strong>${esc(m.rate)}</strong><span class="sub-line">${esc(m.chg1m)}</span></td>
-        <td class="num"><strong>${yStr}</strong><span class="sub-line">${esc(asOfLbl)}</span></td>
-        <td class="num">${fmtBps(d.chg_1m, true)}</td>
-        <td class="num">${fmtBps(d.chg_3m, true)}</td>
-        <td class="num">${fmtBps(d.chg_ytd, true)}</td>
-        <td class="num">${fmtBps(d.chg_1y, true)}</td>
-        <td>${esc(m.note)}${renderSourceLinks(matched)}</td>
-      </tr>
-    `;
-  }).join("");
+  const rows = Array.isArray(VIEW_DATA && VIEW_DATA.sov_10y) ? VIEW_DATA.sov_10y : [];
+  if (rows.length) {
+    const sampleDate = rows[0].wgb_10y_as_of || "--";
+    document.getElementById("wgb-sub-note").textContent =
+      `Latest as of: ${sampleDate} • World Government Bonds policy rate, rate change, 10Y yield & CDS (-- where unavailable)`;
+  }
+
+  document.getElementById("wgb-table-body").innerHTML = rows.length
+    ? rows.map(r => {
+        const y10Str = (r.wgb_10y !== null && r.wgb_10y !== undefined) ? `${Number(r.wgb_10y).toFixed(2)}%` : "--";
+        const cdsStr = r.cds_10y || "--";
+        return `
+          <tr>
+            <td><strong>${esc(r.country || "--")}</strong></td>
+            <td><strong>${esc(r.policy_rate || "--")}</strong></td>
+            <td>${esc(r.policy_change || "--")}</td>
+            <td class="num"><strong>${y10Str}</strong></td>
+            <td class="num">${esc(cdsStr)}</td>
+            <td><span class="sub-line" style="margin-top:0;">WGB: ${esc(r.wgb_10y_as_of || "--")}</span><span class="sub-line">FRED: ${esc(r.fred_as_of || "--")}</span></td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="6">Sovereign yield &amp; policy data unavailable.</td></tr>`;
+
+  const rep = (VIEW_DATA && VIEW_DATA.sovereign_repricing) || {};
+  const repRows = Array.isArray(rep.items) ? rep.items : rows;
+  if (rep.note) {
+    document.getElementById("repricing-sub-note").textContent = rep.note;
+  }
+
+  document.getElementById("repricing-table-body").innerHTML = repRows.length
+    ? repRows.map(r => {
+        const wgbStr = (r.wgb_10y !== null && r.wgb_10y !== undefined) ? `${Number(r.wgb_10y).toFixed(2)}%` : "--";
+        const fredStr = (r.fred_10y !== null && r.fred_10y !== undefined) ? `${Number(r.fred_10y).toFixed(2)}%` : "--";
+        const gapBps = (r.gap_wgb_vs_fred_bps !== null && r.gap_wgb_vs_fred_bps !== undefined)
+          ? `${Number(r.gap_wgb_vs_fred_bps) >= 0 ? "+" : ""}${Number(r.gap_wgb_vs_fred_bps).toFixed(0)} bps`
+          : "--";
+        return `
+          <tr>
+            <td><strong>${esc(r.country || "--")}</strong><span class="sub-line">FRED: ${esc(r.fred_as_of || "--")}</span></td>
+            <td class="num"><strong>${wgbStr}</strong></td>
+            <td class="num">${fredStr}</td>
+            <td class="num"><strong>${gapBps}</strong></td>
+            <td class="num">${fmtBps(r.chg_1w, true)}</td>
+            <td class="num">${fmtBps(r.chg_1m, true)}</td>
+            <td class="num">${fmtBps(r.chg_ytd, true)}</td>
+            <td class="num">${fmtBps(r.chg_1y, true)}</td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="8">Repricing comparison unavailable.</td></tr>`;
 }
 
 function renderMarkets() {
   const crd = (VIEW_DATA && VIEW_DATA.credit_oas) || {};
-  const crdAsOf = (crd.us_ig_oas && crd.us_ig_oas.as_of) || "--";
+  const crdLatestDate = (crd.us_ig_oas && crd.us_ig_oas.as_of) || "--";
+  const crdPrevDate = (crd.us_ig_oas && crd.us_ig_oas.prev_as_of) || "--";
   document.getElementById("credit-sub-note").textContent =
-    `As of ${crdAsOf} • Option-adjusted spreads (bps) & shifts across 1D, 1W, 1M, 3M, YTD, 1Y`;
+    `Latest as of: ${crdLatestDate} • Previous Close as of: ${crdPrevDate} • Option-adjusted spreads (bps)`;
 
   document.getElementById("credit-table-body").innerHTML = CREDIT_ROWS.map(row => {
     const d = crd[row.key] || {};
@@ -1238,7 +1265,11 @@ function renderMarkets() {
     `<strong>Credit Takeaway:</strong> ${esc((crdObj && crdObj.text) || "Corporate OAS spreads reflect ongoing credit quality differentiation across IG and HY tiers.")}${renderSourceLinks(crdLinks)}`;
 
   const comm = (VIEW_DATA && Array.isArray(VIEW_DATA.commodities)) ? VIEW_DATA.commodities : [];
-  document.getElementById("comm-sub-note").textContent = `As of ${(comm[0] && comm[0].as_of) || "--"} • USD commodity prices, prev close & % moves + MCX news quotes`;
+  const cLatest = (comm[0] && comm[0].as_of) || "--";
+  const cPrev = (comm[0] && comm[0].prev_as_of) || "--";
+  document.getElementById("comm-sub-note").textContent =
+    `Latest as of: ${cLatest} • Previous Close as of: ${cPrev} • USD commodity prices & % moves`;
+
   document.getElementById("commodities-table-body").innerHTML = comm.map(c => {
     const pStr = (c.price !== null && c.price !== undefined && !Number.isNaN(Number(c.price)))
       ? `$${Number(c.price).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
@@ -1279,7 +1310,10 @@ function renderMarkets() {
     `<strong>Commodities Takeaway:</strong> ${esc((commObj && commObj.text) || "Energy and precious metals continue to respond to OPEC supply signals, geopolitical risk, and real-yield shifts.")}${renderSourceLinks(commLinks)}`;
 
   const eq = (VIEW_DATA && Array.isArray(VIEW_DATA.equities)) ? VIEW_DATA.equities : [];
-  document.getElementById("eq-sub-note").textContent = `As of ${(eq[0] && eq[0].as_of) || "--"} • North America, Europe & APAC index levels, prev close & % returns`;
+  const eLatest = (eq[0] && eq[0].as_of) || "--";
+  const ePrev = (eq[0] && eq[0].prev_as_of) || "--";
+  document.getElementById("eq-sub-note").textContent =
+    `Latest as of: ${eLatest} • Previous Close as of: ${ePrev} • North America, Europe & APAC indices`;
 
   const eqGroups = [
     { code: "N.AM", label: "North America" },
@@ -1324,7 +1358,11 @@ function renderMarkets() {
     `<strong>Equities Takeaway:</strong> ${esc((eqObj && eqObj.text) || "Global equity benchmarks reflect diverging regional growth, earnings durability, and rate expectations.")}${renderSourceLinks(eqLinks)}`;
 
   const fx = (VIEW_DATA && Array.isArray(VIEW_DATA.fx)) ? VIEW_DATA.fx : [];
-  document.getElementById("fx-sub-note").textContent = `As of ${(fx[0] && fx[0].as_of) || "--"} • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, YTD, 1Y`;
+  const fLatest = (fx[0] && fx[0].as_of) || "--";
+  const fPrev = (fx[0] && fx[0].prev_as_of) || "--";
+  document.getElementById("fx-sub-note").textContent =
+    `Latest as of: ${fLatest} • Previous Close as of: ${fPrev} • Green = USD strengthening; Red = USD weakening`;
+
   const usdQuotePairs = new Set(["EURUSD=X", "GBPUSD=X", "AUDUSD=X"]);
   document.getElementById("fx-table-body").innerHTML = fx.map(f => {
     const inv = usdQuotePairs.has(f.symbol);
@@ -1357,15 +1395,19 @@ function renderMarkets() {
     `<strong>FX Takeaway:</strong> ${esc((fxObj && fxObj.text) || "Dollar direction and G10/Asian currency moves track rate differentials and central bank policy divergence.")}${renderSourceLinks(fxLinks)}`;
 }
 
-function syncHeaderControls() {
+function syncHeaderControls(newsHasMore = false) {
   const showAsOf = (activeTab === "t_yld" || activeTab === "t_crd");
   document.getElementById("asof-bar").classList.toggle("visible", showAsOf);
 
   const loadBtn = document.getElementById("btn-load");
   if (activeTab === "t_nws") {
-    loadBtn.textContent = newsWeeks >= MAX_WEEKS ? "Max 3M" : `Load +1W (${newsWeeks}W)`;
+    if (selRegion === "ALL" && selTopic === "ALL") {
+      loadBtn.textContent = newsHasMore ? `Load +3/Combo (${allPerComboLimit})` : "All Combos Loaded";
+    } else {
+      loadBtn.textContent = newsHasMore ? `Load +15 (${filteredNewsLimit})` : "All Filtered Loaded";
+    }
   } else if (activeTab === "t_cal") {
-    loadBtn.textContent = calWeeks >= MAX_WEEKS ? "Max 3M" : `Load +1W (${calWeeks}W)`;
+    loadBtn.textContent = "−7d to +7d Live";
   } else {
     loadBtn.textContent = selectedAsOfDate ? `As Of: ${selectedAsOfDate}` : "Load (As Of)";
   }
@@ -1381,12 +1423,12 @@ function renderAll() {
   document.getElementById("status-bar").textContent =
     `Last Fetched: ${VIEW_DATA.generated_at_ist || "--"}${asOfTag}`;
 
-  syncHeaderControls();
-  renderNews();
+  const newsRes = renderNews();
   renderCalendar();
   renderUst();
   renderSovereigns();
   renderMarkets();
+  syncHeaderControls(Boolean(newsRes && newsRes.hasMore));
 }
 
 async function loadData(bustCache = false) {
@@ -1421,7 +1463,8 @@ document.querySelectorAll("#news-filter-bar .chip").forEach(ch => {
     document.querySelectorAll("#news-filter-bar .chip").forEach(c => c.classList.remove("active"));
     ch.classList.add("active");
     selRegion = ch.dataset.region;
-    newsWeeks = 1;
+    allPerComboLimit = 3;
+    filteredNewsLimit = 15;
     renderAll();
   });
 });
@@ -1431,7 +1474,8 @@ document.querySelectorAll("#topic-filter-bar .chip").forEach(ch => {
     document.querySelectorAll("#topic-filter-bar .chip").forEach(c => c.classList.remove("active"));
     ch.classList.add("active");
     selTopic = ch.dataset.topic;
-    newsWeeks = 1;
+    allPerComboLimit = 3;
+    filteredNewsLimit = 15;
     renderAll();
   });
 });
@@ -1450,7 +1494,7 @@ document.getElementById("btn-asof-apply").addEventListener("click", async () => 
   const val = document.getElementById("asof-date-input").value;
   if (!val) return;
   selectedAsOfDate = val;
-  document.getElementById("status-bar").textContent = `Loading 2Y history for As Of ${val}...`;
+  document.getElementById("status-bar").textContent = `Loading history for As Of ${val}...`;
   try {
     await Promise.all([
       ensureHistoryStore("fred", "Fred_history.json"),
@@ -1474,36 +1518,19 @@ document.getElementById("btn-asof-latest").addEventListener("click", () => {
 
 document.getElementById("btn-load").addEventListener("click", async () => {
   if (activeTab === "t_nws") {
-    if (newsWeeks >= MAX_WEEKS) return;
-    if (newsWeeks === 1) {
-      document.getElementById("status-bar").textContent = "Loading 3M news history...";
-      try {
-        await ensureHistoryStore("news", "news_history.json");
-      } catch (e) {
-        document.getElementById("status-bar").textContent = `News load error: ${e.message}`;
-        return;
-      }
+    if (selRegion === "ALL" && selTopic === "ALL") {
+      allPerComboLimit += 3;
+    } else {
+      filteredNewsLimit += 15;
     }
-    newsWeeks = Math.min(MAX_WEEKS, newsWeeks + 1);
     renderAll();
   } else if (activeTab === "t_cal") {
-    if (calWeeks >= MAX_WEEKS) return;
-    if (calWeeks === 2) {
-      document.getElementById("status-bar").textContent = "Loading 3M calendar history...";
-      try {
-        await ensureHistoryStore("bq", "bq_history.json");
-      } catch (e) {
-        document.getElementById("status-bar").textContent = `Calendar load error: ${e.message}`;
-        return;
-      }
-    }
-    calWeeks = Math.min(MAX_WEEKS, calWeeks + 1);
-    renderAll();
+    loadData(true);
   } else if (activeTab === "t_yld" || activeTab === "t_crd") {
     const val = document.getElementById("asof-date-input").value;
     if (!val) return;
     selectedAsOfDate = val;
-    document.getElementById("status-bar").textContent = `Loading 2Y history for As Of ${val}...`;
+    document.getElementById("status-bar").textContent = `Loading history for As Of ${val}...`;
     try {
       await Promise.all([
         ensureHistoryStore("fred", "Fred_history.json"),
@@ -1519,9 +1546,9 @@ document.getElementById("btn-load").addEventListener("click", async () => {
 
 document.getElementById("btn-refresh").addEventListener("click", () => {
   document.getElementById("status-bar").textContent = "Refreshing data.json...";
-  HIST_CACHE = { fred: null, yf: null, bq: null, news: null };
-  newsWeeks = 1;
-  calWeeks = 2;
+  HIST_CACHE = { fred: null, yf: null };
+  allPerComboLimit = 3;
+  filteredNewsLimit = 15;
   loadData(true);
 });
 
