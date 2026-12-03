@@ -13,6 +13,25 @@ import feedparser
 import requests
 import yfinance as yf
 
+from monitor_spec import (
+    CREDIT_OAS_LABELS,
+    DATA_CAL_DAYS,
+    DATA_NEWS_DAYS,
+    EXCLUDE_TITLE_RE,
+    FRED_GROUPS,
+    LEGACY_REGION_MAP,
+    LEGACY_TOPIC_MAP,
+    MACRO_FINANCE_RE,
+    MARKET_LOOKBACK_DAYS,
+    MARKET_RETENTION_DAYS,
+    MAX_DATA_NEWS_ITEMS,
+    NEWS_LOOKBACK_DAYS,
+    NEWS_QUERIES,
+    WINDOW_RETENTION_DAYS,
+    YF_ASSETS,
+)
+from news_engine import classify, source_tier
+
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 240.0
@@ -22,13 +41,6 @@ YF_HISTORY_FILE = "yf_history.json"
 BQ_HISTORY_FILE = "bq_history.json"
 NEWS_HISTORY_FILE = "news_history.json"
 DATA_OUT_FILE = "data.json"
-
-MARKET_RETENTION_DAYS = 730   # 2 years in Fred_history.json & yf_history.json
-WINDOW_RETENTION_DAYS = 92    # 3 months in news_history.json & bq_history.json
-DATA_NEWS_DAYS = 30           # 1 month of news in lean data.json
-DATA_CAL_DAYS = 14            # 2 weeks past + 2 weeks upcoming in lean data.json
-MARKET_LOOKBACK_DAYS = 10     # ~1 week + overlap buffer per incremental run
-NEWS_LOOKBACK_DAYS = 3        # 3-day incremental RSS fetch window
 
 FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_SLEEP_SEC = 0.25
@@ -43,131 +55,8 @@ GEMINI_BATCH_SIZE = 12
 GEMINI_MAX_BATCHES_PER_RUN = 5
 GEMINI_BATCH_SLEEP_SEC = 3.8
 
-# Refresh Gemini takeaways twice daily (around morning/afternoon UTC windows or if missing/forced)
 TAKEAWAY_REFRESH_HOURS_UTC = {3, 14}
 TAKEAWAY_MIN_AGE_HOURS = 8.0
-
-FRED_SERIES = {
-    "ust": {
-        "1M": "DGS1MO",
-        "3M": "DGS3MO",
-        "6M": "DGS6MO",
-        "1Y": "DGS1",
-        "2Y": "DGS2",
-        "5Y": "DGS5",
-        "10Y": "DGS10",
-        "30Y": "DGS30",
-    },
-    "sov_10y": {
-        "Euro Area": "IRLTLT01DEM156N",
-        "France": "IRLTLT01FRM156N",
-        "Italy": "IRLTLT01ITM156N",
-        "United Kingdom": "IRLTLT01GBM156N",
-        "Japan": "IRLTLT01JPM156N",
-        "Switzerland": "IRLTLT01CHM156N",
-        "Canada": "IRLTLT01CAM156N",
-        "Australia": "IRLTLT01AUM156N",
-        "Sweden": "IRLTLT01SEM156N",
-        "Norway": "IRLTLT01NOM156N",
-        "India": "INDIRLTLT01STM",
-    },
-    "credit": {
-        "us_ig_oas": "BAMLC0A0CM",
-        "us_aaa_oas": "BAMLC0A1CAAA",
-        "us_aa_oas": "BAMLC0A2CAA",
-        "us_a_oas": "BAMLC0A3CA",
-        "us_bbb_oas": "BAMLC0A4CBBB",
-        "us_hy_oas": "BAMLH0A0HYM2",
-        "us_bb_oas": "BAMLH0A1HYBB",
-        "us_b_oas": "BAMLH0A2HYB",
-        "us_ccc_oas": "BAMLH0A3HYC",
-        "euro_hy_oas": "BAMLHE00EHYIOAS",
-        "euro_em_corp_oas": "BAMLEMEBCRPIEOAS",
-        "em_corp_oas": "BAMLEMCBPIOAS",
-    },
-    "macro_series": {
-        "us_cpi": "CPIAUCSL",
-        "us_core_cpi": "CPILFESL",
-        "us_pce": "PCEPI",
-        "us_core_pce": "PCEPILFE",
-        "us_unemp": "UNRATE",
-        "us_claims": "ICSA",
-        "us_gdp": "A191RL1Q225SBEA",
-    },
-}
-
-CREDIT_OAS_LABELS = {
-    "us_ig_oas": "US Corporate IG OAS",
-    "us_aaa_oas": "US IG AAA OAS",
-    "us_aa_oas": "US IG AA OAS",
-    "us_a_oas": "US IG A OAS",
-    "us_bbb_oas": "US IG BBB OAS",
-    "us_hy_oas": "US High Yield OAS",
-    "us_bb_oas": "US HY BB OAS",
-    "us_b_oas": "US HY Single-B OAS",
-    "us_ccc_oas": "US HY CCC & Lower OAS",
-    "euro_hy_oas": "Euro High Yield OAS",
-    "euro_em_corp_oas": "Euro EM Corporate Plus OAS",
-    "em_corp_oas": "EM Corporate Plus OAS",
-}
-
-YF_ASSETS = {
-    "equities": [
-        ("^GSPC", "S&P 500", "N.AM"),
-        ("^NDX", "Nasdaq 100", "N.AM"),
-        ("^DJI", "Dow Jones Industrial Average", "N.AM"),
-        ("^RUT", "Russell 2000", "N.AM"),
-        ("^FTSE", "FTSE 100", "EURO"),
-        ("^GDAXI", "DAX", "EURO"),
-        ("^STOXX50E", "EURO STOXX 50", "EURO"),
-        ("^NSEI", "Nifty 50", "APAC"),
-        ("^BSESN", "S&P BSE Sensex", "APAC"),
-        ("^N225", "Nikkei 225", "APAC"),
-        ("^KS11", "KOSPI", "APAC"),
-        ("^HSI", "Hang Seng", "APAC"),
-        ("000001.SS", "Shanghai Composite", "APAC"),
-    ],
-    "commodities": [
-        ("BZ=F", "Brent Crude", "USD / bbl"),
-        ("CL=F", "WTI Crude", "USD / bbl"),
-        ("GC=F", "Gold Spot", "USD / oz"),
-        ("SI=F", "Silver", "USD / oz"),
-        ("HG=F", "Copper", "USD / lb"),
-    ],
-    "fx": [
-        ("DX-Y.NYB", "DXY", ""),
-        ("EURUSD=X", "EUR/USD", ""),
-        ("GBPUSD=X", "GBP/USD", ""),
-        ("USDJPY=X", "USD/JPY", ""),
-        ("USDCHF=X", "USD/CHF", ""),
-        ("USDCNY=X", "USD/CNY", ""),
-        ("USDINR=X", "USD/INR", ""),
-    ],
-}
-
-NEWS_QUERIES = [
-    ("N.AM", "FICC", '(US OR Fed OR FOMC OR Treasury) (bonds OR yields OR bank OR FDIC OR sukuk OR curve OR FX OR dollar) when:3d'),
-    ("MENA", "FICC", '(GCC OR Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain) (oil OR Brent OR OPEC OR sukuk OR bond OR rating OR PMI OR GDP OR budget) when:3d'),
-    ("APAC", "FICC", '(India OR RBI OR Rupee OR Japan OR BoJ OR JGB OR China OR Korea) (repo OR "G-Sec" OR CPI OR GDP OR inflation OR bond OR rate) when:3d'),
-    ("EURO", "FICC", '(ECB OR BoE OR Eurozone OR UK OR Germany OR France OR Italy) (Bund OR OAT OR BTP OR gilt OR rate OR inflation OR yield) when:3d'),
-    ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR "Moody\'s" OR Fitch OR "S&P Global Ratings" OR S&P) (downgrade OR upgrade OR outlook OR affirmed OR watchlist) when:3d'),
-    ("OTH", "OTLK", '("market outlook" OR "credit outlook" OR "rate outlook" OR "2026 outlook" OR "2027 outlook" OR "fixed income outlook" OR "research report") when:3d'),
-    ("APAC", "FICC", '(MCX OR India) (gold OR silver OR "per 10 grams" OR "per kg" OR bullion) when:3d'),
-]
-
-EXCLUDE_TITLE_RE = re.compile(
-    r"\b(horoscope|astrology|celebrity|bollywood|hollywood|cricket|ipl|football|soccer|"
-    r"recipe|weight loss|lottery|coupon|promo code|best stocks to buy now|meme coin|airdrop)\b",
-    re.I,
-)
-
-MACRO_FINANCE_RE = re.compile(
-    r"\b(fed|fomc|powell|treasury|yield|yields|bond|bonds|spread|oas|cds|credit|rating|downgrade|upgrade|"
-    r"moody|fitch|s&p|sukuk|sovereign|inflation|cpi|pce|gdp|pmi|unemployment|payrolls|jobs|rate|rates|"
-    r"rbi|ecb|boe|boj|snb|boc|rba|opec|brent|wti|crude|oil|gold|silver|xau|xag|rupee|inr|usd|eur|gbp|jpy|"
-    r"nifty|sensex|s&p 500|nasdaq|kospi|bank|banking|liquidity|repo|g-sec|bund|gilt|jgb|gcc|saudi|uae|qatar|kuwait|oman|bahrain|outlook)\b",
-    re.I,
-)
 
 HTTP_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -303,36 +192,6 @@ def extract_real_snippet(title: str, source: str, entry) -> str:
     return snip[:340]
 
 
-def infer_region(hay: str, fallback: str) -> str:
-    h = hay.lower()
-    if any(k in h for k in ("saudi", "uae", "dubai", "abu dhabi", "qatar", "kuwait", "oman", "bahrain", "gcc", "mena", "aramco", "sukuk")):
-        return "MENA"
-    if any(k in h for k in ("india", "rbi", "rupee", "nifty", "sensex", "mumbai", "g-sec", "mcx", "boj", "japan", "jgb", "yen", "china", "pboc", "korea", "kospi", "asia")):
-        return "APAC"
-    if any(k in h for k in ("ecb", "boe", "eurozone", "germany", "bund", "france", "italy", "btp", "uk", "gilt", "ftse", "dax")):
-        return "EURO"
-    if any(k in h for k in ("brazil", "mexico", "latam", "bovespa", "banxico", "bcb")):
-        return "L.AM"
-    if any(k in h for k in ("fed", "fomc", "powell", "treasury", "wall street", "s&p 500", "nasdaq", "us ", "u.s.", "canada", "boc")):
-        return "N.AM"
-    return fallback if fallback in ("N.AM", "MENA", "EURO", "APAC", "L.AM") else "OTH"
-
-
-def detect_topic(hay: str, fallback: str) -> str:
-    h = hay.lower()
-    if any(k in h for k in ("outlook", "house view", "research report", "2026 outlook", "2027 outlook")):
-        return "OTLK"
-    if any(k in h for k in ("credit rating", "sovereign rating", "downgrade", "upgrade", "watchlist", "affirmed", "moody", "fitch", "s&p")):
-        return "RATC"
-    if any(k in h for k in ("yield", "treasury", "fomc", "rate cut", "rate hike", "repo", "spread", "oas", "cds", "sukuk", "private credit", "bank failure", "oil", "brent", "wti", "opec", "gold", "silver", "xau", "xag", "copper", "rupee", "inr", "dollar", "dxy", "yen", "euro", "fx", "currency")):
-        return "FICC"
-    if any(k in h for k in ("nifty", "sensex", "s&p 500", "nasdaq", "kospi", "ftse", "dax", "equities", "stocks")):
-        return "EQTY"
-    if any(k in h for k in ("cpi", "pce", "inflation", "gdp", "pmi", "unemployment", "payrolls", "jobs", "budget", "fiscal")):
-        return "MACRO"
-    return fallback if fallback in ("MACRO", "FICC", "RATC", "EQTY", "OTLK") else "OTH"
-
-
 def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
     cleaned = {}
     for dt_str, val in (by_date or {}).items():
@@ -349,17 +208,18 @@ def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
 def compute_changes_from_map(by_date: dict, is_bps_diff: bool = False, is_pct_return: bool = False) -> dict:
     ordered = sorted((k, float(v)) for k, v in (by_date or {}).items())
     if not ordered:
-        return {"latest": None, "as_of": None, "as_of_label": "--"}
+        return {"latest": None, "prev_close": None, "as_of": None, "as_of_label": "--"}
 
     latest_dt_str, latest_val = ordered[-1]
     latest_dt = datetime.date.fromisoformat(latest_dt_str)
+    ytd_anchor_date = datetime.date(latest_dt.year - 1, 12, 31)
 
-    def val_on_or_before(target_days: int) -> float | None:
-        cutoff = latest_dt - datetime.timedelta(days=target_days)
-        candidates = [v for d, v in ordered if datetime.date.fromisoformat(d) <= cutoff]
+    def val_on_or_before_date(cutoff_dt: datetime.date) -> float | None:
+        candidates = [v for d, v in ordered if datetime.date.fromisoformat(d) <= cutoff_dt]
         return candidates[-1] if candidates else None
 
     prior_1d = ordered[-2][1] if len(ordered) >= 2 else None
+    ytd_ref = val_on_or_before_date(ytd_anchor_date)
 
     def delta(ref: float | None) -> float | None:
         if ref is None:
@@ -372,6 +232,7 @@ def compute_changes_from_map(by_date: dict, is_bps_diff: bool = False, is_pct_re
 
     out = {
         "latest": round(latest_val, 4),
+        "prev_close": round(prior_1d, 4) if prior_1d is not None else None,
         "prior_1d": round(prior_1d, 4) if prior_1d is not None else None,
         "as_of": latest_dt_str,
         "as_of_label": latest_dt_str,
@@ -379,18 +240,20 @@ def compute_changes_from_map(by_date: dict, is_bps_diff: bool = False, is_pct_re
     if is_pct_return:
         out.update({
             "pct_1d": delta(prior_1d),
-            "pct_1w": delta(val_on_or_before(7)),
-            "pct_1m": delta(val_on_or_before(30)),
-            "pct_3m": delta(val_on_or_before(91)),
-            "pct_1y": delta(val_on_or_before(365)),
+            "pct_1w": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=7))),
+            "pct_1m": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=30))),
+            "pct_3m": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=91))),
+            "pct_ytd": delta(ytd_ref),
+            "pct_1y": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=365))),
         })
     else:
         out.update({
             "chg_1d": delta(prior_1d),
-            "chg_1w": delta(val_on_or_before(7)),
-            "chg_1m": delta(val_on_or_before(30)),
-            "chg_3m": delta(val_on_or_before(91)),
-            "chg_1y": delta(val_on_or_before(365)),
+            "chg_1w": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=7))),
+            "chg_1m": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=30))),
+            "chg_3m": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=91))),
+            "chg_ytd": delta(ytd_ref),
+            "chg_1y": delta(val_on_or_before_date(latest_dt - datetime.timedelta(days=365))),
         })
     return out
 
@@ -411,11 +274,12 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
 
     api_key = os.environ.get("FRED_API_KEY", "").strip()
     ok_count = 0
+    fetched_sids: set[str] = set()
 
     if not api_key:
         errors.append("FRED skipped: FRED_API_KEY missing")
     else:
-        for group_name, mapping in FRED_SERIES.items():
+        for group_name, mapping in FRED_GROUPS.items():
             if time_left() < 25:
                 errors.append(f"FRED paused at {group_name}: script time budget")
                 break
@@ -424,6 +288,9 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
                 entry["group"] = group_name
                 entry["label"] = label
                 obs_dict = entry.setdefault("observations", {})
+                if sid in fetched_sids:
+                    ok_count += 1
+                    continue
                 try:
                     resp = requests.get(
                         FRED_OBS_URL,
@@ -448,6 +315,7 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
                             obs_dict[dt] = float(val)
                         except ValueError:
                             continue
+                    fetched_sids.add(sid)
                     ok_count += 1
                 except Exception as exc:
                     errors.append(f"FRED {sid}: {sanitize_err(exc, api_key=api_key)}")
@@ -462,14 +330,21 @@ def update_fred_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
 
     ust_curve = {
         label: compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
-        for label, sid in FRED_SERIES["ust"].items()
+        for label, sid in FRED_GROUPS["ust"].items()
     }
-    sov_10y = {
-        label: compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
-        for label, sid in FRED_SERIES["sov_10y"].items()
-    }
+    sov_10y = {}
+    for label, sid in FRED_GROUPS["sov_10y"].items():
+        row = compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
+        if sid != "DGS10" and row.get("as_of"):
+            try:
+                dt_obj = datetime.date.fromisoformat(row["as_of"])
+                row["as_of_label"] = dt_obj.strftime("%b %Y")
+            except ValueError:
+                pass
+        sov_10y[label] = row
+
     credit_oas = {}
-    for key_name, sid in FRED_SERIES["credit"].items():
+    for key_name, sid in FRED_GROUPS["credit"].items():
         row = compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
         row["label"] = CREDIT_OAS_LABELS.get(key_name, key_name)
         credit_oas[key_name] = row
@@ -555,10 +430,12 @@ def update_yf_history(now_utc: datetime.datetime, ist_str: str, errors: list[str
                 "name": name,
                 "detail": detail,
                 "price": round(stats["latest"], 2) if stats.get("latest") is not None else None,
+                "prev_close": round(stats["prev_close"], 2) if stats.get("prev_close") is not None else None,
                 "pct_1d": stats.get("pct_1d"),
                 "pct_1w": stats.get("pct_1w"),
                 "pct_1m": stats.get("pct_1m"),
                 "pct_3m": stats.get("pct_3m"),
+                "pct_ytd": stats.get("pct_ytd"),
                 "pct_1y": stats.get("pct_1y"),
                 "as_of": stats.get("as_of"),
             })
@@ -728,12 +605,19 @@ def fetch_rss_3d(region_hint: str, topic_hint: str, query: str, cutoff_utc: date
         link = normalize_link(getattr(entry, "link", ""))
         clean_title = re.sub(r"\s+", " ", title.lower().strip())
         uid = link or f"{clean_title}|{int(dt.timestamp())}"
+
+        cls_out = classify({"title": title, "snippet": snippet, "source": source, "url": link}, region_hint=region_hint)
+        reg = cls_out["region"] if cls_out["region"] != "OTH" else LEGACY_REGION_MAP.get(region_hint, "OTH")
+        top = cls_out["topic"] if cls_out["topic"] != "OTH" else LEGACY_TOPIC_MAP.get(topic_hint, "OTH")
+        tier_bonus = 4 - source_tier(source)
+
         candidates.append({
-            "score": matches,
+            "score": matches + tier_bonus,
             "id": uid,
-            "bucket": topic_hint,
-            "region": infer_region(hay, region_hint),
-            "topic": detect_topic(hay, topic_hint),
+            "bucket": top,
+            "region": reg,
+            "topic": top,
+            "themes": cls_out["themes"],
             "title": title,
             "snippet": snippet,
             "summary": "",
@@ -802,7 +686,7 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
         "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
         "- topic: strictly classify using this priority order into one of [\"OTLK\", \"RATC\", \"FICC\", \"EQTY\", \"MACRO\", \"OTH\"]:\n"
         "  1. OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports\n"
-        "  2. RATC = Credit ratings and rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)\n"
+        "  2. RATC = Credit ratings and rating actions ONLY when a rating agency (Moody's, Fitch, S&P Global Ratings, DBRS, KBRA, Scope, CRISIL, ICRA, CARE, JCR, R&I, Tassnief) is paired with rating/credit/sovereign/bond/outlook action words (never stock analyst price targets)\n"
         "  3. FICC = Fixed Income, Treasury/sovereign yields, central bank rate expectations/decisions, credit spreads/bank credit/sukuk, Currencies (FX/DXY/USD/EUR/JPY/INR), and Commodities (XAU/USD Gold, XAG/USD Silver, Brent/WTI oil, copper)\n"
         "  4. EQTY = Equity indices and stock market moves\n"
         "  5. MACRO = Core economic data prints only (CPI, PCE, GDP, payrolls/jobs, unemployment, PMI, fiscal budgets)\n"
@@ -919,6 +803,7 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
                         item["region"] = reg
                     if top in ("MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"):
                         item["topic"] = top
+                        item["bucket"] = top
                     if isinstance(dec.get("importance"), int):
                         item["importance"] = dec["importance"]
                     summ = clean_html_text(dec.get("summary", ""))
@@ -939,7 +824,7 @@ def update_news_history(now_utc: datetime.datetime, ist_str: str, errors: list[s
     news_store["meta"]["total_items"] = len(kept_list)
     save_json_dict(NEWS_HISTORY_FILE, news_store)
 
-    recent_1m_news = [it for it in kept_list if int(it.get("ts_epoch") or 0) >= data_1m_ts]
+    recent_1m_news = [it for it in kept_list if int(it.get("ts_epoch") or 0) >= data_1m_ts][:MAX_DATA_NEWS_ITEMS]
     return recent_1m_news, {
         "news_raw_entries": raw_total,
         "news_new_unseen": len(new_unseen),
@@ -1134,7 +1019,7 @@ def build_takeaways_twice_daily(
 
     prompt = (
         "You are an institutional fixed-income, credit, and macro strategist.\n"
-        "Using ONLY the exact market numbers provided and the 1D-3D news items below, return ONLY valid JSON (no markdown fences) as a JSON array of 6 objects.\n"
+        "Using the market numbers provided AND prioritizing recent intraday/latest market levels reported in the 1D-3D news when API closes lag, return ONLY valid JSON (no markdown fences) as a JSON array of 6 objects.\n"
         "Required themes in exact order:\n"
         "1. \"Rates & Curve\"\n"
         "2. \"US Rate Expectations\"\n"
@@ -1144,7 +1029,7 @@ def build_takeaways_twice_daily(
         "6. \"FX\"\n\n"
         "For each object:\n"
         "- theme: exact theme string above\n"
-        "- text: 2 crisp sentences combining the exact table levels/bps/% moves with the key 1D-3D news drivers (never invent numbers or contradict the provided spreads/yields; note spread_2s10s_bps.latest is already in bps)\n"
+        "- text: 2 crisp sentences combining the table levels/bps/% moves with the key 1D-3D news drivers and latest news-reported market levels (never invent numbers; note spread_2s10s_bps.latest is already in bps)\n"
         "- news_indices: array of 2 to 3 integer idx values from the news list that directly support that specific theme\n\n"
         f"Market Metrics:\n{json.dumps(metrics_snap, ensure_ascii=False)}\n\n"
         f"1D-3D News:\n{json.dumps(news_digest, ensure_ascii=False)}"

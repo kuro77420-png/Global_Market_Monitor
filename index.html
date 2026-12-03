@@ -86,9 +86,7 @@ header h1 {
   padding: 4px 8px;
   font-size: 12px;
 }
-.asof-bar.visible {
-  display: flex;
-}
+.asof-bar.visible { display: flex; }
 .asof-bar label {
   font-weight: 700;
   color: #cbd5e1;
@@ -112,14 +110,8 @@ header h1 {
   cursor: pointer;
   white-space: nowrap;
 }
-.asof-apply {
-  background: #0284c7;
-  color: #ffffff;
-}
-.asof-latest {
-  background: #334155;
-  color: #e2e8f0;
-}
+.asof-apply { background: #0284c7; color: #ffffff; }
+.asof-latest { background: #334155; color: #e2e8f0; }
 .container {
   width: 744px;
   margin: 12px auto;
@@ -143,10 +135,7 @@ header h1 {
   letter-spacing: 0.4px;
   cursor: pointer;
 }
-.tab-btn.active {
-  background: var(--accent);
-  color: #ffffff;
-}
+.tab-btn.active { background: var(--accent); color: #ffffff; }
 .panel { display: none; }
 .panel.active { display: block; }
 .card {
@@ -190,18 +179,12 @@ header h1 {
   cursor: pointer;
   border: none;
 }
-.chip.active {
-  background: var(--accent);
-  color: #ffffff;
-}
+.chip.active { background: var(--accent); color: #ffffff; }
 .news-item {
   border-bottom: 1px solid #e2e8f0;
   padding: 8px 0;
 }
-.news-item:last-child {
-  border-bottom: none;
-  padding-bottom: 2px;
-}
+.news-item:last-child { border-bottom: none; padding-bottom: 2px; }
 .news-meta {
   font-size: 12px;
   color: var(--muted);
@@ -234,16 +217,8 @@ header h1 {
   color: var(--tag-top-ink);
   border: 1px solid #cbd5e1;
 }
-.topic-pill.ratc {
-  background: var(--tag-ratc-bg);
-  color: var(--tag-ratc-ink);
-  border-color: #fca5a5;
-}
-.topic-pill.otlk {
-  background: var(--tag-otlk-bg);
-  color: var(--tag-otlk-ink);
-  border-color: #c7d2fe;
-}
+.topic-pill.ratc { background: var(--tag-ratc-bg); color: var(--tag-ratc-ink); border-color: #fca5a5; }
+.topic-pill.otlk { background: var(--tag-otlk-bg); color: var(--tag-otlk-ink); border-color: #c7d2fe; }
 .news-title {
   font-weight: 700;
   font-size: 14.8px;
@@ -296,10 +271,10 @@ table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 th, td {
-  padding: 6px 5px;
+  padding: 6px 4px;
   border-bottom: 1px solid #e2e8f0;
   text-align: left;
   vertical-align: top;
@@ -310,7 +285,7 @@ th {
   background: #f1f5f9;
   font-weight: 700;
   color: #334155;
-  font-size: 12px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 tbody tr:nth-child(2n) td { background: var(--row-alt); }
@@ -319,9 +294,9 @@ tr.spread-row td {
   background: #e6f0f3 !important;
 }
 tr.sub-row td:first-child {
-  padding-left: 18px;
+  padding-left: 16px;
   color: #334155;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 tr.region-hdr-row td {
   background: #e2e8f0 !important;
@@ -337,7 +312,7 @@ tr.region-hdr-row td {
   white-space: nowrap;
   overflow-wrap: normal;
   word-break: keep-all;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .afp-col {
   font-size: 12px;
@@ -349,7 +324,7 @@ tr.region-hdr-row td {
 .neg { color: var(--neg); font-weight: 700; }
 .sub-line {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   font-weight: 400;
   margin-top: 2px;
@@ -370,11 +345,7 @@ tr.region-hdr-row td {
   font-size: 12px;
   color: var(--muted);
 }
-a {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-}
+a { color: var(--accent); text-decoration: none; font-weight: 600; }
 a:hover { text-decoration: underline; }
 .thumb-dock {
   position: fixed;
@@ -400,19 +371,9 @@ a:hover { text-decoration: underline; }
   text-align: center;
   white-space: nowrap;
 }
-.dock-save {
-  background: #1e293b;
-  color: #e2e8f0;
-  border: 1px solid #475569;
-}
-.dock-ref {
-  background: #0284c7;
-  color: #ffffff;
-}
-.dock-load {
-  background: var(--accent);
-  color: #ffffff;
-}
+.dock-save { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+.dock-ref { background: #0284c7; color: #ffffff; }
+.dock-load { background: var(--accent); color: #ffffff; }
 </style>
 </head>
 <body>
@@ -443,7 +404,7 @@ a:hover { text-decoration: underline; }
   <div id="t_nws" class="panel active">
     <div class="card">
       <div class="card-hdr">
-        <h2>1. Macro, FICC, Rating Actions, Equities &amp; Outlook News</h2>
+        <h2>1. Global Macro, Fixed Income, Credit Ratings, Equities &amp; Outlook Feed</h2>
         <span class="sub-note" id="news-count-label">Showing 0 of 0 • ALL × ALL • Window: 1W (7d) • IST</span>
       </div>
       <div class="filter-bar" id="news-filter-bar">
@@ -472,8 +433,8 @@ a:hover { text-decoration: underline; }
   <div id="t_cal" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2 id="cal-past-hdr">2.1 Past Releases — Last 2 Weeks (IST)</h2>
-        <span class="sub-note" id="cal-past-note">Sorted newest to oldest • Tap "Load +1W" below to step back up to 3M (92d)</span>
+        <h2 id="cal-past-hdr">2.1 Completed Macro Releases — Last 2 Weeks (IST)</h2>
+        <span class="sub-note" id="cal-past-note">Sorted newest to oldest • Actual vs. Forecast &amp; Prior • Tap "Load +1W" for up to 3M</span>
       </div>
       <table>
         <colgroup>
@@ -493,8 +454,8 @@ a:hover { text-decoration: underline; }
 
     <div class="card">
       <div class="card-hdr">
-        <h2 id="cal-next-hdr">2.2 Next 2 Weeks (IST)</h2>
-        <span class="sub-note">Sorted newest to oldest • Upcoming releases; Actual / Forecast / Prior side-by-side</span>
+        <h2 id="cal-next-hdr">2.2 Scheduled Macro Releases — Next 2 Weeks (IST)</h2>
+        <span class="sub-note">Upcoming releases with consensus forecast &amp; prior print</span>
       </div>
       <table>
         <colgroup>
@@ -517,14 +478,14 @@ a:hover { text-decoration: underline; }
   <div id="t_yld" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>3.1 U.S. Treasury Curve &amp; Key Spreads</h2>
-        <span class="sub-note" id="ust-as-of-line">FRED As of: -- • Constant Maturity Treasury yields &amp; bps shifts</span>
+        <h2>3.1 U.S. Treasury Yield Curve, Spreads &amp; Tenor Shifts</h2>
+        <span class="sub-note" id="ust-as-of-line">FRED As of: -- • Daily CMT yields, previous close &amp; shifts (1D / 1W / 1M / 3M / YTD / 1Y)</span>
       </div>
 
       <div class="chart-box">
         <div class="chart-top">
           <div class="legend">
-            <span><i class="dot" style="background:#0f4c5c;height:3.5px;"></i> FRED Latest</span>
+            <span><i class="dot" style="background:#0f4c5c;height:3.5px;"></i> Latest</span>
             <span><i class="dot" id="prior-legend-dot" style="background:#0284c7;"></i> <span id="prior-legend-lbl">1W Prior</span></span>
           </div>
           <div class="filter-bar" id="ust-horizon-bar" style="margin-bottom:0;">
@@ -532,6 +493,7 @@ a:hover { text-decoration: underline; }
             <button class="chip active" data-horizon="1W">1W</button>
             <button class="chip" data-horizon="1M">1M</button>
             <button class="chip" data-horizon="3M">3M</button>
+            <button class="chip" data-horizon="YTD">YTD</button>
             <button class="chip" data-horizon="1Y">1Y</button>
           </div>
         </div>
@@ -546,22 +508,26 @@ a:hover { text-decoration: underline; }
 
       <table>
         <colgroup>
+          <col style="width:10%;">
           <col style="width:13%;">
-          <col style="width:17%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
-          <col style="width:14%;">
+          <col style="width:13%;">
+          <col style="width:10.6%;">
+          <col style="width:10.6%;">
+          <col style="width:10.6%;">
+          <col style="width:10.6%;">
+          <col style="width:10.8%;">
+          <col style="width:10.8%;">
         </colgroup>
         <thead>
           <tr>
             <th>Tenor</th>
-            <th class="num">FRED Yield</th>
+            <th class="num">Latest</th>
+            <th class="num">Prev Close</th>
             <th class="num">1D</th>
             <th class="num">1W</th>
             <th class="num">1M</th>
             <th class="num">3M</th>
+            <th class="num">YTD</th>
             <th class="num">1Y</th>
           </tr>
         </thead>
@@ -573,26 +539,28 @@ a:hover { text-decoration: underline; }
 
     <div class="card">
       <div class="card-hdr">
-        <h2>3.2 Non-US Sovereign &amp; India — Policy Rate &amp; 10Y Backdrop</h2>
-        <span class="sub-note">Euro Area (ECB) 10Y uses German Bund benchmark; France &amp; Italy under ECB rate; FRED monthly dates shown per row</span>
+        <h2>3.2 Global Sovereign 10Y Yields &amp; Central Bank Policy Rates</h2>
+        <span class="sub-note">Source: FRED (US 10Y daily DGS10; global 10Y monthly series with exact as-of dates) &amp; central bank policy reference</span>
       </div>
       <table>
         <colgroup>
           <col style="width:18%;">
           <col style="width:11%;">
           <col style="width:12%;">
-          <col style="width:8%;">
-          <col style="width:8%;">
-          <col style="width:8%;">
-          <col style="width:35%;">
+          <col style="width:7.5%;">
+          <col style="width:7.5%;">
+          <col style="width:7.5%;">
+          <col style="width:7.5%;">
+          <col style="width:29%;">
         </colgroup>
         <thead>
           <tr>
             <th>Market / CB</th>
-            <th>Rate (1M)</th>
+            <th>Policy Rate</th>
             <th class="num">10Y (As Of)</th>
             <th class="num">1M</th>
             <th class="num">3M</th>
+            <th class="num">YTD</th>
             <th class="num">1Y</th>
             <th>Rate &amp; Yield Backdrop</th>
           </tr>
@@ -606,21 +574,23 @@ a:hover { text-decoration: underline; }
   <div id="t_crd" class="panel">
     <div class="card">
       <div class="card-hdr">
-        <h2>4.1 Corporate Credit OAS Spreads (ICE BofA via FRED)</h2>
-        <span class="sub-note" id="credit-sub-note">As of -- • Main benchmarks, indented rating tiers &amp; HY−IG spread in bps across 1D, 1W, 1M, 3M, 1Y</span>
+        <h2>4.1 Corporate Credit OAS &amp; HY−IG Spreads (FRED)</h2>
+        <span class="sub-note" id="credit-sub-note">As of -- • Option-adjusted spreads (bps) &amp; shifts across 1D, 1W, 1M, 3M, YTD, 1Y</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:31%;">
-          <col style="width:14%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
-          <col style="width:11%;">
+          <col style="width:26%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:8.3%;">
+          <col style="width:8.3%;">
+          <col style="width:8.3%;">
+          <col style="width:8.3%;">
+          <col style="width:8.4%;">
+          <col style="width:8.4%;">
         </colgroup>
         <thead>
-          <tr><th>Credit Index / Tier</th><th class="num">OAS</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
+          <tr><th>Credit Index / Tier</th><th class="num">OAS</th><th class="num">Prev Close</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">YTD</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="credit-table-body"></tbody>
       </table>
@@ -629,21 +599,23 @@ a:hover { text-decoration: underline; }
 
     <div class="card">
       <div class="card-hdr">
-        <h2>4.2 Commodities (USD) &amp; Indian MCX Bullion</h2>
-        <span class="sub-note" id="comm-sub-note">As of -- • USD commodities &amp; news-parsed MCX bullion across 1D, 1W, 1M, 3M, 1Y</span>
+        <h2>4.2 Commodities (USD) &amp; News-Tracked MCX Bullion</h2>
+        <span class="sub-note" id="comm-sub-note">As of -- • USD commodity prices, prev close &amp; % moves + MCX news quotes</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:25%;">
-          <col style="width:17%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
+          <col style="width:22%;">
+          <col style="width:13%;">
+          <col style="width:13%;">
+          <col style="width:8.6%;">
+          <col style="width:8.6%;">
+          <col style="width:8.6%;">
+          <col style="width:8.6%;">
+          <col style="width:8.7%;">
+          <col style="width:8.7%;">
         </colgroup>
         <thead>
-          <tr><th>Commodity</th><th class="num">Price</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
+          <tr><th>Commodity</th><th class="num">Latest</th><th class="num">Prev Close</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">YTD</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="commodities-table-body"></tbody>
       </table>
@@ -654,20 +626,22 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>4.3 Core Global Equity Indices (By Region)</h2>
-        <span class="sub-note" id="eq-sub-note">As of -- • North America, Europe &amp; APAC core indices across 1D, 1W, 1M, 3M, 1Y</span>
+        <span class="sub-note" id="eq-sub-note">As of -- • North America, Europe &amp; APAC index levels, prev close &amp; % returns</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:27%;">
-          <col style="width:15%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
-          <col style="width:11.6%;">
+          <col style="width:24%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:8.6%;">
+          <col style="width:8.6%;">
+          <col style="width:8.6%;">
+          <col style="width:8.6%;">
+          <col style="width:8.8%;">
+          <col style="width:8.8%;">
         </colgroup>
         <thead>
-          <tr><th>Index</th><th class="num">Level</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
+          <tr><th>Index</th><th class="num">Latest</th><th class="num">Prev Close</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">YTD</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="equities-table-body"></tbody>
       </table>
@@ -677,20 +651,22 @@ a:hover { text-decoration: underline; }
     <div class="card">
       <div class="card-hdr">
         <h2>4.4 Core Currencies (FX)</h2>
-        <span class="sub-note" id="fx-sub-note">As of -- • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, 1Y</span>
+        <span class="sub-note" id="fx-sub-note">As of -- • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, YTD, 1Y</span>
       </div>
       <table>
         <colgroup>
-          <col style="width:22%;">
-          <col style="width:15%;">
-          <col style="width:12.6%;">
-          <col style="width:12.6%;">
-          <col style="width:12.6%;">
-          <col style="width:12.6%;">
-          <col style="width:12.6%;">
+          <col style="width:19%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:9.5%;">
+          <col style="width:9.5%;">
+          <col style="width:9.5%;">
+          <col style="width:9.5%;">
+          <col style="width:9.5%;">
+          <col style="width:9.5%;">
         </colgroup>
         <thead>
-          <tr><th>Pair</th><th class="num">Rate</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th></tr>
+          <tr><th>Pair</th><th class="num">Latest</th><th class="num">Prev Close</th><th class="num">1D</th><th class="num">1W</th><th class="num">1M</th><th class="num">3M</th><th class="num">YTD</th><th class="num">1Y</th></tr>
         </thead>
         <tbody id="fx-table-body"></tbody>
       </table>
@@ -707,9 +683,10 @@ a:hover { text-decoration: underline; }
 
 <script>
 const TENORS = ["1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"];
-const MAX_WEEKS = 13; // ~92d / 3M
+const MAX_WEEKS = 13;
 
 const POLICY_META = [
+  { key: "United States", label: "United States (Fed)", rate: "3.75–4.00%", chg1m: "Daily UST", note: "Daily 10Y UST (FRED DGS10); tracks Fed rate path, inflation & Treasury supply.", kw: ["fed", "fomc", "powell", "treasury", "10-year"] },
   { key: "Euro Area", label: "Euro Area (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Anchored to German Bund 10Y; tracks euro inflation, growth, and rate path.", kw: ["ecb", "eurozone", "euro area", "bund", "germany"] },
   { key: "France", label: "France (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Under ECB rate (2.50%); OAT yields reflect fiscal dynamics and Bund spreads.", kw: ["france", "french", "oat"] },
   { key: "Italy", label: "Italy (ECB)", rate: "2.50%", chg1m: "1M: 0 bps", note: "Under ECB rate (2.50%); BTP yields track euro policy, fiscal plans, and spread tone.", kw: ["italy", "italian", "btp"] },
@@ -718,8 +695,6 @@ const POLICY_META = [
   { key: "Switzerland", label: "Switzerland (SNB)", rate: "0.50%", chg1m: "1M: 0 bps", note: "SNB rate at 0.50%; low yields reflect CHF strength and defensive positioning.", kw: ["switzerland", "swiss", "snb", "chf"] },
   { key: "Canada", label: "Canada (BoC)", rate: "3.25%", chg1m: "1M: 0 bps", note: "BoC rate at 3.25%; weighs domestic growth/inflation against US rates and commodities.", kw: ["canada", "canadian", "boc"] },
   { key: "Australia", label: "Australia (RBA)", rate: "4.85%", chg1m: "1M: 0 bps", note: "RBA rate at 4.85%; ACGB yields track domestic inflation and global rate bets.", kw: ["australia", "australian", "rba"] },
-  { key: "Sweden", label: "Sweden (Riksbank)", rate: "2.25%", chg1m: "1M: 0 bps", note: "Riksbank rate at 2.25%; tracks inflation, SEK moves, and Eurozone rates.", kw: ["sweden", "swedish", "riksbank", "sek"] },
-  { key: "Norway", label: "Norway (Norges Bank)", rate: "4.25%", chg1m: "1M: 0 bps", note: "Norges Bank rate at 4.25%; tracks wage/price trends and energy market links.", kw: ["norway", "norwegian", "norges bank", "nok"] },
   { key: "India", label: "India (RBI)", rate: "5.50%", chg1m: "1M: 0 bps", note: "Repo rate at 5.50%; G-Secs weigh CPI vs. RBI stance, USD/INR, oil, and debt flows.", kw: ["india", "indian", "rbi", "g-sec", "rupee"] }
 ];
 
@@ -786,8 +761,9 @@ function fmtPct(val, invertColor = false) {
   return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
 }
 
-function formatMonthLabel(isoDateStr) {
+function formatAsOfLabel(isoDateStr, isDaily = false) {
   if (!isoDateStr || isoDateStr.length < 7) return isoDateStr || "--";
+  if (isDaily) return isoDateStr.slice(0, 10);
   const dt = new Date(`${isoDateStr.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(dt.getTime())) return isoDateStr;
   return dt.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -796,18 +772,11 @@ function formatMonthLabel(isoDateStr) {
 function normRegionCode(raw) {
   const r = String(raw || "").trim().toUpperCase();
   const map = {
-    "US": "N.AM",
-    "NORTH AMERICA": "N.AM",
-    "GCC": "MENA",
-    "MIDDLE EAST": "MENA",
-    "EUROPE": "EURO",
-    "EU": "EURO",
-    "UK": "EURO",
-    "INDIA": "APAC",
-    "ASIA": "APAC",
-    "LATAM": "L.AM",
-    "GLOBAL": "OTH",
-    "OTHER": "OTH"
+    "US": "N.AM", "NORTH AMERICA": "N.AM",
+    "GCC": "MENA", "MIDDLE EAST": "MENA",
+    "EUROPE": "EURO", "EU": "EURO", "UK": "EURO",
+    "INDIA": "APAC", "ASIA": "APAC",
+    "LATAM": "L.AM", "GLOBAL": "OTH", "OTHER": "OTH"
   };
   return map[r] || (["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"].includes(r) ? r : "OTH");
 }
@@ -815,21 +784,11 @@ function normRegionCode(raw) {
 function normTopicCode(raw) {
   const t = String(raw || "").trim().toUpperCase();
   const map = {
-    "RATES": "FICC",
-    "FIXED INCOME": "FICC",
-    "COMMODITIES": "FICC",
-    "COMMODITY": "FICC",
-    "FX": "FICC",
-    "CURRENCY": "FICC",
-    "CREDIT": "FICC",
-    "RATING": "RATC",
-    "RATINGS": "RATC",
-    "EQUITIES": "EQTY",
-    "EQUITY": "EQTY",
-    "MARKET": "EQTY",
-    "OUTLOOK": "OTLK",
-    "POLITICS": "OTH",
-    "CONFLICT": "OTH"
+    "RATES": "FICC", "FIXED INCOME": "FICC", "COMMODITIES": "FICC", "COMMODITY": "FICC",
+    "FX": "FICC", "CURRENCY": "FICC", "CREDIT": "FICC",
+    "RATING": "RATC", "RATINGS": "RATC",
+    "EQUITIES": "EQTY", "EQUITY": "EQTY", "MARKET": "EQTY",
+    "OUTLOOK": "OTLK", "POLITICS": "OTH", "CONFLICT": "OTH"
   };
   return map[t] || (["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"].includes(t) ? t : "OTH");
 }
@@ -863,6 +822,7 @@ function computeStatsAsOf(seriesObj, chosenDateIso, isPctReturn) {
   const anchorIdx = entries.findIndex(([d]) => d === anchorDate);
   const prior1d = anchorIdx > 0 ? entries[anchorIdx - 1][1] : null;
   const baseMs = new Date(`${anchorDate}T00:00:00Z`).getTime();
+  const ytdAnchor = valueOnOrBefore(seriesObj, `${Number(anchorDate.slice(0, 4)) - 1}-12-31`);
 
   const valDaysBack = (days) => {
     const iso = new Date(baseMs - days * 86400000).toISOString().slice(0, 10);
@@ -878,17 +838,24 @@ function computeStatsAsOf(seriesObj, chosenDateIso, isPctReturn) {
 
   return {
     latest: anchorVal,
+    prev_close: prior1d,
     as_of: anchorDate,
+    as_of_label: anchorDate,
     chg_1d: diff(prior1d),
     chg_1w: diff(valDaysBack(7)),
     chg_1m: diff(valDaysBack(30)),
     chg_3m: diff(valDaysBack(91)),
+    chg_ytd: diff(ytdAnchor ? ytdAnchor[1] : null),
     chg_1y: diff(valDaysBack(365))
   };
 }
 
 function applyAsOfTransform(raw, asOfIso) {
   const clone = JSON.parse(JSON.stringify(raw || {}));
+  clone.sov_10y = clone.sov_10y || {};
+  if (clone.ust_curve && clone.ust_curve["10Y"]) {
+    clone.sov_10y["United States"] = Object.assign({}, clone.ust_curve["10Y"], { _isDaily: true });
+  }
   if (!asOfIso) return clone;
 
   const fredStore = HIST_CACHE.fred;
@@ -898,66 +865,21 @@ function applyAsOfTransform(raw, asOfIso) {
       if (!st) return;
 
       if (entry.group === "ust" && entry.label && clone.ust_curve && clone.ust_curve[entry.label]) {
-        Object.assign(clone.ust_curve[entry.label], {
-          latest: st.latest,
-          as_of: st.as_of,
-          as_of_label: st.as_of,
-          chg_1d: st.chg_1d,
-          chg_1w: st.chg_1w,
-          chg_1m: st.chg_1m,
-          chg_3m: st.chg_3m,
-          chg_1y: st.chg_1y
-        });
+        Object.assign(clone.ust_curve[entry.label], st);
+        if (entry.label === "10Y") {
+          clone.sov_10y["United States"] = Object.assign({}, st, { _isDaily: true });
+        }
       } else if (entry.group === "sov_10y" && entry.label && clone.sov_10y && clone.sov_10y[entry.label]) {
-        Object.assign(clone.sov_10y[entry.label], {
-          latest: st.latest,
-          as_of: st.as_of,
-          as_of_label: formatMonthLabel(st.as_of),
-          chg_1d: st.chg_1d,
-          chg_1w: st.chg_1w,
-          chg_1m: st.chg_1m,
-          chg_3m: st.chg_3m,
-          chg_1y: st.chg_1y
+        Object.assign(clone.sov_10y[entry.label], st, {
+          as_of_label: formatAsOfLabel(st.as_of, sid === "DGS10")
         });
       } else if (entry.group === "credit") {
         const cKey = CREDIT_SID_TO_KEY[sid] || entry.label;
         if (cKey && clone.credit_oas && clone.credit_oas[cKey]) {
-          Object.assign(clone.credit_oas[cKey], {
-            latest: st.latest,
-            as_of: st.as_of,
-            as_of_label: st.as_of,
-            chg_1d: st.chg_1d,
-            chg_1w: st.chg_1w,
-            chg_1m: st.chg_1m,
-            chg_3m: st.chg_3m,
-            chg_1y: st.chg_1y
-          });
+          Object.assign(clone.credit_oas[cKey], st);
         }
       }
     });
-
-    const igObs = fredStore.series["BAMLC0A0CM"] && fredStore.series["BAMLC0A0CM"].observations;
-    const hyObs = fredStore.series["BAMLH0A0HYM2"] && fredStore.series["BAMLH0A0HYM2"].observations;
-    if (igObs && hyObs && clone.credit_oas && clone.credit_oas.us_hy_ig_spread) {
-      const common = {};
-      Object.keys(hyObs).forEach(d => {
-        if (typeof igObs[d] === "number" && typeof hyObs[d] === "number") {
-          common[d] = hyObs[d] - igObs[d];
-        }
-      });
-      const stSpread = computeStatsAsOf(common, asOfIso, false);
-      if (stSpread) {
-        Object.assign(clone.credit_oas.us_hy_ig_spread, {
-          latest: stSpread.latest,
-          as_of: stSpread.as_of,
-          chg_1d: stSpread.chg_1d,
-          chg_1w: stSpread.chg_1w,
-          chg_1m: stSpread.chg_1m,
-          chg_3m: stSpread.chg_3m,
-          chg_1y: stSpread.chg_1y
-        });
-      }
-    }
   }
 
   const yfStore = HIST_CACHE.yf;
@@ -969,11 +891,13 @@ function applyAsOfTransform(raw, asOfIso) {
         const st = computeStatsAsOf(tEntry.prices, asOfIso, true);
         if (!st) return;
         row.price = Number(st.latest.toFixed(2));
+        row.prev_close = st.prev_close !== null ? Number(st.prev_close.toFixed(2)) : null;
         row.as_of = st.as_of;
         row.pct_1d = st.chg_1d;
         row.pct_1w = st.chg_1w;
         row.pct_1m = st.chg_1m;
         row.pct_3m = st.chg_3m;
+        row.pct_ytd = st.chg_ytd;
         row.pct_1y = st.chg_1y;
       });
     });
@@ -1105,12 +1029,12 @@ function renderCalendar() {
     .sort((a, b) => (parseCalDateMs(b.date_ist) || 0) - (parseCalDateMs(a.date_ist) || 0));
 
   const winLabel = calWeeks >= MAX_WEEKS ? "Full 3M (92d)" : `Last ${calWeeks}W (${calWeeks * 7}d)`;
-  document.getElementById("cal-past-hdr").textContent = `2.1 Past Releases — ${winLabel} (IST)`;
+  document.getElementById("cal-past-hdr").textContent = `2.1 Completed Macro Releases — ${winLabel} (IST)`;
   document.getElementById("cal-past-note").textContent =
     `Showing ${pastRows.length} releases • Sorted newest to oldest • Tap "Load +1W" below up to 3M (92d)`;
 
   if (cal.as_of_date_ist && cal.window_end_ist) {
-    document.getElementById("cal-next-hdr").textContent = `2.2 Next 2 Weeks (${cal.as_of_date_ist} to ${cal.window_end_ist} • IST)`;
+    document.getElementById("cal-next-hdr").textContent = `2.2 Scheduled Macro Releases — Next 2 Weeks (${cal.as_of_date_ist} to ${cal.window_end_ist} • IST)`;
   }
 
   const renderRows = (rows, elId, emptyMsg) => {
@@ -1137,12 +1061,12 @@ function renderCalendar() {
 
 function renderUst() {
   const ust = (VIEW_DATA && VIEW_DATA.ust_curve) || {};
-  const chgKey = { "1D": "chg_1d", "1W": "chg_1w", "1M": "chg_1m", "3M": "chg_3m", "1Y": "chg_1y" }[ustHorizon] || "chg_1w";
+  const chgKey = { "1D": "chg_1d", "1W": "chg_1w", "1M": "chg_1m", "3M": "chg_3m", "YTD": "chg_ytd", "1Y": "chg_1y" }[ustHorizon] || "chg_1w";
   document.getElementById("prior-legend-lbl").textContent = `${ustHorizon} Prior`;
   document.getElementById("spread-regime-hdr").textContent = `${ustHorizon} Regime & Spread Shift`;
 
   const asOfFred = (ust["10Y"] && ust["10Y"].as_of) || "--";
-  document.getElementById("ust-as-of-line").textContent = `FRED As of: ${asOfFred} • Constant Maturity Treasury yields & bps shifts`;
+  document.getElementById("ust-as-of-line").textContent = `FRED As of: ${asOfFred} • Daily CMT yields, previous close & shifts (1D / 1W / 1M / 3M / YTD / 1Y)`;
 
   const latestPts = TENORS.map(t => (ust[t] && ust[t].latest !== null && ust[t].latest !== undefined ? Number(ust[t].latest) : null));
   const priorPts = TENORS.map((t, i) => {
@@ -1216,14 +1140,22 @@ function renderUst() {
   document.getElementById("ust-table-body").innerHTML = TENORS.map(t => {
     const row = ust[t] || {};
     const fredStr = row.latest !== null && row.latest !== undefined ? `${Number(row.latest).toFixed(2)}%` : "--";
+    const prevVal = row.prev_close !== null && row.prev_close !== undefined
+      ? row.prev_close
+      : (row.latest !== null && row.latest !== undefined && row.chg_1d !== null && row.chg_1d !== undefined
+          ? Number(row.latest) - Number(row.chg_1d)
+          : null);
+    const prevStr = prevVal !== null && !Number.isNaN(Number(prevVal)) ? `${Number(prevVal).toFixed(2)}%` : "--";
     return `
       <tr>
         <td><strong>${t}</strong></td>
         <td class="num"><strong>${fredStr}</strong></td>
+        <td class="num">${prevStr}</td>
         <td class="num">${fmtBps(row.chg_1d, true)}</td>
         <td class="num">${fmtBps(row.chg_1w, true)}</td>
         <td class="num">${fmtBps(row.chg_1m, true)}</td>
         <td class="num">${fmtBps(row.chg_3m, true)}</td>
+        <td class="num">${fmtBps(row.chg_ytd, true)}</td>
         <td class="num">${fmtBps(row.chg_1y, true)}</td>
       </tr>
     `;
@@ -1252,7 +1184,7 @@ function renderSovereigns() {
   document.getElementById("g10-table-body").innerHTML = POLICY_META.map(m => {
     const d = sov[m.key] || {};
     const yStr = d.latest !== null && d.latest !== undefined ? `${Number(d.latest).toFixed(2)}%` : "--";
-    const asOfLbl = d.as_of_label || formatMonthLabel(d.as_of);
+    const asOfLbl = d.as_of_label || formatAsOfLabel(d.as_of, m.key === "United States" || Boolean(d._isDaily));
     const matched = findMatchingNewsList(m.kw, ["FICC", "MACRO"], 2);
     return `
       <tr>
@@ -1261,6 +1193,7 @@ function renderSovereigns() {
         <td class="num"><strong>${yStr}</strong><span class="sub-line">${esc(asOfLbl)}</span></td>
         <td class="num">${fmtBps(d.chg_1m, true)}</td>
         <td class="num">${fmtBps(d.chg_3m, true)}</td>
+        <td class="num">${fmtBps(d.chg_ytd, true)}</td>
         <td class="num">${fmtBps(d.chg_1y, true)}</td>
         <td>${esc(m.note)}${renderSourceLinks(matched)}</td>
       </tr>
@@ -1272,21 +1205,28 @@ function renderMarkets() {
   const crd = (VIEW_DATA && VIEW_DATA.credit_oas) || {};
   const crdAsOf = (crd.us_ig_oas && crd.us_ig_oas.as_of) || "--";
   document.getElementById("credit-sub-note").textContent =
-    `As of ${crdAsOf} • Main benchmarks, indented rating tiers & HY−IG spread in bps across 1D, 1W, 1M, 3M, 1Y`;
+    `As of ${crdAsOf} • Option-adjusted spreads (bps) & shifts across 1D, 1W, 1M, 3M, YTD, 1Y`;
 
   document.getElementById("credit-table-body").innerHTML = CREDIT_ROWS.map(row => {
     const d = crd[row.key] || {};
     const oasBps = d.latest !== null && d.latest !== undefined ? `${Math.round(Number(d.latest) * 100)} bps` : "--";
+    const prevBps = (d.prev_close !== null && d.prev_close !== undefined)
+      ? `${Math.round(Number(d.prev_close) * 100)} bps`
+      : ((d.latest !== null && d.latest !== undefined && d.chg_1d !== null && d.chg_1d !== undefined)
+          ? `${Math.round((Number(d.latest) - Number(d.chg_1d)) * 100)} bps`
+          : "--");
     const trCls = row.isSpread ? "spread-row sub-row" : (row.sub ? "sub-row" : "");
     const titleHtml = row.sub ? `↳ ${esc(row.label)}` : `<strong>${esc(row.label)}</strong>`;
     return `
       <tr class="${trCls}">
         <td>${titleHtml}</td>
         <td class="num"><strong>${oasBps}</strong></td>
+        <td class="num">${prevBps}</td>
         <td class="num">${fmtBps(d.chg_1d, true)}</td>
         <td class="num">${fmtBps(d.chg_1w, true)}</td>
         <td class="num">${fmtBps(d.chg_1m, true)}</td>
         <td class="num">${fmtBps(d.chg_3m, true)}</td>
+        <td class="num">${fmtBps(d.chg_ytd, true)}</td>
         <td class="num">${fmtBps(d.chg_1y, true)}</td>
       </tr>
     `;
@@ -1298,19 +1238,27 @@ function renderMarkets() {
     `<strong>Credit Takeaway:</strong> ${esc((crdObj && crdObj.text) || "Corporate OAS spreads reflect ongoing credit quality differentiation across IG and HY tiers.")}${renderSourceLinks(crdLinks)}`;
 
   const comm = (VIEW_DATA && Array.isArray(VIEW_DATA.commodities)) ? VIEW_DATA.commodities : [];
-  document.getElementById("comm-sub-note").textContent = `As of ${(comm[0] && comm[0].as_of) || "--"} • USD commodities & news-parsed MCX bullion across 1D, 1W, 1M, 3M, 1Y`;
+  document.getElementById("comm-sub-note").textContent = `As of ${(comm[0] && comm[0].as_of) || "--"} • USD commodity prices, prev close & % moves + MCX news quotes`;
   document.getElementById("commodities-table-body").innerHTML = comm.map(c => {
     const pStr = (c.price !== null && c.price !== undefined && !Number.isNaN(Number(c.price)))
       ? `$${Number(c.price).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
       : "--";
+    const prevVal = (c.prev_close !== null && c.prev_close !== undefined && !Number.isNaN(Number(c.prev_close)))
+      ? Number(c.prev_close)
+      : ((c.price !== null && c.price !== undefined && c.pct_1d !== null && c.pct_1d !== undefined && (1 + Number(c.pct_1d) / 100) !== 0)
+          ? Number(c.price) / (1 + Number(c.pct_1d) / 100)
+          : null);
+    const prevStr = prevVal !== null ? `$${prevVal.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "--";
     return `
       <tr>
         <td><strong>${esc(c.name)}</strong><span class="sub-line">${esc(c.detail || "")}</span></td>
         <td class="num"><strong>${pStr}</strong></td>
+        <td class="num">${prevStr}</td>
         <td class="num">${fmtPct(c.pct_1d)}</td>
         <td class="num">${fmtPct(c.pct_1w)}</td>
         <td class="num">${fmtPct(c.pct_1m)}</td>
         <td class="num">${fmtPct(c.pct_3m)}</td>
+        <td class="num">${fmtPct(c.pct_ytd)}</td>
         <td class="num">${fmtPct(c.pct_1y)}</td>
       </tr>
     `;
@@ -1331,7 +1279,7 @@ function renderMarkets() {
     `<strong>Commodities Takeaway:</strong> ${esc((commObj && commObj.text) || "Energy and precious metals continue to respond to OPEC supply signals, geopolitical risk, and real-yield shifts.")}${renderSourceLinks(commLinks)}`;
 
   const eq = (VIEW_DATA && Array.isArray(VIEW_DATA.equities)) ? VIEW_DATA.equities : [];
-  document.getElementById("eq-sub-note").textContent = `As of ${(eq[0] && eq[0].as_of) || "--"} • North America, Europe & APAC core indices across 1D, 1W, 1M, 3M, 1Y`;
+  document.getElementById("eq-sub-note").textContent = `As of ${(eq[0] && eq[0].as_of) || "--"} • North America, Europe & APAC index levels, prev close & % returns`;
 
   const eqGroups = [
     { code: "N.AM", label: "North America" },
@@ -1342,25 +1290,33 @@ function renderMarkets() {
   eqGroups.forEach(grp => {
     const rows = eq.filter(e => normRegionCode(e.detail) === grp.code);
     if (!rows.length) return;
-    eqHtml += `<tr class="region-hdr-row"><td colspan="7">${esc(grp.label)}</td></tr>`;
+    eqHtml += `<tr class="region-hdr-row"><td colspan="9">${esc(grp.label)}</td></tr>`;
     eqHtml += rows.map(e => {
       const lvlStr = (e.price !== null && e.price !== undefined && !Number.isNaN(Number(e.price)))
         ? Math.round(Number(e.price)).toLocaleString()
         : "--";
+      const prevVal = (e.prev_close !== null && e.prev_close !== undefined && !Number.isNaN(Number(e.prev_close)))
+        ? Number(e.prev_close)
+        : ((e.price !== null && e.price !== undefined && e.pct_1d !== null && e.pct_1d !== undefined && (1 + Number(e.pct_1d) / 100) !== 0)
+            ? Number(e.price) / (1 + Number(e.pct_1d) / 100)
+            : null);
+      const prevStr = prevVal !== null ? Math.round(prevVal).toLocaleString() : "--";
       return `
         <tr>
           <td><strong>${esc(e.name)}</strong></td>
           <td class="num"><strong>${lvlStr}</strong></td>
+          <td class="num">${prevStr}</td>
           <td class="num">${fmtPct(e.pct_1d)}</td>
           <td class="num">${fmtPct(e.pct_1w)}</td>
           <td class="num">${fmtPct(e.pct_1m)}</td>
           <td class="num">${fmtPct(e.pct_3m)}</td>
+          <td class="num">${fmtPct(e.pct_ytd)}</td>
           <td class="num">${fmtPct(e.pct_1y)}</td>
         </tr>
       `;
     }).join("");
   });
-  document.getElementById("equities-table-body").innerHTML = eqHtml || '<tr><td colspan="7">Equity index data unavailable.</td></tr>';
+  document.getElementById("equities-table-body").innerHTML = eqHtml || '<tr><td colspan="9">Equity index data unavailable.</td></tr>';
 
   const eqObj = getTakeawayObj(["equities"]);
   const eqLinks = (eqObj && eqObj.links && eqObj.links.length) ? eqObj.links : findMatchingNewsList(["stocks", "equities", "s&p", "nasdaq", "nifty", "sensex", "kospi"], ["EQTY"], 3);
@@ -1368,20 +1324,28 @@ function renderMarkets() {
     `<strong>Equities Takeaway:</strong> ${esc((eqObj && eqObj.text) || "Global equity benchmarks reflect diverging regional growth, earnings durability, and rate expectations.")}${renderSourceLinks(eqLinks)}`;
 
   const fx = (VIEW_DATA && Array.isArray(VIEW_DATA.fx)) ? VIEW_DATA.fx : [];
-  document.getElementById("fx-sub-note").textContent = `As of ${(fx[0] && fx[0].as_of) || "--"} • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, 1Y`;
+  document.getElementById("fx-sub-note").textContent = `As of ${(fx[0] && fx[0].as_of) || "--"} • Green = USD strengthening; Red = USD weakening across 1D, 1W, 1M, 3M, YTD, 1Y`;
   const usdQuotePairs = new Set(["EURUSD=X", "GBPUSD=X", "AUDUSD=X"]);
   document.getElementById("fx-table-body").innerHTML = fx.map(f => {
     const inv = usdQuotePairs.has(f.symbol);
     const hasPrice = (f.price !== null && f.price !== undefined && !Number.isNaN(Number(f.price)));
     const pStr = hasPrice ? (Number(f.price) >= 10 ? Number(f.price).toFixed(2) : Number(f.price).toFixed(3)) : "--";
+    const prevVal = (f.prev_close !== null && f.prev_close !== undefined && !Number.isNaN(Number(f.prev_close)))
+      ? Number(f.prev_close)
+      : (hasPrice && f.pct_1d !== null && f.pct_1d !== undefined && (1 + Number(f.pct_1d) / 100) !== 0
+          ? Number(f.price) / (1 + Number(f.pct_1d) / 100)
+          : null);
+    const prevStr = prevVal !== null ? (prevVal >= 10 ? prevVal.toFixed(2) : prevVal.toFixed(3)) : "--";
     return `
       <tr>
         <td><strong>${esc(f.name)}</strong></td>
         <td class="num"><strong>${pStr}</strong></td>
+        <td class="num">${prevStr}</td>
         <td class="num">${fmtPct(f.pct_1d, inv)}</td>
         <td class="num">${fmtPct(f.pct_1w, inv)}</td>
         <td class="num">${fmtPct(f.pct_1m, inv)}</td>
         <td class="num">${fmtPct(f.pct_3m, inv)}</td>
+        <td class="num">${fmtPct(f.pct_ytd, inv)}</td>
         <td class="num">${fmtPct(f.pct_1y, inv)}</td>
       </tr>
     `;

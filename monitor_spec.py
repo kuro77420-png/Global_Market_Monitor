@@ -1,18 +1,24 @@
 """
 Global Market Monitor - Single Source of Truth (monitor_spec.py)
-Imported by both seed_all.py and fetch_data.py so series, taxonomy,
-calendar rules, source tiers, and retention windows never drift.
+Shared by news_engine.py, fetch_data.py, and seed_all.py.
 """
 import re
 
 # ------------------------------------------------------------------ Retention & Windows
 MARKET_RETENTION_DAYS = 730     # 2 years in Fred_history.json & yf_history.json
 WINDOW_RETENTION_DAYS = 92      # 3 months in news_history.json & bq_history.json
-MARKET_LOOKBACK_DAYS = 10       # Incremental overlap window (1W + buffer)
+MARKET_LOOKBACK_DAYS = 14       # Incremental overlap window
 NEWS_LOOKBACK_DAYS = 3          # Incremental RSS fetch window
 DATA_NEWS_DAYS = 30             # Lean data.json news window (1M)
 DATA_CAL_DAYS = 14              # Lean data.json calendar window (+/- 2W)
-MAX_DATA_NEWS_ITEMS = 140       # Cap lean data.json news items (prioritizing high-signal)
+MAX_DATA_NEWS_ITEMS = 140       # Cap lean data.json news items
+
+
+def _wb(*terms, cs=False):
+    """Word-bounded alternation avoiding substring false positives (e.g., 'boe' in Boeing)."""
+    pat = r"(?<![A-Za-z0-9])(?:" + "|".join(terms) + r")(?![A-Za-z0-9])"
+    return re.compile(pat, 0 if cs else re.I)
+
 
 # ------------------------------------------------------------------ FRED Series
 FRED_GROUPS = {
@@ -22,23 +28,12 @@ FRED_GROUPS = {
         "6M": "DGS6MO",
         "1Y": "DGS1",
         "2Y": "DGS2",
-        "3Y": "DGS3",
         "5Y": "DGS5",
-        "7Y": "DGS7",
         "10Y": "DGS10",
-        "20Y": "DGS20",
         "30Y": "DGS30",
     },
-    "ctx": {
-        "real_10y": "DFII10",
-        "breakeven_10y": "T10YIE",
-        "effr": "EFFR",
-        "sofr": "SOFR",
-        "fed_low": "DFEDTARL",
-        "fed_high": "DFEDTARU",
-    },
-    # Monthly OECD series (sole source for sov_10y)
     "sov_10y": {
+        "United States": "DGS10",
         "Euro Area": "IRLTLT01DEM156N",
         "France": "IRLTLT01FRM156N",
         "Italy": "IRLTLT01ITM156N",
@@ -49,133 +44,272 @@ FRED_GROUPS = {
         "Australia": "IRLTLT01AUM156N",
         "India": "INDIRLTLT01STM",
     },
+    "credit": {
+        "us_ig_oas": "BAMLC0A0CM",
+        "us_aaa_oas": "BAMLC0A1CAAA",
+        "us_aa_oas": "BAMLC0A2CAA",
+        "us_a_oas": "BAMLC0A3CA",
+        "us_bbb_oas": "BAMLC0A4CBBB",
+        "us_hy_oas": "BAMLH0A0HYM2",
+        "us_bb_oas": "BAMLH0A1HYBB",
+        "us_b_oas": "BAMLH0A2HYB",
+        "us_ccc_oas": "BAMLH0A3HYC",
+        "euro_hy_oas": "BAMLHE00EHYIOAS",
+        "euro_em_corp_oas": "BAMLEMEBCRPIEOAS",
+        "em_corp_oas": "BAMLEMCBPIOAS",
+    },
+    "macro_series": {
+        "us_cpi": "CPIAUCSL",
+        "us_core_cpi": "CPILFESL",
+        "us_pce": "PCEPI",
+        "us_core_pce": "PCEPILFE",
+        "us_unemp": "UNRATE",
+        "us_claims": "ICSA",
+        "us_gdp": "A191RL1Q225SBEA",
+    },
 }
 
-# (key, FRED series_id, display_label, parent_key)
-CREDIT_OAS_SPEC = [
-    ("us_ig_oas", "BAMLC0A0CM", "US Corporate IG OAS", None),
-    ("us_aaa_oas", "BAMLC0A1CAAA", "AAA", "us_ig_oas"),
-    ("us_aa_oas", "BAMLC0A2CAA", "AA", "us_ig_oas"),
-    ("us_a_oas", "BAMLC0A3CA", "A", "us_ig_oas"),
-    ("us_bbb_oas", "BAMLC0A4CBBB", "BBB", "us_ig_oas"),
-    ("us_hy_oas", "BAMLH0A0HYM2", "US High Yield OAS", None),
-    ("us_bb_oas", "BAMLH0A1HYBB", "BB", "us_hy_oas"),
-    ("us_b_oas", "BAMLH0A2HYB", "Single-B", "us_hy_oas"),
-    ("us_ccc_oas", "BAMLH0A3HYC", "CCC & Lower", "us_hy_oas"),
-    ("euro_hy_oas", "BAMLHE00EHYIOAS", "Euro High Yield OAS", None),
-    ("euro_em_corp_oas", "BAMLEMEBCRPIEOAS", "Euro EM Corporate Plus OAS", None),
-    ("em_corp_oas", "BAMLEMCBPIOAS", "EM Corporate Plus OAS", None),
-]
+CREDIT_OAS_LABELS = {
+    "us_ig_oas": "US Corporate IG OAS",
+    "us_aaa_oas": "US IG AAA OAS",
+    "us_aa_oas": "US IG AA OAS",
+    "us_a_oas": "US IG A OAS",
+    "us_bbb_oas": "US IG BBB OAS",
+    "us_hy_oas": "US High Yield OAS",
+    "us_bb_oas": "US HY BB OAS",
+    "us_b_oas": "US HY Single-B OAS",
+    "us_ccc_oas": "US HY CCC & Lower OAS",
+    "euro_hy_oas": "Euro High Yield OAS",
+    "euro_em_corp_oas": "Euro EM Corporate Plus OAS",
+    "em_corp_oas": "EM Corporate Plus OAS",
+}
 
 # ------------------------------------------------------------------ Yahoo Finance Assets
-# (symbol, name, detail, region)
 YF_ASSETS = {
     "equities": [
-        ("^GSPC", "S&P 500", "US", "N.AM"),
-        ("^NDX", "Nasdaq 100", "US", "N.AM"),
-        ("^RUT", "Russell 2000", "US", "N.AM"),
-        ("^VIX", "CBOE VIX", "Volatility", "N.AM"),
-        ("^STOXX50E", "EURO STOXX 50", "Eurozone", "EURO"),
-        ("^GDAXI", "DAX", "Germany", "EURO"),
-        ("^FTSE", "FTSE 100", "UK", "EURO"),
-        ("^N225", "Nikkei 225", "Japan", "APAC"),
-        ("^HSI", "Hang Seng", "Hong Kong", "APAC"),
-        ("000001.SS", "Shanghai Composite", "China", "APAC"),
-        ("^KS11", "KOSPI", "South Korea", "APAC"),
-        ("^NSEI", "Nifty 50", "India", "APAC"),
-        ("^BSESN", "S&P BSE Sensex", "India", "APAC"),
-        ("^INDIAVIX", "India VIX", "Volatility", "APAC"),
-        ("ACWI", "MSCI ACWI (ETF)", "Global", "GLOBAL"),
+        ("^GSPC", "S&P 500", "N.AM"),
+        ("^NDX", "Nasdaq 100", "N.AM"),
+        ("^DJI", "Dow Jones Industrial Average", "N.AM"),
+        ("^RUT", "Russell 2000", "N.AM"),
+        ("^FTSE", "FTSE 100", "EURO"),
+        ("^GDAXI", "DAX", "EURO"),
+        ("^STOXX50E", "EURO STOXX 50", "EURO"),
+        ("^NSEI", "Nifty 50", "APAC"),
+        ("^BSESN", "S&P BSE Sensex", "APAC"),
+        ("^N225", "Nikkei 225", "APAC"),
+        ("^KS11", "KOSPI", "APAC"),
+        ("^HSI", "Hang Seng", "APAC"),
+        ("000001.SS", "Shanghai Composite", "APAC"),
     ],
     "commodities": [
-        ("BZ=F", "Brent Crude", "USD / bbl", "GLOBAL"),
-        ("CL=F", "WTI Crude", "USD / bbl", "GLOBAL"),
-        ("GC=F", "Gold Spot", "USD / oz", "GLOBAL"),
-        ("SI=F", "Silver", "USD / oz", "GLOBAL"),
-        ("HG=F", "Copper", "USD / lb", "GLOBAL"),
+        ("BZ=F", "Brent Crude", "USD / bbl"),
+        ("CL=F", "WTI Crude", "USD / bbl"),
+        ("GC=F", "Gold Spot", "USD / oz"),
+        ("SI=F", "Silver", "USD / oz"),
+        ("HG=F", "Copper", "USD / lb"),
     ],
     "fx": [
-        ("DX-Y.NYB", "DXY", "USD Index", "GLOBAL"),
-        ("EURUSD=X", "EUR/USD", "Euro", "EURO"),
-        ("GBPUSD=X", "GBP/USD", "Sterling", "EURO"),
-        ("USDJPY=X", "USD/JPY", "Yen", "APAC"),
-        ("USDCHF=X", "USD/CHF", "Swiss Franc", "EURO"),
-        ("USDCNY=X", "USD/CNY", "Onshore Yuan", "APAC"),
-        ("USDINR=X", "USD/INR", "Indian Rupee", "APAC"),
+        ("DX-Y.NYB", "DXY", ""),
+        ("EURUSD=X", "EUR/USD", ""),
+        ("GBPUSD=X", "GBP/USD", ""),
+        ("USDJPY=X", "USD/JPY", ""),
+        ("USDCHF=X", "USD/CHF", ""),
+        ("USDCNY=X", "USD/CNY", ""),
+        ("USDINR=X", "USD/INR", ""),
     ],
 }
 
-RATIOS = [
-    ("gold_silver", "GC=F", "SI=F", "Gold / Silver"),
-    ("brent_gold", "BZ=F", "GC=F", "Brent / Gold"),
-    ("ndx_spx", "^NDX", "^GSPC", "Nasdaq 100 / S&P 500"),
-]
-TROY_OZ_G = 31.1035
-
-# ------------------------------------------------------------------ Space-Savvy News Taxonomy
-# FICC = Fixed Income, Interest Rates, Currencies & Commodities
-# RATC = Credit Ratings & Rating Actions
+# ------------------------------------------------------------------ News Taxonomy & Rules
 NEWS_REGIONS = ["ALL", "N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["ALL", "MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
 
 LEGACY_REGION_MAP = {
-    "US": "N.AM",
-    "NORTH AMERICA": "N.AM",
-    "N.AM": "N.AM",
-    "GCC": "MENA",
-    "MENA": "MENA",
-    "EUROPE": "EURO",
-    "EURO": "EURO",
-    "UK": "EURO",
-    "ASIA": "APAC",
-    "INDIA": "APAC",
-    "APAC": "APAC",
-    "LATIN AMERICA": "L.AM",
-    "LATAM": "L.AM",
-    "L.AM": "L.AM",
-    "S.AM": "L.AM",
-    "GLOBAL": "OTH",
-    "OTHER": "OTH",
-    "OTHERS": "OTH",
-    "OTH": "OTH",
+    "US": "N.AM", "NORTH AMERICA": "N.AM", "N.AM": "N.AM",
+    "GCC": "MENA", "MIDDLE EAST": "MENA", "MENA": "MENA",
+    "EUROPE": "EURO", "EU": "EURO", "UK": "EURO", "EURO": "EURO",
+    "ASIA": "APAC", "INDIA": "APAC", "APAC": "APAC",
+    "LATIN AMERICA": "L.AM", "LATAM": "L.AM", "L.AM": "L.AM", "S.AM": "L.AM",
+    "GLOBAL": "OTH", "OTHER": "OTH", "OTHERS": "OTH", "OTH": "OTH",
 }
 
 LEGACY_TOPIC_MAP = {
-    "RATES": "FICC",
-    "CREDIT": "FICC",
-    "FX": "FICC",
-    "COMMODITIES": "FICC",
-    "COMMODITY": "FICC",
-    "CMDTY": "FICC",
-    "FICC": "FICC",
-    "RATING": "RATC",
-    "RATINGS": "RATC",
-    "RATC": "RATC",
+    "RATES": "FICC", "CREDIT": "FICC", "FX": "FICC", "CURRENCY": "FICC",
+    "COMMODITIES": "FICC", "COMMODITY": "FICC", "CMDTY": "FICC", "FICC": "FICC",
+    "RATING": "RATC", "RATINGS": "RATC", "RATC": "RATC",
     "MACRO": "MACRO",
-    "EQUITIES": "EQTY",
-    "EQUITY": "EQTY",
-    "EQTY": "EQTY",
-    "OUTLOOK": "OTLK",
-    "OTLK": "OTLK",
-    "OTHER": "OTH",
-    "OTHERS": "OTH",
-    "OTH": "OTH",
+    "EQUITIES": "EQTY", "EQUITY": "EQTY", "EQTY": "EQTY",
+    "OUTLOOK": "OTLK", "OTLK": "OTLK",
+    "OTHER": "OTH", "OTHERS": "OTH", "OTH": "OTH",
 }
 
-# (region_hint, topic_hint, base_query)
+EXCLUDE_TITLE_RE = _wb(
+    "horoscope", "astrology", "celebrity", "bollywood", "hollywood", "cricket", "IPL", "football",
+    "soccer", "recipe", "weight loss", "lottery", "coupon code", "promo code", "best stocks to buy",
+    "meme coin", "airdrop", "penny stocks?", "price prediction", "technical analysis", "elliott wave",
+    "top gainers", "top losers", "gold medal", "gold coast",
+)
+
+MACRO_FINANCE_RE = _wb(
+    "fed", "fomc", "powell", "treasur(?:y|ies)", "yields?", "bonds?", "spreads?", "oas", "cds", "credit",
+    "ratings?", "downgrades?", "upgrades?", "moody'?s", "fitch", "sukuk", "sovereign", "inflation", "cpi",
+    "pce", "gdp", "pmi", "ism", "unemployment", "payrolls?", "rates?", "rbi", "ecb", "boe", "boj", "snb",
+    "boc", "rba", "rbnz", "riksbank", "opec\\+?", "brent", "wti", "crude", "gold", "silver", "copper",
+    "xau", "xag", "rupee", "inr", "dollar", "euro", "yen", "nifty", "sensex", "kospi", "s&p 500", "nasdaq",
+    "stocks", "equities", "banks?", "liquidity", "repo", "g-sec", "bund", "gilts?", "jgbs?", "default",
+    "issuance", "private credit", "fedwatch",
+)
+
+REGION_SIGNALS = {
+    "N.AM": [
+        (_wb("Fed", "FED", "FOMC", cs=True), 3),
+        (_wb("Federal Reserve", "Powell", "Bank of Canada", "BoC", "Wall Street", "Dow Jones", "Nasdaq",
+             "S&P 500", "Russell 2000", "Treasury yields?", "Treasuries", "Treasury auctions?"), 3),
+        (_wb("US", "U\\.S\\.", cs=True), 2),
+        (_wb("American", "Canada", "Canadian", "Washington", "Treasury", "Ottawa"), 2),
+    ],
+    "EURO": [
+        (_wb("ECB", "Lagarde", "Bank of England", "BoE", "Bundesbank", "SNB", "Swiss National Bank",
+             "Riksbank", "Norges Bank", "Eurozone", "euro area", "euro zone", "FTSE 100", "DAX"), 3),
+        (_wb("UK", "U\\.K\\.", cs=True), 2),
+        (_wb("Germany", "German", "Bunds?", "France", "French", "OATs?", "Italy", "Italian", "BTPs?", "Spain",
+             "Britain", "British", "gilts?", "Swiss", "Switzerland", "Sweden", "Norway", "Europe", "European",
+             "London", "STOXX"), 2),
+        (_wb("euro"), 1),
+    ],
+    "APAC": [
+        (_wb("RBI", "BoJ", "PBoC", "RBA", "RBNZ", "Bank of Japan", "Reserve Bank of (?:India|Australia|New Zealand)",
+             "Nifty", "Sensex", "Nikkei", "KOSPI", "Hang Seng", "G-Sec"), 3),
+        (_wb("India", "Indian", "rupee", "Mumbai", "Japan", "Japanese", "JGBs?", "yen", "China", "Chinese",
+             "yuan", "Korea", "Korean", "Hong Kong", "Australia", "Australian", "New Zealand", "Singapore",
+             "Taiwan", "Asia", "Asian", "MCX"), 2),
+    ],
+    "MENA": [
+        (_wb("Saudi", "Aramco", "UAE", "Dubai", "Abu Dhabi", "Qatar", "Kuwait", "Oman", "Bahrain", "GCC",
+             "Tadawul"), 3),
+        (_wb("Iran", "Iranian", "Israel", "Gaza", "Egypt", "Egyptian", "Middle East"), 2),
+        (_wb("Hormuz", "OPEC\\+?"), 1),
+    ],
+    "L.AM": [
+        (_wb("Banxico", "Bovespa", "Brazil", "Brazilian", "Mexico", "Mexican", "Argentina", "Chile",
+             "Colombia", "Peru", "Latin America", "LatAm"), 3),
+    ],
+}
+
+THEME_SIGNALS = {
+    "UST": [
+        (_wb("Treasur(?:y|ies) (?:yields?|curve|auctions?|notes?|bonds?|market|selloff|rally|bills?)",
+             "Treasuries", "T-bills?"), 3),
+        (_wb("(?:2|5|10|30)[- ]year (?:yields?|notes?|bonds?|Treasur\\w+)", "yield curve", "term premium",
+             "bond yields?", "bear (?:steepen|flatten)\\w*", "bull (?:steepen|flatten)\\w*"), 2),
+    ],
+    "FED": [
+        (_wb("Fed", "FED", "FOMC", cs=True), 3),
+        (_wb("Federal Reserve", "Fed (?:officials?|governors?|chair|minutes)", "FedWatch", "dot plot",
+             "fed funds"), 3),
+        (_wb("rate (?:cuts?|hikes?)", "interest[- ]rate (?:cuts?|path|expectations)", "rate expectations",
+             "Powell", "Waller", "Bowman"), 2),
+    ],
+    "G10": [
+        (_wb("ECB", "Lagarde", "Bank of England", "BoE", "Bank of Japan", "BoJ", "Ueda", "SNB",
+             "Swiss National Bank", "Bank of Canada", "BoC", "Macklem", "RBA", "Reserve Bank of Australia",
+             "RBNZ", "Riksbank", "Norges Bank", "Bundesbank"), 3),
+        (_wb("gilts?", "Bunds?", "JGBs?", "BTPs?", "OATs?"), 2),
+    ],
+    "CMDTY": [
+        (_wb("Brent", "WTI", "crude", "oil prices?", "OPEC\\+?", "natural gas", "gold", "silver", "copper",
+             "XAU", "XAG", "bullion", "gold prices?"), 3),
+        (_wb("Hormuz"), 1),
+    ],
+    "EQTY": [
+        (_wb("stock market", "Wall Street", "S&P 500", "Nasdaq", "Dow Jones", "Nifty", "Sensex", "Nikkei",
+             "KOSPI", "Hang Seng", "DAX", "FTSE 100", "STOXX", "Shanghai Composite", "Russell 2000"), 3),
+        (_wb("stocks", "equities", "equity markets?", "indices", "indexes"), 2),
+    ],
+    "FX": [
+        (_wb("DXY", "dollar index", "greenback", "forex", "USD/(?:INR|JPY|CNY|CHF)", "EUR/USD", "GBP/USD",
+             "(?:US|U\\.S\\.) dollar", "dollar (?:rises?|falls?|slips?|gains?|weakens?|strengthens?|jumps?)",
+             "euro (?:falls?|rises?|slips?|gains?|weakens?|strengthens?)", "yen", "rupee", "sterling",
+             "Swiss franc"), 3),
+    ],
+    "CREDIT": [
+        (_wb("credit spreads?", "high[- ]yield", "investment[- ]grade", "private credit", "leveraged loans?",
+             "junk bonds?", "sukuk", "corporate bonds?", "bond (?:sale|issuance)", "debt issuance"), 3),
+        (_wb("defaults?", "restructuring"), 1),
+    ],
+    "MACRO": [
+        (_wb("CPI", "PCE", "inflation", "GDP", "PMI", "ISM", "unemployment", "payrolls?", "nonfarm",
+             "jobless claims", "JOLTS", "job openings", "retail sales", "PPI", "jobs (?:report|data)"), 3),
+        (_wb("budget deficit", "fiscal deficit", "trade deficit", "current account"), 2),
+    ],
+}
+
+THEME_TOPIC = {
+    "UST": "FICC", "FED": "FICC", "G10": "FICC", "CMDTY": "FICC",
+    "FX": "FICC", "CREDIT": "FICC", "MACRO": "MACRO", "EQTY": "EQTY",
+}
+
+# Rating agency names + credit/rating action words (explicitly excluding stock-analyst noise)
+RATING_AGENCY_RE = _wb(
+    "Moody'?s(?! Analytics)", "Fitch(?: Ratings)?", "S&P Global Ratings", "S&P Global",
+    "S&P Ratings", "DBRS(?: Morningstar)?", "KBRA", "Scope Ratings", "CRISIL", "ICRA",
+    "CARE Ratings", "JCR", "R&I", "Tassnief",
+)
+RATING_CONTEXT_WORDS_RE = _wb(
+    "downgrad\\w*", "upgrad\\w*", "affirm\\w*", "rating(?:s| action| watch)?",
+    "outlook (?:to )?(?:negative|positive|stable)", "(?:negative|positive|stable) outlook",
+    "credit watch", "sovereign", "issuer", "junk", "investment[- ]grade", "sukuk", "bonds?",
+    "issuance", "default", "cuts? (?:\\w+ )?to", "raises? (?:\\w+ )?to",
+)
+ANALYST_NOISE_RE = _wb(
+    "price targets?", "buy rating", "sell rating", "hold rating", "overweight",
+    "underweight", "outperform", "stock upgrade", "stock downgrade",
+)
+
+OUTLOOK_REPORT_RE = _wb(
+    "(?:global|macro|fixed[- ]income|credit|rate|market|economic|annual|mid-year) outlook",
+    "20\\d\\d outlook", "research (?:report|note)", "house view", "strategists (?:see|expect|forecast)",
+)
+
+BANK_KEYS = {
+    "ECB": _wb("ECB", "Lagarde"),
+    "BoE": _wb("Bank of England", "BoE"),
+    "BoJ": _wb("Bank of Japan", "BoJ", "Ueda"),
+    "SNB": _wb("SNB", "Swiss National Bank"),
+    "BoC": _wb("Bank of Canada", "BoC", "Macklem"),
+    "RBA": _wb("RBA", "Reserve Bank of Australia"),
+    "RBNZ": _wb("RBNZ"),
+    "Riksbank": _wb("Riksbank"),
+    "Norges": _wb("Norges Bank"),
+    "RBI": _wb("RBI", "Reserve Bank of India"),
+}
+
+COMMODITY_KEYS = {
+    "Oil": _wb("Brent", "WTI", "crude", "oil prices?", "OPEC\\+?"),
+    "Gold": _wb("gold", "XAU", "bullion"),
+    "Silver": _wb("silver", "XAG"),
+    "Copper": _wb("copper"),
+    "Nat Gas": _wb("natural gas"),
+}
+
 NEWS_QUERIES = [
-    ("N.AM", "FICC", '(Treasury OR Fed OR FOMC) (yields OR curve OR auction OR "rate cut" OR "rate hike" OR FedWatch)'),
-    ("N.AM", "MACRO", '(US OR "U.S.") (CPI OR PCE OR payrolls OR GDP OR PMI OR ISM OR jobless OR JOLTS)'),
-    ("N.AM", "FICC", '(investment grade OR "high yield" OR "private credit" OR "credit spreads" OR sukuk OR bond OR default) (US OR bank OR corporate)'),
-    ("EURO", "FICC", '(ECB OR BoE OR SNB OR Eurozone OR gilt OR Bund OR BTP OR OAT) (yields OR rate OR inflation OR spreads OR euro OR pound)'),
-    ("APAC", "FICC", '(RBI OR "G-Sec" OR "10-year bond" OR rupee OR repo OR "bond yield" OR MCX) India'),
-    ("APAC", "FICC", '(BoJ OR JGB OR PBoC OR yuan OR yen OR KOSPI OR Nikkei OR India) (yields OR rate OR inflation OR bond OR stocks)'),
-    ("MENA", "FICC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (sukuk OR "bond sale" OR "debt issuance" OR spreads OR yields)'),
-    ("L.AM", "MACRO", '(Brazil OR Mexico OR Chile OR Colombia OR Argentina OR Banxico OR BCB) (rate OR inflation OR bond OR real OR peso)'),
-    ("OTH", "FICC", '(Brent OR WTI OR OPEC OR gold OR silver OR copper OR XAU OR XAG) (price OR rally OR slump OR output OR Hormuz)'),
-    ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR "Moody\'s" OR Fitch OR "S&P Global Ratings" OR S&P) (downgrade OR upgrade OR outlook OR affirmed OR watchlist)'),
-    ("OTH", "EQTY", '(stocks OR equities OR "S&P 500" OR Nasdaq OR Nifty OR Sensex OR KOSPI) (selloff OR rally OR record OR earnings)'),
-    ("OTH", "OTLK", '("global outlook" OR "macro outlook" OR "fixed income outlook" OR "credit outlook" OR "rate outlook" OR "2027 outlook" OR "research report") (bonds OR yields OR economy OR Fed OR RBI)'),
+    ("N.AM", "FICC", '(Treasury yields OR "Treasury auction" OR "yield curve" OR "10-year yield") when:3d'),
+    ("N.AM", "FICC", '(Fed OR FOMC OR FedWatch OR "rate cut" OR "rate hike" OR "Fed officials") when:3d'),
+    ("N.AM", "MACRO", '(US OR "U.S.") (CPI OR PCE OR payrolls OR GDP OR PMI OR ISM OR "jobless claims" OR JOLTS) when:3d'),
+    ("N.AM", "FICC", '("investment grade" OR "high yield" OR "private credit" OR "credit spreads") (US OR corporate) when:3d'),
+    ("EURO", "FICC", '(ECB OR "Bank of England" OR SNB OR Bund OR gilt OR BTP) (yields OR rate OR inflation OR spreads) when:3d'),
+    ("EURO", "FICC", '(Riksbank OR "Norges Bank" OR Bundesbank OR Lagarde) (rate OR decision OR outlook) when:3d'),
+    ("APAC", "FICC", '(RBI OR "G-Sec" OR "10-year bond" OR rupee OR repo) India when:3d'),
+    ("APAC", "FICC", '(BoJ OR JGB OR PBoC OR yuan OR yen OR RBA OR RBNZ) (yields OR rate OR inflation OR bond) when:3d'),
+    ("N.AM", "FICC", '("Bank of Canada" OR BoC OR Macklem) (rate OR decision OR inflation) when:3d'),
+    ("MENA", "FICC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (sukuk OR "bond sale" OR "debt issuance" OR yields) when:3d'),
+    ("L.AM", "MACRO", '(Brazil OR Mexico OR Chile OR Colombia OR Banxico) (rate OR inflation OR bond OR peso) when:3d'),
+    ("OTH", "FICC", '(Brent OR WTI OR OPEC OR "oil prices") (price OR rally OR slump OR output) when:3d'),
+    ("OTH", "FICC", '(gold OR silver OR copper OR XAU OR XAG OR bullion) (price OR rally OR slump OR record) when:3d'),
+    ("OTH", "RATC", '("sovereign rating" OR "credit rating" OR Moody\'s OR Fitch OR "S&P Global Ratings" OR DBRS OR CRISIL) (downgrade OR upgrade OR outlook OR affirmed) when:3d'),
+    ("N.AM", "EQTY", '("Wall Street" OR "S&P 500" OR Nasdaq OR "Dow Jones") (stocks OR close OR rally OR selloff) when:3d'),
+    ("APAC", "EQTY", '(Nifty OR Sensex OR Nikkei OR KOSPI OR "Hang Seng") (stocks OR close OR rally OR selloff) when:3d'),
+    ("EURO", "EQTY", '(STOXX OR DAX OR "FTSE 100") (stocks OR close OR rally OR selloff) when:3d'),
+    ("OTH", "OTLK", '("global outlook" OR "macro outlook" OR "fixed income outlook" OR "credit outlook" OR "2027 outlook") (bonds OR yields OR Fed OR RBI) when:3d'),
 ]
 
 SOURCE_TIERS = [
@@ -201,61 +335,8 @@ SOURCE_BLOCK = [
     "stocktwits", "pinterest", "youtube", "reddit", "medium.com",
 ]
 
-EXCLUDE_TITLE_RE = re.compile(
-    r"(horoscope|astrology|celebrity|bollywood|hollywood|cricket|ipl|football|soccer|"
-    r"recipe|weight loss|lottery|coupon|promo code|best stocks to buy|meme coin|airdrop|"
-    r"penny stock|price prediction|technical analysis|elliott|top gainers|top losers)",
-    re.I,
-)
-
-MACRO_FINANCE_RE = re.compile(
-    r"(fed|fomc|powell|treasury|yield|yields|bond|bonds|spread|oas|cds|credit|rating|downgrade|upgrade|"
-    r"moody|fitch|sukuk|sovereign|inflation|cpi|pce|gdp|pmi|ism|unemployment|payrolls|jobs|rate|rates|"
-    r"rbi|ecb|boe|boj|snb|boc|rba|opec|brent|wti|crude|oil|gold|silver|copper|xau|xag|rupee|inr|dollar|euro|yen|"
-    r"nifty|sensex|kospi|s&p 500|nasdaq|stocks|equities|bank|banking|liquidity|repo|g-sec|bund|gilt|jgb|"
-    r"bankruptcy|default|issuance|private credit|outlook|forecast|report|fedwatch)",
-    re.I,
-)
-
-OUTLOOK_REPORT_RE = re.compile(
-    r"(global outlook|macro outlook|fixed income outlook|credit outlook|rate outlook|market outlook|"
-    r"2027 outlook|2026 outlook|economic outlook|research report|research note|strategists see|"
-    r"outlook report|house view|mid-year outlook|annual outlook)",
-    re.I,
-)
-
-RATING_ACTION_RE = re.compile(
-    r"(credit rating|sovereign rating|issuer rating|moody'?s|fitch|s&p global|s&p ratings|tassnief|"
-    r"downgraded?|upgraded?|affirmed|rating watch|negative outlook|positive outlook|stable outlook|"
-    r"junk status|investment grade rating|ba[123]|baa[123]|caa[123]|bbb[+-]?|bb[+-]?|ccc[+-]?)",
-    re.I,
-)
-
-REGION_RULES = [
-    ("APAC", ["india", "rbi", "rupee", "nifty", "sensex", "mumbai", "g-sec", "mcx", "boj", "japan", "jgb", "yen", "china", "pboc", "yuan", "korea", "kospi", "hong kong", "asia", "rba", "australia"]),
-    ("MENA", ["saudi", "uae", "dubai", "abu dhabi", "qatar", "kuwait", "oman", "bahrain", "gcc", "aramco", "sukuk", "hormuz", "opec"]),
-    ("EURO", ["ecb", "boe", "eurozone", "euro area", "germany", "bund", "france", "oat", "italy", "btp", "uk ", "u.k.", "britain", "gilt", "ftse", "dax", "snb", "swiss"]),
-    ("L.AM", ["brazil", "bovespa", "mexico", "banxico", "argentina", "chile", "colombia", "peru", "latin america"]),
-    ("N.AM", ["fed", "fomc", "powell", "treasury", "wall street", "s&p 500", "nasdaq", "u.s.", "us ", "canada", "boc"]),
-]
-
-# FICC covers Fixed Income, Interest Rates, Currencies, and Commodities (including XAU/USD = Gold, XAG/USD = Silver)
-TOPIC_RULES = [
-    ("OTLK", ["global outlook", "macro outlook", "fixed income outlook", "credit outlook", "rate outlook", "2027 outlook", "economic outlook", "research report", "outlook report"]),
-    ("RATC", ["credit rating", "sovereign rating", "moody", "fitch", "s&p global", "downgrade", "upgrade", "affirmed", "watchlist"]),
-    ("FICC", [
-        "yield", "treasury", "fomc", "fedwatch", "rate cut", "rate hike", "repo", "bund", "gilt", "jgb", "g-sec", "curve",
-        "central bank", "spread", "oas", "cds", "default", "restructuring", "sukuk", "high yield", "investment grade",
-        "private credit", "issuance", "bond", "fixed income",
-        "currency", "dollar", "dxy", "yen", "rupee", "euro", "sterling", "fx", "exchange rate",
-        "oil", "brent", "wti", "opec", "gold", "silver", "copper", "commodity", "commodities", "mcx", "bullion", "xau", "xag",
-    ]),
-    ("MACRO", ["cpi", "pce", "inflation", "gdp", "pmi", "ism", "unemployment", "payrolls", "jobs", "budget", "fiscal"]),
-    ("EQTY", ["stocks", "equities", "nifty", "sensex", "nasdaq", "s&p 500", "kospi", "nikkei", "shares", "index"]),
-]
-
-# Policy-rate registry (baseline values updated dynamically from calendar rate decisions)
 POLICY_REGISTRY = [
+    {"key": "United States", "label": "United States (Fed)", "cb": "Fed", "rate": "3.75–4.00%", "chg_1m": "0 bps", "note": "Daily 10Y UST (FRED DGS10); tracks Fed rate path, inflation & Treasury supply.", "kw": ["fed", "fomc", "powell", "treasury", "10-year"]},
     {"key": "Euro Area", "label": "Euro Area (ECB)", "cb": "ECB", "rate": "2.50%", "chg_1m": "0 bps", "note": "10Y benchmarked to German Bund; tracks Eurozone inflation & ECB path.", "kw": ["ecb", "eurozone", "euro area", "bund", "germany"]},
     {"key": "France", "label": "France (ECB)", "cb": "ECB", "rate": "2.50%", "chg_1m": "0 bps", "note": "Under ECB policy rate; OAT spreads reflect fiscal & budget trajectory.", "kw": ["france", "french", "oat"]},
     {"key": "Italy", "label": "Italy (ECB)", "cb": "ECB", "rate": "2.50%", "chg_1m": "0 bps", "note": "Under ECB policy rate; BTP yields track sovereign spread & fiscal path.", "kw": ["italy", "italian", "btp"]},
@@ -265,56 +346,4 @@ POLICY_REGISTRY = [
     {"key": "Canada", "label": "Canada (BoC)", "cb": "BoC", "rate": "3.25%", "chg_1m": "0 bps", "note": "GoC yields balance domestic growth/CPI against UST & oil.", "kw": ["canada", "canadian", "boc"]},
     {"key": "Australia", "label": "Australia (RBA)", "cb": "RBA", "rate": "4.85%", "chg_1m": "0 bps", "note": "ACGBs track sticky domestic inflation & RBA rate guidance.", "kw": ["australia", "australian", "rba"]},
     {"key": "India", "label": "India (RBI)", "cb": "RBI", "rate": "5.50%", "chg_1m": "0 bps", "note": "IGB 10Y weighs GDP/CPI prints, RBI repo stance, INR & FPI debt flows.", "kw": ["india", "indian", "rbi", "g-sec", "rupee"]},
-]
-
-# ------------------------------------------------------------------ Economic Calendar Rules
-CAL_EXCLUDE_RE = re.compile(
-    r"(n\.s\.a|continuing|4-week|private nonfarm|government payrolls|manufacturing payrolls|u6|real pce|"
-    r"gdp price|gdp sales|dallas|trimmed|reverse repo|standing deposit|price index q/q|core pce price index m/m|"
-    r"^pce price index m/m|^cpi m/m|^core cpi$|m3 money|monetary and credit|current account|"
-    r"ism .*(prices|employment|new orders|inventories|backlog|deliveries))",
-    re.I,
-)
-
-CAL_CORE = {
-    "US": re.compile(
-        r"(fomc (statement|minutes|economic projections|press conference)|^nonfarm payrolls$|"
-        r"^unemployment rate$|^initial jobless claims$|jolts|^cpi y/y$|^core cpi (y/y|m/m)$|"
-        r"^pce price index y/y$|^core pce price index y/y$|^gdp q/q$|pmi|^ism|"
-        r"^retail sales m/m$|^ppi y/y$|note auction|bond auction|interest rate decision)",
-        re.I,
-    ),
-    "INDIA": re.compile(
-        r"(^cpi|^gdp|industrial production|^iip|pmi|trade balance|forex reserves|"
-        r"foreign exchange reserves|cash reserve ratio|repo rate|interest rate decision)",
-        re.I,
-    ),
-    "GCC": re.compile(r"(pmi|gdp|cpi|interest rate decision|policy rate|opec)", re.I),
-}
-
-CB_RATE_RE = re.compile(
-    r"(interest rate decision|policy rate|bank rate|cash rate|refinancing rate|"
-    r"funds rate|rate decision|repo rate|rate statement)",
-    re.I,
-)
-
-CAL_NO_NUMERIC_ACTUAL_RE = re.compile(
-    r"(statement|minutes|press conference|projections|speech|meeting)",
-    re.I,
-)
-
-FF_CURRENCY_REGION = {
-    "USD": "US",
-    "EUR": "EURO",
-    "GBP": "UK",
-    "JPY": "JAPAN",
-    "CHF": "SWITZERLAND",
-    "CAD": "CANADA",
-    "AUD": "AUSTRALIA",
-    "CNY": "CHINA",
-}
-
-FF_URLS = [
-    "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-    "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
 ]

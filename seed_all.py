@@ -8,6 +8,14 @@ from zoneinfo import ZoneInfo
 import requests
 import yfinance as yf
 
+from monitor_spec import (
+    FRED_GROUPS,
+    MARKET_RETENTION_DAYS,
+    WINDOW_RETENTION_DAYS,
+    YF_ASSETS,
+)
+from news_engine import classify
+
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 300.0
@@ -18,9 +26,7 @@ BQ_HISTORY_FILE = "bq_history.json"
 NEWS_HISTORY_FILE = "news_history.json"
 DATA_OUT_FILE = "data.json"
 
-MARKET_RETENTION_DAYS = 730     # 2 years full seed for Fred_history.json & yf_history.json
-WINDOW_RETENTION_DAYS = 92      # 3 months retention in news_history.json & bq_history.json
-RETAG_EXISTING_NEWS_DAYS = 14   # Re-classify/re-summarize existing news within last 14d to stay quota-safe
+RETAG_EXISTING_NEWS_DAYS = 14
 
 FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_SLEEP_SEC = 0.25
@@ -31,89 +37,6 @@ GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_M
 GEMINI_BATCH_SIZE = 12
 GEMINI_MAX_BATCHES_SEED = 12
 GEMINI_BATCH_SLEEP_SEC = 4.2
-
-FRED_SERIES = {
-    "ust": {
-        "1M": "DGS1MO",
-        "3M": "DGS3MO",
-        "6M": "DGS6MO",
-        "1Y": "DGS1",
-        "2Y": "DGS2",
-        "5Y": "DGS5",
-        "10Y": "DGS10",
-        "30Y": "DGS30",
-    },
-    "sov_10y": {
-        "Euro Area": "IRLTLT01DEM156N",
-        "France": "IRLTLT01FRM156N",
-        "Italy": "IRLTLT01ITM156N",
-        "United Kingdom": "IRLTLT01GBM156N",
-        "Japan": "IRLTLT01JPM156N",
-        "Switzerland": "IRLTLT01CHM156N",
-        "Canada": "IRLTLT01CAM156N",
-        "Australia": "IRLTLT01AUM156N",
-        "Sweden": "IRLTLT01SEM156N",
-        "Norway": "IRLTLT01NOM156N",
-        "India": "INDIRLTLT01STM",
-    },
-    "credit": {
-        "us_ig_oas": "BAMLC0A0CM",
-        "us_aaa_oas": "BAMLC0A1CAAA",
-        "us_aa_oas": "BAMLC0A2CAA",
-        "us_a_oas": "BAMLC0A3CA",
-        "us_bbb_oas": "BAMLC0A4CBBB",
-        "us_hy_oas": "BAMLH0A0HYM2",
-        "us_bb_oas": "BAMLH0A1HYBB",
-        "us_b_oas": "BAMLH0A2HYB",
-        "us_ccc_oas": "BAMLH0A3HYC",
-        "euro_hy_oas": "BAMLHE00EHYIOAS",
-        "euro_em_corp_oas": "BAMLEMEBCRPIEOAS",
-        "em_corp_oas": "BAMLEMCBPIOAS",
-    },
-    "macro_series": {
-        "us_cpi": "CPIAUCSL",
-        "us_core_cpi": "CPILFESL",
-        "us_pce": "PCEPI",
-        "us_core_pce": "PCEPILFE",
-        "us_unemp": "UNRATE",
-        "us_claims": "ICSA",
-        "us_gdp": "A191RL1Q225SBEA",
-    },
-}
-
-YF_ASSETS = {
-    "equities": [
-        ("^GSPC", "S&P 500", "N.AM"),
-        ("^NDX", "Nasdaq 100", "N.AM"),
-        ("^DJI", "Dow Jones Industrial Average", "N.AM"),
-        ("^RUT", "Russell 2000", "N.AM"),
-        ("^FTSE", "FTSE 100", "EURO"),
-        ("^GDAXI", "DAX", "EURO"),
-        ("^STOXX50E", "EURO STOXX 50", "EURO"),
-        ("^NSEI", "Nifty 50", "APAC"),
-        ("^BSESN", "S&P BSE Sensex", "APAC"),
-        ("^N225", "Nikkei 225", "APAC"),
-        ("^KS11", "KOSPI", "APAC"),
-        ("^HSI", "Hang Seng", "APAC"),
-        ("000001.SS", "Shanghai Composite", "APAC"),
-    ],
-    "commodities": [
-        ("BZ=F", "Brent Crude", "USD / bbl"),
-        ("CL=F", "WTI Crude", "USD / bbl"),
-        ("GC=F", "Gold Spot", "USD / oz"),
-        ("SI=F", "Silver", "USD / oz"),
-        ("HG=F", "Copper", "USD / lb"),
-    ],
-    "fx": [
-        ("DX-Y.NYB", "DXY", ""),
-        ("EURUSD=X", "EUR/USD", ""),
-        ("GBPUSD=X", "GBP/USD", ""),
-        ("USDJPY=X", "USD/JPY", ""),
-        ("USDCHF=X", "USD/CHF", ""),
-        ("USDCNY=X", "USD/CNY", ""),
-        ("USDINR=X", "USD/INR", ""),
-    ],
-}
 
 HTTP_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -179,11 +102,12 @@ def seed_fred_2y(now_utc: datetime.datetime, ist_str: str) -> int:
     series_map = store.setdefault("series", {})
 
     ok = 0
+    fetched_sids: set[str] = set()
     if not api_key:
         print("FRED seed skipped: FRED_API_KEY not set", flush=True)
         return 0
 
-    for group_name, mapping in FRED_SERIES.items():
+    for group_name, mapping in FRED_GROUPS.items():
         if time_left() < 35:
             print(f"FRED seed paused at {group_name}: time budget", flush=True)
             break
@@ -192,6 +116,9 @@ def seed_fred_2y(now_utc: datetime.datetime, ist_str: str) -> int:
             entry["group"] = group_name
             entry["label"] = label
             obs = entry.setdefault("observations", {})
+            if sid in fetched_sids:
+                ok += 1
+                continue
             try:
                 resp = requests.get(
                     FRED_OBS_URL,
@@ -216,6 +143,7 @@ def seed_fred_2y(now_utc: datetime.datetime, ist_str: str) -> int:
                         obs[dt] = float(val)
                     except ValueError:
                         continue
+                fetched_sids.add(sid)
                 ok += 1
             except Exception as exc:
                 print(f"FRED seed warning {sid}: {sanitize_err(exc, api_key=api_key)}", flush=True)
@@ -301,7 +229,7 @@ def gemini_retag_batch(batch: list[dict], api_key: str) -> dict[int, dict]:
         "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
         "- topic: strictly classify using this priority order into one of [\"OTLK\", \"RATC\", \"FICC\", \"EQTY\", \"MACRO\", \"OTH\"]:\n"
         "  1. OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports\n"
-        "  2. RATC = Credit ratings and rating actions (downgrade/upgrade/affirmation/outlook change by Moody's, Fitch, S&P, etc.)\n"
+        "  2. RATC = Credit ratings and rating actions ONLY when a rating agency (Moody's, Fitch, S&P Global Ratings, DBRS, KBRA, Scope, CRISIL, ICRA, CARE, JCR, R&I, Tassnief) is paired with rating/credit/sovereign/bond/outlook action words (never stock analyst price targets)\n"
         "  3. FICC = Fixed Income, Treasury/sovereign yields, central bank rate expectations/decisions, credit spreads/bank credit/sukuk, Currencies (FX/DXY/USD/EUR/JPY/INR), and Commodities (XAU/USD Gold, XAG/USD Silver, Brent/WTI oil, copper)\n"
         "  4. EQTY = Equity indices and stock market moves\n"
         "  5. MACRO = Core economic data prints only (CPI, PCE, GDP, payrolls/jobs, unemployment, PMI, fiscal budgets)\n"
@@ -360,10 +288,20 @@ def retag_existing_news(now_utc: datetime.datetime, ist_str: str) -> None:
         if isinstance(it, dict) and int(it.get("ts_epoch") or 0) >= retention_ts
     ]
 
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     target_items = [it for it in items if int(it.get("ts_epoch") or 0) >= retag_cutoff_ts]
     older_items = [it for it in items if int(it.get("ts_epoch") or 0) < retag_cutoff_ts]
 
+    # Pre-score with news_engine so hints reflect agency+keyword RATC rules
+    for item in target_items:
+        cls_out = classify(item, region_hint=item.get("region"))
+        if cls_out["region"] != "OTH":
+            item["region"] = cls_out["region"]
+        if cls_out["topic"] != "OTH":
+            item["topic"] = cls_out["topic"]
+            item["bucket"] = cls_out["topic"]
+        item["themes"] = cls_out["themes"]
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     retagged_count = 0
     dropped_count = 0
     batches_done = 0
