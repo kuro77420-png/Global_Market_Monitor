@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=760" />
-  <meta name="theme-color" content="#f4f5f7" />
+  <meta name="theme-color" content="#232730" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Global Credit, Rates &amp; Macro Monitor</title>
   <style>
     :root {
-      --bg: #f3f4f6;
-      --panel: #ffffff;
-      --panel-2: #f8f9fa;
-      --border: #d8dde6;
-      --text: #181c22;
-      --muted: #5c6675;
-      --accent: #9a3412;
-      --accent-soft: #fff7ed;
-      --prior: #6b7280;
+      --bg: #2b303a;
+      --chrome: #232730;
+      --panel: #e9ecf1;
+      --panel-2: #dde2ea;
+      --border: #b8c0ce;
+      --text: #1f242d;
+      --muted: #5a6475;
+      --accent: #b45309;
+      --accent-soft: #fde8cd;
+      --prior: #5a6475;
       --pos: #15803d;
       --neg: #b91c1c;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 12px 12px 78px 12px;
+      padding: 12px 12px 118px 12px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -43,16 +44,17 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      background: var(--chrome);
+      color: #e9ecf1;
+      border: 1px solid #3c4352;
       border-radius: 8px;
       padding: 10px 12px;
       margin-bottom: 10px;
     }
-    .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
-    .submeta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 700; color: #f3f5f8; }
+    .submeta { color: #b4bccb; font-size: 11px; margin-top: 2px; }
     .asof-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-    .asof-bar input, .asof-bar button, .chip, .dock-btn {
+    .asof-bar input, .asof-bar button, .chip, .dock-btn, .tab-step-btn {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -62,7 +64,7 @@
       cursor: pointer;
     }
     .asof-bar input { cursor: text; }
-    .chip.active, .dock-btn.primary {
+    .chip.active, .dock-btn.primary, .tab-step-btn:active {
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
@@ -125,7 +127,7 @@
       text-align: left;
       font-size: 11px;
       line-height: 1.35;
-      background: #fafafa;
+      background: #f3f5f8;
       color: var(--text);
     }
     tr.regime-row td.regime-val {
@@ -181,7 +183,34 @@
       margin-bottom: 8px;
       padding: 6px;
     }
-    .dock { position: fixed; bottom: 10px; right: 12px; display: flex; gap: 6px; z-index: 50; }
+    .thumb-stack {
+      position: fixed;
+      bottom: 10px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      z-index: 50;
+    }
+    .tab-stepper {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-step-btn {
+      background: var(--chrome);
+      color: #f3f5f8;
+      border: 1px solid #475063;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 44px;
+    }
+    .dock {
+      display: flex;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -199,209 +228,16 @@
       </div>
     </div>
 
-    <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="rates">RATES</button>
+    <div class="tabs" id="tabBar">
+      <button type="button" class="tab-btn active" data-tab="news">NEWS</button>
+      <button type="button" class="tab-btn" data-tab="rates">RATES</button>
       <button type="button" class="tab-btn" data-tab="yields">YIELDS</button>
       <button type="button" class="tab-btn" data-tab="markets">MARKETS</button>
       <button type="button" class="tab-btn" data-tab="calendar">CALENDAR</button>
-      <button type="button" class="tab-btn" data-tab="news">NEWS</button>
     </div>
 
-    <!-- TAB 1: RATES (Policy Rates & 10Y Yields) -->
-    <section id="tab-rates" class="tab-panel active">
-      <div class="card">
-        <h2 id="policyTableTitle">1.1 Policy Rates &amp; 10Y Yields</h2>
-        <div class="sec-desc" id="policyTableDesc">Policy rate &amp; 10Y yield levels with 1W, 1M, and 3M changes.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 22%;">Economy / CB</th>
-              <th style="width: 13%;">Policy</th>
-              <th style="width: 10.5%;">1W</th>
-              <th style="width: 10.5%;">1M</th>
-              <th style="width: 10.5%;">3M</th>
-              <th style="width: 11.5%;">10Y</th>
-              <th style="width: 7.3%;">1W</th>
-              <th style="width: 7.3%;">1M</th>
-              <th style="width: 7.4%;">3M</th>
-            </tr>
-          </thead>
-          <tbody id="policyYieldBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="ratesTakeawayBox"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: YIELDS (UST Par Curve, Spreads, Tenor Movement & FX) -->
-    <section id="tab-yields" class="tab-panel">
-      <div class="card">
-        <h2 id="ustCurveTitle">2.1 U.S. Treasury Par Yield Curve</h2>
-        <div class="chart-top">
-          <div class="legend">
-            <span><i style="background:#9a3412;"></i>Latest</span>
-            <span><i style="background:#6b7280;"></i><span id="priorCurveLbl">1D Prior</span></span>
-          </div>
-          <div class="filter-row" id="ustCurveButtons" style="margin-bottom:0;">
-            <button type="button" class="chip active" data-horizon="chg_1d">1D</button>
-            <button type="button" class="chip" data-horizon="chg_1w">1W</button>
-            <button type="button" class="chip" data-horizon="chg_1m">1M</button>
-            <button type="button" class="chip" data-horizon="chg_3m">3M</button>
-            <button type="button" class="chip" data-horizon="chg_1y">1Y</button>
-          </div>
-        </div>
-        <div class="chart-wrap">
-          <svg id="ustCurveSvg" width="100%" height="100%" viewBox="0 0 700 205"></svg>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 id="ustSpreadTitle">2.2 UST Yield Curve Spreads &amp; Curve Movement</h2>
-        <div class="sec-desc">Spread levels, curve movement, and regime classification.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 22%;">Spread / Metric</th>
-              <th style="width: 13%;">Close</th>
-              <th style="width: 13%;">1D</th>
-              <th style="width: 13%;">1W</th>
-              <th style="width: 13%;">1M</th>
-              <th style="width: 13%;">3M</th>
-              <th style="width: 13%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="ustSpreadsBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="curveTakeawayBox"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="ustMoveTitle">2.3 U.S. Treasury Yield Movement</h2>
-        <div class="sec-desc">Par yield closes and changes across tenors.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 22%;">Tenor</th>
-              <th style="width: 13%;">Close</th>
-              <th style="width: 13%;">1D</th>
-              <th style="width: 13%;">1W</th>
-              <th style="width: 13%;">1M</th>
-              <th style="width: 13%;">3M</th>
-              <th style="width: 13%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="ustMovementBody"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <h2 id="fxTitle">2.4 Currencies (FX)</h2>
-        <div class="sec-desc" id="fxDesc">Closing FX prints and returns.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 30%;">Pair</th>
-              <th style="width: 14%;">Close</th>
-              <th style="width: 11.2%;">1D</th>
-              <th style="width: 11.2%;">1W</th>
-              <th style="width: 11.2%;">1M</th>
-              <th style="width: 11.2%;">3M</th>
-              <th style="width: 11.2%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="fxBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="fxTakeawayBox"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: MARKETS (Credit OAS, Equities & Commodities) -->
-    <section id="tab-markets" class="tab-panel">
-      <div class="card">
-        <h2 id="oasTitle">3.1 Corporate Credit OAS</h2>
-        <div class="sec-desc" id="oasDesc">Option-adjusted spreads in bps.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 28%;">Credit Index / Tier</th>
-              <th style="width: 12%;">Close</th>
-              <th style="width: 12%;">1D</th>
-              <th style="width: 12%;">1W</th>
-              <th style="width: 12%;">1M</th>
-              <th style="width: 12%;">3M</th>
-              <th style="width: 12%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="oasBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="creditTakeawayBox"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="eqTitle">3.2 Equities</h2>
-        <div class="sec-desc" id="eqDesc">Index closing prints.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 30%;">Index</th>
-              <th style="width: 14%;">Close</th>
-              <th style="width: 11.2%;">1D</th>
-              <th style="width: 11.2%;">1W</th>
-              <th style="width: 11.2%;">1M</th>
-              <th style="width: 11.2%;">3M</th>
-              <th style="width: 11.2%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="eqBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="equitiesTakeawayBox"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="commTitle">3.3 Commodities</h2>
-        <div class="sec-desc" id="commDesc">Commodity closing prints.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 30%;">Commodity</th>
-              <th style="width: 14%;">Close</th>
-              <th style="width: 11.2%;">1D</th>
-              <th style="width: 11.2%;">1W</th>
-              <th style="width: 11.2%;">1M</th>
-              <th style="width: 11.2%;">3M</th>
-              <th style="width: 11.2%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="commBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="mcxNewsBox"></div>
-        <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: CALENDAR -->
-    <section id="tab-calendar" class="tab-panel">
-      <div class="card">
-        <h2>Economic Calendar</h2>
-        <div class="sec-desc" id="calDesc">Grouped by North America, Europe, GCC, and APAC; oldest to newest (future-only for speeches &amp; summits).</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 26%;">Indicator</th>
-              <th style="width: 10%;">Country</th>
-              <th style="width: 11%;">Date</th>
-              <th style="width: 11%;">Time</th>
-              <th style="width: 14%;">Actual</th>
-              <th style="width: 14%;">Forecast</th>
-              <th style="width: 14%;">Prior</th>
-            </tr>
-          </thead>
-          <tbody id="calendarBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 5: NEWS -->
-    <section id="tab-news" class="tab-panel">
+    <!-- TAB 1: NEWS (Shown first) -->
+    <section id="tab-news" class="tab-panel active">
       <div class="card">
         <h2>Curated News &amp; Credit Ratings</h2>
         <div class="sec-desc" id="newsDesc">Deduped feed with S&amp;P, Moody's, Fitch &amp; DBRS rating filter.</div>
@@ -428,16 +264,216 @@
         <div id="newsList"></div>
       </div>
     </section>
+
+    <!-- TAB 2: RATES (Policy Rates & 10Y Yields) -->
+    <section id="tab-rates" class="tab-panel">
+      <div class="card">
+        <h2 id="policyTableTitle">Policy Rates &amp; 10Y Yields</h2>
+        <div class="sec-desc" id="policyTableDesc">Policy rate &amp; 10Y yield levels with 1W, 1M, and 3M changes.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">Economy / CB</th>
+              <th style="width: 13%;">Policy</th>
+              <th style="width: 10.5%;">1W</th>
+              <th style="width: 10.5%;">1M</th>
+              <th style="width: 10.5%;">3M</th>
+              <th style="width: 11.5%;">10Y</th>
+              <th style="width: 7.3%;">1W</th>
+              <th style="width: 7.3%;">1M</th>
+              <th style="width: 7.4%;">3M</th>
+            </tr>
+          </thead>
+          <tbody id="policyYieldBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="ratesTakeawayBox"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: YIELDS (UST Par Curve, Spreads, Tenor Movement & FX) -->
+    <section id="tab-yields" class="tab-panel">
+      <div class="card">
+        <h2 id="ustCurveTitle">U.S. Treasury Par Yield Curve</h2>
+        <div class="chart-top">
+          <div class="legend">
+            <span><i style="background:#b45309;"></i>Latest</span>
+            <span><i style="background:#5a6475;"></i><span id="priorCurveLbl">1D Prior</span></span>
+          </div>
+          <div class="filter-row" id="ustCurveButtons" style="margin-bottom:0;">
+            <button type="button" class="chip active" data-horizon="chg_1d">1D</button>
+            <button type="button" class="chip" data-horizon="chg_1w">1W</button>
+            <button type="button" class="chip" data-horizon="chg_1m">1M</button>
+            <button type="button" class="chip" data-horizon="chg_3m">3M</button>
+            <button type="button" class="chip" data-horizon="chg_1y">1Y</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="ustCurveSvg" width="100%" height="100%" viewBox="0 0 700 205"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="ustSpreadTitle">UST Yield Curve Spreads &amp; Curve Movement</h2>
+        <div class="sec-desc">Spread levels, curve movement, and regime classification.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">Spread / Metric</th>
+              <th style="width: 13%;">Close</th>
+              <th style="width: 13%;">1D</th>
+              <th style="width: 13%;">1W</th>
+              <th style="width: 13%;">1M</th>
+              <th style="width: 13%;">3M</th>
+              <th style="width: 13%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="ustSpreadsBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="curveTakeawayBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="ustMoveTitle">U.S. Treasury Yield Movement</h2>
+        <div class="sec-desc">Par yield closes and changes across tenors.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">Tenor</th>
+              <th style="width: 13%;">Close</th>
+              <th style="width: 13%;">1D</th>
+              <th style="width: 13%;">1W</th>
+              <th style="width: 13%;">1M</th>
+              <th style="width: 13%;">3M</th>
+              <th style="width: 13%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="ustMovementBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 id="fxTitle">Currencies (FX)</h2>
+        <div class="sec-desc" id="fxDesc">Closing FX prints and returns.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%;">Pair</th>
+              <th style="width: 14%;">Close</th>
+              <th style="width: 11.2%;">1D</th>
+              <th style="width: 11.2%;">1W</th>
+              <th style="width: 11.2%;">1M</th>
+              <th style="width: 11.2%;">3M</th>
+              <th style="width: 11.2%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="fxBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="fxTakeawayBox"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MARKETS (Credit OAS, Equities & Commodities) -->
+    <section id="tab-markets" class="tab-panel">
+      <div class="card">
+        <h2 id="oasTitle">Corporate Credit OAS</h2>
+        <div class="sec-desc" id="oasDesc">Option-adjusted spreads in bps.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%;">Credit Index / Tier</th>
+              <th style="width: 12%;">Close</th>
+              <th style="width: 12%;">1D</th>
+              <th style="width: 12%;">1W</th>
+              <th style="width: 12%;">1M</th>
+              <th style="width: 12%;">3M</th>
+              <th style="width: 12%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="oasBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="creditTakeawayBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="eqTitle">Equities</h2>
+        <div class="sec-desc" id="eqDesc">Index closing prints.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%;">Index</th>
+              <th style="width: 14%;">Close</th>
+              <th style="width: 11.2%;">1D</th>
+              <th style="width: 11.2%;">1W</th>
+              <th style="width: 11.2%;">1M</th>
+              <th style="width: 11.2%;">3M</th>
+              <th style="width: 11.2%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="eqBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="equitiesTakeawayBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="commTitle">Commodities</h2>
+        <div class="sec-desc" id="commDesc">Commodity closing prints.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%;">Commodity</th>
+              <th style="width: 14%;">Close</th>
+              <th style="width: 11.2%;">1D</th>
+              <th style="width: 11.2%;">1W</th>
+              <th style="width: 11.2%;">1M</th>
+              <th style="width: 11.2%;">3M</th>
+              <th style="width: 11.2%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="commBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="mcxNewsBox"></div>
+        <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CALENDAR -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="card">
+        <h2>Economic Calendar</h2>
+        <div class="sec-desc" id="calDesc">Grouped by North America, Europe, GCC, and APAC; oldest to newest (future-only for speeches &amp; summits).</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 26%;">Indicator</th>
+              <th style="width: 10%;">Country</th>
+              <th style="width: 11%;">Date</th>
+              <th style="width: 11%;">Time</th>
+              <th style="width: 14%;">Actual</th>
+              <th style="width: 14%;">Forecast</th>
+              <th style="width: 14%;">Prior</th>
+            </tr>
+          </thead>
+          <tbody id="calendarBody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
-  <div class="dock">
-    <button type="button" class="dock-btn" id="saveSnapBtn">Save</button>
-    <button type="button" class="dock-btn primary" id="refreshBtn">Refresh</button>
-    <button type="button" class="dock-btn" id="loadMoreBtn">Load More</button>
+  <div class="thumb-stack">
+    <div class="tab-stepper" aria-label="Switch Tab">
+      <button type="button" class="tab-step-btn" id="prevTabBtn" title="Previous Tab">&lt;</button>
+      <button type="button" class="tab-step-btn" id="nextTabBtn" title="Next Tab">&gt;</button>
+    </div>
+    <div class="dock">
+      <button type="button" class="dock-btn" id="saveSnapBtn">Save</button>
+      <button type="button" class="dock-btn primary" id="refreshBtn">Refresh</button>
+      <button type="button" class="dock-btn" id="loadMoreBtn">Load More</button>
+    </div>
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v5";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v6";
+    const TAB_ORDER = ["news", "rates", "yields", "markets", "calendar"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"];
     const NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"];
@@ -478,7 +514,7 @@
       data: null,
       viewData: null,
       activeAsOf: null,
-      tab: "rates",
+      tab: "news",
       region: "ALL",
       topic: "ALL",
       newsStep: 1,
@@ -509,6 +545,19 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function activateTab(target) {
+      if (!TAB_ORDER.includes(target)) return;
+      STATE.tab = target;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
+    }
+
+    function stepTab(delta) {
+      const idx = TAB_ORDER.indexOf(STATE.tab);
+      const nextIdx = (idx + delta + TAB_ORDER.length) % TAB_ORDER.length;
+      activateTab(TAB_ORDER[nextIdx]);
     }
 
     async function ensureStore(key, filename) {
@@ -777,6 +826,8 @@
         : (STATE.histCache.bis && Array.isArray(STATE.histCache.bis.latest_snapshot) ? STATE.histCache.bis.latest_snapshot : []);
       const sov10yMap = (d.sovereign_10y && typeof d.sovereign_10y === "object") ? d.sovereign_10y : {};
       const ust10y = (d.ust_curve && d.ust_curve["10Y"]) || null;
+      const bisAsOf = (d.as_of && d.as_of.bis) || "--";
+      document.getElementById("policyTableTitle").textContent = `Policy Rates & 10Y Yields — As of ${bisAsOf}`;
 
       const body = document.getElementById("policyYieldBody");
       if (!bisSnap.length && !Object.keys(sov10yMap).length && !ust10y) {
@@ -841,7 +892,7 @@
         .filter(p => p.close !== null);
 
       if (pts.length < 2) {
-        svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5c6675" font-size="12">Treasury par curve data pending</text>`;
+        svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Treasury par curve data pending</text>`;
         return;
       }
 
@@ -862,8 +913,8 @@
       for (let i = 0; i <= ticks; i++) {
         const tv = minV + (span * i) / ticks;
         const ty = yCoord(tv);
-        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#d8dde6" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5c6675" font-size="10">${tv.toFixed(2)}%</text>`;
+        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
+        gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
       }
 
       const coords = pts.map((p, i) => ({
@@ -878,19 +929,19 @@
       const priorPoly = priorCoords.map(c => `${c.x.toFixed(1)},${c.py.toFixed(1)}`).join(" ");
 
       const labels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5c6675" font-size="10">${c.tenor}</text>`
+        `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="10">${c.tenor}</text>`
       ).join("");
       const priorDots = priorCoords.map(c =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.py.toFixed(1)}" r="2.5" fill="#6b7280"><title>${c.tenor} Prior: ${c.prior.toFixed(2)}%</title></circle>`
+        `<circle cx="${c.x.toFixed(1)}" cy="${c.py.toFixed(1)}" r="2.5" fill="#5a6475"><title>${c.tenor} Prior: ${c.prior.toFixed(2)}%</title></circle>`
       ).join("");
       const latestDots = coords.map(c =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.2" fill="#9a3412"><title>${c.tenor} Latest: ${c.close.toFixed(2)}%</title></circle>`
+        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.2" fill="#b45309"><title>${c.tenor} Latest: ${c.close.toFixed(2)}%</title></circle>`
       ).join("");
 
       svg.innerHTML = `
         ${gridLines}
-        ${priorPoly ? `<polyline fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="4,3" points="${priorPoly}" />` : ""}
-        <polyline fill="none" stroke="#9a3412" stroke-width="2.2" points="${latestPoly}" />
+        ${priorPoly ? `<polyline fill="none" stroke="#5a6475" stroke-width="1.8" stroke-dasharray="4,3" points="${priorPoly}" />` : ""}
+        <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
         ${priorDots}
         ${latestDots}
         ${labels}
@@ -923,9 +974,9 @@
         ? STATE.activeAsOf
         : ((d.as_of && d.as_of.ust_par) || (curve["10Y"] && curve["10Y"].as_of) || "--");
 
-      document.getElementById("ustCurveTitle").textContent = `2.1 U.S. Treasury Par Yield Curve — As of ${ustAsOf}`;
-      document.getElementById("ustSpreadTitle").textContent = `2.2 UST Yield Curve Spreads & Curve Movement — As of ${ustAsOf}`;
-      document.getElementById("ustMoveTitle").textContent = `2.3 U.S. Treasury Yield Movement — As of ${ustAsOf}`;
+      document.getElementById("ustCurveTitle").textContent = `U.S. Treasury Par Yield Curve — As of ${ustAsOf}`;
+      document.getElementById("ustSpreadTitle").textContent = `UST Yield Curve Spreads & Curve Movement — As of ${ustAsOf}`;
+      document.getElementById("ustMoveTitle").textContent = `U.S. Treasury Yield Movement — As of ${ustAsOf}`;
 
       renderUstCurveChart(curve, STATE.ustHorizon);
 
@@ -994,7 +1045,7 @@
 
       const fxRows = Array.isArray(d.fx) ? d.fx : [];
       const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.fx) || "--");
-      document.getElementById("fxTitle").textContent = `2.4 Currencies (FX) — As of ${fxAsOf}`;
+      document.getElementById("fxTitle").textContent = `Currencies (FX) — As of ${fxAsOf}`;
       document.getElementById("fxBody").innerHTML = fxRows.length
         ? fxRows.map(r => `
             <tr>
@@ -1014,7 +1065,7 @@
     function renderMarkets(d, isBackdated) {
       const oas = d.credit_oas || {};
       const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.credit_oas) || "--");
-      document.getElementById("oasTitle").textContent = `3.1 Corporate Credit OAS — As of ${oasAsOf}`;
+      document.getElementById("oasTitle").textContent = `Corporate Credit OAS — As of ${oasAsOf}`;
 
       const oasOrder = [
         ["us_ig_oas", false], ["us_aaa_oas", true], ["us_aa_oas", true], ["us_a_oas", true], ["us_bbb_oas", true],
@@ -1041,7 +1092,7 @@
 
       const eqRows = Array.isArray(d.equities) ? d.equities : [];
       const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.equities) || "--");
-      document.getElementById("eqTitle").textContent = `3.2 Equities — As of ${eqAsOf}`;
+      document.getElementById("eqTitle").textContent = `Equities — As of ${eqAsOf}`;
       document.getElementById("eqBody").innerHTML = eqRows.length
         ? eqRows.map(r => `
             <tr>
@@ -1059,7 +1110,7 @@
 
       const commRows = Array.isArray(d.commodities) ? d.commodities : [];
       const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.commodities) || "--");
-      document.getElementById("commTitle").textContent = `3.3 Commodities — As of ${commAsOf}`;
+      document.getElementById("commTitle").textContent = `Commodities — As of ${commAsOf}`;
       document.getElementById("commBody").innerHTML = commRows.length
         ? commRows.map(r => `
             <tr>
@@ -1216,11 +1267,11 @@
       if (!d) return;
       document.getElementById("topMeta").textContent =
         `Assembled: ${d.generated_at_ist || "--"}${isBackdated ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
+      renderNews(d);
       renderPolicyYields(d);
       renderYieldsAndFx(d, isBackdated);
       renderMarkets(d, isBackdated);
       renderCalendar(d);
-      renderNews(d);
     }
 
     async function loadData(showAlert = false) {
@@ -1257,13 +1308,10 @@
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        STATE.tab = target;
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
-      });
+      btn.addEventListener("click", () => activateTab(btn.getAttribute("data-tab")));
     });
+    document.getElementById("prevTabBtn").addEventListener("click", () => stepTab(-1));
+    document.getElementById("nextTabBtn").addEventListener("click", () => stepTab(1));
 
     document.querySelectorAll("#regionFilters .chip").forEach(btn => {
       btn.addEventListener("click", () => {
