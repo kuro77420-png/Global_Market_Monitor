@@ -10,12 +10,12 @@ import requests
 
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
-SCRIPT_BUDGET_SEC = 210.0
+SCRIPT_BUDGET_SEC = 180.0
 
-FED_HISTORY_FILE = "fed_history"
+FED_HISTORY_FILE = "fed_history.json"
 
 MARKET_RETENTION_DAYS = 730
-MARKET_LOOKBACK_DAYS = 400
+INCREMENTAL_LOOKBACK_DAYS = 45
 
 FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_SLEEP_SEC = 0.25
@@ -95,7 +95,7 @@ def sanitize_err(msg: str, api_key: str = "") -> str:
         txt = txt.replace(api_key, "[redacted]")
     txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
     txt = re.sub(r"(?:api_key|key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
-    txt = re.sub(r"\b[a-z0-9]{32}\b", "[redacted]", txt)
+    txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted]", txt)
     return txt[:220]
 
 
@@ -205,17 +205,23 @@ def parse_treasury_xml_text(xml_text: str, cutoff_iso: str) -> dict[str, dict[st
     return out
 
 
-def update_treasury_par(now_utc: datetime.datetime, cutoff_iso: str, ust_store: dict, errors: list[str]) -> tuple[dict, dict, int]:
+def update_treasury_par(
+    now_utc: datetime.datetime,
+    retention_cutoff_iso: str,
+    pull_cutoff_iso: str,
+    ust_store: dict,
+    errors: list[str],
+) -> tuple[dict, dict, int]:
     tenors_map = ust_store.setdefault("tenors", {})
     merged: dict[str, dict[str, float]] = {
         t: dict((tenors_map.get(t) or {}).get("observations") or {})
         for t in TREASURY_TENOR_TAGS
     }
 
-    years = sorted({2024, 2025, 2026, now_utc.year})
+    years = sorted({now_utc.year - 1, now_utc.year}) if now_utc.month == 1 and now_utc.day <= 7 else [now_utc.year]
     xml_ok = 0
     for yr in years:
-        if time_left() < 25:
+        if time_left() < 20:
             errors.append(f"Treasury XML paused at {yr}: time budget")
             break
         url = TREASURY_XML_URL_TMPL.format(year=yr)
@@ -224,7 +230,7 @@ def update_treasury_par(now_utc: datetime.datetime, cutoff_iso: str, ust_store: 
             if resp.status_code == 404:
                 continue
             resp.raise_for_status()
-            parsed = parse_treasury_xml_text(resp.text, cutoff_iso)
+            parsed = parse_treasury_xml_text(resp.text, pull_cutoff_iso)
             for tenor, obs_map in parsed.items():
                 merged.setdefault(tenor, {}).update(obs_map)
             xml_ok += 1
@@ -236,7 +242,7 @@ def update_treasury_par(now_utc: datetime.datetime, cutoff_iso: str, ust_store: 
         tenors_map[tenor] = {
             "label": tenor,
             "source": "us_treasury_par_curve",
-            "observations": prune_date_map(obs_map, cutoff_iso),
+            "observations": prune_date_map(obs_map, retention_cutoff_iso),
         }
 
     ust_curve = {
@@ -261,21 +267,30 @@ def update_treasury_par(now_utc: datetime.datetime, cutoff_iso: str, ust_store: 
     return ust_curve, yield_spreads, xml_ok
 
 
-def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: dict, errors: list[str]) -> tuple[dict, int]:
-    obs_start_iso = (now_utc.date() - datetime.timedelta(days=MARKET_LOOKBACK_DAYS)).isoformat()
+def update_fred_series(
+    now_utc: datetime.datetime,
+    retention_cutoff_iso: str,
+    pull_cutoff_iso: str,
+    fred_store: dict,
+    errors: list[str],
+) -> tuple[dict, int]:
     obs_end_iso = now_utc.date().isoformat()
     series_map = fred_store.setdefault("series", {})
     api_key = os.environ.get("FRED_API_KEY", "").strip()
     ok_count = 0
+    stop_early = False
 
     if not api_key:
         errors.append("FRED skipped: FRED_API_KEY not configured")
     else:
         for group_name, mapping in FRED_SERIES.items():
-            if time_left() < 25:
-                errors.append(f"FRED paused at {group_name}: time budget")
+            if stop_early:
                 break
             for label, sid in mapping.items():
+                if time_left() < 20:
+                    errors.append(f"FRED paused at {sid}: time budget")
+                    stop_early = True
+                    break
                 entry = series_map.setdefault(sid, {"group": group_name, "label": label, "observations": {}})
                 entry["group"] = group_name
                 entry["label"] = label
@@ -287,7 +302,7 @@ def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: 
                             "series_id": sid,
                             "api_key": api_key,
                             "file_type": "json",
-                            "observation_start": obs_start_iso,
+                            "observation_start": pull_cutoff_iso,
                             "observation_end": obs_end_iso,
                         },
                         headers={"User-Agent": HTTP_HEADERS["User-Agent"], "Accept": "application/json"},
@@ -310,7 +325,7 @@ def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: 
                 time.sleep(FRED_SLEEP_SEC)
 
     for sid, entry in series_map.items():
-        entry["observations"] = prune_date_map(entry.get("observations") or {}, cutoff_iso)
+        entry["observations"] = prune_date_map(entry.get("observations") or {}, retention_cutoff_iso)
 
     credit_oas = {}
     for key_name, sid in FRED_SERIES["credit"].items():
@@ -331,7 +346,8 @@ def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: 
 def main() -> None:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
-    cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
+    retention_cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
+    pull_cutoff_iso = (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
     errors: list[str] = []
 
     store = load_json_dict(FED_HISTORY_FILE, {
@@ -350,8 +366,12 @@ def main() -> None:
     store.setdefault("ust_par", {"tenors": {}})
     store.setdefault("fred", {"series": {}})
 
-    ust_curve, yield_spreads, xml_ok = update_treasury_par(now_utc, cutoff_iso, store["ust_par"], errors)
-    fred_sec, fred_ok = update_fred_series(now_utc, cutoff_iso, store["fred"], errors)
+    ust_curve, yield_spreads, xml_ok = update_treasury_par(
+        now_utc, retention_cutoff_iso, pull_cutoff_iso, store["ust_par"], errors
+    )
+    fred_sec, fred_ok = update_fred_series(
+        now_utc, retention_cutoff_iso, pull_cutoff_iso, store["fred"], errors
+    )
 
     store["meta"]["last_updated_ist"] = ist_str
     store["meta"]["last_updated_utc"] = now_utc.isoformat()
