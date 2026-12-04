@@ -12,8 +12,11 @@ IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 180.0
 
-BIQUOTE_HISTORY_FILE = "biquote_history"
+BIQUOTE_HISTORY_FILE = "biquote_history.json"
 BIQUOTE_CAL_URL = "https://biquote.io/api/calendar"
+
+INCREMENTAL_WINDOW_DAYS = 7
+SEED_WINDOW_DAYS = 90
 
 CAL_GCC_COUNTRIES = "SA,AE,QA,KW,OM,BH"
 CAL_MAJOR_COUNTRIES = "US,IN,EU,DE,FR,CA,JP,AU,NZ"
@@ -39,6 +42,10 @@ def sanitize_err(msg: str) -> str:
     txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
     txt = re.sub(r"(?:api_key|key|token)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
     return txt[:220]
+
+
+def time_left() -> float:
+    return SCRIPT_BUDGET_SEC - (time.monotonic() - START_TS)
 
 
 def clean_txt(val: object) -> str:
@@ -131,26 +138,39 @@ def fetch_calendar_slice(tag: str, params: dict, errors: list[str]) -> list[dict
         return []
 
 
-def main() -> None:
+def run_biquote_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
-    from_utc = (now_utc - datetime.timedelta(days=7)).strftime("%Y-%m-%dT00:00:00Z")
-    to_utc = (now_utc + datetime.timedelta(days=7)).strftime("%Y-%m-%dT23:59:59Z")
+    win_days = SEED_WINDOW_DAYS if seed_history else INCREMENTAL_WINDOW_DAYS
+    from_dt = now_utc - datetime.timedelta(days=win_days)
+    to_dt = now_utc + datetime.timedelta(days=win_days)
+    from_utc = from_dt.strftime("%Y-%m-%dT00:00:00Z")
+    to_utc = to_dt.strftime("%Y-%m-%dT23:59:59Z")
+    min_keep_epoch = int(from_dt.timestamp())
+    max_keep_epoch = int(to_dt.timestamp())
     errors: list[str] = []
+
+    prev_store = load_json_dict(BIQUOTE_HISTORY_FILE, {})
+    merged_by_id: dict[str, dict] = {}
+    for ev in (prev_store.get("events") or []):
+        if isinstance(ev, dict):
+            eid = clean_txt(ev.get("event_id"))
+            ts = int(ev.get("ts_epoch") or 0)
+            if eid and (ts == 0 or (min_keep_epoch <= ts <= max_keep_epoch)):
+                merged_by_id[eid] = dict(ev)
 
     gcc_raw = fetch_calendar_slice(
         "GCC",
         {"countries": CAL_GCC_COUNTRIES, "from": from_utc, "to": to_utc, "limit": 500},
         errors,
-    )
+    ) if time_left() >= 25 else []
+
     majors_raw = fetch_calendar_slice(
         "MAJORS_HIGH",
         {"countries": CAL_MAJOR_COUNTRIES, "importance": "high", "from": from_utc, "to": to_utc, "limit": 500},
         errors,
-    )
+    ) if time_left() >= 15 else []
 
-    seen_ids: set[str] = set()
-    grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
     filtered_past_speeches = 0
 
     for raw_ev in gcc_raw + majors_raw:
@@ -167,31 +187,54 @@ def main() -> None:
             continue
 
         dedup_key = ev_id or f"{country}|{name}|{dt_utc.isoformat() if dt_utc else ''}"
-        if dedup_key in seen_ids:
-            continue
-        seen_ids.add(dedup_key)
-
         region_grp = classify_region(country)
         time_mode = clean_txt(raw_ev.get("timeMode") or "")
         prior_val = raw_ev.get("revisedPrevious") if raw_ev.get("revisedPrevious") is not None else raw_ev.get("previous")
 
-        row = {
-            "event_id": ev_id or dedup_key,
-            "ts_epoch": int(dt_utc.timestamp()) if dt_utc else 0,
-            "time_utc": dt_utc.isoformat() if dt_utc else "",
-            "date_ist": format_ist_display(dt_utc, time_mode),
+        old_ev = merged_by_id.get(dedup_key) or {}
+        act_str = fmt_val(raw_ev.get("actual"))
+        if act_str == "--" and old_ev.get("actual") not in (None, "", "--"):
+            act_str = clean_txt(old_ev.get("actual"))
+
+        fc_str = fmt_val(raw_ev.get("forecast"))
+        if fc_str == "--" and old_ev.get("forecast") not in (None, "", "--"):
+            fc_str = clean_txt(old_ev.get("forecast"))
+
+        pr_str = fmt_val(prior_val)
+        if pr_str == "--" and old_ev.get("prior") not in (None, "", "--"):
+            pr_str = clean_txt(old_ev.get("prior"))
+
+        merged_by_id[dedup_key] = {
+            "event_id": dedup_key,
+            "ts_epoch": int(dt_utc.timestamp()) if dt_utc else int(old_ev.get("ts_epoch") or 0),
+            "time_utc": dt_utc.isoformat() if dt_utc else clean_txt(old_ev.get("time_utc")),
+            "date_ist": format_ist_display(dt_utc, time_mode) if dt_utc else (clean_txt(old_ev.get("date_ist")) or "--"),
             "is_future": is_future,
-            "country": country or "--",
-            "currency": clean_txt(raw_ev.get("currency")) or "--",
+            "country": country or clean_txt(old_ev.get("country")) or "--",
+            "currency": clean_txt(raw_ev.get("currency")) or clean_txt(old_ev.get("currency")) or "--",
             "region_group": region_grp,
             "indicator": name,
-            "type": clean_txt(raw_ev.get("type")) or "--",
-            "importance": clean_txt(raw_ev.get("importance")) or "--",
-            "actual": fmt_val(raw_ev.get("actual")),
-            "forecast": fmt_val(raw_ev.get("forecast")),
-            "prior": fmt_val(prior_val),
+            "type": clean_txt(raw_ev.get("type")) or clean_txt(old_ev.get("type")) or "--",
+            "importance": clean_txt(raw_ev.get("importance")) or clean_txt(old_ev.get("importance")) or "--",
+            "actual": act_str,
+            "forecast": fc_str,
+            "prior": pr_str,
         }
-        grouped[region_grp].append(row)
+
+    grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
+    for ev in merged_by_id.values():
+        ts = int(ev.get("ts_epoch") or 0)
+        if ts != 0 and not (min_keep_epoch <= ts <= max_keep_epoch):
+            continue
+        is_fut = bool(ev.get("is_future")) or (ts > int(now_utc.timestamp()))
+        if SPEECH_SUMMIT_RE.search(ev.get("indicator") or "") and not is_fut:
+            continue
+        reg = clean_txt(ev.get("region_group"))
+        if reg not in REGION_GROUPS:
+            reg = classify_region(ev.get("country") or "")
+        ev["region_group"] = reg
+        ev["is_future"] = is_fut
+        grouped[reg].append(ev)
 
     for grp in REGION_GROUPS:
         grouped[grp].sort(key=lambda r: (int(r.get("ts_epoch") or 0), r.get("indicator") or ""))
@@ -201,9 +244,10 @@ def main() -> None:
     store = {
         "meta": {
             "source": "biquote_calendar",
-            "window": "last_7d_to_next_7d",
+            "window": f"last_{win_days}d_to_next_{win_days}d",
             "from_utc": from_utc,
             "to_utc": to_utc,
+            "created_at_ist": ((prev_store.get("meta") or {}).get("created_at_ist")) or ist_str,
             "last_updated_ist": ist_str,
             "last_updated_utc": now_utc.isoformat(),
             "diagnostics": {
@@ -225,6 +269,12 @@ def main() -> None:
         f"(NA={len(grouped['North America'])}, EU={len(grouped['Europe'])}, "
         f"GCC={len(grouped['GCC'])}, APAC={len(grouped['APAC'])}), errors={len(errors)}"
     )
+    return store
+
+
+def main() -> None:
+    seed_mode = os.environ.get("SEED_HISTORY", "").strip().lower() in ("1", "true", "yes")
+    run_biquote_fetch(seed_history=seed_mode)
 
 
 if __name__ == "__main__":
