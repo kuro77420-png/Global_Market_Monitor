@@ -2,6 +2,12 @@ name: News Fetch
 
 on:
   workflow_dispatch:
+    inputs:
+      seed_history:
+        description: "Re-tag/seed recent news window (true/false)"
+        required: false
+        default: "false"
+        type: string
 
 permissions:
   contents: write
@@ -9,7 +15,7 @@ permissions:
 jobs:
   fetch-news:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
 
     steps:
       - name: Checkout repository
@@ -21,21 +27,23 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install feedparser requests
+        run: pip install requests feedparser
 
-      - name: Run news fetcher
+      - name: Run News fetcher
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEED_HISTORY: ${{ inputs.seed_history }}
         run: python news_fetch.py
 
-      - name: Commit updated news_history database
+      - name: Commit updated news_history.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news_history
+          git add news_history.json
           if git diff --staged --quiet; then
-            echo "No news_history changes to commit"
+            echo "No news_history.json changes to commit"
           else
-            git commit -m "chore: update news_history"
+            git commit -m "chore: update news_history.json"
+            git pull --rebase origin main || true
             git push
           fi
