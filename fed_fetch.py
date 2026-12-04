@@ -16,6 +16,7 @@ FED_HISTORY_FILE = "fed_history"
 
 MARKET_RETENTION_DAYS = 730
 MARKET_LOOKBACK_DAYS = 14
+BACKFILL_LOOKBACK_DAYS = 415
 
 FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_SLEEP_SEC = 0.25
@@ -132,34 +133,43 @@ def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
     return dict(sorted(cleaned.items()))
 
 
-def compute_changes_from_map(by_date: dict, is_bps_diff: bool = False) -> dict:
+def needs_1y_backfill(obs_map: dict, latest_dt_str: str | None) -> bool:
+    dates = sorted(k for k in (obs_map or {}).keys() if isinstance(k, str))
+    if len(dates) < 30:
+        return True
+    ref_dt = datetime.date.fromisoformat(latest_dt_str) if latest_dt_str else datetime.date.fromisoformat(dates[-1])
+    earliest_dt = datetime.date.fromisoformat(dates[0])
+    return (ref_dt - earliest_dt).days < 355
+
+
+def compute_changes_from_map(by_date: dict, value_scale: float = 1.0, delta_scale: float = 1.0, round_dec: int = 4) -> dict:
     ordered = sorted((k, float(v)) for k, v in (by_date or {}).items())
     if not ordered:
         return {"latest": None, "prev_close": None, "as_of": None, "prev_as_of": None}
 
-    latest_dt_str, latest_val = ordered[-1]
+    latest_dt_str, latest_raw = ordered[-1]
     latest_dt = datetime.date.fromisoformat(latest_dt_str)
+    latest_val = round(latest_raw * value_scale, round_dec)
 
     def val_on_or_before_days(days_back: int) -> float | None:
         cutoff = latest_dt - datetime.timedelta(days=days_back)
         candidates = [v for d, v in ordered if datetime.date.fromisoformat(d) <= cutoff]
         return candidates[-1] if candidates else None
 
-    prev_1d_dt_str, prior_1d = ordered[-2] if len(ordered) >= 2 else (latest_dt_str, latest_val)
+    prev_1d_dt_str, prior_1d_raw = ordered[-2] if len(ordered) >= 2 else (latest_dt_str, latest_raw)
+    prev_close_val = round(prior_1d_raw * value_scale, round_dec)
 
-    def delta(ref: float | None) -> float | None:
-        if ref is None:
+    def delta(ref_raw: float | None) -> float | None:
+        if ref_raw is None:
             return None
-        if is_bps_diff:
-            return round((latest_val - ref) * 100.0, 1)
-        return round(latest_val - ref, 4)
+        return round((latest_raw - ref_raw) * delta_scale, 2 if delta_scale != 1.0 else round_dec)
 
     return {
-        "latest": round(latest_val, 4),
-        "prev_close": round(prior_1d, 4) if prior_1d is not None else None,
+        "latest": latest_val,
+        "prev_close": prev_close_val,
         "as_of": latest_dt_str,
         "prev_as_of": prev_1d_dt_str,
-        "chg_1d": delta(prior_1d),
+        "chg_1d": delta(prior_1d_raw),
         "chg_1w": delta(val_on_or_before_days(7)),
         "chg_1m": delta(val_on_or_before_days(30)),
         "chg_3m": delta(val_on_or_before_days(91)),
@@ -240,7 +250,7 @@ def update_treasury_par(now_utc: datetime.datetime, cutoff_iso: str, ust_store: 
         }
 
     ust_curve = {
-        tenor: compute_changes_from_map(tenors_map.get(tenor, {}).get("observations") or {})
+        tenor: compute_changes_from_map(tenors_map.get(tenor, {}).get("observations") or {}, value_scale=1.0, delta_scale=1.0, round_dec=4)
         for tenor in TREASURY_TENOR_TAGS
     }
 
@@ -256,17 +266,19 @@ def update_treasury_par(now_utc: datetime.datetime, cutoff_iso: str, ust_store: 
         s_obs = tenors_map.get(short_t, {}).get("observations") or {}
         l_obs = tenors_map.get(long_t, {}).get("observations") or {}
         common = {d: (l_obs[d] - s_obs[d]) for d in l_obs.keys() & s_obs.keys()}
-        yield_spreads[sp_key] = compute_changes_from_map(common, is_bps_diff=True)
+        yield_spreads[sp_key] = compute_changes_from_map(common, value_scale=100.0, delta_scale=100.0, round_dec=1)
 
     return ust_curve, yield_spreads, xml_ok
 
 
-def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: dict, errors: list[str]) -> tuple[dict, int]:
-    obs_start_iso = (now_utc.date() - datetime.timedelta(days=MARKET_LOOKBACK_DAYS)).isoformat()
+def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: dict, errors: list[str]) -> tuple[dict, int, int]:
+    recent_start_iso = (now_utc.date() - datetime.timedelta(days=MARKET_LOOKBACK_DAYS)).isoformat()
+    deep_start_iso = (now_utc.date() - datetime.timedelta(days=BACKFILL_LOOKBACK_DAYS)).isoformat()
     obs_end_iso = now_utc.date().isoformat()
     series_map = fred_store.setdefault("series", {})
     api_key = os.environ.get("FRED_API_KEY", "").strip()
     ok_count = 0
+    backfilled_count = 0
 
     if not api_key:
         errors.append("FRED skipped: FRED_API_KEY not configured")
@@ -280,6 +292,10 @@ def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: 
                 entry["group"] = group_name
                 entry["label"] = label
                 obs_dict = entry.setdefault("observations", {})
+                latest_dt = max(obs_dict.keys()) if obs_dict else None
+                need_deep = needs_1y_backfill(obs_dict, latest_dt)
+                start_iso = deep_start_iso if need_deep else recent_start_iso
+
                 try:
                     resp = requests.get(
                         FRED_OBS_URL,
@@ -287,7 +303,7 @@ def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: 
                             "series_id": sid,
                             "api_key": api_key,
                             "file_type": "json",
-                            "observation_start": obs_start_iso,
+                            "observation_start": start_iso,
                             "observation_end": obs_end_iso,
                         },
                         headers={"User-Agent": HTTP_HEADERS["User-Agent"], "Accept": "application/json"},
@@ -305,6 +321,8 @@ def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: 
                         except ValueError:
                             continue
                     ok_count += 1
+                    if need_deep:
+                        backfilled_count += 1
                 except Exception as exc:
                     errors.append(f"FRED {sid}: {sanitize_err(exc, api_key=api_key)}")
                 time.sleep(FRED_SLEEP_SEC)
@@ -314,18 +332,33 @@ def update_fred_series(now_utc: datetime.datetime, cutoff_iso: str, fred_store: 
 
     credit_oas = {}
     for key_name, sid in FRED_SERIES["credit"].items():
-        row = compute_changes_from_map(series_map.get(sid, {}).get("observations") or {})
+        obs = series_map.get(sid, {}).get("observations") or {}
+        row = compute_changes_from_map(obs, value_scale=1.0, delta_scale=1.0, round_dec=4)
+        bps_stats = compute_changes_from_map(obs, value_scale=100.0, delta_scale=100.0, round_dec=1)
         row["label"] = CREDIT_OAS_LABELS.get(key_name, key_name)
+        row["latest_bps"] = bps_stats.get("latest")
+        row["chg_1d_bps"] = bps_stats.get("chg_1d")
+        row["chg_1w_bps"] = bps_stats.get("chg_1w")
+        row["chg_1m_bps"] = bps_stats.get("chg_1m")
+        row["chg_3m_bps"] = bps_stats.get("chg_3m")
+        row["chg_1y_bps"] = bps_stats.get("chg_1y")
         credit_oas[key_name] = row
 
     obs_ig = series_map.get("BAMLC0A0CM", {}).get("observations") or {}
     obs_hy = series_map.get("BAMLH0A0HYM2", {}).get("observations") or {}
     common_hy_ig = {d: (obs_hy[d] - obs_ig[d]) for d in obs_hy.keys() & obs_ig.keys()}
-    hy_ig_row = compute_changes_from_map(common_hy_ig)
+    hy_ig_row = compute_changes_from_map(common_hy_ig, value_scale=1.0, delta_scale=1.0, round_dec=4)
+    hy_ig_bps = compute_changes_from_map(common_hy_ig, value_scale=100.0, delta_scale=100.0, round_dec=1)
     hy_ig_row["label"] = "US HY − IG Spread"
+    hy_ig_row["latest_bps"] = hy_ig_bps.get("latest")
+    hy_ig_row["chg_1d_bps"] = hy_ig_bps.get("chg_1d")
+    hy_ig_row["chg_1w_bps"] = hy_ig_bps.get("chg_1w")
+    hy_ig_row["chg_1m_bps"] = hy_ig_bps.get("chg_1m")
+    hy_ig_row["chg_3m_bps"] = hy_ig_bps.get("chg_3m")
+    hy_ig_row["chg_1y_bps"] = hy_ig_bps.get("chg_1y")
     credit_oas["us_hy_ig_spread"] = hy_ig_row
 
-    return {"credit_oas": credit_oas}, ok_count
+    return {"credit_oas": credit_oas}, ok_count, backfilled_count
 
 
 def main() -> None:
@@ -351,7 +384,7 @@ def main() -> None:
     store.setdefault("fred", {"series": {}})
 
     ust_curve, yield_spreads, xml_ok = update_treasury_par(now_utc, cutoff_iso, store["ust_par"], errors)
-    fred_sec, fred_ok = update_fred_series(now_utc, cutoff_iso, store["fred"], errors)
+    fred_sec, fred_ok, fred_backfilled = update_fred_series(now_utc, cutoff_iso, store["fred"], errors)
 
     store["meta"]["last_updated_ist"] = ist_str
     store["meta"]["last_updated_utc"] = now_utc.isoformat()
@@ -359,6 +392,7 @@ def main() -> None:
         "treasury_xml_years_ok": xml_ok,
         "ust_10y_as_of": (ust_curve.get("10Y") or {}).get("as_of"),
         "fred_series_ok": fred_ok,
+        "fred_backfilled_series": fred_backfilled,
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
@@ -369,7 +403,7 @@ def main() -> None:
     }
 
     save_json_dict(FED_HISTORY_FILE, store)
-    print(f"Wrote {FED_HISTORY_FILE}: xml_years={xml_ok}, fred_ok={fred_ok}, errors={len(errors)}")
+    print(f"Wrote {FED_HISTORY_FILE}: xml_years={xml_ok}, fred_ok={fred_ok}, backfilled={fred_backfilled}, errors={len(errors)}")
 
 
 if __name__ == "__main__":
