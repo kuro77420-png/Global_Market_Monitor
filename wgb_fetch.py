@@ -10,13 +10,14 @@ from bs4 import BeautifulSoup
 import requests
 
 IST = ZoneInfo("Asia/Kolkata")
+START_TS = time.monotonic()
+SCRIPT_BUDGET_SEC = 180.0
 
 CB_RATES_URL = "https://www.worldgovernmentbonds.com/central-bank-rates/"
 SPREADS_URL = "https://www.worldgovernmentbonds.com/spread-historical-data/"
 COUNTRY_URL_TMPL = "https://www.worldgovernmentbonds.com/country/{slug}/"
 
-OUT_JSON_FILE = "wgb_data.json"
-HISTORY_JSON_FILE = "wgb_history.json"
+WGB_HISTORY_FILE = "wgb_history"
 
 TARGET_COUNTRIES = [
     ("United States", "united-states"),
@@ -129,7 +130,6 @@ def fetch_html_with_diag(url: str, errors: list[str], label: str) -> tuple[str |
 
 
 def parse_central_bank_rates(html_str: str | None) -> tuple[dict[str, dict], dict]:
-    """Parse /central-bank-rates/ table -> ({country_lower: {...}}, parse_diag)."""
     out: dict[str, dict] = {}
     pdiag = {"candidate_tables": 0, "rows_seen": 0, "rows_parsed": 0}
     if not html_str:
@@ -141,8 +141,7 @@ def parse_central_bank_rates(html_str: str | None) -> tuple[dict[str, dict], dic
 
     for tbl in tables:
         tbody = tbl.find("tbody") or tbl
-        trs = tbody.find_all("tr")
-        for tr in trs:
+        for tr in tbody.find_all("tr"):
             tds = tr.find_all("td")
             if len(tds) < 4:
                 continue
@@ -154,7 +153,7 @@ def parse_central_bank_rates(html_str: str | None) -> tuple[dict[str, dict], dic
 
             country_name = clean_txt(country_td.get("sorttable_customkey") or country_td.get_text())
             rate_txt = clean_txt(rate_td.get_text())
-            if not country_name or "%" not in rate_txt and parse_float(rate_txt) is None:
+            if not country_name or ("%" not in rate_txt and parse_float(rate_txt) is None):
                 continue
 
             var_txt = clean_txt(var_td.get_text()) or "--"
@@ -178,7 +177,6 @@ def parse_central_bank_rates(html_str: str | None) -> tuple[dict[str, dict], dic
 
 
 def parse_spreads_page(html_str: str | None) -> tuple[dict[str, dict], str, dict]:
-    """Parse /spread-historical-data/ table -> ({country_lower: {...}}, last_update_str, parse_diag)."""
     out: dict[str, dict] = {}
     last_update = "--"
     pdiag = {"candidate_tables": 0, "rows_seen": 0, "rows_parsed": 0}
@@ -195,8 +193,7 @@ def parse_spreads_page(html_str: str | None) -> tuple[dict[str, dict], str, dict
 
     for tbl in tables:
         tbody = tbl.find("tbody") or tbl
-        trs = tbody.find_all("tr")
-        for tr in trs:
+        for tr in tbody.find_all("tr"):
             tds = tr.find_all("td")
             if len(tds) < 3:
                 continue
@@ -229,7 +226,6 @@ def parse_spreads_page(html_str: str | None) -> tuple[dict[str, dict], str, dict
 
 
 def parse_country_page(html_str: str | None) -> tuple[dict, dict]:
-    """Extract main indicators, 5Y CDS, last update, and maturity curve rows from /country/<slug>/."""
     result = {
         "last_update_wgb": "--",
         "central_bank_rate_str": "--",
@@ -331,8 +327,8 @@ def main() -> None:
     sp_map, spreads_last_update, sp_parse_diag = parse_spreads_page(sp_html)
 
     history = load_json(
-        HISTORY_JSON_FILE,
-        {"meta": {"created_at_ist": now_ist_str}, "snapshots": {}},
+        WGB_HISTORY_FILE,
+        {"meta": {"source": "wgb", "created_at_ist": now_ist_str}, "snapshots": {}},
     )
     snapshots = history.setdefault("snapshots", {})
     day_snap = snapshots.setdefault(run_date_iso, {"fetched_at_ist": now_ist_str, "countries": {}})
@@ -413,40 +409,34 @@ def main() -> None:
         country_diags[slug] = {**c_http_diag, **c_parse_diag}
         time.sleep(0.25)
 
-    history["meta"]["last_updated_ist"] = now_ist_str
-    history["meta"]["total_days_stored"] = len(snapshots)
-    save_json(HISTORY_JSON_FILE, history)
-
-    output = {
-        "generated_at_utc": now_utc.isoformat(),
-        "generated_at_ist": now_ist_str,
-        "spreads_last_update_wgb": spreads_last_update,
-        "sources": {
-            "central_bank_rates": CB_RATES_URL,
-            "spreads": SPREADS_URL,
-            "country_template": COUNTRY_URL_TMPL,
+    diagnostics = {
+        "countries_requested": len(TARGET_COUNTRIES),
+        "cb_rates_parsed": len(cb_map),
+        "spreads_rows_parsed": len(sp_map),
+        "countries_with_cb": countries_with_cb,
+        "countries_with_10y": countries_with_10y,
+        "countries_with_cds": countries_with_cds,
+        "cb_page": {**cb_http_diag, **cb_parse_diag},
+        "spreads_page": {**sp_http_diag, **sp_parse_diag},
+        "sample_country_diag": {
+            k: country_diags[k]
+            for k in ("united-states", "germany", "india", "australia", "saudi-arabia")
+            if k in country_diags
         },
-        "diagnostics": {
-            "countries_requested": len(TARGET_COUNTRIES),
-            "cb_rates_parsed": len(cb_map),
-            "spreads_rows_parsed": len(sp_map),
-            "countries_with_cb": countries_with_cb,
-            "countries_with_10y": countries_with_10y,
-            "countries_with_cds": countries_with_cds,
-            "cb_page": {**cb_http_diag, **cb_parse_diag},
-            "spreads_page": {**sp_http_diag, **sp_parse_diag},
-            "sample_country_diag": {
-                k: country_diags[k]
-                for k in ("united-states", "germany", "india", "australia", "saudi-arabia")
-                if k in country_diags
-            },
-            "errors": errors,
-        },
-        "countries": countries_out,
+        "errors": errors,
+        "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
-    save_json(OUT_JSON_FILE, output)
+
+    history["meta"]["last_updated_ist"] = now_ist_str
+    history["meta"]["last_updated_utc"] = now_utc.isoformat()
+    history["meta"]["total_days_stored"] = len(snapshots)
+    history["meta"]["spreads_last_update_wgb"] = spreads_last_update
+    history["meta"]["diagnostics"] = diagnostics
+    history["latest_countries"] = countries_out
+
+    save_json(WGB_HISTORY_FILE, history)
     print(
-        f"Wrote {OUT_JSON_FILE}: cb_rows={len(cb_map)}, spread_rows={len(sp_map)}, "
+        f"Wrote {WGB_HISTORY_FILE}: cb_rows={len(cb_map)}, spread_rows={len(sp_map)}, "
         f"with_cb={countries_with_cb}, with_10y={countries_with_10y}, with_cds={countries_with_cds}, errors={len(errors)}"
     )
 
