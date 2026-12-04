@@ -39,12 +39,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python news_fetch.py
 
-      - name: Seed WGB snapshot & history (wgb_data.json / wgb_history.json)
+      - name: Seed WGB history (wgb_history)
         run: |
-          if [ -f fetch_wgb.py ]; then
-            python fetch_wgb.py
+          if [ -f wgb_fetch.py ]; then
+            python wgb_fetch.py
           else
-            echo "fetch_wgb.py not found; skipping WGB seed step"
+            echo "wgb_fetch.py not found; skipping WGB seed step"
           fi
 
       - name: Assemble data.json if build_data.py exists
@@ -60,8 +60,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add news_history biquote_history fed_history yfinance_history
-          [ -f wgb_data.json ] && git add wgb_data.json
-          [ -f wgb_history.json ] && git add wgb_history.json
+          [ -f wgb_history ] && git add wgb_history
           [ -f data.json ] && git add data.json
           if git diff --staged --quiet; then
             echo "No seeded changes to commit"
