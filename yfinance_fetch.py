@@ -5,7 +5,6 @@ import re
 import time
 from zoneinfo import ZoneInfo
 
-import requests
 import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -15,7 +14,7 @@ SCRIPT_BUDGET_SEC = 210.0
 YFINANCE_HISTORY_FILE = "yfinance_history"
 
 MARKET_RETENTION_DAYS = 730
-MARKET_LOOKBACK_DAYS = 14
+MARKET_LOOKBACK_DAYS = 400
 YF_SLEEP_SEC = 0.15
 
 YF_ASSETS = {
@@ -94,7 +93,6 @@ def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
 
 
 def fetch_live_price_ist(sym: str, today_ist_iso: str) -> tuple[str, float | None]:
-    """Fetch current/intraday quote via fast_info or 1h history; return (date_iso, price)."""
     try:
         tkr = yf.Ticker(sym)
         fi = getattr(tkr, "fast_info", None)
@@ -126,7 +124,6 @@ def fetch_live_price_ist(sym: str, today_ist_iso: str) -> tuple[str, float | Non
 
 
 def align_category_series(cat_items: list[tuple[str, str, str]], tickers_store: dict, cutoff_iso: str) -> dict[str, dict[str, float]]:
-    """Forward-fill closed weekdays within a category so all tickers share a common date axis."""
     raw_maps: dict[str, dict[str, float]] = {}
     all_dates: set[str] = set()
 
@@ -147,7 +144,6 @@ def align_category_series(cat_items: list[tuple[str, str, str]], tickers_store: 
                 last_val = float(src_map[d])
                 filled[d] = last_val
             elif last_val is not None:
-                # Market closed on this weekday while another ticker in category traded -> carry forward prior value
                 filled[d] = last_val
         aligned_maps[sym] = filled
 
@@ -245,10 +241,12 @@ def main() -> None:
             time.sleep(YF_SLEEP_SEC)
 
     aligned_sections: dict[str, list[dict]] = {}
+    aligned_by_cat: dict[str, dict[str, dict[str, float]]] = {}
     common_as_of: dict[str, str | None] = {}
 
     for cat, items in YF_ASSETS.items():
         aligned_maps = align_category_series(items, tickers_store, cutoff_iso)
+        aligned_by_cat[cat] = aligned_maps
         cat_dates = [max(m.keys()) for m in aligned_maps.values() if m]
         common_dt = max(cat_dates) if cat_dates else None
         common_as_of[cat] = common_dt
@@ -270,6 +268,20 @@ def main() -> None:
                 "pct_1y": st.get("pct_1y"),
             })
         aligned_sections[cat] = rows
+
+    ratios = {}
+    for r_key, cat_n, num_sym, cat_d, den_sym, r_label in [
+        ("gold_silver", "commodities", "GC=F", "commodities", "SI=F", "Gold / Silver"),
+        ("brent_gold", "commodities", "BZ=F", "commodities", "GC=F", "Brent / Gold"),
+        ("ndx_spx", "equities", "^NDX", "equities", "^GSPC", "Nasdaq 100 / S&P 500"),
+    ]:
+        m_num = aligned_by_cat.get(cat_n, {}).get(num_sym) or {}
+        m_den = aligned_by_cat.get(cat_d, {}).get(den_sym) or {}
+        r_map = {d: (m_num[d] / m_den[d]) for d in m_num.keys() & m_den.keys() if m_den[d]}
+        st = compute_pct_changes(r_map)
+        st["label"] = r_label
+        ratios[r_key] = st
+    aligned_sections["ratios"] = ratios
 
     store["meta"]["last_updated_ist"] = ist_str
     store["meta"]["last_updated_utc"] = now_utc.isoformat()
