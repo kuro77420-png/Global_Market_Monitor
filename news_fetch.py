@@ -16,13 +16,10 @@ IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 210.0
 
-NEWS_HISTORY_FILE = "news_history.json"
-NEWS_DATA_FILE = "news_data.json"
+NEWS_HISTORY_FILE = "news_history"
 
 WINDOW_RETENTION_DAYS = 92
-DATA_NEWS_DAYS = 30
 NEWS_LOOKBACK_DAYS = 3
-MAX_DATA_NEWS_ITEMS = 140
 MAX_ITEMS_PER_QUERY = 25
 RSS_SLEEP_RANGE = (1.3, 2.3)
 
@@ -411,12 +408,17 @@ def main() -> None:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     retention_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
-    data_1m_ts = int((now_utc - datetime.timedelta(days=DATA_NEWS_DAYS)).timestamp())
     rss_cutoff_utc = now_utc - datetime.timedelta(days=NEWS_LOOKBACK_DAYS)
     errors: list[str] = []
 
     store = load_json_dict(NEWS_HISTORY_FILE, {
-        "meta": {"source": "news", "created_at_ist": ist_str, "last_updated_ist": ist_str, "retention_days": WINDOW_RETENTION_DAYS},
+        "meta": {
+            "source": "news",
+            "created_at_ist": ist_str,
+            "last_updated_ist": ist_str,
+            "retention_days": WINDOW_RETENTION_DAYS,
+            "diagnostics": {},
+        },
         "items": [],
     })
     store.setdefault("meta", {})
@@ -540,29 +542,21 @@ def main() -> None:
     kept_list.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
     store["items"] = kept_list
     store["meta"]["last_updated_ist"] = ist_str
+    store["meta"]["last_updated_utc"] = now_utc.isoformat()
     store["meta"]["total_items"] = len(kept_list)
-    save_json_dict(NEWS_HISTORY_FILE, store)
-
-    recent_1m_news = [it for it in kept_list if int(it.get("ts_epoch") or 0) >= data_1m_ts][:MAX_DATA_NEWS_ITEMS]
-    out = {
-        "generated_at_utc": now_utc.isoformat(),
-        "generated_at_ist": ist_str,
-        "diagnostics": {
-            "raw_entries": raw_total,
-            "new_unseen": len(new_unseen),
-            "collated_dupes": collated_count,
-            "gemini_batches": batches_used,
-            "gemini_kept": kept_new,
-            "gemini_dropped": dropped_new,
-            "stored_3m": len(kept_list),
-            "in_news_data_1m": len(recent_1m_news),
-            "errors": errors,
-            "elapsed_sec": round(time.monotonic() - START_TS, 1),
-        },
-        "news": recent_1m_news,
+    store["meta"]["diagnostics"] = {
+        "raw_entries": raw_total,
+        "new_unseen": len(new_unseen),
+        "collated_dupes": collated_count,
+        "gemini_batches": batches_used,
+        "gemini_kept": kept_new,
+        "gemini_dropped": dropped_new,
+        "stored_3m": len(kept_list),
+        "errors": errors,
+        "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
-    save_json_dict(NEWS_DATA_FILE, out)
-    print(f"Wrote {NEWS_DATA_FILE} ({len(recent_1m_news)} items) and {NEWS_HISTORY_FILE} ({len(kept_list)} items), errors={len(errors)}")
+    save_json_dict(NEWS_HISTORY_FILE, store)
+    print(f"Wrote {NEWS_HISTORY_FILE} ({len(kept_list)} items), errors={len(errors)}")
 
 
 if __name__ == "__main__":
