@@ -1,0 +1,43 @@
+name: Fed Fetch
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2-16 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-fed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run Fed fetcher
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python fed_fetch.py
+
+      - name: Commit updated fed_history database
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fed_history
+          if git diff --staged --quiet; then
+            echo "No fed_history changes to commit"
+          else
+            git commit -m "chore: update fed_history"
+            git push
+          fi
