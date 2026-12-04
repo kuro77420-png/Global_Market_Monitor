@@ -2,7 +2,13 @@ name: Fed Fetch
 
 on:
   workflow_dispatch:
-  
+    inputs:
+      seed_history:
+        description: "Seed 2024-2026 history (true/false)"
+        required: false
+        default: "false"
+        type: string
+
 permissions:
   contents: write
 
@@ -26,16 +32,18 @@ jobs:
       - name: Run Fed fetcher
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SEED_HISTORY: ${{ inputs.seed_history }}
         run: python fed_fetch.py
 
-      - name: Commit updated fed_history database
+      - name: Commit updated fed_history.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fed_history
+          git add fed_history.json
           if git diff --staged --quiet; then
-            echo "No fed_history changes to commit"
+            echo "No fed_history.json changes to commit"
           else
-            git commit -m "chore: update fed_history"
+            git commit -m "chore: update fed_history.json"
+            git pull --rebase origin main || true
             git push
           fi
