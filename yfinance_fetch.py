@@ -5,10 +5,12 @@ import re
 import time
 from zoneinfo import ZoneInfo
 
-import requests
 import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
+UTC = ZoneInfo("UTC")
+US_EASTERN = ZoneInfo("America/New_York")
+
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 180.0
 
@@ -17,6 +19,22 @@ YFINANCE_HISTORY_FILE = "yfinance_history.json"
 MARKET_RETENTION_DAYS = 730
 INCREMENTAL_LOOKBACK_DAYS = 45
 YF_SLEEP_SEC = 0.15
+
+SYMBOL_TZ = {
+    "^GSPC": US_EASTERN,
+    "^NDX": US_EASTERN,
+    "^DJI": US_EASTERN,
+    "^RUT": US_EASTERN,
+    "^FTSE": ZoneInfo("Europe/London"),
+    "^GDAXI": ZoneInfo("Europe/Berlin"),
+    "^STOXX50E": ZoneInfo("Europe/Berlin"),
+    "^NSEI": IST,
+    "^BSESN": IST,
+    "^N225": ZoneInfo("Asia/Tokyo"),
+    "^KS11": ZoneInfo("Asia/Seoul"),
+    "^HSI": ZoneInfo("Asia/Hong_Kong"),
+    "000001.SS": ZoneInfo("Asia/Shanghai"),
+}
 
 YF_ASSETS = {
     "equities": [
@@ -50,13 +68,6 @@ YF_ASSETS = {
         ("USDCNY=X", "USD/CNY", ""),
         ("USDINR=X", "USD/INR", ""),
     ],
-}
-
-HTTP_HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-    ),
 }
 
 
@@ -100,32 +111,30 @@ def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
     return dict(sorted(cleaned.items()))
 
 
-def fetch_latest_intraday_ist(sym: str) -> tuple[str | None, float | None]:
-    """Return (IST date YYYY-MM-DD, latest price) from recent intraday/fast_info if valid."""
+def _bar_session_date_iso(idx_dt: object, sym: str) -> str:
+    tz = SYMBOL_TZ.get(sym, UTC)
+    if hasattr(idx_dt, "tzinfo") and idx_dt.tzinfo is not None:
+        return idx_dt.tz_convert(tz).date().isoformat()
+    if isinstance(idx_dt, datetime.datetime):
+        return idx_dt.replace(tzinfo=UTC).astimezone(tz).date().isoformat()
+    if isinstance(idx_dt, datetime.date):
+        return idx_dt.isoformat()
+    return str(idx_dt)[:10]
+
+
+def fetch_latest_session_print(sym: str) -> tuple[str | None, float | None]:
+    """Return (market/exchange session date YYYY-MM-DD, latest price) from recent 1h bars."""
     try:
         tkr = yf.Ticker(sym)
         h1 = tkr.history(period="2d", interval="1h", auto_adjust=True)
         if h1 is not None and not h1.empty and "Close" in h1:
             s = h1["Close"].dropna()
             if not s.empty:
-                last_idx = s.index[-1]
-                if hasattr(last_idx, "tzinfo") and last_idx.tzinfo is not None:
-                    d_iso = last_idx.tz_convert(IST).date().isoformat()
-                else:
-                    d_iso = str(last_idx)[:10]
+                d_iso = _bar_session_date_iso(s.index[-1], sym)
                 px = float(s.iloc[-1])
                 if px > 0:
                     datetime.date.fromisoformat(d_iso)
                     return d_iso, px
-
-        fi = getattr(tkr, "fast_info", None)
-        if fi is not None:
-            for attr in ("last_price", "regular_market_price"):
-                v = fi.get(attr) if isinstance(fi, dict) else getattr(fi, attr, None)
-                if v is not None and str(v) not in ("nan", "NaN"):
-                    val_f = float(v)
-                    if val_f > 0:
-                        return None, val_f
     except Exception:
         pass
     return None, None
@@ -164,8 +173,7 @@ def compute_pct_changes(price_map: dict[str, float]) -> dict:
 
 def run_yfinance_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
-    now_ist = now_utc.astimezone(IST)
-    ist_str = now_ist.strftime("%d %b %Y, %I:%M %p IST")
+    ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
     retention_cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
     pull_start_iso = (
@@ -222,16 +230,16 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 if df is not None and not df.empty and "Close" in df:
                     close_s = df["Close"].squeeze()
                     for idx_dt, val in close_s.items():
-                        d_str = idx_dt.strftime("%Y-%m-%d") if hasattr(idx_dt, "strftime") else str(idx_dt)[:10]
+                        d_str = _bar_session_date_iso(idx_dt, sym)
                         if val is not None and str(val) not in ("nan", "NaN"):
                             prices[d_str] = float(val)
                     hist_ok += 1
             except Exception as exc:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
 
-            intraday_dt_iso, intraday_px = fetch_latest_intraday_ist(sym)
-            if intraday_dt_iso and intraday_px is not None:
-                prices[intraday_dt_iso] = float(intraday_px)
+            sess_dt_iso, sess_px = fetch_latest_session_print(sym)
+            if sess_dt_iso and sess_px is not None:
+                prices[sess_dt_iso] = float(sess_px)
                 live_ok += 1
 
             t_entry["prices"] = prune_date_map(prices, retention_cutoff_iso)
