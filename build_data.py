@@ -12,6 +12,7 @@ START_TS = time.monotonic()
 NEWS_HISTORY_FILE = "news_history.json"
 BIQUOTE_HISTORY_FILE = "biquote_history.json"
 FED_HISTORY_FILE = "fed_history.json"
+BIS_HISTORY_FILE = "bis_history.json"
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
 OUT_DATA_FILE = "data.json"
 
@@ -19,9 +20,10 @@ REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"]
 NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
 
-TAKEAWAY_REFRESH_HOURS_UTC = {3, 14}
-TAKEAWAY_MIN_AGE_HOURS = 8.0
-
+SPEECH_SUMMIT_RE = re.compile(
+    r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
+    re.I,
+)
 ALLOWED_RATING_AGENCY_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:S&P Global Ratings|S&P Ratings|S&P|Moody'?s(?! Analytics)|Fitch(?: Ratings)?|DBRS(?: Morningstar)?)(?![A-Za-z0-9])",
     re.I,
@@ -34,10 +36,6 @@ RATING_ACTION_WORDS_RE = re.compile(
 )
 ANALYST_NOISE_RE = re.compile(
     r"\b(?:price targets?|buy rating|sell rating|hold rating|overweight|underweight|outperform|stock upgrade|stock downgrade)\b",
-    re.I,
-)
-SPEECH_SUMMIT_RE = re.compile(
-    r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
     re.I,
 )
 
@@ -143,127 +141,6 @@ def extract_mcx_from_news(news_items: list[dict]) -> list[dict]:
                 if len(mcx_hits) >= 3:
                     break
     return mcx_hits
-
-
-def should_refresh_takeaways(prev_data: dict, now_utc: datetime.datetime) -> bool:
-    prev_tk = prev_data.get("takeaways")
-    if not isinstance(prev_tk, list) or not prev_tk:
-        return True
-    last_tk_utc = prev_data.get("takeaways_updated_utc")
-    if not last_tk_utc:
-        return True
-    try:
-        prev_dt = datetime.datetime.fromisoformat(str(last_tk_utc))
-        if prev_dt.tzinfo is None:
-            prev_dt = prev_dt.replace(tzinfo=datetime.timezone.utc)
-        age_hours = (now_utc - prev_dt).total_seconds() / 3600.0
-        if age_hours >= 13.0:
-            return True
-        if now_utc.hour in TAKEAWAY_REFRESH_HOURS_UTC and age_hours >= TAKEAWAY_MIN_AGE_HOURS:
-            return True
-    except Exception:
-        return True
-    return False
-
-
-def build_takeaways(
-    prev_data: dict,
-    ust_curve: dict,
-    yield_spreads: dict,
-    credit_oas: dict,
-    yf_sections: dict,
-    news_items: list[dict],
-    now_utc: datetime.datetime,
-) -> tuple[list[dict], str]:
-    if not should_refresh_takeaways(prev_data, now_utc):
-        return prev_data.get("takeaways") or [], str(prev_data.get("takeaways_updated_utc") or now_utc.isoformat())
-
-    cutoff_3d_ts = int((now_utc - datetime.timedelta(days=3)).timestamp())
-    news_3d = [n for n in news_items if int(n.get("ts_epoch") or 0) >= cutoff_3d_ts] or news_items[:25]
-
-    def pick_links(kws: list[str], topics: list[str]) -> list[dict]:
-        out_links = []
-        seen = set()
-        for n in news_3d:
-            hay = f"{n.get('title', '')} {n.get('summary', '')}".lower()
-            if any(re.search(rf"\b{re.escape(k)}\b", hay) for k in kws):
-                lk = n.get("link") or ""
-                if lk and lk not in seen:
-                    seen.add(lk)
-                    out_links.append({"source": n.get("source", "News"), "link": lk})
-                    if len(out_links) >= 3:
-                        return out_links
-        for n in news_3d:
-            if (n.get("topic") or "").upper() in topics:
-                lk = n.get("link") or ""
-                if lk and lk not in seen:
-                    seen.add(lk)
-                    out_links.append({"source": n.get("source", "News"), "link": lk})
-                    if len(out_links) >= 3:
-                        break
-        return out_links
-
-    takeaways = []
-    y10 = (ust_curve.get("10Y") or {}).get("close")
-    y2 = (ust_curve.get("2Y") or {}).get("close")
-    s210 = (yield_spreads.get("2s10s_bps") or {}).get("close")
-    if isinstance(y10, (int, float)) and isinstance(y2, (int, float)):
-        s_txt = f"{s210:+.1f} bps" if isinstance(s210, (int, float)) else "--"
-        takeaways.append({
-            "theme": "Rates & Curve",
-            "text": f"10Y Treasury par yield is {y10:.2f}% vs 2Y at {y2:.2f}% (2s10s spread: {s_txt}).",
-            "links": pick_links(["treasury", "yield", "curve", "bond"], ["FICC"]),
-        })
-
-    takeaways.append({
-        "theme": "US Rate Expectations",
-        "text": "Rate expectations remain anchored to incoming labor/inflation prints, Treasury auctions, and central bank guidance.",
-        "links": pick_links(["fed", "fomc", "powell", "rate hike", "rate cut"], ["FICC", "MACRO"]),
-    })
-
-    hy_c = (credit_oas.get("us_hy_oas") or {}).get("close")
-    ig_c = (credit_oas.get("us_ig_oas") or {}).get("close")
-    if isinstance(hy_c, (int, float)) and isinstance(ig_c, (int, float)):
-        takeaways.append({
-            "theme": "Credit",
-            "text": f"US HY OAS stands at {round(hy_c * 100)} bps vs US IG OAS at {round(ig_c * 100)} bps.",
-            "links": pick_links(["credit", "rating", "sukuk", "spread", "default", "bank"], ["RATC", "FICC"]),
-        })
-
-    commods = {r["symbol"]: r for r in (yf_sections.get("commodities") or [])}
-    if "BZ=F" in commods and commods["BZ=F"].get("current") is not None:
-        brent = commods["BZ=F"]
-        gold = commods.get("GC=F") or {}
-        g_txt = f"; Gold at ${gold['current']:,.2f} (1D {gold.get('pct_1d', 0):+.2f}%)" if gold.get("current") is not None else ""
-        takeaways.append({
-            "theme": "Commodities",
-            "text": f"Brent crude is at ${brent['current']:.2f} (1D {brent.get('pct_1d', 0):+.2f}%){g_txt}.",
-            "links": pick_links(["oil", "brent", "opec", "gold", "silver", "copper"], ["FICC"]),
-        })
-
-    eqs = {r["symbol"]: r for r in (yf_sections.get("equities") or [])}
-    if "^GSPC" in eqs and eqs["^GSPC"].get("current") is not None:
-        spx = eqs["^GSPC"]
-        nifty = eqs.get("^NSEI") or {}
-        n_txt = f"; Nifty 50 at {nifty['current']:,.2f} (1D {nifty.get('pct_1d', 0):+.2f}%)" if nifty.get("current") is not None else ""
-        takeaways.append({
-            "theme": "Equities",
-            "text": f"S&P 500 is at {spx['current']:,.2f} (1D {spx.get('pct_1d', 0):+.2f}%){n_txt}.",
-            "links": pick_links(["stocks", "equities", "s&p", "nasdaq", "nifty", "sensex", "kospi"], ["EQTY"]),
-        })
-
-    fxs = {r["symbol"]: r for r in (yf_sections.get("fx") or [])}
-    if "DX-Y.NYB" in fxs and fxs["DX-Y.NYB"].get("current") is not None:
-        dxy = fxs["DX-Y.NYB"]
-        inr = fxs.get("USDINR=X") or {}
-        i_txt = f"; USD/INR at {inr['current']:.2f} (1D {inr.get('pct_1d', 0):+.2f}%)" if inr.get("current") is not None else ""
-        takeaways.append({
-            "theme": "FX",
-            "text": f"DXY is at {dxy['current']:.2f} (1D {dxy.get('pct_1d', 0):+.2f}%){i_txt}.",
-            "links": pick_links(["dollar", "dxy", "rupee", "yen", "euro", "fx", "currency"], ["FICC"]),
-        })
-
-    return takeaways, now_utc.isoformat()
 
 
 def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[str, list[dict]]:
@@ -490,6 +367,21 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, str | N
     return ust_curve, yield_spreads, curve_movement, credit_oas, ust_as_of, oas_as_of
 
 
+def build_bis_sections(bis_store: dict) -> tuple[list[dict], dict[str, dict], str | None]:
+    policy_rows = bis_store.get("latest_snapshot") if isinstance(bis_store.get("latest_snapshot"), list) else []
+    cleaned_policy = [r for r in policy_rows if isinstance(r, dict)]
+
+    yields_10y_raw = bis_store.get("latest_10y_yields")
+    yields_10y: dict[str, dict] = {}
+    if isinstance(yields_10y_raw, dict):
+        for k, v in yields_10y_raw.items():
+            if isinstance(v, dict):
+                yields_10y[str(k)] = v
+
+    bis_as_of = (bis_store.get("meta") or {}).get("common_as_of")
+    return cleaned_policy, yields_10y, bis_as_of
+
+
 def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
     snap = yf_store.get("latest_snapshot") or {}
     meta_as_of = yf_store.get("common_as_of") or ((yf_store.get("meta") or {}).get("common_as_of")) or {}
@@ -533,22 +425,23 @@ def main() -> None:
     news_store = load_json_dict(NEWS_HISTORY_FILE, {"items": [], "meta": {}})
     bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
+    bis_store = load_json_dict(BIS_HISTORY_FILE, {"series": {}, "yields_10y": {}, "latest_snapshot": [], "latest_10y_yields": {}, "meta": {}})
     yf_store = load_json_dict(YFINANCE_HISTORY_FILE, {"tickers": {}, "latest_snapshot": {}, "common_as_of": {}, "meta": {}})
 
     news_feed = build_news_section(news_store, now_utc)
     mcx_news = extract_mcx_from_news(news_feed)
     calendar_groups = build_calendar_section(bq_store, now_utc)
     ust_curve, yield_spreads, curve_movement, credit_oas, ust_as_of, oas_as_of = build_fed_sections(fed_store)
+    policy_rates, sovereign_10y, bis_as_of = build_bis_sections(bis_store)
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
-    takeaways, takeaways_ts = build_takeaways(
-        prev_data, ust_curve, yield_spreads, credit_oas, yf_sections, news_feed, now_utc
-    )
+    takeaways = prev_data.get("takeaways") if isinstance(prev_data.get("takeaways"), list) else []
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_ist": ist_str,
-        "takeaways_updated_utc": takeaways_ts,
+        "takeaways_updated_utc": prev_data.get("takeaways_updated_utc") or "",
         "as_of": {
+            "bis": bis_as_of,
             "ust_par": ust_as_of,
             "credit_oas": oas_as_of,
             "equities": yf_common_as_of.get("equities"),
@@ -559,6 +452,8 @@ def main() -> None:
         "takeaways": takeaways,
         "mcx_news": mcx_news,
         "calendar_groups": calendar_groups,
+        "policy_rates": policy_rates,
+        "sovereign_10y": sovereign_10y,
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,
         "curve_movement": curve_movement,
@@ -571,6 +466,7 @@ def main() -> None:
             "news": (news_store.get("meta") or {}).get("diagnostics") or {},
             "biquote": (bq_store.get("meta") or {}).get("diagnostics") or {},
             "fed": (fed_store.get("meta") or {}).get("diagnostics") or {},
+            "bis": (bis_store.get("meta") or {}).get("diagnostics") or {},
             "yfinance": (yf_store.get("meta") or {}).get("diagnostics") or {},
             "elapsed_sec": round(time.monotonic() - START_TS, 1),
         },
@@ -578,7 +474,7 @@ def main() -> None:
 
     save_json_dict(OUT_DATA_FILE, payload)
     print(
-        f"Assembled {OUT_DATA_FILE}: news={len(news_feed)}, "
+        f"Assembled {OUT_DATA_FILE}: news={len(news_feed)}, policy={len(policy_rates)}, "
         f"cal={sum(len(v) for v in calendar_groups.values())}, "
         f"eq={len(payload['equities'])}, comm={len(payload['commodities'])}, fx={len(payload['fx'])}"
     )
