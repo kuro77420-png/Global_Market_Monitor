@@ -16,14 +16,20 @@ FED_HISTORY_FILE = "fed_history.json"
 
 MARKET_RETENTION_DAYS = 730
 INCREMENTAL_LOOKBACK_DAYS = 45
+HISTORY_SEED_YEARS = (2024, 2025, 2026)
 
 FRED_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_SLEEP_SEC = 0.25
 
-TREASURY_XML_URL_TMPL = (
+TREASURY_YEAR_XML_URL_TMPL = (
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
     "daily-treasury-rate-archives/par-yield-curve-rates-{year}.xml"
 )
+TREASURY_CURRENT_MONTH_XML_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "current-month/par-yield-curve/xml/current-month.xml"
+)
+
 TREASURY_TENOR_TAGS = {
     "1M": ("BC_1MONTH",),
     "2M": ("BC_2MONTH",),
@@ -205,12 +211,34 @@ def parse_treasury_xml_text(xml_text: str, cutoff_iso: str) -> dict[str, dict[st
     return out
 
 
+def _fetch_and_merge_xml(
+    url: str,
+    label: str,
+    pull_cutoff_iso: str,
+    merged: dict[str, dict[str, float]],
+    errors: list[str],
+) -> bool:
+    try:
+        resp = requests.get(url, headers=HTTP_HEADERS, timeout=(6, 15))
+        if resp.status_code == 404:
+            return False
+        resp.raise_for_status()
+        parsed = parse_treasury_xml_text(resp.text, pull_cutoff_iso)
+        for tenor, obs_map in parsed.items():
+            merged.setdefault(tenor, {}).update(obs_map)
+        return True
+    except Exception as exc:
+        errors.append(f"{label}: {sanitize_err(exc)}")
+        return False
+
+
 def update_treasury_par(
     now_utc: datetime.datetime,
     retention_cutoff_iso: str,
     pull_cutoff_iso: str,
     ust_store: dict,
     errors: list[str],
+    seed_history: bool = False,
 ) -> tuple[dict, dict, int]:
     tenors_map = ust_store.setdefault("tenors", {})
     merged: dict[str, dict[str, float]] = {
@@ -218,25 +246,30 @@ def update_treasury_par(
         for t in TREASURY_TENOR_TAGS
     }
 
-    years = sorted({now_utc.year - 1, now_utc.year}) if now_utc.month == 1 and now_utc.day <= 7 else [now_utc.year]
+    if seed_history:
+        years_to_fetch = sorted(set(HISTORY_SEED_YEARS) | {now_utc.year})
+    else:
+        years_to_fetch = [now_utc.year]
+
     xml_ok = 0
-    for yr in years:
+    for yr in years_to_fetch:
         if time_left() < 20:
             errors.append(f"Treasury XML paused at {yr}: time budget")
             break
-        url = TREASURY_XML_URL_TMPL.format(year=yr)
-        try:
-            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(6, 15))
-            if resp.status_code == 404:
-                continue
-            resp.raise_for_status()
-            parsed = parse_treasury_xml_text(resp.text, pull_cutoff_iso)
-            for tenor, obs_map in parsed.items():
-                merged.setdefault(tenor, {}).update(obs_map)
+        yr_url = TREASURY_YEAR_XML_URL_TMPL.format(year=yr)
+        if _fetch_and_merge_xml(yr_url, f"Treasury XML {yr}", pull_cutoff_iso, merged, errors):
             xml_ok += 1
-        except Exception as exc:
-            errors.append(f"Treasury XML {yr}: {sanitize_err(exc)}")
         time.sleep(0.2)
+
+    if time_left() >= 15:
+        if _fetch_and_merge_xml(
+            TREASURY_CURRENT_MONTH_XML_URL,
+            "Treasury current-month XML",
+            pull_cutoff_iso,
+            merged,
+            errors,
+        ):
+            xml_ok += 1
 
     for tenor, obs_map in merged.items():
         tenors_map[tenor] = {
@@ -343,11 +376,15 @@ def update_fred_series(
     return {"credit_oas": credit_oas}, ok_count
 
 
-def main() -> None:
+def run_fed_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     retention_cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
-    pull_cutoff_iso = (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
+    pull_cutoff_iso = (
+        retention_cutoff_iso
+        if seed_history
+        else (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
+    )
     errors: list[str] = []
 
     store = load_json_dict(FED_HISTORY_FILE, {
@@ -367,16 +404,26 @@ def main() -> None:
     store.setdefault("fred", {"series": {}})
 
     ust_curve, yield_spreads, xml_ok = update_treasury_par(
-        now_utc, retention_cutoff_iso, pull_cutoff_iso, store["ust_par"], errors
+        now_utc,
+        retention_cutoff_iso,
+        pull_cutoff_iso,
+        store["ust_par"],
+        errors,
+        seed_history=seed_history,
     )
     fred_sec, fred_ok = update_fred_series(
-        now_utc, retention_cutoff_iso, pull_cutoff_iso, store["fred"], errors
+        now_utc,
+        retention_cutoff_iso,
+        pull_cutoff_iso,
+        store["fred"],
+        errors,
     )
 
     store["meta"]["last_updated_ist"] = ist_str
     store["meta"]["last_updated_utc"] = now_utc.isoformat()
     store["meta"]["diagnostics"] = {
-        "treasury_xml_years_ok": xml_ok,
+        "treasury_xml_ok": xml_ok,
+        "seed_history": seed_history,
         "ust_10y_as_of": (ust_curve.get("10Y") or {}).get("as_of"),
         "fred_series_ok": fred_ok,
         "errors": errors,
@@ -389,7 +436,13 @@ def main() -> None:
     }
 
     save_json_dict(FED_HISTORY_FILE, store)
-    print(f"Wrote {FED_HISTORY_FILE}: xml_years={xml_ok}, fred_ok={fred_ok}, errors={len(errors)}")
+    print(f"Wrote {FED_HISTORY_FILE}: xml_ok={xml_ok}, fred_ok={fred_ok}, errors={len(errors)}")
+    return store
+
+
+def main() -> None:
+    seed_mode = os.environ.get("SEED_HISTORY", "").strip().lower() in ("1", "true", "yes")
+    run_fed_fetch(seed_history=seed_mode)
 
 
 if __name__ == "__main__":
