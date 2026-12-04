@@ -273,7 +273,7 @@ def _compute_series_stats_from_obs(obs_map: dict, is_bps_diff: bool = False) -> 
     }
 
 
-def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, str | None, str | None]:
+def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, str | None, str | None]:
     ust_tenors_store = (fed_store.get("ust_par") or {}).get("tenors") or {}
     fred_series_store = (fed_store.get("fred") or {}).get("series") or {}
     latest_snap = fed_store.get("latest_snapshot") or {}
@@ -329,7 +329,6 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, str | None, s
                 "chg_1y": snap_sp.get("chg_1y"),
             }
 
-    # Overall curve movement across tenors for each period
     curve_movement = {}
     for field_key in ("chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"):
         vals = [
@@ -431,8 +430,9 @@ def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
 
     return sections, common_as_of
 
+
 def build_sovereign_section(wgb_history: dict, sov_news: list[dict]) -> tuple[list[dict], str | None]:
-    countries = wgb_history.get("latest_countries")
+    countries = wgb_history.get("latest_countries") if isinstance(wgb_history, dict) else []
     if not isinstance(countries, list) or not countries:
         snaps = (wgb_history.get("snapshots") or {}) if isinstance(wgb_history, dict) else {}
         if snaps:
@@ -495,14 +495,13 @@ def main() -> None:
     bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
     yf_store = load_json_dict(YFINANCE_HISTORY_FILE, {"tickers": {}, "latest_snapshot": {}, "common_as_of": {}, "meta": {}})
-    wgb_data = load_json_dict(WGB_DATA_FILE, {"countries": [], "diagnostics": {}})
-    wgb_history = load_json_dict(WGB_HISTORY_FILE, {"snapshots": {}})
+    wgb_history = load_json_dict(WGB_HISTORY_FILE, {"snapshots": {}, "latest_countries": [], "meta": {}})
 
     news_feed, takeaways, sov_news = build_news_section(news_store, now_utc)
     calendar_groups = build_calendar_section(bq_store, now_utc)
     ust_curve, yield_spreads, curve_movement, credit_oas, ust_as_of, oas_as_of = build_fed_sections(fed_store)
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
-    sovereigns, wgb_as_of = build_sovereign_section(wgb_data, wgb_history, sov_news)
+    sovereigns, wgb_as_of = build_sovereign_section(wgb_history, sov_news)
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
@@ -532,7 +531,7 @@ def main() -> None:
             "biquote": (bq_store.get("meta") or {}).get("diagnostics") or {},
             "fed": (fed_store.get("meta") or {}).get("diagnostics") or {},
             "yfinance": (yf_store.get("meta") or {}).get("diagnostics") or {},
-            "wgb": wgb_data.get("diagnostics") or {},
+            "wgb": ((wgb_history.get("meta") or {}).get("diagnostics")) or {},
             "elapsed_sec": round(time.monotonic() - START_TS, 1),
         },
     }
