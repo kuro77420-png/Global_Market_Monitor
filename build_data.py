@@ -431,9 +431,8 @@ def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
 
     return sections, common_as_of
 
-
-def build_sovereign_section(wgb_data: dict, wgb_history: dict, sov_news: list[dict]) -> tuple[list[dict], str | None]:
-    countries = wgb_data.get("countries")
+def build_sovereign_section(wgb_history: dict, sov_news: list[dict]) -> tuple[list[dict], str | None]:
+    countries = wgb_history.get("latest_countries")
     if not isinstance(countries, list) or not countries:
         snaps = (wgb_history.get("snapshots") or {}) if isinstance(wgb_history, dict) else {}
         if snaps:
@@ -443,9 +442,11 @@ def build_sovereign_section(wgb_data: dict, wgb_history: dict, sov_news: list[di
         else:
             countries = []
 
+    meta = wgb_history.get("meta") if isinstance(wgb_history, dict) else {}
     as_of_candidates = []
-    if clean_txt(wgb_data.get("spreads_last_update_wgb")) not in ("", "--"):
-        as_of_candidates.append(clean_txt(wgb_data.get("spreads_last_update_wgb")))
+    meta_upd = clean_txt((meta or {}).get("spreads_last_update_wgb"))
+    if meta_upd not in ("", "--"):
+        as_of_candidates.append(meta_upd)
 
     out_rows: list[dict] = []
     for c in countries:
