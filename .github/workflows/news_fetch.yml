@@ -30,14 +30,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python news_fetch.py
 
-      - name: Commit updated news JSON files
+      - name: Commit updated news_history database
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news_data.json news_history.json
+          git add news_history
           if git diff --staged --quiet; then
-            echo "No news changes to commit"
+            echo "No news_history changes to commit"
           else
-            git commit -m "chore: update news_data.json and news_history.json"
+            git commit -m "chore: update news_history"
             git push
           fi
