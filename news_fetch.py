@@ -16,10 +16,11 @@ IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 210.0
 
-NEWS_HISTORY_FILE = "news_history"
+NEWS_HISTORY_FILE = "news_history.json"
 
 WINDOW_RETENTION_DAYS = 92
 NEWS_LOOKBACK_DAYS = 3
+SEED_LOOKBACK_DAYS = 14
 MAX_ITEMS_PER_QUERY = 25
 RSS_SLEEP_RANGE = (1.3, 2.3)
 
@@ -27,6 +28,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 GEMINI_BATCH_SIZE = 12
 GEMINI_MAX_BATCHES_PER_RUN = 8
+GEMINI_MAX_BATCHES_SEED = 14
 GEMINI_BATCH_SLEEP_SEC = 3.5
 
 NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
@@ -130,7 +132,10 @@ COMMODITY_KEYS = {
 }
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+    ),
     "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, application/json;q=0.8, */*;q=0.7",
     "Accept-Language": "en-US,en;q=0.9",
 }
@@ -143,7 +148,6 @@ def sanitize_err(msg: str, api_key: str = "") -> str:
     txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
     txt = re.sub(r"(?:api_key|key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
     txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted]", txt)
-    txt = re.sub(r"\b[a-z0-9]{32}\b", "[redacted]", txt)
     return txt[:240]
 
 
@@ -197,6 +201,12 @@ def title_tokens(title: str) -> set[str]:
     }
     words = re.findall(r"[a-z0-9]{3,}", (title or "").lower())
     return {w for w in words if w not in stop}
+
+
+def token_similarity(toks_a: set[str], toks_b: set[str]) -> float:
+    if not toks_a or not toks_b:
+        return 0.0
+    return len(toks_a & toks_b) / max(1, min(len(toks_a), len(toks_b)))
 
 
 def source_tier(name: str | None) -> int:
@@ -300,7 +310,13 @@ def detect_topic(title: str, snippet: str, fallback: str) -> str:
     return fallback if fallback in NEWS_TOPICS else "OTH"
 
 
-def fetch_rss_3d(region_hint: str, topic_hint: str, query: str, cutoff_utc: datetime.datetime, now_utc: datetime.datetime) -> tuple[int, list[dict]]:
+def fetch_rss_3d(
+    region_hint: str,
+    topic_hint: str,
+    query: str,
+    cutoff_utc: datetime.datetime,
+    now_utc: datetime.datetime,
+) -> tuple[int, list[dict]]:
     rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
     resp = None
     for attempt in range(2):
@@ -444,11 +460,13 @@ def _collate_related_source(primary_item: dict, secondary_item: dict) -> None:
         primary_item["summary"] = secondary_item["summary"]
 
 
-def main() -> None:
+def run_news_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     retention_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
-    rss_cutoff_utc = now_utc - datetime.timedelta(days=NEWS_LOOKBACK_DAYS)
+    lookback_days = SEED_LOOKBACK_DAYS if seed_history else NEWS_LOOKBACK_DAYS
+    rss_cutoff_utc = now_utc - datetime.timedelta(days=lookback_days)
+    max_batches = GEMINI_MAX_BATCHES_SEED if seed_history else GEMINI_MAX_BATCHES_PER_RUN
     errors: list[str] = []
 
     store = load_json_dict(NEWS_HISTORY_FILE, {
@@ -471,6 +489,16 @@ def main() -> None:
         and int(it.get("ts_epoch") or 0) >= retention_ts
         and not is_blocked_source(it.get("source", ""), it.get("link", ""))
     ]
+
+    if seed_history:
+        retag_cutoff_ts = int((now_utc - datetime.timedelta(days=SEED_LOOKBACK_DAYS)).timestamp())
+        for it in stored_items:
+            if int(it.get("ts_epoch") or 0) >= retag_cutoff_ts:
+                snip = it.get("snippet") or it.get("summary") or ""
+                it["topic"] = detect_topic(it.get("title", ""), snip, it.get("topic") or "OTH")
+                it["region"] = infer_region(f"{it.get('title', '')} {snip}", it.get("region") or "OTH")
+                it["summarized"] = False
+
     known_ids = {str(it.get("id") or normalize_link(it.get("link", ""))).strip() for it in stored_items}
     known_links = {normalize_link(it.get("link", "")) for it in stored_items if it.get("link")}
     token_to_item: list[tuple[set[str], dict]] = [(title_tokens(it.get("title", "")), it) for it in stored_items]
@@ -497,10 +525,7 @@ def main() -> None:
                 cand_toks = title_tokens(cand["title"])
                 matched_parent = None
                 for prev_toks, parent_it in token_to_item:
-                    if not prev_toks or not cand_toks:
-                        continue
-                    ov = len(cand_toks & prev_toks) / max(1, min(len(cand_toks), len(prev_toks)))
-                    if ov >= 0.58:
+                    if token_similarity(cand_toks, prev_toks) >= 0.58:
                         matched_parent = parent_it
                         break
                 if matched_parent is not None:
@@ -533,7 +558,7 @@ def main() -> None:
 
     if pending and gemini_key:
         for b_start in range(0, len(pending), GEMINI_BATCH_SIZE):
-            if batches_used >= GEMINI_MAX_BATCHES_PER_RUN or time_left() < 25:
+            if batches_used >= max_batches or time_left() < 25:
                 errors.append("Gemini batch cap or time budget reached; remaining items kept with snippet")
                 for rem in pending[b_start:]:
                     rem["summary"] = rem.get("summary") or rem.get("snippet", "")
@@ -565,7 +590,9 @@ def main() -> None:
                         item["region"] = reg
                     if top in NEWS_TOPICS:
                         item["topic"] = top
-                    if item.get("topic") == "RATC" and not is_strict_rating_story(item.get("title", ""), item.get("summary") or item.get("snippet", "")):
+                    if item.get("topic") == "RATC" and not is_strict_rating_story(
+                        item.get("title", ""), item.get("summary") or item.get("snippet", "")
+                    ):
                         item["topic"] = "FICC"
                     if isinstance(dec.get("importance"), int):
                         item["importance"] = dec["importance"]
@@ -594,11 +621,18 @@ def main() -> None:
         "gemini_kept": kept_new,
         "gemini_dropped": dropped_new,
         "stored_3m": len(kept_list),
+        "seed_history": seed_history,
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
     save_json_dict(NEWS_HISTORY_FILE, store)
     print(f"Wrote {NEWS_HISTORY_FILE} ({len(kept_list)} items), errors={len(errors)}")
+    return store
+
+
+def main() -> None:
+    seed_mode = os.environ.get("SEED_HISTORY", "").strip().lower() in ("1", "true", "yes")
+    run_news_fetch(seed_history=seed_mode)
 
 
 if __name__ == "__main__":
