@@ -13,8 +13,7 @@ NEWS_HISTORY_FILE = "news_history"
 BIQUOTE_HISTORY_FILE = "biquote_history"
 FED_HISTORY_FILE = "fed_history"
 YFINANCE_HISTORY_FILE = "yfinance_history"
-WGB_DATA_FILE = "wgb_data.json"
-WGB_HISTORY_FILE = "wgb_history.json"
+WGB_HISTORY_FILE = "wgb_history"
 OUT_DATA_FILE = "data.json"
 
 REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"]
