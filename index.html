@@ -15,7 +15,6 @@
       --accent: #4ea1ff;
       --pos: #22c55e;
       --neg: #ef4444;
-      --warn: #eab308;
     }
     * { box-sizing: border-box; }
     body {
@@ -40,22 +39,9 @@
       padding: 10px 12px;
       margin-bottom: 10px;
     }
-    .title-wrap h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .submeta {
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 2px;
-    }
-    .asof-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-    }
+    .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .submeta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .asof-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; }
     .asof-bar input, .asof-bar button, .chip, .dock-btn {
       background: var(--panel-2);
       color: var(--text);
@@ -72,11 +58,7 @@
       border-color: var(--accent);
       font-weight: 600;
     }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .tab-btn {
       flex: 1;
       background: var(--panel);
@@ -89,11 +71,7 @@
       letter-spacing: 0.04em;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--panel-2);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
+    .tab-btn.active { background: var(--panel-2); color: var(--accent); border-color: var(--accent); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .card {
@@ -103,35 +81,11 @@
       padding: 12px;
       margin-bottom: 12px;
     }
-    .card h2 {
-      margin: 0 0 4px 0;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .sec-desc {
-      color: var(--muted);
-      font-size: 11.5px;
-      margin-bottom: 10px;
-    }
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .filter-label {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      min-width: 52px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 12px;
-    }
+    .card h2 { margin: 0 0 4px 0; font-size: 14px; font-weight: 700; }
+    .sec-desc { color: var(--muted); font-size: 11.5px; margin-bottom: 10px; }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .filter-label { color: var(--muted); font-size: 11px; font-weight: 600; min-width: 52px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 6px 6px;
@@ -139,20 +93,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      text-align: right;
-      background: var(--panel-2);
-    }
+    th { color: var(--muted); font-weight: 600; text-align: right; background: var(--panel-2); }
     th:first-child, td:first-child { text-align: left; }
     td { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.grp-row td {
-      background: var(--panel-2);
-      color: var(--accent);
-      font-weight: 700;
-      text-align: left;
-    }
+    tr.grp-row td { background: var(--panel-2); color: var(--accent); font-weight: 700; text-align: left; }
     tr.sub-row td:first-child { padding-left: 16px; color: var(--muted); }
     tr.summary-row td {
       background: rgba(78, 161, 255, 0.08);
@@ -162,18 +106,9 @@
     .pos { color: var(--pos); font-weight: 600; }
     .neg { color: var(--neg); font-weight: 600; }
     .muted { color: var(--muted); }
-    .news-item {
-      border-bottom: 1px solid var(--border);
-      padding: 9px 0;
-    }
+    .news-item { border-bottom: 1px solid var(--border); padding: 9px 0; }
     .news-item:last-child { border-bottom: none; }
-    .news-head {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 4px;
-    }
+    .news-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
     .badge {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -183,22 +118,10 @@
       font-weight: 700;
       color: var(--accent);
     }
-    .news-title {
-      font-weight: 600;
-      color: var(--text);
-      text-decoration: none;
-    }
+    .news-title { font-weight: 600; color: var(--text); text-decoration: none; }
     .news-title:hover { text-decoration: underline; }
-    .news-summary {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 3px;
-    }
-    .news-rel {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .news-summary { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .news-rel { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .news-rel a { color: var(--accent); text-decoration: none; }
     .takeaway-box {
       background: var(--panel-2);
@@ -217,14 +140,7 @@
       margin-bottom: 10px;
       padding: 6px;
     }
-    .dock {
-      position: fixed;
-      bottom: 10px;
-      right: 12px;
-      display: flex;
-      gap: 6px;
-      z-index: 50;
-    }
+    .dock { position: fixed; bottom: 10px; right: 12px; display: flex; gap: 6px; z-index: 50; }
   </style>
 </head>
 <body>
@@ -252,7 +168,7 @@
   <section id="tab-news" class="tab-panel active">
     <div class="card">
       <h2>Curated News &amp; Credit Ratings</h2>
-      <div class="sec-desc" id="newsDesc">Deduped feed with S&amp;P, Moody's, Fitch &amp; DBRS rating filter and IST timestamps.</div>
+      <div class="sec-desc">Deduped feed with S&amp;P, Moody's, Fitch &amp; DBRS rating filter and IST timestamps.</div>
       <div class="filter-row" id="regionFilters">
         <span class="filter-label">Region:</span>
         <button type="button" class="chip active" data-region="ALL">ALL</button>
@@ -278,7 +194,7 @@
 
     <div class="card">
       <h2>Key Takeaways</h2>
-      <div class="sec-desc">Recent headlines and Treasury / rate highlights.</div>
+      <div class="sec-desc">Cross-asset highlights refreshed twice daily (03:00 &amp; 14:00 UTC) or on seed.</div>
       <div id="takeawaysList"></div>
     </div>
   </section>
@@ -308,7 +224,7 @@
   <section id="tab-rates" class="tab-panel">
     <div class="card">
       <h2 id="ustCurveTitle">3.1 U.S. Treasury Par Yield Curve</h2>
-      <div class="sec-desc" id="ustCurveDesc">U.S. Treasury par yields. Horizon buttons adjust the curve chart only.</div>
+      <div class="sec-desc">U.S. Treasury par yields. Horizon buttons adjust the curve chart only.</div>
       <div class="filter-row" id="ustCurveButtons">
         <span class="filter-label">Curve:</span>
         <button type="button" class="chip active" data-horizon="chg_1d">1D</button>
@@ -324,7 +240,7 @@
 
     <div class="card">
       <h2 id="ustSpreadTitle">3.2 UST Yield Curve Spreads &amp; Curve Movement</h2>
-      <div class="sec-desc" id="ustSpreadDesc">Spread levels and period changes calculated from U.S. Treasury par yields.</div>
+      <div class="sec-desc">Spread levels and period changes calculated from U.S. Treasury par yields.</div>
       <table>
         <thead>
           <tr>
@@ -343,7 +259,7 @@
 
     <div class="card">
       <h2 id="ustMoveTitle">3.3 U.S. Treasury Yield Movement</h2>
-      <div class="sec-desc" id="ustMoveDesc">Par yield closes and changes across tenors.</div>
+      <div class="sec-desc">Par yield closes and changes across tenors.</div>
       <table>
         <thead>
           <tr>
@@ -368,7 +284,7 @@
 
     <div class="card">
       <h2>3.5 Sovereign Policy Rates, 10Y Yields, 5Y CDS &amp; Recent News</h2>
-      <div class="sec-desc" id="sovDesc">World Government Bonds metrics and recent 2–3 day sovereign headlines.</div>
+      <div class="sec-desc" id="sovDesc">Sovereign metrics from wgb_history and recent 2–3d sovereign headlines.</div>
       <table>
         <thead>
           <tr>
@@ -386,14 +302,14 @@
 
     <div class="card">
       <h2>3.6 Sovereign Yield Curve &amp; Tenor Explorer</h2>
-      <div class="sec-desc" id="sovCurveDesc">Select a sovereign to inspect its WGB yield curve tenors.</div>
+      <div class="sec-desc" id="sovCurveDesc">Select a sovereign to inspect curve tenors.</div>
       <div class="filter-row" id="sovCurveSelector"></div>
       <table>
         <thead>
           <tr>
             <th style="width: 24%;">Tenor</th>
             <th style="width: 22%;">Yield</th>
-            <th style="width: 54%;">Additional WGB Curve Columns</th>
+            <th style="width: 54%;">Additional Curve Columns</th>
           </tr>
         </thead>
         <tbody id="sovCurveBody"></tbody>
@@ -405,7 +321,7 @@
   <section id="tab-markets" class="tab-panel">
     <div class="card">
       <h2 id="oasTitle">4.1 Corporate Credit OAS</h2>
-      <div class="sec-desc" id="oasDesc">ICE BofA option-adjusted spreads in bps (Close).</div>
+      <div class="sec-desc">ICE BofA option-adjusted spreads in bps (Close).</div>
       <table>
         <thead>
           <tr>
@@ -458,6 +374,7 @@
         </thead>
         <tbody id="commBody"></tbody>
       </table>
+      <div class="takeaway-box" id="mcxNewsBox" style="display:none;margin-top:8px;"></div>
     </div>
 
     <div class="card">
@@ -548,13 +465,8 @@
       const val = document.getElementById("asOfDate").value;
       if (!val) return;
       const snaps = getSavedSnapshots();
-      if (snaps[val]) {
-        STATE.activeAsOf = val;
-        renderAll(snaps[val], true);
-      } else {
-        STATE.activeAsOf = val;
-        renderAll(STATE.data, true);
-      }
+      STATE.activeAsOf = val;
+      renderAll(snaps[val] || STATE.data, true);
     }
 
     function resetToLatest() {
@@ -571,47 +483,46 @@
         return rOk && tOk;
       });
 
-      const limit = (STATE.region === "ALL" && STATE.topic === "ALL")
-        ? (3 * STATE.newsStep)
-        : (15 * STATE.newsStep);
+      const limit = (STATE.region === "ALL" && STATE.topic === "ALL") ? (5 * STATE.newsStep) : (15 * STATE.newsStep);
       const visible = filtered.slice(0, limit);
 
       const listEl = document.getElementById("newsList");
-      if (!visible.length) {
-        listEl.innerHTML = `<div class="muted">No items match the selected filter.</div>`;
-      } else {
-        listEl.innerHTML = visible.map(it => {
-          const relLinks = Array.isArray(it.related_sources) && it.related_sources.length
-            ? `<div class="news-rel">Also covered by: ${it.related_sources.map(r =>
-                r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.source)}</a>` : escapeHtml(r.source)
-              ).join(" · ")}</div>`
-            : "";
-          return `
-            <div class="news-item">
-              <div class="news-head">
-                <span class="badge">${escapeHtml(it.region)}</span>
-                <span class="badge">${escapeHtml(it.topic)}</span>
-                <span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span>
+      listEl.innerHTML = visible.length
+        ? visible.map(it => {
+            const relLinks = Array.isArray(it.related_sources) && it.related_sources.length
+              ? `<div class="news-rel">Also covered by: ${it.related_sources.map(r =>
+                  r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.source)}</a>` : escapeHtml(r.source)
+                ).join(" · ")}</div>`
+              : "";
+            return `
+              <div class="news-item">
+                <div class="news-head">
+                  <span class="badge">${escapeHtml(it.region)}</span>
+                  <span class="badge">${escapeHtml(it.topic)}</span>
+                  <span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span>
+                </div>
+                ${it.link
+                  ? `<a class="news-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>`
+                  : `<div class="news-title">${escapeHtml(it.title)}</div>`}
+                ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}
+                ${relLinks}
               </div>
-              ${it.link
-                ? `<a class="news-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>`
-                : `<div class="news-title">${escapeHtml(it.title)}</div>`}
-              ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}
-              ${relLinks}
-            </div>
-          `;
-        }).join("");
-      }
+            `;
+          }).join("")
+        : `<div class="muted">No items match the selected filter.</div>`;
 
       const takeaways = Array.isArray(d.takeaways) ? d.takeaways : [];
-      const tEl = document.getElementById("takeawaysList");
-      tEl.innerHTML = takeaways.length
-        ? takeaways.map(t => `
-            <div class="takeaway-box">
-              <div class="takeaway-title">${escapeHtml(t.title)}</div>
-              <div class="news-summary">${escapeHtml(t.detail)}</div>
-            </div>
-          `).join("")
+      document.getElementById("takeawaysList").innerHTML = takeaways.length
+        ? takeaways.map(t => {
+            const title = t.title || t.theme || "Takeaway";
+            const body = t.detail || t.text || "";
+            const srcs = Array.isArray(t.links) && t.links.length
+              ? `<div class="news-rel">Sources: ${t.links.map(l =>
+                  l.link ? `<a href="${escapeHtml(l.link)}" target="_blank" rel="noopener">[${escapeHtml(l.source)}]</a>` : escapeHtml(l.source)
+                ).join(" · ")}</div>`
+              : "";
+            return `<div class="takeaway-box"><div class="takeaway-title">${escapeHtml(title)}</div><div class="news-summary">${escapeHtml(body)}</div>${srcs}</div>`;
+          }).join("")
         : `<div class="muted">No takeaways available yet.</div>`;
     }
 
@@ -647,9 +558,7 @@
       const pts = TENOR_ORDER
         .map((t, idx) => {
           const obj = curveMap[t] || {};
-          const closeVal = obj.close;
-          const chgVal = obj[horizonKey];
-          return { tenor: t, idx, close: closeVal, chg: chgVal };
+          return { tenor: t, idx, close: obj.close, chg: obj[horizonKey] };
         })
         .filter(p => p.close !== null && p.close !== undefined && !Number.isNaN(Number(p.close)));
 
@@ -666,15 +575,15 @@
       const w = 700 - padL - padR;
       const h = 190 - padT - padB;
 
-      const coords = pts.map((p, i) => {
-        const x = padL + (i / Math.max(1, pts.length - 1)) * w;
-        const y = padT + (1 - (Number(p.close) - minV) / span) * h;
-        return { ...p, x, y };
-      });
+      const coords = pts.map((p, i) => ({
+        ...p,
+        x: padL + (i / Math.max(1, pts.length - 1)) * w,
+        y: padT + (1 - (Number(p.close) - minV) / span) * h,
+      }));
 
       const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       const labels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="${(190 - 8)}" text-anchor="middle" fill="#93a4be" font-size="10">${c.tenor}</text>`
+        `<text x="${c.x.toFixed(1)}" y="182" text-anchor="middle" fill="#93a4be" font-size="10">${c.tenor}</text>`
       ).join("");
       const dots = coords.map(c =>
         `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="#4ea1ff"><title>${c.tenor}: ${Number(c.close).toFixed(2)}%</title></circle>`
@@ -695,23 +604,13 @@
       const spreads = d.yield_spreads || {};
       const curveMove = d.curve_movement || {};
       const ustAsOf = (d.as_of && d.as_of.ust_par) || (curve["10Y"] && curve["10Y"].as_of) || "--";
+      const effAsOf = isBackdated && STATE.activeAsOf ? STATE.activeAsOf : ustAsOf;
 
-      const effectiveAsOf = isBackdated && STATE.activeAsOf ? STATE.activeAsOf : ustAsOf;
-      document.getElementById("ustCurveTitle").textContent = isBackdated
-        ? `3.1 U.S. Treasury Par Yield Curve (As of ${effectiveAsOf})`
-        : `3.1 U.S. Treasury Par Yield Curve — As of ${effectiveAsOf}`;
-      document.getElementById("ustCurveDesc").textContent =
-        "U.S. Treasury par yields. Horizon buttons below control only the curve chart.";
-
-      document.getElementById("ustSpreadTitle").textContent = isBackdated
-        ? `3.2 UST Yield Curve Spreads & Curve Movement (As of ${effectiveAsOf})`
-        : `3.2 UST Yield Curve Spreads & Curve Movement — As of ${effectiveAsOf}`;
-      document.getElementById("ustSpCloseHdr").textContent = isBackdated ? "Close" : `Close (${effectiveAsOf})`;
-
-      document.getElementById("ustMoveTitle").textContent = isBackdated
-        ? `3.3 U.S. Treasury Yield Movement (As of ${effectiveAsOf})`
-        : `3.3 U.S. Treasury Yield Movement — As of ${effectiveAsOf}`;
-      document.getElementById("ustMvCloseHdr").textContent = isBackdated ? "Close" : `Close (${effectiveAsOf})`;
+      document.getElementById("ustCurveTitle").textContent = `3.1 U.S. Treasury Par Yield Curve — As of ${effAsOf}`;
+      document.getElementById("ustSpreadTitle").textContent = `3.2 UST Yield Curve Spreads & Curve Movement — As of ${effAsOf}`;
+      document.getElementById("ustSpCloseHdr").textContent = isBackdated ? "Close" : `Close (${effAsOf})`;
+      document.getElementById("ustMoveTitle").textContent = `3.3 U.S. Treasury Yield Movement — As of ${effAsOf}`;
+      document.getElementById("ustMvCloseHdr").textContent = isBackdated ? "Close" : `Close (${effAsOf})`;
 
       renderUstCurveChart(curve, STATE.ustHorizon);
 
@@ -724,10 +623,11 @@
       ];
       const spHtml = spreadRows.map(([lbl, key]) => {
         const s = spreads[key] || {};
+        const spCloseBps = (s.close !== null && s.close !== undefined) ? Number(s.close) * 100.0 : null;
         return `
           <tr>
             <td>${lbl}</td>
-            <td>${fmtNum(s.close, 1, " bps")}</td>
+            <td>${fmtNum(spCloseBps, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1d, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1w, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1m, 1, " bps")}</td>
@@ -751,20 +651,16 @@
 
       document.getElementById("ustMovementBody").innerHTML = TENOR_ORDER.map(t => {
         const c = curve[t] || {};
-        const b1d = c.chg_1d !== null && c.chg_1d !== undefined ? Number(c.chg_1d) * 100 : null;
-        const b1w = c.chg_1w !== null && c.chg_1w !== undefined ? Number(c.chg_1w) * 100 : null;
-        const b1m = c.chg_1m !== null && c.chg_1m !== undefined ? Number(c.chg_1m) * 100 : null;
-        const b3m = c.chg_3m !== null && c.chg_3m !== undefined ? Number(c.chg_3m) * 100 : null;
-        const b1y = c.chg_1y !== null && c.chg_1y !== undefined ? Number(c.chg_1y) * 100 : null;
+        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
           <tr>
             <td>UST ${t}</td>
             <td>${fmtNum(c.close, 2, "%")}</td>
-            <td>${fmtSigned(b1d, 0, " bps", true)}</td>
-            <td>${fmtSigned(b1w, 0, " bps", true)}</td>
-            <td>${fmtSigned(b1m, 0, " bps", true)}</td>
-            <td>${fmtSigned(b3m, 0, " bps", true)}</td>
-            <td>${fmtSigned(b1y, 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_1d), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_1w), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_1m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_3m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_1y), 0, " bps", true)}</td>
           </tr>
         `;
       }).join("");
@@ -783,9 +679,7 @@
 
       const sovList = Array.isArray(d.sovereigns) ? d.sovereigns : [];
       const wgbAsOf = (d.as_of && d.as_of.sovereign_wgb) || "--";
-      document.getElementById("sovDesc").textContent =
-        `World Government Bonds As of: ${wgbAsOf} · Policy rate, change vs. previous meeting, 10Y yield, 5Y CDS, and recent 2–3d news.`;
-
+      document.getElementById("sovDesc").textContent = `Sovereign As of: ${wgbAsOf} · Policy rate, change vs. previous meeting, 10Y yield, 5Y CDS, and recent 2–3d news.`;
       document.getElementById("sovereignBody").innerHTML = sovList.length
         ? sovList.map(s => {
             const nTxt = Array.isArray(s.recent_news) && s.recent_news.length
@@ -802,13 +696,11 @@
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="6" class="muted">Sovereign WGB snapshot not populated yet</td></tr>`;
+        : `<tr><td colspan="6" class="muted">Sovereign snapshot not populated yet</td></tr>`;
 
       const selBar = document.getElementById("sovCurveSelector");
       const names = sovList.map(s => s.country).filter(Boolean);
-      if (names.length && !names.includes(STATE.selectedSovereign)) {
-        STATE.selectedSovereign = names[0];
-      }
+      if (names.length && !names.includes(STATE.selectedSovereign)) STATE.selectedSovereign = names[0];
       selBar.innerHTML = names.map(nm =>
         `<button type="button" class="chip ${nm === STATE.selectedSovereign ? "active" : ""}" data-sov="${escapeHtml(nm)}">${escapeHtml(nm)}</button>`
       ).join("");
@@ -821,8 +713,7 @@
 
       const activeSov = sovList.find(s => s.country === STATE.selectedSovereign) || {};
       const tenors = Array.isArray(activeSov.curve_tenors) ? activeSov.curve_tenors : [];
-      document.getElementById("sovCurveDesc").textContent =
-        `${activeSov.country || "Sovereign"} — WGB As of: ${activeSov.as_of_wgb || wgbAsOf}`;
+      document.getElementById("sovCurveDesc").textContent = `${activeSov.country || "Sovereign"} — As of: ${activeSov.as_of_wgb || wgbAsOf}`;
       document.getElementById("sovCurveBody").innerHTML = tenors.length
         ? tenors.map(tr => `
             <tr>
@@ -838,38 +729,27 @@
       const oas = d.credit_oas || {};
       const oasAsOf = (d.as_of && d.as_of.credit_oas) || "--";
       const effOasAsOf = isBackdated && STATE.activeAsOf ? STATE.activeAsOf : oasAsOf;
-      document.getElementById("oasTitle").textContent = isBackdated
-        ? `4.1 Corporate Credit OAS (As of ${effOasAsOf})`
-        : `4.1 Corporate Credit OAS — As of ${effOasAsOf}`;
+      document.getElementById("oasTitle").textContent = `4.1 Corporate Credit OAS — As of ${effOasAsOf}`;
       document.getElementById("oasCloseHdr").textContent = isBackdated ? "Close" : `Close (${effOasAsOf})`;
 
       const oasOrder = [
-        ["us_ig_oas", false],
-        ["us_aaa_oas", true],
-        ["us_aa_oas", true],
-        ["us_a_oas", true],
-        ["us_bbb_oas", true],
-        ["us_hy_oas", false],
-        ["us_bb_oas", true],
-        ["us_b_oas", true],
-        ["us_ccc_oas", true],
-        ["us_hy_ig_spread", true],
-        ["euro_hy_oas", false],
-        ["euro_em_corp_oas", false],
-        ["em_corp_oas", false],
+        ["us_ig_oas", false], ["us_aaa_oas", true], ["us_aa_oas", true], ["us_a_oas", true], ["us_bbb_oas", true],
+        ["us_hy_oas", false], ["us_bb_oas", true], ["us_b_oas", true], ["us_ccc_oas", true], ["us_hy_ig_spread", true],
+        ["euro_hy_oas", false], ["euro_em_corp_oas", false], ["em_corp_oas", false],
       ];
 
       document.getElementById("oasBody").innerHTML = oasOrder.map(([key, indented]) => {
         const it = oas[key] || {};
+        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
           <tr class="${indented ? "sub-row" : ""}">
             <td>${escapeHtml(it.label || key)}</td>
-            <td>${fmtNum(it.close, 0, " bps")}</td>
-            <td>${fmtSigned(it.chg_1d, 0, " bps", true)}</td>
-            <td>${fmtSigned(it.chg_1w, 0, " bps", true)}</td>
-            <td>${fmtSigned(it.chg_1m, 0, " bps", true)}</td>
-            <td>${fmtSigned(it.chg_3m, 0, " bps", true)}</td>
-            <td>${fmtSigned(it.chg_1y, 0, " bps", true)}</td>
+            <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
+            <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
           </tr>
         `;
       }).join("");
@@ -896,6 +776,15 @@
               </tr>
             `).join("")
           : `<tr><td colspan="7" class="muted">No ${label} rows yet</td></tr>`;
+      }
+
+      const mcxList = Array.isArray(d.mcx_news) ? d.mcx_news : [];
+      const mcxBox = document.getElementById("mcxNewsBox");
+      if (mcxList.length) {
+        mcxBox.style.display = "block";
+        mcxBox.innerHTML = `<div class="takeaway-title">MCX Bullion (From News)</div><div class="news-summary">${mcxList.map(m => `${escapeHtml(m.metal)}: ${escapeHtml(m.quote)} (${escapeHtml(m.source)})`).join(" · ")}</div>`;
+      } else {
+        mcxBox.style.display = "none";
       }
     }
 
