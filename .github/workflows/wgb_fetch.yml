@@ -1,4 +1,4 @@
-name: Fetch WGB Data
+name: WGB Fetch
 
 on:
   workflow_dispatch:
@@ -24,16 +24,16 @@ jobs:
         run: pip install requests beautifulsoup4
 
       - name: Run WGB fetcher
-        run: python fetch_wgb.py
+        run: python wgb_fetch.py
 
-      - name: Commit updated WGB JSON files
+      - name: Commit updated wgb_history database
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add wgb_data.json wgb_history.json
+          git add wgb_history
           if git diff --staged --quiet; then
-            echo "No changes to commit"
+            echo "No wgb_history changes to commit"
           else
-            git commit -m "chore: update WGB data snapshot"
+            git commit -m "chore: update wgb_history"
             git push
           fi
