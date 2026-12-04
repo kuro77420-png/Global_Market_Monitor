@@ -26,8 +26,8 @@ RSS_SLEEP_RANGE = (1.3, 2.3)
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 GEMINI_BATCH_SIZE = 12
-GEMINI_MAX_BATCHES_PER_RUN = 5
-GEMINI_BATCH_SLEEP_SEC = 3.8
+GEMINI_MAX_BATCHES_PER_RUN = 8
+GEMINI_BATCH_SLEEP_SEC = 3.5
 
 NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
@@ -41,7 +41,7 @@ NEWS_QUERIES = [
     ("APAC", "FICC", '(BoJ OR JGB OR PBoC OR yuan OR yen OR KOSPI OR Nikkei OR India) (yields OR rate OR inflation OR bond OR stocks) when:3d'),
     ("MENA", "FICC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (sukuk OR "bond sale" OR "debt issuance" OR spreads OR yields) when:3d'),
     ("L.AM", "MACRO", '(Brazil OR Mexico OR Chile OR Colombia OR Argentina OR Banxico OR BCB) (rate OR inflation OR bond OR real OR peso) when:3d'),
-    ("OTH", "FICC", '(Brent OR WTI OR OPEC OR gold OR silver OR copper OR XAU OR XAG) (price OR rally OR slump OR output OR Hormuz) when:3d'),
+    ("OTH", "FICC", '(Brent OR WTI OR OPEC OR gold OR silver OR copper OR XAU OR XAG OR MCX) (price OR rally OR slump OR output OR Hormuz) when:3d'),
     ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR "Moody\'s" OR Fitch OR "S&P Global Ratings" OR DBRS) (downgrade OR upgrade OR outlook OR affirmed OR watchlist) when:3d'),
     ("OTH", "EQTY", '(stocks OR equities OR "S&P 500" OR Nasdaq OR Nifty OR Sensex OR KOSPI) (selloff OR rally OR record OR earnings) when:3d'),
     ("OTH", "OTLK", '("global outlook" OR "macro outlook" OR "fixed income outlook" OR "credit outlook" OR "rate outlook" OR "2027 outlook" OR "research report") (bonds OR yields OR economy OR Fed OR RBI) when:3d'),
@@ -64,6 +64,12 @@ SOURCE_TIERS = [
     ]),
 ]
 
+SOURCE_BLOCK = [
+    "tmgm", "pocketoption", "exness", "fxpro", "iforex", "xm.com", "stockhouse",
+    "benzinga", "motley fool", "seeking alpha", "zerohedge", "tipranks", "marketbeat",
+    "stocktwits", "pinterest", "youtube", "reddit", "medium.com",
+]
+
 EXCLUDE_TITLE_RE = re.compile(
     r"\b(horoscope|astrology|celebrity|bollywood|hollywood|cricket|ipl|football|soccer|"
     r"recipe|weight loss|lottery|coupon code|promo code|best stocks to buy|meme coin|airdrop|"
@@ -76,13 +82,12 @@ MACRO_FINANCE_RE = re.compile(
     r"\b(fed|fomc|powell|treasur(?:y|ies)|yields?|bonds?|spreads?|oas|cds|credit|ratings?|"
     r"downgrades?|upgrades?|moody'?s|fitch|s&p|dbrs|sukuk|sovereign|inflation|cpi|pce|gdp|pmi|"
     r"ism|unemployment|payrolls?|rates?|rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|opec\+?|"
-    r"brent|wti|crude|oil|gold|silver|copper|xau|xag|rupee|inr|dollar|euro|yen|nifty|sensex|"
+    r"brent|wti|crude|oil|gold|silver|copper|xau|xag|mcx|rupee|inr|dollar|euro|yen|nifty|sensex|"
     r"kospi|s&p 500|nasdaq|stocks|equities|banks?|liquidity|repo|g-sec|bund|gilts?|jgbs?|"
     r"default|issuance|private credit|fedwatch)\b",
     re.I,
 )
 
-# Strictly S&P, Moody's, Fitch, or DBRS + rating/credit/debt/outlook action words
 ALLOWED_RATING_AGENCY_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:S&P Global Ratings|S&P Ratings|S&P|Moody'?s(?! Analytics)|Fitch(?: Ratings)?|DBRS(?: Morningstar)?)(?![A-Za-z0-9])",
     re.I,
@@ -102,6 +107,27 @@ OUTLOOK_REPORT_RE = re.compile(
     r"20\d\d\s+outlook|research\s+(?:report|note)|house\s+view|strategists\s+(?:see|expect|forecast)\b",
     re.I,
 )
+
+BANK_KEYS = {
+    "ECB": re.compile(r"\b(?:ECB|Lagarde)\b", re.I),
+    "BoE": re.compile(r"\b(?:Bank of England|BoE)\b", re.I),
+    "BoJ": re.compile(r"\b(?:Bank of Japan|BoJ|Ueda)\b", re.I),
+    "SNB": re.compile(r"\b(?:SNB|Swiss National Bank)\b", re.I),
+    "BoC": re.compile(r"\b(?:Bank of Canada|BoC|Macklem)\b", re.I),
+    "RBA": re.compile(r"\b(?:RBA|Reserve Bank of Australia)\b", re.I),
+    "RBNZ": re.compile(r"\bRBNZ\b", re.I),
+    "Riksbank": re.compile(r"\bRiksbank\b", re.I),
+    "Norges": re.compile(r"\bNorges Bank\b", re.I),
+    "RBI": re.compile(r"\b(?:RBI|Reserve Bank of India)\b", re.I),
+}
+
+COMMODITY_KEYS = {
+    "Oil": re.compile(r"\b(?:Brent|WTI|crude|oil prices?|OPEC\+?)\b", re.I),
+    "Gold": re.compile(r"\b(?:gold|XAU|bullion)\b", re.I),
+    "Silver": re.compile(r"\b(?:silver|XAG)\b", re.I),
+    "Copper": re.compile(r"\bcopper\b", re.I),
+    "Nat Gas": re.compile(r"\bnatural gas\b", re.I),
+}
 
 HTTP_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -179,6 +205,11 @@ def source_tier(name: str | None) -> int:
         if any(s in n for s in names):
             return tier
     return 3
+
+
+def is_blocked_source(source: str, link: str) -> bool:
+    hay = f"{source or ''} {link or ''}".lower()
+    return any(b in hay for b in SOURCE_BLOCK)
 
 
 def parse_entry_dt(entry) -> datetime.datetime | None:
@@ -292,17 +323,22 @@ def fetch_rss_3d(region_hint: str, topic_hint: str, query: str, cutoff_utc: date
         if len(title) < 18 or EXCLUDE_TITLE_RE.search(title):
             continue
 
+        link = normalize_link(getattr(entry, "link", ""))
+        if is_blocked_source(source, link):
+            continue
+
         snippet = extract_real_snippet(title, source, entry)
         hay = f"{title} {snippet}"
         matches = len(MACRO_FINANCE_RE.findall(hay))
         if matches == 0:
             continue
 
-        link = normalize_link(getattr(entry, "link", ""))
         clean_title = re.sub(r"\s+", " ", title.lower().strip())
         uid = link or f"{clean_title}|{int(dt.timestamp())}"
         top = detect_topic(title, snippet, topic_hint)
         reg = infer_region(hay, region_hint)
+        bank = next((k for k, rx in BANK_KEYS.items() if rx.search(hay)), None)
+        cmdty = next((k for k, rx in COMMODITY_KEYS.items() if rx.search(title)), None)
         tier_bonus = 4 - source_tier(source)
 
         candidates.append({
@@ -310,6 +346,8 @@ def fetch_rss_3d(region_hint: str, topic_hint: str, query: str, cutoff_utc: date
             "id": uid,
             "region": reg,
             "topic": top,
+            "bank": bank,
+            "commodity": cmdty,
             "title": title,
             "snippet": snippet,
             "summary": "",
@@ -402,6 +440,8 @@ def _collate_related_source(primary_item: dict, secondary_item: dict) -> None:
     if not any(r.get("source") == s_name and r.get("link") == s_link for r in rel):
         rel.append({"source": s_name, "link": s_link})
         primary_item["related_sources"] = rel[:5]
+    if not primary_item.get("summary") and secondary_item.get("summary"):
+        primary_item["summary"] = secondary_item["summary"]
 
 
 def main() -> None:
@@ -427,7 +467,9 @@ def main() -> None:
 
     stored_items = [
         it for it in (store.get("items") or [])
-        if isinstance(it, dict) and int(it.get("ts_epoch") or 0) >= retention_ts
+        if isinstance(it, dict)
+        and int(it.get("ts_epoch") or 0) >= retention_ts
+        and not is_blocked_source(it.get("source", ""), it.get("link", ""))
     ]
     known_ids = {str(it.get("id") or normalize_link(it.get("link", ""))).strip() for it in stored_items}
     known_links = {normalize_link(it.get("link", "")) for it in stored_items if it.get("link")}
@@ -458,7 +500,7 @@ def main() -> None:
                     if not prev_toks or not cand_toks:
                         continue
                     ov = len(cand_toks & prev_toks) / max(1, min(len(cand_toks), len(prev_toks)))
-                    if ov >= 0.62:
+                    if ov >= 0.58:
                         matched_parent = parent_it
                         break
                 if matched_parent is not None:
