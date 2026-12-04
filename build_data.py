@@ -9,11 +9,10 @@ from zoneinfo import ZoneInfo
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 
-NEWS_HISTORY_FILE = "news_history"
-BIQUOTE_HISTORY_FILE = "biquote_history"
-FED_HISTORY_FILE = "fed_history"
-YFINANCE_HISTORY_FILE = "yfinance_history"
-WGB_HISTORY_FILE = "wgb_history"
+NEWS_HISTORY_FILE = "news_history.json"
+BIQUOTE_HISTORY_FILE = "biquote_history.json"
+FED_HISTORY_FILE = "fed_history.json"
+YFINANCE_HISTORY_FILE = "yfinance_history.json"
 OUT_DATA_FILE = "data.json"
 
 REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"]
@@ -39,14 +38,6 @@ ANALYST_NOISE_RE = re.compile(
 )
 SPEECH_SUMMIT_RE = re.compile(
     r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
-    re.I,
-)
-UST_NEWS_RE = re.compile(
-    r"\b(treasury|treasuries|ust|10-year|2-year|30-year|yield curve|curve steepen\w*|curve flatten\w*|fomc|fed)\b",
-    re.I,
-)
-SOV_NEWS_RE = re.compile(
-    r"\b(central bank|rbi|ecb|boe|boj|snb|boc|rba|rate cut|rate hike|policy rate|sovereign|10y|yield|spread|cds|gilt|bund|jgb|g-sec|saudi|uae|qatar|gcc)\b",
     re.I,
 )
 
@@ -83,10 +74,8 @@ def is_strict_rating_story(title: str, summary: str) -> bool:
     return bool(ALLOWED_RATING_AGENCY_RE.search(combined) and RATING_ACTION_WORDS_RE.search(combined))
 
 
-def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], list[dict]]:
+def build_news_section(news_store: dict, now_utc: datetime.datetime) -> list[dict]:
     cutoff_30d = int((now_utc - datetime.timedelta(days=30)).timestamp())
-    cutoff_3d = int((now_utc - datetime.timedelta(days=3)).timestamp())
-
     raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
     cleaned: list[dict] = []
 
@@ -117,7 +106,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
                     rel_out.append({"source": rn, "link": rl})
 
         cleaned.append({
-            "id": clean_txt(it.get("id")) or f"{ts}-{hash(title)}",
+            "id": clean_txt(it.get("id")) or f"{ts}-{abs(hash(title))}",
             "region": reg,
             "topic": top,
             "bank": it.get("bank"),
@@ -133,22 +122,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
         })
 
     cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
-    feed_items = cleaned[:180]
-    recent_3d = [x for x in cleaned if int(x.get("ts_epoch") or 0) >= cutoff_3d]
-    sov_notes = [
-        {
-            "title": x["title"],
-            "summary": x["summary"],
-            "source": x["source"],
-            "published_ist": x["published_ist"],
-            "region": x["region"],
-            "link": x["link"],
-        }
-        for x in recent_3d
-        if SOV_NEWS_RE.search(f"{x['title']} {x['summary']}")
-    ][:25]
-
-    return feed_items, sov_notes
+    return cleaned[:180]
 
 
 def extract_mcx_from_news(news_items: list[dict]) -> list[dict]:
@@ -551,62 +525,6 @@ def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
     return sections, common_as_of
 
 
-def build_sovereign_section(wgb_history: dict, sov_news: list[dict]) -> tuple[list[dict], str | None]:
-    countries = wgb_history.get("latest_countries") if isinstance(wgb_history, dict) else []
-    if not isinstance(countries, list) or not countries:
-        snaps = (wgb_history.get("snapshots") or {}) if isinstance(wgb_history, dict) else {}
-        if snaps:
-            latest_day = sorted(snaps.keys())[-1]
-            c_map = (snaps.get(latest_day) or {}).get("countries") or {}
-            countries = list(c_map.values()) if isinstance(c_map, dict) else []
-        else:
-            countries = []
-
-    meta = wgb_history.get("meta") if isinstance(wgb_history, dict) else {}
-    as_of_candidates = []
-    meta_upd = clean_txt((meta or {}).get("spreads_last_update_wgb"))
-    if meta_upd not in ("", "--"):
-        as_of_candidates.append(meta_upd)
-
-    out_rows: list[dict] = []
-    for c in countries:
-        if not isinstance(c, dict):
-            continue
-        name = clean_txt(c.get("country"))
-        if not name:
-            continue
-        c_as_of = clean_txt(c.get("as_of_wgb")) or "--"
-        if c_as_of != "--":
-            as_of_candidates.append(c_as_of)
-
-        low_name = name.lower()
-        matching_news = [
-            n for n in sov_news
-            if low_name in f"{n.get('title', '')} {n.get('summary', '')}".lower()
-        ][:2]
-
-        out_rows.append({
-            "country": name,
-            "slug": clean_txt(c.get("slug")),
-            "as_of_wgb": c_as_of,
-            "policy_rate": clean_txt(c.get("policy_rate_str")) or "--",
-            "policy_rate_pct": c.get("policy_rate_pct"),
-            "chg_prev_meeting": clean_txt(c.get("policy_variation_str")) or "--",
-            "policy_period": clean_txt(c.get("policy_period_label")) or "--",
-            "yield_10y": clean_txt(c.get("yield_10y_str")) or "--",
-            "yield_10y_pct": c.get("yield_10y_pct"),
-            "synthetic_10y": bool(c.get("synthetic_10y", False)),
-            "cds_5y": clean_txt(c.get("cds_5y_str")) or "--",
-            "cds_5y_bp": c.get("cds_5y_bp"),
-            "credit_rating": clean_txt(c.get("credit_rating")) or "--",
-            "curve_tenors": c.get("curve_tenors") if isinstance(c.get("curve_tenors"), list) else [],
-            "recent_news": matching_news,
-        })
-
-    common_wgb_as_of = as_of_candidates[0] if as_of_candidates else None
-    return out_rows, common_wgb_as_of
-
-
 def main() -> None:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
@@ -616,14 +534,12 @@ def main() -> None:
     bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
     yf_store = load_json_dict(YFINANCE_HISTORY_FILE, {"tickers": {}, "latest_snapshot": {}, "common_as_of": {}, "meta": {}})
-    wgb_history = load_json_dict(WGB_HISTORY_FILE, {"snapshots": {}, "latest_countries": [], "meta": {}})
 
-    news_feed, sov_news = build_news_section(news_store, now_utc)
+    news_feed = build_news_section(news_store, now_utc)
     mcx_news = extract_mcx_from_news(news_feed)
     calendar_groups = build_calendar_section(bq_store, now_utc)
     ust_curve, yield_spreads, curve_movement, credit_oas, ust_as_of, oas_as_of = build_fed_sections(fed_store)
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
-    sovereigns, wgb_as_of = build_sovereign_section(wgb_history, sov_news)
     takeaways, takeaways_ts = build_takeaways(
         prev_data, ust_curve, yield_spreads, credit_oas, yf_sections, news_feed, now_utc
     )
@@ -638,18 +554,15 @@ def main() -> None:
             "equities": yf_common_as_of.get("equities"),
             "commodities": yf_common_as_of.get("commodities"),
             "fx": yf_common_as_of.get("fx"),
-            "sovereign_wgb": wgb_as_of,
         },
         "news": news_feed,
         "takeaways": takeaways,
         "mcx_news": mcx_news,
-        "sovereign_news_2_3d": sov_news,
         "calendar_groups": calendar_groups,
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,
         "curve_movement": curve_movement,
         "credit_oas": credit_oas,
-        "sovereigns": sovereigns,
         "equities": yf_sections.get("equities") or [],
         "commodities": yf_sections.get("commodities") or [],
         "fx": yf_sections.get("fx") or [],
@@ -659,7 +572,6 @@ def main() -> None:
             "biquote": (bq_store.get("meta") or {}).get("diagnostics") or {},
             "fed": (fed_store.get("meta") or {}).get("diagnostics") or {},
             "yfinance": (yf_store.get("meta") or {}).get("diagnostics") or {},
-            "wgb": ((wgb_history.get("meta") or {}).get("diagnostics")) or {},
             "elapsed_sec": round(time.monotonic() - START_TS, 1),
         },
     }
@@ -668,8 +580,7 @@ def main() -> None:
     print(
         f"Assembled {OUT_DATA_FILE}: news={len(news_feed)}, "
         f"cal={sum(len(v) for v in calendar_groups.values())}, "
-        f"sov={len(sovereigns)}, eq={len(payload['equities'])}, "
-        f"comm={len(payload['commodities'])}, fx={len(payload['fx'])}"
+        f"eq={len(payload['equities'])}, comm={len(payload['commodities'])}, fx={len(payload['fx'])}"
     )
 
 
