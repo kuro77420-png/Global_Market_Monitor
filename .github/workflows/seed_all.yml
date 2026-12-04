@@ -1,4 +1,4 @@
-name: Seed Databases
+name: Seed All
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  seed-sources:
+  seed-all:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -21,50 +21,30 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install feedparser requests beautifulsoup4 yfinance pandas
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests feedparser yfinance
 
-      - name: Seed Fed & FRED history (fed_history)
+      - name: Run seed_all.py
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-        run: python fed_fetch.py
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python seed_all.py
 
-      - name: Seed Yahoo Finance history (yfinance_history)
-        run: python yfinance_fetch.py
-
-      - name: Seed Biquote calendar window (biquote_history)
-        run: python biquote_fetch.py
-
-      - name: Seed News history (news_history)
+      - name: Assemble data.json (build_data.py)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python news_fetch.py
+        run: python build_data.py
 
-      - name: Seed WGB history (wgb_history)
-        run: |
-          if [ -f wgb_fetch.py ]; then
-            python wgb_fetch.py
-          else
-            echo "wgb_fetch.py not found; skipping WGB seed step"
-          fi
-
-      - name: Assemble data.json if build_data.py exists
-        run: |
-          if [ -f build_data.py ]; then
-            python build_data.py
-          else
-            echo "build_data.py not present yet; source history files are seeded"
-          fi
-
-      - name: Commit seeded databases and monitor output
+      - name: Commit seeded stores and data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news_history biquote_history fed_history yfinance_history
-          [ -f wgb_history ] && git add wgb_history
-          [ -f data.json ] && git add data.json
+          git add fed_history.json yfinance_history.json biquote_history.json news_history.json data.json
           if git diff --staged --quiet; then
-            echo "No seeded changes to commit"
+            echo "No changes to commit"
           else
-            git commit -m "chore: seed source databases and monitor output"
+            git commit -m "chore: seed historical json stores and data.json [skip ci]"
+            git pull --rebase origin main || true
             git push
           fi
