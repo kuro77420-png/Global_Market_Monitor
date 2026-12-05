@@ -416,7 +416,7 @@
 
       <div class="card">
         <h2 id="eqTitle">1.8 Equities &amp; Volatility</h2>
-        <div class="sec-desc" id="eqDesc">Regional indices, global/EM/GCC proxies &amp; volatility.</div>
+        <div class="sec-desc" id="eqDesc">Global &amp; regional indices, GCC proxy &amp; volatility.</div>
         <table>
           <thead>
             <tr>
@@ -486,7 +486,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: RATES (Policy Rates, Sovereign 10Y Yield, 5Y CDS & Sovereign Curve) -->
+    <!-- TAB 4: RATES -->
     <section id="tab-rates" class="tab-panel">
       <div class="card">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
@@ -562,11 +562,11 @@
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v9";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v10";
     const TAB_ORDER = ["markets", "news", "calendar", "rates"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
-    const EQ_GROUP_ORDER = ["North America", "Europe", "GCC", "APAC", "Global & Volatility"];
+    const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "GCC", "APAC", "Volatility"];
     const NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"];
     const NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"];
     const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
@@ -593,8 +593,13 @@
       "BAMLH0A2HYB": "us_b_oas",
       "BAMLH0A3HYC": "us_ccc_oas",
       "BAMLHE00EHYIOAS": "euro_hy_oas",
+      "BAMLEMCBPIOAS": "em_corp_oas",
+      "BAMLEMIBHGCRPIOAS": "em_hg_corp_oas",
+      "BAMLEMHBHYCRPIOAS": "em_hy_corp_oas",
       "BAMLEMEBCRPIEOAS": "euro_em_corp_oas",
-      "BAMLEMCBPIOAS": "em_corp_oas"
+      "BAMLEMRECRPIEMEAOAS": "emea_em_corp_oas",
+      "BAMLEMRACRPIASIAOAS": "asia_em_corp_oas",
+      "BAMLEMRLCRPILAOAS": "latam_em_corp_oas"
     };
 
     const CREDIT_LABELS = {
@@ -609,8 +614,13 @@
       "us_ccc_oas": "US HY CCC & Lower OAS",
       "us_hy_ig_spread": "US HY − IG Spread",
       "euro_hy_oas": "Euro High Yield OAS",
+      "em_corp_oas": "EM Corporate Plus OAS",
+      "em_hg_corp_oas": "EM High Grade Corp Plus OAS",
+      "em_hy_corp_oas": "EM High Yield Corp Plus OAS",
       "euro_em_corp_oas": "Euro EM Corporate Plus OAS",
-      "em_corp_oas": "EM Corporate Plus OAS"
+      "emea_em_corp_oas": "EMEA EM Corporate Plus OAS",
+      "asia_em_corp_oas": "Asia EM Corporate Plus OAS",
+      "latam_em_corp_oas": "Latin America EM Corporate Plus OAS"
     };
 
     let STATE = {
@@ -820,16 +830,16 @@
           clone.credit_oas["us_hy_ig_spread"] = Object.assign({}, hyIgSt, { label: CREDIT_LABELS["us_hy_ig_spread"] });
         }
 
-        clone.rates_diagnostics = clone.rates_diagnostics || {};
+        clone.funding_and_breakevens = clone.funding_and_breakevens || {};
         [
           ["sofr", "SOFR", "SOFR (Overnight Repo)"],
-          ["breakeven_5y", "T5YIE", "5Y Breakeven Inflation"],
-          ["breakeven_10y", "T10YIE", "10Y Breakeven Inflation"],
-          ["real_10y", "DFII10", "10Y TIPS Real Yield"]
+          ["breakeven_5y", "T5YIE", "5-Year Breakeven Inflation Rate"],
+          ["breakeven_10y", "T10YIE", "10-Year Breakeven Inflation Rate"],
+          ["real_10y", "DFII10", "10-Year TIPS Real Yield"]
         ].forEach(([dk, sid, lbl]) => {
           const st = computeObsStats(((fredSeries[sid] && fredSeries[sid].observations) || {}), asOfIso, false);
           if (st) {
-            clone.rates_diagnostics[dk] = Object.assign({}, st, { label: lbl });
+            clone.funding_and_breakevens[dk] = Object.assign({}, st, { label: lbl });
           }
         });
 
@@ -1078,6 +1088,15 @@
       return `${dir} ${shape}`;
     }
 
+    function classifyEquityGroup(row) {
+      const sym = String((row && row.symbol) || "").toUpperCase();
+      const det = String((row && row.detail) || "");
+      if (sym === "^VIX" || sym === "^INDIAVIX" || /volatility/i.test(det)) return "Volatility";
+      if (sym === "URTH" || sym === "EEM" || /^global/i.test(det)) return "Global";
+      if (EQ_GROUP_ORDER.includes(det)) return det;
+      return "Global";
+    }
+
     function renderMarkets(d, isBackdated) {
       const curve = d.ust_curve || {};
       const spreads = d.yield_spreads || {};
@@ -1145,12 +1164,12 @@
             <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
           </tr>
-        `);
+        `;
       });
       document.getElementById("ustSpreadsBody").innerHTML = spHtml.join("");
       renderTakeawayBox("curveTakeawayBox", d, ["yields", "curve", "ust curve", "spreads", "rates & curve"]);
 
-      const rDiag = d.rates_diagnostics || {};
+      const rDiag = d.funding_and_breakevens || d.rates_diagnostics || {};
       const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
       const diagDates = diagOrder.map(k => rDiag[k] && rDiag[k].as_of).filter(Boolean);
       const diagAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (diagDates.sort().slice(-1)[0] || "--");
@@ -1175,18 +1194,39 @@
       const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.credit_oas) || "--");
       document.getElementById("oasTitle").textContent = `1.5 Corporate Credit OAS — As of ${oasAsOf}`;
 
-      const oasOrder = [
-        ["us_ig_oas", false], ["us_aaa_oas", true], ["us_aa_oas", true], ["us_a_oas", true], ["us_bbb_oas", true],
-        ["us_hy_oas", false], ["us_bb_oas", true], ["us_b_oas", true], ["us_ccc_oas", true], ["us_hy_ig_spread", true],
-        ["euro_hy_oas", false], ["euro_em_corp_oas", false], ["em_corp_oas", false],
+      const oasRowsSpec = [
+        { type: "grp", label: "US Corporate Investment Grade" },
+        { type: "row", key: "us_ig_oas", indented: false },
+        { type: "row", key: "us_aaa_oas", indented: true },
+        { type: "row", key: "us_aa_oas", indented: true },
+        { type: "row", key: "us_a_oas", indented: true },
+        { type: "row", key: "us_bbb_oas", indented: true },
+        { type: "grp", label: "US Corporate High Yield & HY−IG" },
+        { type: "row", key: "us_hy_oas", indented: false },
+        { type: "row", key: "us_bb_oas", indented: true },
+        { type: "row", key: "us_b_oas", indented: true },
+        { type: "row", key: "us_ccc_oas", indented: true },
+        { type: "row", key: "us_hy_ig_spread", indented: true },
+        { type: "grp", label: "Global & EM Corporate Plus" },
+        { type: "row", key: "euro_hy_oas", indented: false },
+        { type: "row", key: "em_corp_oas", indented: false },
+        { type: "row", key: "em_hg_corp_oas", indented: true },
+        { type: "row", key: "em_hy_corp_oas", indented: true },
+        { type: "row", key: "euro_em_corp_oas", indented: true },
+        { type: "row", key: "emea_em_corp_oas", indented: true },
+        { type: "row", key: "asia_em_corp_oas", indented: true },
+        { type: "row", key: "latam_em_corp_oas", indented: true },
       ];
 
-      document.getElementById("oasBody").innerHTML = oasOrder.map(([key, indented]) => {
-        const it = oas[key] || {};
+      document.getElementById("oasBody").innerHTML = oasRowsSpec.map(spec => {
+        if (spec.type === "grp") {
+          return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
+        }
+        const it = oas[spec.key] || {};
         const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
-          <tr class="${indented ? "sub-row" : ""}">
-            <td>${escapeHtml(it.label || CREDIT_LABELS[key] || key)}</td>
+          <tr class="${spec.indented ? "sub-row" : ""}">
+            <td>${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
             <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
             <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
             <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
@@ -1251,7 +1291,7 @@
         const groupedEq = {};
         EQ_GROUP_ORDER.forEach(g => { groupedEq[g] = []; });
         eqRows.forEach(r => {
-          const grp = EQ_GROUP_ORDER.includes(r.detail) ? r.detail : "Global & Volatility";
+          const grp = classifyEquityGroup(r);
           groupedEq[grp].push(r);
         });
         const eqHtml = [];
@@ -1524,11 +1564,9 @@
         }
       });
 
-      const showLabels = coords.length <= 12;
-      const labels = coords.map((c, i) => {
-        if (!showLabels && i % 2 === 1 && i !== coords.length - 1) return "";
-        return `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="9.5">${escapeHtml(c.tenor)}</text>`;
-      }).join("");
+      const labels = coords.map(c =>
+        `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="9.5">${escapeHtml(c.tenor)}</text>`
+      ).join("");
 
       const latestDots = coords.map(c => {
         const isSel = STATE.sovInspectedTenor === c.tenor;
@@ -1601,8 +1639,8 @@
               <td>${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
               <td>${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
               <td>${fmtNum(item.cds_5y_bp, 1, " bps")}</td>
-              <td>${fmtSigned(item.cds_var_1m_pct, 1, "%", true)}</td>
-              <td>${fmtSigned(item.cds_var_6m_pct, 1, "%", true)}</td>
+              <td>${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
+              <td>${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
               <td>${fmtNum(item.cds_pd_pct, 2, "%")}</td>
             </tr>
           `);
