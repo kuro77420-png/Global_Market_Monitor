@@ -13,10 +13,12 @@ NEWS_HISTORY_FILE = "news_history.json"
 BIQUOTE_HISTORY_FILE = "biquote_history.json"
 FED_HISTORY_FILE = "fed_history.json"
 BIS_HISTORY_FILE = "bis_history.json"
+WGB_HISTORY_FILE = "wgb_history.json"
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
 OUT_DATA_FILE = "data.json"
 
 REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"]
+SOV_REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
 NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
 
@@ -379,19 +381,92 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, s
     return ust_curve, yield_spreads, curve_movement, credit_oas, rates_diagnostics, ust_as_of, oas_as_of
 
 
-def build_bis_sections(bis_store: dict) -> tuple[list[dict], dict[str, dict], str | None]:
-    policy_rows = bis_store.get("latest_snapshot") if isinstance(bis_store.get("latest_snapshot"), list) else []
-    cleaned_policy = [r for r in policy_rows if isinstance(r, dict)]
+def build_bis_and_wgb_sections(bis_store: dict, wgb_store: dict) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, list], str | None]:
+    bis_snap_list = bis_store.get("latest_snapshot") if isinstance(bis_store.get("latest_snapshot"), list) else []
+    bis_by_code = {r.get("code"): r for r in bis_snap_list if isinstance(r, dict) and r.get("code")}
 
-    yields_10y_raw = bis_store.get("latest_10y_yields")
-    yields_10y: dict[str, dict] = {}
-    if isinstance(yields_10y_raw, dict):
-        for k, v in yields_10y_raw.items():
-            if isinstance(v, dict):
-                yields_10y[str(k)] = v
+    wgb_countries = wgb_store.get("countries") if isinstance(wgb_store.get("countries"), dict) else {}
+    latest_10y = wgb_store.get("latest_10y") if isinstance(wgb_store.get("latest_10y"), dict) else {}
+    latest_cds = wgb_store.get("latest_cds") if isinstance(wgb_store.get("latest_cds"), dict) else {}
 
-    bis_as_of = (bis_store.get("meta") or {}).get("common_as_of")
-    return cleaned_policy, yields_10y, bis_as_of
+    all_codes = []
+    for r in bis_snap_list:
+        if isinstance(r, dict) and r.get("code") and r["code"] not in all_codes:
+            all_codes.append(r["code"])
+    for _, c_obj in wgb_countries.items():
+        if isinstance(c_obj, dict) and c_obj.get("code") and c_obj["code"] not in all_codes:
+            all_codes.append(c_obj["code"])
+
+    wgb_by_code = {
+        c_obj.get("code"): c_obj
+        for c_obj in wgb_countries.values()
+        if isinstance(c_obj, dict) and c_obj.get("code")
+    }
+
+    merged_rows: list[dict] = []
+    sovereign_curves: dict[str, list] = {}
+
+    for code in all_codes:
+        b_row = bis_by_code.get(code) or {}
+        w_row = wgb_by_code.get(code) or {}
+        y_row = latest_10y.get(code) or {}
+        c_row = latest_cds.get(code) or {}
+
+        country_name = clean_txt(w_row.get("country") or b_row.get("country") or code)
+        cb_name = clean_txt(b_row.get("central_bank"))
+        region = clean_txt(w_row.get("region") or y_row.get("region") or "Other")
+        if region not in SOV_REGION_ORDER:
+            region = "Other"
+
+        policy_val = b_row.get("current") if b_row.get("current") is not None else w_row.get("policy_rate_pct")
+        p_1m = b_row.get("chg_1m_bps") if b_row.get("chg_1m_bps") is not None else w_row.get("policy_chg_1m_bps")
+        p_3m = b_row.get("chg_3m_bps") if b_row.get("chg_3m_bps") is not None else w_row.get("policy_chg_3m_bps")
+        p_6m = b_row.get("chg_6m_bps") if b_row.get("chg_6m_bps") is not None else w_row.get("policy_chg_6m_bps")
+        p_1y = b_row.get("chg_1y_bps") if b_row.get("chg_1y_bps") is not None else w_row.get("policy_chg_1y_bps")
+
+        y10_val = y_row.get("current") if y_row.get("current") is not None else w_row.get("yield_10y_pct")
+        y_1m = y_row.get("chg_1m_bps") if y_row.get("chg_1m_bps") is not None else w_row.get("chg_1m_bp")
+        y_3m = y_row.get("chg_3m_bps") if y_row.get("chg_3m_bps") is not None else w_row.get("chg_3m_bp")
+        y_6m = y_row.get("chg_6m_bps") if y_row.get("chg_6m_bps") is not None else w_row.get("chg_6m_bp")
+        y_1y = y_row.get("chg_1y_bps") if y_row.get("chg_1y_bps") is not None else w_row.get("chg_12m_bp")
+
+        cds_val = c_row.get("cds_5y_bp") if c_row.get("cds_5y_bp") is not None else w_row.get("cds_5y_bp")
+        cds_1m = c_row.get("var_1m_pct") if c_row.get("var_1m_pct") is not None else w_row.get("cds_var_1m_pct")
+        cds_6m = c_row.get("var_6m_pct") if c_row.get("var_6m_pct") is not None else w_row.get("cds_var_6m_pct")
+        cds_pd = c_row.get("pd_pct") if c_row.get("pd_pct") is not None else w_row.get("cds_pd_pct")
+        rating = clean_txt(w_row.get("credit_rating") or c_row.get("credit_rating")) or "--"
+
+        merged_rows.append({
+            "code": code,
+            "country": country_name,
+            "central_bank": cb_name,
+            "region": region,
+            "rating": rating,
+            "policy_rate": policy_val,
+            "policy_chg_1m_bps": p_1m,
+            "policy_chg_3m_bps": p_3m,
+            "policy_chg_6m_bps": p_6m,
+            "policy_chg_1y_bps": p_1y,
+            "yield_10y": y10_val,
+            "y10_chg_1m_bps": y_1m,
+            "y10_chg_3m_bps": y_3m,
+            "y10_chg_6m_bps": y_6m,
+            "y10_chg_1y_bps": y_1y,
+            "cds_5y_bp": cds_val,
+            "cds_var_1m_pct": cds_1m,
+            "cds_var_6m_pct": cds_6m,
+            "cds_pd_pct": cds_pd,
+            "as_of": y_row.get("as_of") or b_row.get("as_of") or "--",
+        })
+
+        if isinstance(w_row.get("curve"), list) and w_row.get("curve"):
+            sovereign_curves[country_name] = w_row["curve"]
+
+    rates_as_of = (
+        (wgb_store.get("meta") or {}).get("last_updated_ist")
+        or (bis_store.get("meta") or {}).get("common_as_of")
+    )
+    return merged_rows, latest_10y, latest_cds, sovereign_curves, rates_as_of
 
 
 def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
@@ -438,13 +513,14 @@ def main() -> None:
     bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
     bis_store = load_json_dict(BIS_HISTORY_FILE, {"series": {}, "yields_10y": {}, "latest_snapshot": [], "latest_10y_yields": {}, "meta": {}})
+    wgb_store = load_json_dict(WGB_HISTORY_FILE, {"countries": {}, "by_region": {}, "latest_10y": {}, "latest_cds": {}, "meta": {}})
     yf_store = load_json_dict(YFINANCE_HISTORY_FILE, {"tickers": {}, "latest_snapshot": {}, "common_as_of": {}, "meta": {}})
 
     news_feed = build_news_section(news_store, now_utc)
     mcx_news = extract_mcx_from_news(news_feed)
     calendar_groups = build_calendar_section(bq_store, now_utc)
     ust_curve, yield_spreads, curve_movement, credit_oas, rates_diagnostics, ust_as_of, oas_as_of = build_fed_sections(fed_store)
-    policy_rates, sovereign_10y, bis_as_of = build_bis_sections(bis_store)
+    sovereign_rates, sovereign_10y, sovereign_cds, sovereign_curves, rates_as_of = build_bis_and_wgb_sections(bis_store, wgb_store)
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
     takeaways = prev_data.get("takeaways") if isinstance(prev_data.get("takeaways"), list) else []
 
@@ -453,7 +529,8 @@ def main() -> None:
         "generated_at_ist": ist_str,
         "takeaways_updated_utc": prev_data.get("takeaways_updated_utc") or "",
         "as_of": {
-            "bis": bis_as_of,
+            "bis": (bis_store.get("meta") or {}).get("common_as_of"),
+            "wgb_rates": rates_as_of,
             "ust_par": ust_as_of,
             "credit_oas": oas_as_of,
             "equities": yf_common_as_of.get("equities"),
@@ -464,8 +541,10 @@ def main() -> None:
         "takeaways": takeaways,
         "mcx_news": mcx_news,
         "calendar_groups": calendar_groups,
-        "policy_rates": policy_rates,
+        "sovereign_rates": sovereign_rates,
         "sovereign_10y": sovereign_10y,
+        "sovereign_cds": sovereign_cds,
+        "sovereign_curves": sovereign_curves,
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,
         "curve_movement": curve_movement,
@@ -480,6 +559,7 @@ def main() -> None:
             "biquote": (bq_store.get("meta") or {}).get("diagnostics") or {},
             "fed": (fed_store.get("meta") or {}).get("diagnostics") or {},
             "bis": (bis_store.get("meta") or {}).get("diagnostics") or {},
+            "wgb": (wgb_store.get("meta") or {}).get("diagnostics") or {},
             "yfinance": (yf_store.get("meta") or {}).get("diagnostics") or {},
             "elapsed_sec": round(time.monotonic() - START_TS, 1),
         },
@@ -487,7 +567,7 @@ def main() -> None:
 
     save_json_dict(OUT_DATA_FILE, payload)
     print(
-        f"Assembled {OUT_DATA_FILE}: news={len(news_feed)}, policy={len(policy_rates)}, "
+        f"Assembled {OUT_DATA_FILE}: news={len(news_feed)}, sov_rates={len(sovereign_rates)}, "
         f"cal={sum(len(v) for v in calendar_groups.values())}, "
         f"eq={len(payload['equities'])}, comm={len(payload['commodities'])}, fx={len(payload['fx'])}"
     )
