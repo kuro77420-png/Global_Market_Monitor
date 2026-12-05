@@ -14,9 +14,11 @@ START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 270.0
 
 WGB_HISTORY_FILE = "wgb_history.json"
+BIS_HISTORY_FILE = "bis_history.json"
 CDS_URL = "https://www.worldgovernmentbonds.com/sovereign-cds/"
 COUNTRY_URL_TMPL = "https://www.worldgovernmentbonds.com/country/{slug}/"
 
+HISTORY_RETENTION_DAYS = 400
 REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
 
 # (code, country_name, slug, region)
@@ -111,8 +113,34 @@ def save_json(path: str, payload: dict) -> None:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
 
+def prune_history_400d(hist_map: dict, cutoff_iso: str) -> dict:
+    cleaned = {}
+    for dt_str, entry in (hist_map or {}).items():
+        if not isinstance(dt_str, str) or dt_str < cutoff_iso:
+            continue
+        try:
+            datetime.date.fromisoformat(dt_str)
+            if isinstance(entry, dict):
+                cleaned[dt_str] = entry
+        except ValueError:
+            continue
+    return dict(sorted(cleaned.items()))
+
+
+def _bis_period_chg_bps(obs_map: dict[str, float], days_back: int) -> float | None:
+    ordered = sorted((k, float(v)) for k, v in (obs_map or {}).items())
+    if not ordered:
+        return None
+    latest_dt_str, latest_val = ordered[-1]
+    latest_dt = datetime.date.fromisoformat(latest_dt_str)
+    cutoff = latest_dt - datetime.timedelta(days=days_back)
+    cands = [v for d, v in ordered if datetime.date.fromisoformat(d) <= cutoff]
+    if not cands:
+        return None
+    return round((latest_val - cands[-1]) * 100.0, 1)
+
+
 def parse_cds_table(html_str: str) -> dict[str, dict]:
-    """Parse /sovereign-cds/ table keyed by lowercase country name."""
     soup = BeautifulSoup(html_str, "html.parser")
     by_country: dict[str, dict] = {}
 
@@ -128,7 +156,6 @@ def parse_cds_table(html_str: str) -> dict[str, dict]:
             if len(cells) < 3:
                 continue
 
-            # Find country cell (first non-empty text cell that isn't a pure number/percentage)
             country_idx = next(
                 (i for i, c in enumerate(cells) if c and parse_float(c) is None and not c.endswith("%")),
                 None,
@@ -140,7 +167,6 @@ def parse_cds_table(html_str: str) -> dict[str, dict]:
             if not country_name:
                 continue
 
-            # Rating is typically right after country if non-numeric
             rating_str = "--"
             cds_idx = None
             for i in range(country_idx + 1, len(cells)):
@@ -186,6 +212,10 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
         "slug": slug,
         "region": region,
         "policy_rate_pct": None,
+        "policy_chg_1m_bps": None,
+        "policy_chg_3m_bps": None,
+        "policy_chg_6m_bps": None,
+        "policy_chg_1y_bps": None,
         "credit_rating": "--",
         "cds_5y_bp": None,
         "cds_credit_rating": "--",
@@ -195,6 +225,7 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
         "cds_as_of": "--",
         "yield_10y_pct": None,
         "chg_1m_bp": None,
+        "chg_3m_bp": None,
         "chg_6m_bp": None,
         "chg_12m_bp": None,
         "last_update_wgb": "--",
@@ -258,16 +289,46 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
     return rec
 
 
+def _compute_3m_from_400d_history(hist_400d: dict, anchor_dt_iso: str, field_name: str) -> float | None:
+    try:
+        anchor_dt = datetime.date.fromisoformat(anchor_dt_iso)
+    except ValueError:
+        return None
+    latest_entry = hist_400d.get(anchor_dt_iso)
+    if not isinstance(latest_entry, dict) or latest_entry.get(field_name) is None:
+        return None
+    latest_val = float(latest_entry[field_name])
+    cutoff_3m = (anchor_dt - datetime.timedelta(days=91)).isoformat()
+    cands = [
+        float(v[field_name])
+        for d, v in sorted(hist_400d.items())
+        if d <= cutoff_3m and isinstance(v, dict) and v.get(field_name) is not None
+    ]
+    if not cands:
+        return None
+    return round((latest_val - cands[-1]) * 100.0, 1)
+
+
 def run_wgb_fetch() -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     run_date_iso = now_utc.date().isoformat()
+    cutoff_400d_iso = (now_utc.date() - datetime.timedelta(days=HISTORY_RETENTION_DAYS)).isoformat()
     errors: list[str] = []
+
+    bis_store = load_json(BIS_HISTORY_FILE, {"series": {}, "latest_snapshot": []})
+    bis_series = bis_store.get("series") if isinstance(bis_store.get("series"), dict) else {}
+    bis_snap_by_code = {
+        r.get("code"): r
+        for r in (bis_store.get("latest_snapshot") or [])
+        if isinstance(r, dict) and r.get("code")
+    }
 
     store = load_json(WGB_HISTORY_FILE, {
         "meta": {
-            "source": "wgb_playwright",
+            "source": "wgb_playwright_plus_bis",
             "created_at_ist": ist_str,
+            "retention_days": HISTORY_RETENTION_DAYS,
         },
         "countries": {},
         "by_region": {},
@@ -277,6 +338,7 @@ def run_wgb_fetch() -> dict:
     })
     store.setdefault("meta", {})
     store["meta"].setdefault("created_at_ist", ist_str)
+    store["meta"]["retention_days"] = HISTORY_RETENTION_DAYS
     countries_store = store.setdefault("countries", {})
     latest_10y_out: dict[str, dict] = {}
     latest_cds_out: dict[str, dict] = {}
@@ -302,7 +364,6 @@ def run_wgb_fetch() -> dict:
         )
         page = context.new_page()
 
-        # 1. Fetch Sovereign 5Y CDS summary page
         try:
             page.goto(CDS_URL, wait_until="domcontentloaded", timeout=25000)
             page.wait_for_function(
@@ -317,7 +378,6 @@ def run_wgb_fetch() -> dict:
         except Exception as exc:
             errors.append(f"sovereign-cds: {str(exc)[:160]}")
 
-        # 2. Fetch individual country curve & 10Y pages
         for code, country_name, slug, region in WGB_COUNTRIES:
             if (time.monotonic() - START_TS) > (SCRIPT_BUDGET_SEC - 15):
                 errors.append(f"Stopped at {slug}: time budget reached")
@@ -350,6 +410,31 @@ def run_wgb_fetch() -> dict:
                 if rec["credit_rating"] == "--" and rec["cds_credit_rating"] != "--":
                     rec["credit_rating"] = rec["cds_credit_rating"]
 
+                # Overlay BIS policy rate & 1M / 3M / 6M / 1Y changes when available
+                bis_snap = bis_snap_by_code.get(code)
+                bis_obs = ((bis_series.get(code) or {}).get("observations") or {})
+                if bis_snap and bis_snap.get("current") is not None:
+                    rec["policy_rate_pct"] = bis_snap.get("current")
+                    rec["policy_chg_1m_bps"] = bis_snap.get("chg_1m_bps")
+                    rec["policy_chg_3m_bps"] = bis_snap.get("chg_3m_bps")
+                    rec["policy_chg_6m_bps"] = (
+                        bis_snap.get("chg_6m_bps")
+                        if bis_snap.get("chg_6m_bps") is not None
+                        else _bis_period_chg_bps(bis_obs, 182)
+                    )
+                    rec["policy_chg_1y_bps"] = bis_snap.get("chg_1y_bps")
+
+                prev_rec = countries_store.get(country_name) or {}
+                hist_400d = prune_history_400d(prev_rec.get("history_400d") or {}, cutoff_400d_iso)
+                hist_400d[run_date_iso] = {
+                    "policy_rate_pct": rec["policy_rate_pct"],
+                    "yield_10y_pct": rec["yield_10y_pct"],
+                    "cds_5y_bp": rec["cds_5y_bp"],
+                    "last_update_wgb": rec["last_update_wgb"],
+                }
+                rec["history_400d"] = prune_history_400d(hist_400d, cutoff_400d_iso)
+                rec["chg_3m_bp"] = _compute_3m_from_400d_history(rec["history_400d"], run_date_iso, "yield_10y_pct")
+
                 if rec["yield_10y_pct"] is not None:
                     ok_10y += 1
                     countries_store[country_name] = rec
@@ -361,6 +446,7 @@ def run_wgb_fetch() -> dict:
                         "current": rec["yield_10y_pct"],
                         "as_of": rec["last_update_wgb"],
                         "chg_1m_bps": rec["chg_1m_bp"],
+                        "chg_3m_bps": rec["chg_3m_bp"],
                         "chg_6m_bps": rec["chg_6m_bp"],
                         "chg_1y_bps": rec["chg_12m_bp"],
                     }
@@ -387,12 +473,12 @@ def run_wgb_fetch() -> dict:
         browser.close()
 
     by_region: dict[str, list[dict]] = {r: [] for r in REGION_ORDER}
-    for _, country_name, _, region in WGB_COUNTRIES:
+    for _, country_name, _, region in sorted(WGB_COUNTRIES, key=lambda x: x[1].lower()):
         c_obj = countries_store.get(country_name)
         if c_obj:
             by_region.setdefault(region, []).append(c_obj)
 
-    snapshots = store.setdefault("snapshots", {})
+    snapshots = prune_history_400d(store.get("snapshots") or {}, cutoff_400d_iso)
     snapshots[run_date_iso] = {
         "fetched_at_ist": ist_str,
         "latest_10y": latest_10y_out,
@@ -412,6 +498,7 @@ def run_wgb_fetch() -> dict:
     store["by_region"] = by_region
     store["latest_10y"] = latest_10y_out
     store["latest_cds"] = latest_cds_out
+    store["snapshots"] = snapshots
 
     save_json(WGB_HISTORY_FILE, store)
     print(
