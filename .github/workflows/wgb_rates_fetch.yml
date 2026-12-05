@@ -1,13 +1,7 @@
 name: Fetch WGB & BIS Sovereign Rates
 
 on:
-  workflow_dispatch:
-    inputs:
-      seed_history:
-        description: "Backfill full 400-day BIS policy history (true/false)"
-        required: false
-        default: "false"
-        type: string
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -33,8 +27,6 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Run WGB + BIS sovereign rates fetcher
-        env:
-          SEED_HISTORY: ${{ github.event.inputs.seed_history || 'false' }}
         run: python wgb_rates_fetch.py
 
       - name: Commit updated wgb_history.json if changed
