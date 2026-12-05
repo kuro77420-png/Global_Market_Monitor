@@ -560,7 +560,7 @@
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v12";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v13";
     const TAB_ORDER = ["markets", "news", "calendar", "rates"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
@@ -1090,7 +1090,7 @@
       return `${dir} ${shape}`;
     }
 
-function classifyEquityGroup(row) {
+    function classifyEquityGroup(row) {
       const sym = String((row && row.symbol) || "").toUpperCase();
       const name = String((row && row.name) || "");
       const det = String((row && row.detail) || "");
@@ -1100,8 +1100,12 @@ function classifyEquityGroup(row) {
       if (sym === "^VIX" || sym === "^INDIAVIX" || /\bvix\b/i.test(name) || /volatility/i.test(det)) {
         return "Volatility";
       }
+      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\bgcc\b/i.test(name) || det === "GCC") {
+        return "GCC";
+      }
       if (EQ_GROUP_ORDER.includes(det)) return det;
       return "Global";
+    }
 
     function renderMarkets(d, isBackdated) {
       const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
@@ -1171,7 +1175,7 @@ function classifyEquityGroup(row) {
             <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
           </tr>
-        `);
+        `;
       });
       document.getElementById("ustSpreadsBody").innerHTML = spHtml.join("");
       renderTakeawayBox("curveTakeawayBox", d, ["yields", "curve", "ust curve", "spreads", "rates & curve"]);
