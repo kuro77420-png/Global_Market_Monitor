@@ -30,10 +30,15 @@ SYMBOL_TZ = {
     "^STOXX50E": ZoneInfo("Europe/Berlin"),
     "^NSEI": IST,
     "^BSESN": IST,
+    "^INDIAVIX": IST,
     "^N225": ZoneInfo("Asia/Tokyo"),
     "^KS11": ZoneInfo("Asia/Seoul"),
     "^HSI": ZoneInfo("Asia/Hong_Kong"),
     "000001.SS": ZoneInfo("Asia/Shanghai"),
+    "URTH": US_EASTERN,
+    "EEM": US_EASTERN,
+    "SPGGCD": US_EASTERN,
+    "^VIX": US_EASTERN,
     "BZ=F": US_EASTERN,
     "CL=F": US_EASTERN,
     "GC=F": US_EASTERN,
@@ -48,21 +53,27 @@ SYMBOL_TZ = {
     "USDINR=X": US_EASTERN,
 }
 
+# Tuple format: (symbol, display_name, group_label)
 YF_ASSETS = {
     "equities": [
-        ("^GSPC", "S&P 500", "N.AM"),
-        ("^NDX", "Nasdaq 100", "N.AM"),
-        ("^DJI", "Dow Jones Industrial Average", "N.AM"),
-        ("^RUT", "Russell 2000", "N.AM"),
-        ("^FTSE", "FTSE 100", "EURO"),
-        ("^GDAXI", "DAX", "EURO"),
-        ("^STOXX50E", "EURO STOXX 50", "EURO"),
-        ("^NSEI", "Nifty 50", "APAC"),
-        ("^BSESN", "S&P BSE Sensex", "APAC"),
-        ("^N225", "Nikkei 225", "APAC"),
-        ("^KS11", "KOSPI", "APAC"),
-        ("^HSI", "Hang Seng", "APAC"),
-        ("000001.SS", "Shanghai Composite", "APAC"),
+        ("^GSPC", "S&P 500 (US)", "North America"),
+        ("^NDX", "Nasdaq 100 (US)", "North America"),
+        ("^DJI", "Dow Jones Industrial Average (US)", "North America"),
+        ("^RUT", "Russell 2000 (US)", "North America"),
+        ("^FTSE", "FTSE 100 (UK)", "Europe"),
+        ("^GDAXI", "DAX (Germany)", "Europe"),
+        ("^STOXX50E", "EURO STOXX 50 (Euro Area)", "Europe"),
+        ("SPGGCD", "S&P GCC Composite (GCC)", "GCC"),
+        ("^NSEI", "Nifty 50 (India)", "APAC"),
+        ("^BSESN", "S&P BSE Sensex (India)", "APAC"),
+        ("^N225", "Nikkei 225 (Japan)", "APAC"),
+        ("^KS11", "KOSPI (South Korea)", "APAC"),
+        ("^HSI", "Hang Seng (Hong Kong)", "APAC"),
+        ("000001.SS", "Shanghai Composite (China)", "APAC"),
+        ("URTH", "MSCI World Proxy (Global)", "Global & Volatility"),
+        ("EEM", "MSCI Emerging Markets Proxy (EM)", "Global & Volatility"),
+        ("^VIX", "Cboe Volatility Index (US)", "Global & Volatility"),
+        ("^INDIAVIX", "India VIX (India)", "Global & Volatility"),
     ],
     "commodities": [
         ("BZ=F", "Brent Crude", "USD / bbl"),
@@ -138,7 +149,6 @@ def _bar_session_date_iso(idx_dt: object, sym: str, now_utc: datetime.datetime) 
 
 
 def fetch_latest_session_print(sym: str, now_utc: datetime.datetime) -> tuple[str | None, float | None]:
-    """Return (exchange-local session date YYYY-MM-DD, latest price) from recent 1h bars."""
     try:
         tkr = yf.Ticker(sym)
         h1 = tkr.history(period="2d", interval="1h", auto_adjust=True)
