@@ -243,7 +243,7 @@ def _compute_series_stats_from_obs(obs_map: dict, is_bps_diff: bool = False) -> 
     }
 
 
-def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, str | None, str | None]:
+def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, str | None, str | None]:
     ust_tenors_store = (fed_store.get("ust_par") or {}).get("tenors") or {}
     fred_series_store = (fed_store.get("fred") or {}).get("series") or {}
     latest_snap = fed_store.get("latest_snapshot") or {}
@@ -363,8 +363,20 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, str | N
     hy_ig_st["label"] = "US HY − IG Spread"
     credit_oas["us_hy_ig_spread"] = hy_ig_st
 
+    rates_diagnostics = {}
+    for diag_key, sid, label in [
+        ("sofr", "SOFR", "SOFR (Overnight Repo)"),
+        ("breakeven_5y", "T5YIE", "5Y Breakeven Inflation"),
+        ("breakeven_10y", "T10YIE", "10Y Breakeven Inflation"),
+        ("real_10y", "DFII10", "10Y TIPS Real Yield"),
+    ]:
+        obs = (fred_series_store.get(sid) or {}).get("observations") or {}
+        st = _compute_series_stats_from_obs(obs)
+        st["label"] = label
+        rates_diagnostics[diag_key] = st
+
     oas_as_of = max(oas_as_of_dates) if oas_as_of_dates else None
-    return ust_curve, yield_spreads, curve_movement, credit_oas, ust_as_of, oas_as_of
+    return ust_curve, yield_spreads, curve_movement, credit_oas, rates_diagnostics, ust_as_of, oas_as_of
 
 
 def build_bis_sections(bis_store: dict) -> tuple[list[dict], dict[str, dict], str | None]:
@@ -431,7 +443,7 @@ def main() -> None:
     news_feed = build_news_section(news_store, now_utc)
     mcx_news = extract_mcx_from_news(news_feed)
     calendar_groups = build_calendar_section(bq_store, now_utc)
-    ust_curve, yield_spreads, curve_movement, credit_oas, ust_as_of, oas_as_of = build_fed_sections(fed_store)
+    ust_curve, yield_spreads, curve_movement, credit_oas, rates_diagnostics, ust_as_of, oas_as_of = build_fed_sections(fed_store)
     policy_rates, sovereign_10y, bis_as_of = build_bis_sections(bis_store)
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
     takeaways = prev_data.get("takeaways") if isinstance(prev_data.get("takeaways"), list) else []
@@ -458,6 +470,7 @@ def main() -> None:
         "yield_spreads": yield_spreads,
         "curve_movement": curve_movement,
         "credit_oas": credit_oas,
+        "rates_diagnostics": rates_diagnostics,
         "equities": yf_sections.get("equities") or [],
         "commodities": yf_sections.get("commodities") or [],
         "fx": yf_sections.get("fx") or [],
