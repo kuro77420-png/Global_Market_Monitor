@@ -22,30 +22,29 @@ NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
 
 SOV_IMPORTANCE_RANK = {
+SOV_IMPORTANCE_RANK = {
     "US": 1,
     "CA": 2,
-    "XM": 3,
-    "DE": 4,
-    "FR": 5,
-    "IT": 6,
-    "GB": 7,
-    "NO": 8,
-    "SE": 9,
-    "CH": 10,
-    "AU": 11,
-    "NZ": 12,
-    "JP": 13,
-    "KR": 14,
-    "CN": 15,
-    "IN": 16,
-    "MX": 17,
-    "BR": 18,
+    "DE": 3,
+    "FR": 4,
+    "IT": 5,
+    "GB": 6,
+    "NO": 7,
+    "SE": 8,
+    "CH": 9,
+    "AU": 10,
+    "NZ": 11,
+    "JP": 12,
+    "KR": 13,
+    "CN": 14,
+    "IN": 15,
+    "MX": 16,
+    "BR": 17,
 }
 
 CODE_TO_CANONICAL_COUNTRY = {
     "US": "United States",
     "CA": "Canada",
-    "XM": "Euro Area",
     "DE": "Germany",
     "FR": "France",
     "IT": "Italy",
@@ -67,8 +66,6 @@ NAME_TO_CODE = {
     "united states": "US",
     "usa": "US",
     "canada": "CA",
-    "euro area": "XM",
-    "ecb": "XM",
     "germany": "DE",
     "france": "FR",
     "italy": "IT",
@@ -91,7 +88,6 @@ NAME_TO_CODE = {
 BIS_DEFAULT_REGION = {
     "US": "North America",
     "CA": "North America",
-    "XM": "Europe",
     "DE": "Europe",
     "FR": "Europe",
     "IT": "Europe",
@@ -476,6 +472,174 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, s
     return ust_curve, yield_spreads, curve_movement, credit_oas, funding_and_breakevens, ust_as_of, oas_as_of
 
 
+str, dict] = {}
+    for k, c_obj in latest_cds_raw.items():
+        if isinstance(c_obj, dict):
+            code = resolve_country_code(c_obj.get("code") or k, c_obj.get("country"))
+            if code:
+                latest_cds[code] = {**c_obj, "code": code}
+
+    all_codes: list[str] = []
+    for c in list(bis_by_code.keys()) + list(wgb_by_code.keys()) + list(latest_10y.keys()) + list(latest_cds.keys()):
+        if c and c != "SA" and c not in all_codes:
+            all_codes.append(c)
+
+    merged_rows: list[dict] = []
+    sovereign_curves: dict[str, list] = {}
+
+    for code in all_codes:
+        b_row = bis_by_code.get(code) or {}
+        w_row = wgb_by_code.get(code) or {}
+        y_row = latest_10y.get(code) or {}
+        c_row = latest_cds.get(code) or {}
+
+        country_name = CODE_TO_CANONICAL_COUNTRY.get(
+            code,
+            clean_txt(w_row.get("country") or y_row.get("country") or b_row.get("country") or code),
+        )
+        cb_name = clean_txt(b_row.get("central_bank"))
+        raw_reg = clean_txt(
+            w_row.get("region")
+            or y_row.get("region")
+            or c_row.get("region")
+            or BIS_DEFAULT_REGION.get(code)
+            or "Other"
+        )
+        region = raw_reg if raw_reg in SOV_REGION_ORDER else "Other"
+
+        policy_val = b_row.get("current")
+        p_1m = b_row.get("chg_1m_bps")
+        p_3m = b_row.get("chg_3m_bps")
+        p_6m = b_row.get("chg_6m_bps")
+        p_1y = b_row.get("chg_1y_bps")
+
+        if code == "US" and isinstance(ust_curve.get("10Y"), dict) and ust_curve["10Y"].get("close") is not None:
+            u10 = ust_curve["10Y"]
+            y10_val = u10.get("close")
+            y_1m = round(float(u10["chg_1m"]) * 100.0, 1) if isinstance(u10.get("chg_1m"), (int, float)) else None
+            y_6m = y_row.get("chg_6m_bps") if y_row.get("chg_6m_bps") is not None else w_row.get("y10_chg_6m_bp")
+            y_1y = round(float(u10["chg_1y"]) * 100.0, 1) if isinstance(u10.get("chg_1y"), (int, float)) else None
+            y_as_of = u10.get("as_of") or "--"
+        else:
+            y10_val = (
+                y_row.get("current")
+                if y_row.get("current") is not None
+                else w_row.get("yield_10y_pct")
+            )
+            y_1m = (
+                y_row.get("chg_1m_bps")
+                if y_row.get("chg_1m_bps") is not None
+                else (w_row.get("y10_chg_1m_bp") if w_row.get("y10_chg_1m_bp") is not None else w_row.get("chg_1m_bp"))
+            )
+            y_6m = (
+                y_row.get("chg_6m_bps")
+                if y_row.get("chg_6m_bps") is not None
+                else (w_row.get("y10_chg_6m_bp") if w_row.get("y10_chg_6m_bp") is not None else w_row.get("chg_6m_bp"))
+            )
+            y_1y = (
+                y_row.get("chg_1y_bps")
+                if y_row.get("chg_1y_bps") is not None
+                else (w_row.get("y10_chg_12m_bp") if w_row.get("y10_chg_12m_bp") is not None else w_row.get("chg_12m_bp"))
+            )
+            y_as_of = y_row.get("as_of") or w_row.get("as_of_wgb") or w_row.get("last_update_wgb") or "--"
+
+        cds_val = c_row.get("cds_5y_bp") if c_row.get("cds_5y_bp") is not None else w_row.get("cds_5y_bp")
+        cds_1m = (
+            c_row.get("chg_1m")
+            if c_row.get("chg_1m") is not None
+            else (c_row.get("var_1m_pct") if c_row.get("var_1m_pct") is not None else w_row.get("cds_var_1m_pct"))
+        )
+        cds_6m = (
+            c_row.get("chg_6m")
+            if c_row.get("chg_6m") is not None
+            else (c_row.get("var_6m_pct") if c_row.get("var_6m_pct") is not None else w_row.get("cds_var_6m_pct"))
+
+b_row = bis_by_code.get(code) or {}
+        w_row = wgb_by_code.get(code) or {}
+        y_row = latest_10y.get(code) or {}
+        c_row = latest_cds.get(code) or {}
+
+        country_name = CODE_TO_CANONICAL_COUNTRY.get(
+            code,
+            clean_txt(w_row.get("country") or y_row.get("country") or b_row.get("country") or code),
+        )
+        cb_name = clean_txt(b_row.get("central_bank"))
+        raw_reg = clean_txt(
+            w_row.get("region")
+            or y_row.get("region")
+            or c_row.get("region")
+            or BIS_DEFAULT_REGION.get(code)
+            or "Other"
+        )
+        region = raw_reg if raw_reg in SOV_REGION_ORDER else "Other"
+
+        policy_val = b_row.get("current")
+        p_1m = b_row.get("chg_1m_bps")
+        p_3m = b_row.get("chg_3m_bps")
+        p_6m = b_row.get("chg_6m_bps")
+        p_1y = b_row.get("chg_1y_bps")
+
+        if code == "US" and isinstance(ust_curve.get("10Y"), dict) and ust_curve["10Y"].get("close") is not None:
+            u10 = ust_curve["10Y"]
+            y10_val = u10.get("close")
+            y_1m = round(float(u10["chg_1m"]) * 100.0, 1) if isinstance(u10.get("chg_1m"), (int, float)) else None
+            y_6m = y_row.get("chg_6m_bps") if y_row.get("chg_6m_bps") is not None else w_row.get("y10_chg_6m_bp")
+            y_1y = round(float(u10["chg_1y"]) * 100.0, 1) if isinstance(u10.get("chg_1y"), (int, float)) else None
+            y_as_of = u10.get("as_of") or "--"
+        else:
+            y10_val = (
+                y_row.get("current")
+                if y_row.get("current") is not None
+                else w_row.get("yield_10y_pct")
+            )
+            y_1m = (
+                y_row.get("chg_1m_bps")
+                if y_row.get("chg_1m_bps") is not None
+                else (w_row.get("y10_chg_1m_bp") if w_row.get("y10_chg_1m_bp") is not None else w_row.get("chg_1m_bp"))
+            )
+            y_6m = (
+                y_row.get("chg_6m_bps")
+                if y_row.get("chg_6m_bps") is not None
+                else (w_row.get("y10_chg_6m_bp") if w_row.get("y10_chg_6m_bp") is not None else w_row.get("chg_6m_bp"))
+            )
+            y_1y = (
+                y_row.get("chg_1y_bps")
+                if y_row.get("chg_1y_bps") is not None
+                else (w_row.get("y10_chg_12m_bp") if w_row.get("y10_chg_12m_bp") is not None else w_row.get("chg_12m_bp"))
+            )
+            y_as_of = y_row.get("as_of") or w_row.get("as_of_wgb") or w_row.get("last_update_wgb") or "--"
+
+        cds_val = c_row.get("cds_5y_bp") if c_row.get("cds_5y_bp") is not None else w_row.get("cds_5y_bp")
+        cds_1m = (
+            c_row.get("chg_1m")
+            if c_row.get("chg_1m") is not None
+            else (c_row.get("var_1m_pct") if c_row.get("var_1m_pct") is not None else w_row.get("cds_var_1m_pct"))
+        )
+        cds_6m = (
+            c_row.get("chg_6m")
+            if c_row.get("chg_6m") is not None
+            else (c_row.get("var_6m_pct") if c_row.get("var_6m_pct") is not None else w_row.get("cds_var_6m_pct"))
+        )
+        cds_pd = c_row.get("cds_pd_pct") if c_row.get("cds_pd_pct") is not None else w_row.get("cds_pd_pct")
+        sp_rating = clean_txt(
+            w_row.get("sp_rating")
+            or c_row.get("sp_rating")
+            or w_row.get("credit_rating")
+            or c_row.get("credit_rating")
+        ) or "--"
+
+        merged_rows.append({
+            "code": code,
+            "country": country_name,
+            "central_bank": cb_name,
+            "region": region,
+            "importance_rank": SOV_IMPORTANCE_RANK.get(code, 999),
+            "rating": sp_rating,
+            "policy_rate": policy_val,
+            "policy_chg_1m_bps": p_1m,
+            "policy_chg_3m_bps": p_3m,
+
+
 def build_merged_rates_and_wgb_sections(
     wgb_store: dict,
     ust_curve: dict,
@@ -490,18 +654,23 @@ def build_merged_rates_and_wgb_sections(
     euro_aliases = bis_merged.get("euro_area_member_policy") if isinstance(bis_merged.get("euro_area_member_policy"), dict) else {}
 
     bis_by_code: dict[str, dict] = {}
+    xm_row_raw: dict = {}
     for r in bis_snap_list:
-        if isinstance(r, dict):
-            code = resolve_country_code(r.get("code"), r.get("country"))
-            if code:
-                bis_by_code[code] = r
+        if not isinstance(r, dict):
+            continue
+        raw_c = clean_txt(r.get("code")).upper()
+        if raw_c == "XM":
+            xm_row_raw = r
+            continue
+        code = resolve_country_code(raw_c, r.get("country"))
+        if code:
+            bis_by_code[code] = r
 
-    xm_base = bis_by_code.get("XM") or {}
     for m_code in ("DE", "FR", "IT"):
         if isinstance(euro_aliases.get(m_code), dict):
             bis_by_code[m_code] = euro_aliases[m_code]
-        elif xm_base:
-            bis_by_code[m_code] = {**xm_base, "code": m_code, "country": CODE_TO_CANONICAL_COUNTRY[m_code]}
+        elif xm_row_raw:
+            bis_by_code[m_code] = {**xm_row_raw, "code": m_code, "country": CODE_TO_CANONICAL_COUNTRY[m_code]}
 
     wgb_countries = wgb_root.get("countries") if isinstance(wgb_root.get("countries"), dict) else {}
     latest_10y_raw = wgb_root.get("latest_10y") if isinstance(wgb_root.get("latest_10y"), dict) else {}
@@ -530,7 +699,7 @@ def build_merged_rates_and_wgb_sections(
 
     all_codes: list[str] = []
     for c in list(bis_by_code.keys()) + list(wgb_by_code.keys()) + list(latest_10y.keys()) + list(latest_cds.keys()):
-        if c and c != "SA" and c not in all_codes:
+        if c and c not in ("SA", "XM") and c not in all_codes:
             all_codes.append(c)
 
     merged_rows: list[dict] = []
@@ -636,8 +805,7 @@ def build_merged_rates_and_wgb_sections(
         })
 
         if isinstance(w_row.get("curve"), list) and w_row.get("curve"):
-            curve_label = "Germany" if code in ("XM", "DE") else country_name
-            sovereign_curves[curve_label] = w_row["curve"]
+            sovereign_curves[country_name] = w_row["curve"]
 
     merged_rows.sort(key=lambda r: (
         SOV_REGION_ORDER.index(r["region"]) if r["region"] in SOV_REGION_ORDER else len(SOV_REGION_ORDER),
@@ -646,8 +814,7 @@ def build_merged_rates_and_wgb_sections(
     ))
 
     return merged_rows, latest_10y, latest_cds, sovereign_curves, bis_merged
-
-
+            
 def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
     snap = yf_store.get("latest_snapshot") or {}
     meta_as_of = yf_store.get("common_as_of") or ((yf_store.get("meta") or {}).get("common_as_of")) or {}
