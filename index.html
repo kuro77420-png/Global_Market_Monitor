@@ -1694,7 +1694,8 @@
           </tr>
         `);
         list.forEach(item => {
-          const econLabel = item.central_bank ? `${item.country} (${item.central_bank})` : item.country;
+          const cleanCb = String(item.central_bank || "").replace(/\s*\(XM\)/gi, "").trim();
+          const econLabel = cleanCb ? `${item.country} (${cleanCb})` : item.country;
           htmlRows.push(`
             <tr>
               <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
