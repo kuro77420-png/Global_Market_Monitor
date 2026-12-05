@@ -200,32 +200,34 @@ def build_bis_series_new_to_old(
     wgb_date_iso: str,
     cutoff_iso: str,
     max_iso: str,
-) -> list[dict]:
+) -> tuple[list[dict], bool]:
     """
-    Build BIS observation series sorted NEW TO OLD, upfill missing older BIS dates
-    from newer BIS values only (never from WGB), and append/place WGB latest rate at top
-    for the current date.
+    If fresh BIS observations are available, overwrite BIS observations for the window;
+    otherwise fall back to existing BIS observations.
+    Sorted NEW TO OLD, upfilled within BIS data only (never from WGB), with WGB latest
+    rate placed at the top for the current date when available.
+    Returns (series_list, used_fresh_bis).
     """
     bis_map: dict[str, float | None] = {}
+    used_fresh_bis = bool(fetched_obs)
 
-    # Seed from prior BIS entries (excluding prior wgb_latest synthetic entries so BIS stays pure)
-    for row in (existing_obs_new_to_old or []):
-        if isinstance(row, dict) and isinstance(row.get("date"), str):
-            if row.get("source") == "wgb_latest":
-                continue
-            d_s = row["date"]
-            if cutoff_iso <= d_s <= max_iso:
-                v = row.get("value")
-                bis_map[d_s] = float(v) if v is not None else None
-
-    # Update with fresh 400-day BIS observations if available
-    for d_s, v in (fetched_obs or {}).items():
-        if isinstance(d_s, str) and cutoff_iso <= d_s <= max_iso:
-            try:
-                datetime.date.fromisoformat(d_s)
-                bis_map[d_s] = float(v)
-            except ValueError:
-                continue
+    if fetched_obs:
+        for d_s, v in fetched_obs.items():
+            if isinstance(d_s, str) and cutoff_iso <= d_s <= max_iso:
+                try:
+                    datetime.date.fromisoformat(d_s)
+                    bis_map[d_s] = float(v)
+                except ValueError:
+                    continue
+    else:
+        for row in (existing_obs_new_to_old or []):
+            if isinstance(row, dict) and isinstance(row.get("date"), str):
+                if row.get("source") == "wgb_latest":
+                    continue
+                d_s = row["date"]
+                if cutoff_iso <= d_s <= max_iso:
+                    v = row.get("value")
+                    bis_map[d_s] = float(v) if v is not None else None
 
     # Uphill within BIS data only (walk newest -> oldest)
     bis_dates_desc = sorted(bis_map.keys(), reverse=True)
@@ -246,7 +248,6 @@ def build_bis_series_new_to_old(
             "source": src,
         })
 
-    # Append/place WGB latest policy rate at top as current date value
     if wgb_latest_rate is not None:
         wgb_row = {
             "date": wgb_date_iso,
@@ -256,7 +257,7 @@ def build_bis_series_new_to_old(
         upfilled_bis = [r for r in upfilled_bis if r["date"] != wgb_date_iso]
         upfilled_bis.insert(0, wgb_row)
 
-    return upfilled_bis
+    return upfilled_bis, used_fresh_bis
 
 
 def compute_policy_stats_from_series(series_new_to_old: list[dict]) -> dict:
@@ -506,9 +507,9 @@ def run_wgb_rates_fetch() -> dict:
     cds_by_country: dict[str, dict] = {}
     cb_rates_by_country: dict[str, dict] = {}
 
-    ok_10y = 0
-    ok_cds = 0
-    ok_pd = 0
+    wgb_10y_overwritten = 0
+    wgb_cds_overwritten = 0
+    wgb_pd_present = 0
 
     cds_wait_js = """() => {
         const cells = Array.from(document.querySelectorAll('table td'));
@@ -562,6 +563,7 @@ def run_wgb_rates_fetch() -> dict:
                     break
 
                 url = WGB_COUNTRY_URL_TMPL.format(slug=slug)
+                prior_c = prev_countries.get(country_name) if isinstance(prev_countries.get(country_name), dict) else {}
                 try:
                     c_html = _goto_and_wait(page, url, country_wait_js, attempts=2)
                     rec = parse_rendered_country(c_html, code, country_name, slug, region)
@@ -571,38 +573,16 @@ def run_wgb_rates_fetch() -> dict:
                     if cds_row:
                         if cds_row.get("sp_rating") and cds_row["sp_rating"] != "--":
                             rec["sp_rating"] = cds_row["sp_rating"]
-                        if cds_row.get("cds_5y_bp") is not None:
-                            rec["cds_5y_bp"] = cds_row["cds_5y_bp"]
-                        if cds_row.get("cds_var_1m_pct") is not None:
-                            rec["cds_var_1m_pct"] = cds_row["cds_var_1m_pct"]
-                        if cds_row.get("cds_var_6m_pct") is not None:
-                            rec["cds_var_6m_pct"] = cds_row["cds_var_6m_pct"]
-                        if cds_row.get("cds_pd_pct") is not None:
-                            rec["cds_pd_pct"] = cds_row["cds_pd_pct"]
+                        rec["cds_5y_bp"] = cds_row.get("cds_5y_bp")
+                        rec["cds_var_1m_pct"] = cds_row.get("cds_var_1m_pct")
+                        rec["cds_var_6m_pct"] = cds_row.get("cds_var_6m_pct")
+                        rec["cds_pd_pct"] = cds_row.get("cds_pd_pct")
                         if rec["as_of_wgb"] == "--" and cds_row.get("cds_as_of"):
                             rec["as_of_wgb"] = cds_row["cds_as_of"]
 
-                    # Fallback to prior country record fields if scrape missed anything
-                    prior_c = prev_countries.get(country_name) if isinstance(prev_countries.get(country_name), dict) else {}
-                    if rec["yield_10y_pct"] is None and prior_c.get("yield_10y_pct") is not None:
-                        rec["yield_10y_pct"] = prior_c["yield_10y_pct"]
-                        rec["y10_chg_1m_bp"] = prior_c.get("y10_chg_1m_bp")
-                        rec["y10_chg_6m_bp"] = prior_c.get("y10_chg_6m_bp")
-                        rec["y10_chg_12m_bp"] = prior_c.get("y10_chg_12m_bp")
-                        if rec["as_of_wgb"] == "--":
-                            rec["as_of_wgb"] = prior_c.get("as_of_wgb") or "--"
-                    if not rec["curve"] and isinstance(prior_c.get("curve"), list):
-                        rec["curve"] = prior_c["curve"]
-                    if rec["sp_rating"] == "--" and prior_c.get("sp_rating"):
-                        rec["sp_rating"] = prior_c["sp_rating"]
-                    if rec["cds_5y_bp"] is None and prior_c.get("cds_5y_bp") is not None:
-                        rec["cds_5y_bp"] = prior_c["cds_5y_bp"]
-                        rec["cds_var_1m_pct"] = prior_c.get("cds_var_1m_pct")
-                        rec["cds_var_6m_pct"] = prior_c.get("cds_var_6m_pct")
-                        rec["cds_pd_pct"] = prior_c.get("cds_pd_pct")
-
+                    # Overwrite 10Y/curve when fresh WGB country page returned yield; else keep prior
                     if rec["yield_10y_pct"] is not None:
-                        ok_10y += 1
+                        wgb_10y_overwritten += 1
                         latest_10y_out[code] = {
                             "code": code,
                             "country": country_name,
@@ -614,13 +594,23 @@ def run_wgb_rates_fetch() -> dict:
                             "chg_6m_bps": rec["y10_chg_6m_bp"],
                             "chg_1y_bps": rec["y10_chg_12m_bp"],
                         }
-                    elif isinstance(prev_10y.get(code), dict):
-                        latest_10y_out[code] = prev_10y[code]
+                    else:
+                        if prior_c.get("yield_10y_pct") is not None:
+                            rec["yield_10y_pct"] = prior_c["yield_10y_pct"]
+                            rec["y10_chg_1m_bp"] = prior_c.get("y10_chg_1m_bp")
+                            rec["y10_chg_6m_bp"] = prior_c.get("y10_chg_6m_bp")
+                            rec["y10_chg_12m_bp"] = prior_c.get("y10_chg_12m_bp")
+                            rec["as_of_wgb"] = prior_c.get("as_of_wgb") or "--"
+                        if not rec["curve"] and isinstance(prior_c.get("curve"), list):
+                            rec["curve"] = prior_c["curve"]
+                        if isinstance(prev_10y.get(code), dict):
+                            latest_10y_out[code] = prev_10y[code]
 
+                    # Overwrite CDS/PD/rating when fresh WGB CDS row returned CDS; else keep prior
                     if rec["cds_5y_bp"] is not None:
-                        ok_cds += 1
+                        wgb_cds_overwritten += 1
                         if rec["cds_pd_pct"] is not None:
-                            ok_pd += 1
+                            wgb_pd_present += 1
                         latest_cds_out[code] = {
                             "code": code,
                             "country": country_name,
@@ -633,18 +623,26 @@ def run_wgb_rates_fetch() -> dict:
                             "cds_pd_pct": rec["cds_pd_pct"],
                             "as_of": (cds_row or {}).get("cds_as_of") or rec["as_of_wgb"],
                         }
-                    elif isinstance(prev_cds.get(code), dict):
-                        latest_cds_out[code] = prev_cds[code]
+                    else:
+                        if rec["sp_rating"] == "--" and prior_c.get("sp_rating"):
+                            rec["sp_rating"] = prior_c["sp_rating"]
+                        if prior_c.get("cds_5y_bp") is not None:
+                            rec["cds_5y_bp"] = prior_c["cds_5y_bp"]
+                            rec["cds_var_1m_pct"] = prior_c.get("cds_var_1m_pct")
+                            rec["cds_var_6m_pct"] = prior_c.get("cds_var_6m_pct")
+                            rec["cds_pd_pct"] = prior_c.get("cds_pd_pct")
+                        if isinstance(prev_cds.get(code), dict):
+                            latest_cds_out[code] = prev_cds[code]
 
                     countries_out[country_name] = rec
                 except Exception as exc:
                     errors.append(f"{slug}: {sanitize_err(exc)}")
-                    if isinstance(prev_countries.get(country_name), dict):
-                        countries_out[country_name] = prev_countries[country_name]
-                        if code in prev_10y:
-                            latest_10y_out[code] = prev_10y[code]
-                        if code in prev_cds:
-                            latest_cds_out[code] = prev_cds[code]
+                    if isinstance(prior_c, dict) and prior_c:
+                        countries_out[country_name] = prior_c
+                    if code in prev_10y:
+                        latest_10y_out[code] = prev_10y[code]
+                    if code in prev_cds:
+                        latest_cds_out[code] = prev_cds[code]
 
             browser.close()
     except Exception as exc:
@@ -653,9 +651,20 @@ def run_wgb_rates_fetch() -> dict:
         latest_10y_out = dict(prev_10y)
         latest_cds_out = dict(prev_cds)
 
-    # Always fetch 400-day BIS policy rate series; fall back to existing data on error
+    # Carry forward any prior sovereigns not touched in this run
+    for c_name, p_rec in prev_countries.items():
+        if c_name not in countries_out and isinstance(p_rec, dict):
+            countries_out[c_name] = p_rec
+    for c_code, p_y in prev_10y.items():
+        if c_code not in latest_10y_out and isinstance(p_y, dict):
+            latest_10y_out[c_code] = p_y
+    for c_code, p_c in prev_cds.items():
+        if c_code not in latest_cds_out and isinstance(p_c, dict):
+            latest_cds_out[c_code] = p_c
+
+    # Fetch 400-day BIS series; overwrite when available, fall back to existing when unavailable
     fetched_bis_by_code: dict[str, tuple[dict[str, float], str]] = {}
-    bis_ok = 0
+    bis_fresh_count = 0
     for bis_c in sorted({s[5] for s in SOVEREIGN_SPECS}):
         if time_left() < 15:
             errors.append(f"BIS paused at {bis_c}: time budget")
@@ -663,7 +672,7 @@ def run_wgb_rates_fetch() -> dict:
         obs_map, s_key = fetch_bis_series(bis_c, cutoff_iso, errors)
         fetched_bis_by_code[bis_c] = (obs_map, s_key)
         if obs_map:
-            bis_ok += 1
+            bis_fresh_count += 1
         time.sleep(BIS_SLEEP_SEC)
 
     xm_wgb_rate = None
@@ -682,26 +691,26 @@ def run_wgb_rates_fetch() -> dict:
         prev_n2o = prev_entry.get("series_new_to_old") if isinstance(prev_entry.get("series_new_to_old"), list) else []
 
         wgb_cb_hit = cb_rates_by_country.get(str(wgb_cb_name or "").lower())
-        wgb_rate_val = wgb_cb_hit.get("rate_pct") if isinstance(wgb_cb_hit, dict) else None
-        if wgb_rate_val is None and code in ("XM", *EURO_AREA_MEMBER_CODES):
-            wgb_rate_val = xm_wgb_rate
-        if wgb_rate_val is None and prev_entry.get("wgb_latest_policy_rate") is not None:
-            wgb_rate_val = prev_entry["wgb_latest_policy_rate"]
+        wgb_fresh_rate = wgb_cb_hit.get("rate_pct") if isinstance(wgb_cb_hit, dict) else None
+        if wgb_fresh_rate is None and code in ("XM", *EURO_AREA_MEMBER_CODES):
+            wgb_fresh_rate = xm_wgb_rate
+
+        wgb_rate_val = wgb_fresh_rate if wgb_fresh_rate is not None else prev_entry.get("wgb_latest_policy_rate")
+        wgb_as_of_val = today_ist_iso if wgb_fresh_rate is not None else prev_entry.get("wgb_latest_as_of")
 
         fetched_obs, used_key = fetched_bis_by_code.get(bis_c, ({}, f"D.{bis_c}"))
         if not fetched_obs and prev_entry.get("series_key"):
             used_key = prev_entry["series_key"]
 
-        merged_n2o = build_bis_series_new_to_old(
+        merged_n2o, used_fresh = build_bis_series_new_to_old(
             existing_obs_new_to_old=prev_n2o,
             fetched_obs=fetched_obs,
             wgb_latest_rate=wgb_rate_val,
-            wgb_date_iso=today_ist_iso,
+            wgb_date_iso=wgb_as_of_val or today_ist_iso,
             cutoff_iso=cutoff_iso,
             max_iso=max_iso,
         )
 
-        # If both fresh BIS and prior series are empty, fall back to prior entry as-is
         if not merged_n2o and prev_n2o:
             merged_n2o = prev_n2o
 
@@ -714,8 +723,9 @@ def run_wgb_rates_fetch() -> dict:
             "region": region,
             "bis_code": bis_c,
             "series_key": used_key,
+            "bis_overwritten": used_fresh,
             "wgb_latest_policy_rate": wgb_rate_val,
-            "wgb_latest_as_of": today_ist_iso if wgb_rate_val is not None else prev_entry.get("wgb_latest_as_of"),
+            "wgb_latest_as_of": wgb_as_of_val,
             "series_new_to_old": merged_n2o,
         }
 
@@ -753,7 +763,7 @@ def run_wgb_rates_fetch() -> dict:
     payload = {
         "meta": {
             "source": "wgb_and_bis_merged",
-            "mode": "wgb_latest_plus_400d_bis_upfilled",
+            "mode": "overwrite_if_available_else_existing",
             "retention_days": POLICY_RETENTION_DAYS,
             "euro_area_member_codes": EURO_AREA_MEMBER_CODES,
             "last_updated_ist": ist_str,
@@ -762,10 +772,10 @@ def run_wgb_rates_fetch() -> dict:
             "diagnostics": {
                 "sovereigns_requested": len(SOVEREIGN_SPECS),
                 "wgb_cb_rates_parsed": len(cb_rates_by_country),
-                "wgb_10y_ok": ok_10y,
-                "wgb_cds_5y_ok": ok_cds,
-                "wgb_cds_pd_ok": ok_pd,
-                "bis_series_ok": bis_ok,
+                "wgb_10y_overwritten": wgb_10y_overwritten,
+                "wgb_cds_overwritten": wgb_cds_overwritten,
+                "wgb_pd_present": wgb_pd_present,
+                "bis_series_overwritten": bis_fresh_count,
                 "errors": errors,
                 "elapsed_sec": round(time.monotonic() - START_TS, 1),
             },
@@ -786,8 +796,8 @@ def run_wgb_rates_fetch() -> dict:
 
     save_json_dict(WGB_HISTORY_FILE, payload)
     print(
-        f"Wrote {WGB_HISTORY_FILE}: 10y={ok_10y}, cds={ok_cds}, pd={ok_pd}, "
-        f"bis_ok={bis_ok}, errors={len(errors)}"
+        f"Wrote {WGB_HISTORY_FILE}: 10y_ovw={wgb_10y_overwritten}, cds_ovw={wgb_cds_overwritten}, "
+        f"pd={wgb_pd_present}, bis_ovw={bis_fresh_count}, errors={len(errors)}"
     )
     return payload
 
