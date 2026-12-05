@@ -12,7 +12,6 @@ START_TS = time.monotonic()
 NEWS_HISTORY_FILE = "news_history.json"
 BIQUOTE_HISTORY_FILE = "biquote_history.json"
 FED_HISTORY_FILE = "fed_history.json"
-BIS_HISTORY_FILE = "bis_history.json"
 WGB_HISTORY_FILE = "wgb_history.json"
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
 OUT_DATA_FILE = "data.json"
@@ -141,13 +140,14 @@ def clean_txt(val: object) -> str:
 
 def resolve_country_code(raw_code: object, raw_name: object) -> str:
     c = clean_txt(raw_code).upper()
-    if c == "SA":
+    n = clean_txt(raw_name).lower()
+    if c == "SA" or n == "saudi arabia":
         return ""
+    # In WGB country tables, Germany is sometimes tagged with code "XM"
+    if c == "XM" and n == "germany":
+        return "DE"
     if c in CODE_TO_CANONICAL_COUNTRY:
         return c
-    n = clean_txt(raw_name).lower()
-    if n == "saudi arabia":
-        return ""
     if n in NAME_TO_CODE:
         return NAME_TO_CODE[n]
     return c or clean_txt(raw_name).upper()
@@ -477,13 +477,18 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, s
     return ust_curve, yield_spreads, curve_movement, credit_oas, funding_and_breakevens, ust_as_of, oas_as_of
 
 
-def build_bis_and_wgb_sections(
-    bis_store: dict,
-    wgb_root: dict,
+def build_merged_rates_and_wgb_sections(
+    wgb_store: dict,
     ust_curve: dict,
-) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, list], str | None]:
-    bis_snap_list = bis_store.get("latest_snapshot") if isinstance(bis_store.get("latest_snapshot"), list) else []
-    euro_aliases = bis_store.get("euro_area_member_policy") if isinstance(bis_store.get("euro_area_member_policy"), dict) else {}
+) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, list], dict]:
+    wgb_root = (
+        wgb_store.get("latest_fallback")
+        if isinstance(wgb_store.get("latest_fallback"), dict)
+        else wgb_store
+    )
+    bis_merged = wgb_store.get("bis_merged") if isinstance(wgb_store.get("bis_merged"), dict) else {}
+    bis_snap_list = bis_merged.get("latest_snapshot") if isinstance(bis_merged.get("latest_snapshot"), list) else []
+    euro_aliases = bis_merged.get("euro_area_member_policy") if isinstance(bis_merged.get("euro_area_member_policy"), dict) else {}
 
     bis_by_code: dict[str, dict] = {}
     for r in bis_snap_list:
@@ -515,14 +520,14 @@ def build_bis_and_wgb_sections(
         if isinstance(y_obj, dict):
             code = resolve_country_code(y_obj.get("code") or k, y_obj.get("country"))
             if code:
-                latest_10y[code] = y_obj
+                latest_10y[code] = {**y_obj, "code": code}
 
     latest_cds: dict[str, dict] = {}
     for k, c_obj in latest_cds_raw.items():
         if isinstance(c_obj, dict):
             code = resolve_country_code(c_obj.get("code") or k, c_obj.get("country"))
             if code:
-                latest_cds[code] = c_obj
+                latest_cds[code] = {**c_obj, "code": code}
 
     all_codes: list[str] = []
     for c in list(bis_by_code.keys()) + list(wgb_by_code.keys()) + list(latest_10y.keys()) + list(latest_cds.keys()):
@@ -558,12 +563,12 @@ def build_bis_and_wgb_sections(
         p_6m = b_row.get("chg_6m_bps")
         p_1y = b_row.get("chg_1y_bps")
 
-        # WGB 10Y data deliberately omits 3M (y10_chg_3m_bps is always None)
+        # 10Y yield changes use WGB 1M / 6M / 1Y only (no 3M), including US 6M from WGB
         if code == "US" and isinstance(ust_curve.get("10Y"), dict) and ust_curve["10Y"].get("close") is not None:
             u10 = ust_curve["10Y"]
             y10_val = u10.get("close")
             y_1m = round(float(u10["chg_1m"]) * 100.0, 1) if isinstance(u10.get("chg_1m"), (int, float)) else None
-            y_6m = None
+            y_6m = y_row.get("chg_6m_bps") if y_row.get("chg_6m_bps") is not None else w_row.get("y10_chg_6m_bp")
             y_1y = round(float(u10["chg_1y"]) * 100.0, 1) if isinstance(u10.get("chg_1y"), (int, float)) else None
             y_as_of = u10.get("as_of") or "--"
         else:
@@ -633,7 +638,7 @@ def build_bis_and_wgb_sections(
         })
 
         if isinstance(w_row.get("curve"), list) and w_row.get("curve"):
-            curve_label = "Germany" if code == "XM" else country_name
+            curve_label = "Germany" if code in ("XM", "DE") else country_name
             sovereign_curves[curve_label] = w_row["curve"]
 
     merged_rows.sort(key=lambda r: (
@@ -642,7 +647,7 @@ def build_bis_and_wgb_sections(
         r.get("country") or "",
     ))
 
-    return merged_rows, latest_10y, latest_cds, sovereign_curves
+    return merged_rows, latest_10y, latest_cds, sovereign_curves, bis_merged
 
 
 def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
@@ -688,8 +693,7 @@ def main() -> None:
     news_store = load_json_dict(NEWS_HISTORY_FILE, {"items": [], "takeaways": [], "meta": {}})
     bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
-    bis_store = load_json_dict(BIS_HISTORY_FILE, {"series": {}, "latest_snapshot": [], "euro_area_member_policy": {}, "meta": {}})
-    wgb_store = load_json_dict(WGB_HISTORY_FILE, {"latest_fallback": {"countries": {}, "by_region": {}, "latest_10y": {}, "latest_cds": {}}, "meta": {}})
+    wgb_store = load_json_dict(WGB_HISTORY_FILE, {"latest_fallback": {"countries": {}, "by_region": {}, "latest_10y": {}, "latest_cds": {}}, "bis_merged": {}, "meta": {}})
     yf_store = load_json_dict(YFINANCE_HISTORY_FILE, {"tickers": {}, "latest_snapshot": {}, "common_as_of": {}, "meta": {}})
 
     wgb_root = (
@@ -702,8 +706,8 @@ def main() -> None:
     mcx_news = extract_mcx_from_news(news_feed)
     calendar_groups = build_calendar_section(bq_store, now_utc)
     ust_curve, yield_spreads, curve_movement, credit_oas, funding_and_breakevens, ust_as_of, oas_as_of = build_fed_sections(fed_store)
-    sovereign_rates, sovereign_10y, sovereign_cds, sovereign_curves = build_bis_and_wgb_sections(
-        bis_store, wgb_root, ust_curve
+    sovereign_rates, sovereign_10y, sovereign_cds, sovereign_curves, bis_merged = build_merged_rates_and_wgb_sections(
+        wgb_store, ust_curve
     )
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
 
@@ -714,17 +718,15 @@ def main() -> None:
     )
     takeaways_updated_utc = news_store.get("takeaways_updated_utc") or prev_data.get("takeaways_updated_utc") or ""
 
-    rates_as_of = (
-        (wgb_store.get("meta") or {}).get("last_updated_ist")
-        or (bis_store.get("meta") or {}).get("common_as_of")
-    )
+    bis_common_as_of = (bis_merged.get("common_as_of") or (wgb_store.get("meta") or {}).get("common_as_of"))
+    rates_as_of = (wgb_store.get("meta") or {}).get("last_updated_ist") or bis_common_as_of
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_ist": ist_str,
         "takeaways_updated_utc": takeaways_updated_utc,
         "as_of": {
-            "bis": (bis_store.get("meta") or {}).get("common_as_of"),
+            "bis": bis_common_as_of,
             "wgb_rates": rates_as_of,
             "ust_par": ust_as_of,
             "credit_oas": oas_as_of,
@@ -740,7 +742,7 @@ def main() -> None:
         "sovereign_10y": sovereign_10y,
         "sovereign_cds": sovereign_cds,
         "sovereign_curves": sovereign_curves,
-        "bis_history": bis_store,
+        "bis_merged": bis_merged,
         "wgb_history": wgb_store,
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,
@@ -755,8 +757,7 @@ def main() -> None:
             "news": (news_store.get("meta") or {}).get("diagnostics") or {},
             "biquote": (bq_store.get("meta") or {}).get("diagnostics") or {},
             "fed": (fed_store.get("meta") or {}).get("diagnostics") or {},
-            "bis": (bis_store.get("meta") or {}).get("diagnostics") or {},
-            "wgb": (wgb_store.get("meta") or {}).get("diagnostics") or {},
+            "wgb_rates": (wgb_store.get("meta") or {}).get("diagnostics") or {},
             "yfinance": (yf_store.get("meta") or {}).get("diagnostics") or {},
             "elapsed_sec": round(time.monotonic() - START_TS, 1),
         },
