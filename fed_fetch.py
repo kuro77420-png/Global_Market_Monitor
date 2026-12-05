@@ -13,7 +13,14 @@ START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 240.0
 
 FED_HISTORY_FILE = "fed_history.json"
-UST_BASE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+UST_CURRENT_MONTH_XML_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "current-month/par-yield-curve/view-xml/current-month.xml"
+)
+UST_ARCHIVE_XML_TMPL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "daily-treasury-rate-archives/par-yield-curve-render-{year}.xml"
+)
 FRED_API_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_CSV_FALLBACK_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
@@ -35,20 +42,16 @@ UST_TENOR_FIELDS = [
     ("30Y", "BC_30YEAR"),
 ]
 
-# Tuple format: (series_id, group, sub_group, label)
 FRED_SERIES = [
-    # US Corporate IG
     ("BAMLC0A0CM", "US Corporate IG", "Broad", "US Corporate IG OAS"),
     ("BAMLC0A1CAAA", "US Corporate IG", "Rating Tier", "US IG AAA OAS"),
     ("BAMLC0A2CAA", "US Corporate IG", "Rating Tier", "US IG AA OAS"),
     ("BAMLC0A3CA", "US Corporate IG", "Rating Tier", "US IG A OAS"),
     ("BAMLC0A4CBBB", "US Corporate IG", "Rating Tier", "US IG BBB OAS"),
-    # US Corporate HY
     ("BAMLH0A0HYM2", "US Corporate HY", "Broad", "US High Yield OAS"),
     ("BAMLH0A1HYBB", "US Corporate HY", "Rating Tier", "US HY BB OAS"),
     ("BAMLH0A2HYB", "US Corporate HY", "Rating Tier", "US HY Single-B OAS"),
     ("BAMLH0A3HYC", "US Corporate HY", "Rating Tier", "US HY CCC & Lower OAS"),
-    # Global & EM Corporate Plus
     ("BAMLHE00EHYIOAS", "Global & EM Corporate Plus", "Developed Non-US", "Euro High Yield OAS"),
     ("BAMLEMCBPIOAS", "Global & EM Corporate Plus", "EM Broad & Tier", "EM Corporate Plus OAS"),
     ("BAMLEMIBHGCRPIOAS", "Global & EM Corporate Plus", "EM Broad & Tier", "EM High Grade Corp Plus OAS"),
@@ -57,7 +60,6 @@ FRED_SERIES = [
     ("BAMLEMRECRPIEMEAOAS", "Global & EM Corporate Plus", "EM Region", "EMEA EM Corporate Plus OAS"),
     ("BAMLEMRACRPIASIAOAS", "Global & EM Corporate Plus", "EM Region", "Asia EM Corporate Plus OAS"),
     ("BAMLEMRLCRPILAOAS", "Global & EM Corporate Plus", "EM Region", "Latin America EM Corporate Plus OAS"),
-    # Funding & Breakevens
     ("SOFR", "Funding & Breakevens", "Money Market", "SOFR (Overnight Repo)"),
     ("T5YIE", "Funding & Breakevens", "Breakeven Inflation", "5-Year Breakeven Inflation Rate"),
     ("T10YIE", "Funding & Breakevens", "Breakeven Inflation", "10-Year Breakeven Inflation Rate"),
@@ -172,9 +174,9 @@ def fetch_ust_par_observations(years: list[int], max_iso: str, errors: list[str]
         if time_left() < 15:
             errors.append(f"UST XML paused at {yr}: time budget")
             break
-        params = {"field_tdr_date_value_month": f"{yr:04d}01"}
+        url = UST_ARCHIVE_XML_TMPL.format(year=yr)
         try:
-            resp = requests.get(UST_BASE_URL, params=params, headers=HTTP_HEADERS, timeout=(10, 25))
+            resp = requests.get(url, headers=HTTP_HEADERS, timeout=(10, 25))
             resp.raise_for_status()
             parsed = _parse_ust_xml_text(resp.text or "", max_iso)
             for t, obs in parsed.items():
@@ -182,6 +184,17 @@ def fetch_ust_par_observations(years: list[int], max_iso: str, errors: list[str]
         except Exception as exc:
             errors.append(f"UST XML {yr}: {sanitize_err(exc)}")
         time.sleep(HTTP_SLEEP_SEC)
+
+    if time_left() >= 10:
+        try:
+            resp = requests.get(UST_CURRENT_MONTH_XML_URL, headers=HTTP_HEADERS, timeout=(10, 25))
+            resp.raise_for_status()
+            parsed_cur = _parse_ust_xml_text(resp.text or "", max_iso)
+            for t, obs in parsed_cur.items():
+                merged[t].update(obs)
+        except Exception as exc:
+            errors.append(f"UST current-month XML: {sanitize_err(exc)}")
+
     return merged
 
 
@@ -273,7 +286,7 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
     fetched_tenors = fetch_ust_par_observations(years, max_iso, errors)
     ust_ok = 0
     for tenor, _ in UST_TENOR_FIELDS:
-        t_entry = tenors_store.setdefault(tenor, {"observations": {}})
+        t_entry = tenors_store.setdefault(tenor, {"label": tenor, "source": "us_treasury_par_curve", "observations": {}})
         obs = t_entry.setdefault("observations", {})
         if fetched_tenors.get(tenor):
             obs.update(fetched_tenors[tenor])
