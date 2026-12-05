@@ -34,6 +34,18 @@ SYMBOL_TZ = {
     "^KS11": ZoneInfo("Asia/Seoul"),
     "^HSI": ZoneInfo("Asia/Hong_Kong"),
     "000001.SS": ZoneInfo("Asia/Shanghai"),
+    "BZ=F": US_EASTERN,
+    "CL=F": US_EASTERN,
+    "GC=F": US_EASTERN,
+    "SI=F": US_EASTERN,
+    "HG=F": US_EASTERN,
+    "DX-Y.NYB": US_EASTERN,
+    "EURUSD=X": US_EASTERN,
+    "GBPUSD=X": US_EASTERN,
+    "USDJPY=X": US_EASTERN,
+    "USDCHF=X": US_EASTERN,
+    "USDCNY=X": US_EASTERN,
+    "USDINR=X": US_EASTERN,
 }
 
 YF_ASSETS = {
@@ -98,10 +110,10 @@ def save_json_dict(path: str, payload: dict) -> None:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
 
-def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
+def prune_date_map(by_date: dict, cutoff_iso: str, max_iso: str) -> dict:
     cleaned = {}
     for dt_str, val in (by_date or {}).items():
-        if not isinstance(dt_str, str) or dt_str < cutoff_iso:
+        if not isinstance(dt_str, str) or dt_str < cutoff_iso or dt_str > max_iso:
             continue
         try:
             datetime.date.fromisoformat(dt_str)
@@ -111,26 +123,29 @@ def prune_date_map(by_date: dict, cutoff_iso: str) -> dict:
     return dict(sorted(cleaned.items()))
 
 
-def _bar_session_date_iso(idx_dt: object, sym: str) -> str:
-    tz = SYMBOL_TZ.get(sym, UTC)
+def _bar_session_date_iso(idx_dt: object, sym: str, now_utc: datetime.datetime) -> str:
+    tz = SYMBOL_TZ.get(sym, US_EASTERN)
+    max_local_iso = now_utc.astimezone(tz).date().isoformat()
     if hasattr(idx_dt, "tzinfo") and idx_dt.tzinfo is not None:
-        return idx_dt.tz_convert(tz).date().isoformat()
-    if isinstance(idx_dt, datetime.datetime):
-        return idx_dt.replace(tzinfo=UTC).astimezone(tz).date().isoformat()
-    if isinstance(idx_dt, datetime.date):
-        return idx_dt.isoformat()
-    return str(idx_dt)[:10]
+        d_iso = idx_dt.tz_convert(tz).date().isoformat()
+    elif isinstance(idx_dt, datetime.datetime):
+        d_iso = idx_dt.replace(tzinfo=UTC).astimezone(tz).date().isoformat()
+    elif isinstance(idx_dt, datetime.date):
+        d_iso = idx_dt.isoformat()
+    else:
+        d_iso = str(idx_dt)[:10]
+    return min(d_iso, max_local_iso)
 
 
-def fetch_latest_session_print(sym: str) -> tuple[str | None, float | None]:
-    """Return (market/exchange session date YYYY-MM-DD, latest price) from recent 1h bars."""
+def fetch_latest_session_print(sym: str, now_utc: datetime.datetime) -> tuple[str | None, float | None]:
+    """Return (exchange-local session date YYYY-MM-DD, latest price) from recent 1h bars."""
     try:
         tkr = yf.Ticker(sym)
         h1 = tkr.history(period="2d", interval="1h", auto_adjust=True)
         if h1 is not None and not h1.empty and "Close" in h1:
             s = h1["Close"].dropna()
             if not s.empty:
-                d_iso = _bar_session_date_iso(s.index[-1], sym)
+                d_iso = _bar_session_date_iso(s.index[-1], sym, now_utc)
                 px = float(s.iloc[-1])
                 if px > 0:
                     datetime.date.fromisoformat(d_iso)
@@ -211,6 +226,8 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 stop_early = True
                 break
 
+            tz = SYMBOL_TZ.get(sym, US_EASTERN)
+            max_local_iso = now_utc.astimezone(tz).date().isoformat()
             t_entry = tickers_store.setdefault(sym, {"name": name, "category": cat, "detail": detail, "prices": {}})
             t_entry["name"] = name
             t_entry["category"] = cat
@@ -230,19 +247,19 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 if df is not None and not df.empty and "Close" in df:
                     close_s = df["Close"].squeeze()
                     for idx_dt, val in close_s.items():
-                        d_str = _bar_session_date_iso(idx_dt, sym)
+                        d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
                         if val is not None and str(val) not in ("nan", "NaN"):
                             prices[d_str] = float(val)
                     hist_ok += 1
             except Exception as exc:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
 
-            sess_dt_iso, sess_px = fetch_latest_session_print(sym)
+            sess_dt_iso, sess_px = fetch_latest_session_print(sym, now_utc)
             if sess_dt_iso and sess_px is not None:
                 prices[sess_dt_iso] = float(sess_px)
                 live_ok += 1
 
-            t_entry["prices"] = prune_date_map(prices, retention_cutoff_iso)
+            t_entry["prices"] = prune_date_map(prices, retention_cutoff_iso, max_local_iso)
             time.sleep(YF_SLEEP_SEC)
 
     aligned_sections: dict[str, object] = {}
