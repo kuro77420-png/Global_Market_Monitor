@@ -423,7 +423,7 @@ def build_bis_and_wgb_sections(
 
         country_name = clean_txt(w_row.get("country") or b_row.get("country") or code)
         cb_name = clean_txt(b_row.get("central_bank"))
-        region = clean_txt(w_row.get("region") or b_row.get("region") or "Other")
+        region = clean_txt(w_row.get("region") or y_row.get("region") or b_row.get("region") or "Other")
         if region not in SOV_REGION_ORDER:
             region = "Other"
 
@@ -450,10 +450,23 @@ def build_bis_and_wgb_sections(
             y_as_of = y_row.get("as_of") or w_row.get("last_update_wgb") or "--"
 
         cds_val = c_row.get("cds_5y_bp") if c_row.get("cds_5y_bp") is not None else w_row.get("cds_5y_bp")
-        cds_1m = c_row.get("chg_1m") if c_row.get("chg_1m") is not None else w_row.get("cds_chg_1m")
-        cds_6m = c_row.get("chg_6m") if c_row.get("chg_6m") is not None else w_row.get("cds_chg_6m")
+        cds_1m = (
+            c_row.get("chg_1m")
+            if c_row.get("chg_1m") is not None
+            else (c_row.get("var_1m_pct") if c_row.get("var_1m_pct") is not None else w_row.get("cds_var_1m_pct"))
+        )
+        cds_6m = (
+            c_row.get("chg_6m")
+            if c_row.get("chg_6m") is not None
+            else (c_row.get("var_6m_pct") if c_row.get("var_6m_pct") is not None else w_row.get("cds_var_6m_pct"))
+        )
         cds_pd = c_row.get("pd_pct") if c_row.get("pd_pct") is not None else w_row.get("cds_pd_pct")
-        sp_rating = clean_txt(w_row.get("sp_rating") or c_row.get("sp_rating")) or "--"
+        sp_rating = clean_txt(
+            w_row.get("sp_rating")
+            or c_row.get("sp_rating")
+            or w_row.get("credit_rating")
+            or c_row.get("credit_rating")
+        ) or "--"
 
         merged_rows.append({
             "code": code,
@@ -566,6 +579,7 @@ def main() -> None:
         "sovereign_10y": sovereign_10y,
         "sovereign_cds": sovereign_cds,
         "sovereign_curves": sovereign_curves,
+        "wgb_history": wgb_store,
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,
         "curve_movement": curve_movement,
@@ -589,6 +603,7 @@ def main() -> None:
     save_json_dict(OUT_DATA_FILE, payload)
     print(
         f"Assembled {OUT_DATA_FILE}: news={len(news_feed)}, sov_rates={len(sovereign_rates)}, "
+        f"wgb_countries={len(wgb_store.get('countries') or {})}, "
         f"cal={sum(len(v) for v in calendar_groups.values())}, "
         f"eq={len(payload['equities'])}, comm={len(payload['commodities'])}, fx={len(payload['fx'])}"
     )
