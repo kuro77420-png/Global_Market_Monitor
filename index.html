@@ -287,41 +287,57 @@
       display: flex;
       gap: 6px;
     }
+    #tab-rates .scroll-table-wrap {
+      position: relative;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #tab-rates .scroll-table-wrap table {
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    #tab-rates .scroll-table-wrap th,
+    #tab-rates .scroll-table-wrap td {
+      border-right: 1px solid var(--border);
+    }
     #tab-rates .scroll-table-wrap th.sticky-col-1,
     #tab-rates .scroll-table-wrap td.sticky-col-1 {
       position: sticky;
       left: 0;
-      z-index: 2;
-      min-width: 175px;
+      z-index: 3;
+      width: 168px;
+      min-width: 168px;
+      max-width: 168px;
       background: var(--panel);
-      box-shadow: 1px 0 0 var(--border);
-    }
-    #tab-rates .scroll-table-wrap tr.grp-row td.sticky-col-1 {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: var(--panel-2);
     }
     #tab-rates .scroll-table-wrap th.sticky-col-1 {
       background: var(--panel-2);
-      z-index: 3;
+      z-index: 4;
     }
     #tab-rates .scroll-table-wrap th.sticky-col-2,
     #tab-rates .scroll-table-wrap td.sticky-col-2 {
       position: sticky;
-      left: 175px;
-      z-index: 2;
-      min-width: 68px;
+      left: 168px;
+      z-index: 3;
+      width: 64px;
+      min-width: 64px;
+      max-width: 64px;
       background: var(--panel);
-      box-shadow: 2px 0 0 var(--border);
+      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
     #tab-rates .scroll-table-wrap th.sticky-col-2 {
       background: var(--panel-2);
+      z-index: 4;
+    }
+    #tab-rates .scroll-table-wrap tr.grp-row td.sticky-col-1 {
+      background: var(--panel-2);
       z-index: 3;
     }
-    #tab-rates .scroll-table-wrap tr.grp-row td {
+    #tab-rates .scroll-table-wrap tr.grp-row td:not(.sticky-col-1) {
       background: var(--panel-2);
     }
+    #tab-rates .scroll-table-wrap th.sticky-col-1,
   </style>
 </head>
 <body>
@@ -551,7 +567,7 @@
           <table>
             <thead>
               <tr>
-                <th colspan="2" class="sticky-col-1" style="text-align:left;">Sovereign</th>
+                <th colspan="2" style="text-align:left;">Sovereign</th>
                 <th colspan="5" class="group-hdr grp-bis">Policy Rate (BIS)</th>
                 <th colspan="4" class="group-hdr grp-wgb10">Sovereign 10Y Yield (WGB)</th>
                 <th colspan="4" class="group-hdr grp-cds">5Y CDS &amp; PD (WGB)</th>
@@ -574,6 +590,7 @@
                 <th class="grp-cds">PD</th>
               </tr>
             </thead>
+            <thead>
             <tbody id="policyYieldBody"></tbody>
           </table>
         </div>
