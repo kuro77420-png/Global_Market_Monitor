@@ -20,6 +20,9 @@ POLICY_RETENTION_DAYS = 400
 INCREMENTAL_LOOKBACK_DAYS = 120
 BIS_SLEEP_SEC = 0.25
 
+# BIS WS_CBPOL uses XM (Euro Area / ECB) rather than separate national policy rates for DE, FR, IT.
+EURO_AREA_MEMBER_CODES = ["DE", "FR", "IT"]
+
 BIS_CENTRAL_BANKS = [
     ("US", "United States", "Fed"),
     ("XM", "Euro Area", "ECB"),
@@ -114,37 +117,41 @@ def fetch_bis_series(code: str, start_iso: str, errors: list[str]) -> tuple[dict
     for freq in ("D", "M"):
         series_key = f"{freq}.{code}"
         url = f"{BIS_BASE_URL}/{series_key}"
-        try:
-            resp = requests.get(
-                url,
-                params={"startPeriod": start_iso},
-                headers=HTTP_HEADERS,
-                timeout=(6, 15),
-            )
-            if resp.status_code == 404:
-                last_err = f"HTTP 404 for {series_key}"
-                continue
-            resp.raise_for_status()
-            txt = resp.text or ""
-            if not txt.strip() or "<html" in txt[:200].lower():
-                last_err = f"Empty/non-CSV response for {series_key}"
-                continue
-            reader = csv.DictReader(io.StringIO(txt))
-            obs: dict[str, float] = {}
-            for row in reader:
-                dt_iso = _normalize_bis_period(row.get("TIME_PERIOD") or row.get("time_period") or "")
-                raw_val = str(row.get("OBS_VALUE") or row.get("obs_value") or "").strip()
-                if not dt_iso or raw_val in ("", ".", "NaN", "None", "null"):
-                    continue
-                try:
-                    obs[dt_iso] = float(raw_val)
-                except ValueError:
-                    continue
-            if obs:
-                return dict(sorted(obs.items())), series_key
-            last_err = f"Zero valid observations for {series_key}"
-        except Exception as exc:
-            last_err = f"{series_key}: {sanitize_err(exc)}"
+        for attempt in range(2):
+            try:
+                resp = requests.get(
+                    url,
+                    params={"startPeriod": start_iso},
+                    headers=HTTP_HEADERS,
+                    timeout=(6, 15),
+                )
+                if resp.status_code == 404:
+                    last_err = f"HTTP 404 for {series_key}"
+                    break
+                resp.raise_for_status()
+                txt = resp.text or ""
+                if not txt.strip() or "<html" in txt[:200].lower():
+                    last_err = f"Empty/non-CSV response for {series_key}"
+                    break
+                reader = csv.DictReader(io.StringIO(txt))
+                obs: dict[str, float] = {}
+                for row in reader:
+                    dt_iso = _normalize_bis_period(row.get("TIME_PERIOD") or row.get("time_period") or "")
+                    raw_val = str(row.get("OBS_VALUE") or row.get("obs_value") or "").strip()
+                    if not dt_iso or raw_val in ("", ".", "NaN", "None", "null"):
+                        continue
+                    try:
+                        obs[dt_iso] = float(raw_val)
+                    except ValueError:
+                        continue
+                if obs:
+                    return dict(sorted(obs.items())), series_key
+                last_err = f"Zero valid observations for {series_key}"
+                break
+            except Exception as exc:
+                last_err = f"{series_key}: {sanitize_err(exc)}"
+                if attempt == 0:
+                    time.sleep(0.4)
     if last_err:
         errors.append(f"BIS {code}: {last_err}")
     return {}, f"D.{code}"
@@ -204,16 +211,19 @@ def run_bis_fetch(seed_history: bool = False) -> dict:
             "created_at_ist": ist_str,
             "last_updated_ist": ist_str,
             "retention_days": POLICY_RETENTION_DAYS,
+            "euro_area_member_codes": EURO_AREA_MEMBER_CODES,
         },
         "series": {},
     })
     store.setdefault("meta", {})
     store["meta"].setdefault("created_at_ist", ist_str)
     store["meta"]["retention_days"] = POLICY_RETENTION_DAYS
+    store["meta"]["euro_area_member_codes"] = EURO_AREA_MEMBER_CODES
     series_store = store.setdefault("series", {})
 
     ok_count = 0
     snapshot_rows: list[dict] = []
+    xm_snapshot_base: dict | None = None
 
     for code, country_name, cb_name in BIS_CENTRAL_BANKS:
         if time_left() < 20:
@@ -239,14 +249,31 @@ def run_bis_fetch(seed_history: bool = False) -> dict:
 
         entry["observations"] = prune_date_map(obs_map, retention_cutoff_iso, max_iso)
         st = compute_policy_stats(entry["observations"])
-        snapshot_rows.append({
+        snap_row = {
             "code": code,
             "country": country_name,
             "central_bank": cb_name,
             "series_key": entry["series_key"],
             **st,
-        })
+        }
+        snapshot_rows.append(snap_row)
+        if code == "XM":
+            xm_snapshot_base = dict(snap_row)
         time.sleep(BIS_SLEEP_SEC)
+
+    # Expose XM (ECB) policy rate stats under member country codes for downstream consumers
+    euro_aliases: dict[str, dict] = {}
+    if xm_snapshot_base:
+        member_names = {"DE": "Germany", "FR": "France", "IT": "Italy"}
+        for m_code in EURO_AREA_MEMBER_CODES:
+            euro_aliases[m_code] = {
+                **xm_snapshot_base,
+                "code": m_code,
+                "country": member_names.get(m_code, m_code),
+                "central_bank": "ECB (XM)",
+                "policy_source": "BIS:XM",
+            }
+    store["euro_area_member_policy"] = euro_aliases
 
     as_of_dates = [r["as_of"] for r in snapshot_rows if r.get("as_of")]
     common_as_of = max(as_of_dates) if as_of_dates else None
