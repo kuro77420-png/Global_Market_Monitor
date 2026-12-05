@@ -65,6 +65,25 @@ NAME_TO_CODE = {
     "mexico": "MX",
 }
 
+BIS_DEFAULT_REGION = {
+    "US": "North America",
+    "CA": "North America",
+    "XM": "Europe",
+    "GB": "Europe",
+    "CH": "Europe",
+    "SE": "Europe",
+    "NO": "Europe",
+    "JP": "APAC",
+    "AU": "APAC",
+    "NZ": "APAC",
+    "IN": "APAC",
+    "CN": "APAC",
+    "KR": "APAC",
+    "SA": "Other",
+    "BR": "Latin America",
+    "MX": "Latin America",
+}
+
 SPEECH_SUMMIT_RE = re.compile(
     r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
     re.I,
@@ -452,9 +471,14 @@ def build_bis_and_wgb_sections(
             if code:
                 bis_by_code[code] = r
 
-    wgb_countries = wgb_store.get("countries") if isinstance(wgb_store.get("countries"), dict) else {}
-    latest_10y_raw = wgb_store.get("latest_10y") if isinstance(wgb_store.get("latest_10y"), dict) else {}
-    latest_cds_raw = wgb_store.get("latest_cds") if isinstance(wgb_store.get("latest_cds"), dict) else {}
+    wgb_root = (
+        wgb_store.get("latest_fallback")
+        if isinstance(wgb_store.get("latest_fallback"), dict)
+        else wgb_store
+    )
+    wgb_countries = wgb_root.get("countries") if isinstance(wgb_root.get("countries"), dict) else {}
+    latest_10y_raw = wgb_root.get("latest_10y") if isinstance(wgb_root.get("latest_10y"), dict) else {}
+    latest_cds_raw = wgb_root.get("latest_cds") if isinstance(wgb_root.get("latest_cds"), dict) else {}
 
     wgb_by_code: dict[str, dict] = {}
     for k, c_obj in wgb_countries.items():
@@ -496,7 +520,13 @@ def build_bis_and_wgb_sections(
             clean_txt(w_row.get("country") or y_row.get("country") or b_row.get("country") or code),
         )
         cb_name = clean_txt(b_row.get("central_bank"))
-        raw_reg = clean_txt(w_row.get("region") or y_row.get("region") or b_row.get("region") or "Other")
+        raw_reg = clean_txt(
+            w_row.get("region")
+            or y_row.get("region")
+            or c_row.get("region")
+            or BIS_DEFAULT_REGION.get(code)
+            or "Other"
+        )
         region = raw_reg if raw_reg in SOV_REGION_ORDER else "Other"
 
         policy_val = b_row.get("current")
@@ -505,7 +535,7 @@ def build_bis_and_wgb_sections(
         p_6m = b_row.get("chg_6m_bps")
         p_1y = b_row.get("chg_1y_bps")
 
-        if code == "US" and isinstance(ust_curve.get("10Y"), dict):
+        if code == "US" and isinstance(ust_curve.get("10Y"), dict) and ust_curve["10Y"].get("close") is not None:
             u10 = ust_curve["10Y"]
             y10_val = u10.get("close")
             y_1m = round(float(u10["chg_1m"]) * 100.0, 1) if isinstance(u10.get("chg_1m"), (int, float)) else None
@@ -514,12 +544,28 @@ def build_bis_and_wgb_sections(
             y_1y = round(float(u10["chg_1y"]) * 100.0, 1) if isinstance(u10.get("chg_1y"), (int, float)) else None
             y_as_of = u10.get("as_of") or "--"
         else:
-            y10_val = y_row.get("current") if y_row.get("current") is not None else w_row.get("yield_10y_pct")
-            y_1m = y_row.get("chg_1m_bps") if y_row.get("chg_1m_bps") is not None else w_row.get("chg_1m_bp")
-            y_3m = y_row.get("chg_3m_bps") if y_row.get("chg_3m_bps") is not None else w_row.get("chg_3m_bp")
-            y_6m = y_row.get("chg_6m_bps") if y_row.get("chg_6m_bps") is not None else w_row.get("chg_6m_bp")
-            y_1y = y_row.get("chg_1y_bps") if y_row.get("chg_1y_bps") is not None else w_row.get("chg_12m_bp")
-            y_as_of = y_row.get("as_of") or w_row.get("last_update_wgb") or "--"
+            y10_val = (
+                y_row.get("current")
+                if y_row.get("current") is not None
+                else w_row.get("yield_10y_pct")
+            )
+            y_1m = (
+                y_row.get("chg_1m_bps")
+                if y_row.get("chg_1m_bps") is not None
+                else (w_row.get("y10_chg_1m_bp") if w_row.get("y10_chg_1m_bp") is not None else w_row.get("chg_1m_bp"))
+            )
+            y_3m = y_row.get("chg_3m_bps")
+            y_6m = (
+                y_row.get("chg_6m_bps")
+                if y_row.get("chg_6m_bps") is not None
+                else (w_row.get("y10_chg_6m_bp") if w_row.get("y10_chg_6m_bp") is not None else w_row.get("chg_6m_bp"))
+            )
+            y_1y = (
+                y_row.get("chg_1y_bps")
+                if y_row.get("chg_1y_bps") is not None
+                else (w_row.get("y10_chg_12m_bp") if w_row.get("y10_chg_12m_bp") is not None else w_row.get("chg_12m_bp"))
+            )
+            y_as_of = y_row.get("as_of") or w_row.get("as_of_wgb") or w_row.get("last_update_wgb") or "--"
 
         cds_val = c_row.get("cds_5y_bp") if c_row.get("cds_5y_bp") is not None else w_row.get("cds_5y_bp")
         cds_1m = (
@@ -617,7 +663,7 @@ def main() -> None:
     bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
     bis_store = load_json_dict(BIS_HISTORY_FILE, {"series": {}, "latest_snapshot": [], "meta": {}})
-    wgb_store = load_json_dict(WGB_HISTORY_FILE, {"countries": {}, "by_region": {}, "latest_10y": {}, "latest_cds": {}, "meta": {}})
+    wgb_store = load_json_dict(WGB_HISTORY_FILE, {"latest_fallback": {"countries": {}, "by_region": {}, "latest_10y": {}, "latest_cds": {}}, "meta": {}})
     yf_store = load_json_dict(YFINANCE_HISTORY_FILE, {"tickers": {}, "latest_snapshot": {}, "common_as_of": {}, "meta": {}})
 
     news_feed = build_news_section(news_store, now_utc)
@@ -629,6 +675,12 @@ def main() -> None:
     )
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
     takeaways = prev_data.get("takeaways") if isinstance(prev_data.get("takeaways"), list) else []
+
+    wgb_root = (
+        wgb_store.get("latest_fallback")
+        if isinstance(wgb_store.get("latest_fallback"), dict)
+        else wgb_store
+    )
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
@@ -676,7 +728,7 @@ def main() -> None:
     save_json_dict(OUT_DATA_FILE, payload)
     print(
         f"Assembled {OUT_DATA_FILE}: news={len(news_feed)}, sov_rates={len(sovereign_rates)}, "
-        f"wgb_countries={len(wgb_store.get('countries') or {})}, "
+        f"wgb_countries={len(wgb_root.get('countries') or {})}, "
         f"cal={sum(len(v) for v in calendar_groups.values())}, "
         f"eq={len(payload['equities'])}, comm={len(payload['commodities'])}, fx={len(payload['fx'])}"
     )
