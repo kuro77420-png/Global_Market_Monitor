@@ -287,6 +287,35 @@
       display: flex;
       gap: 6px;
     }
+    #tab-rates .scroll-table-wrap th.sticky-col-1,
+    #tab-rates .scroll-table-wrap td.sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      min-width: 175px;
+      background: var(--panel);
+      box-shadow: 1px 0 0 var(--border);
+    }
+    #tab-rates .scroll-table-wrap th.sticky-col-1 {
+      background: var(--panel-2);
+      z-index: 3;
+    }
+    #tab-rates .scroll-table-wrap th.sticky-col-2,
+    #tab-rates .scroll-table-wrap td.sticky-col-2 {
+      position: sticky;
+      left: 175px;
+      z-index: 2;
+      min-width: 68px;
+      background: var(--panel);
+      box-shadow: 2px 0 0 var(--border);
+    }
+    #tab-rates .scroll-table-wrap th.sticky-col-2 {
+      background: var(--panel-2);
+      z-index: 3;
+    }
+    #tab-rates .scroll-table-wrap tr.grp-row td {
+      background: var(--panel-2);
+    }
   </style>
 </head>
 <body>
@@ -516,14 +545,14 @@
           <table>
             <thead>
               <tr>
-                <th colspan="2" style="text-align:left;">Sovereign</th>
+                <th colspan="2" class="sticky-col-1" style="text-align:left;">Sovereign</th>
                 <th colspan="5" class="group-hdr grp-bis">Policy Rate (BIS)</th>
                 <th colspan="4" class="group-hdr grp-wgb10">Sovereign 10Y Yield (WGB)</th>
                 <th colspan="4" class="group-hdr grp-cds">5Y CDS &amp; PD (WGB)</th>
               </tr>
               <tr>
-                <th>Economy</th>
-                <th>Rating</th>
+                <th class="sticky-col-1">Economy</th>
+                <th class="sticky-col-2">Rating</th>
                 <th class="sub-bis-start grp-bis">Policy</th>
                 <th class="grp-bis">1M</th>
                 <th class="grp-bis">3M</th>
@@ -1600,7 +1629,12 @@
 
     function renderPolicyYields(d) {
       const rowsList = (d && Array.isArray(d.sovereign_rates))
-        ? d.sovereign_rates.filter(it => it && String(it.code || "").toUpperCase() !== "SA" && !/saudi arabia/i.test(String(it.country || "")))
+        ? d.sovereign_rates.filter(it => {
+            if (!it) return false;
+            const codeU = String(it.code || "").toUpperCase();
+            const cName = String(it.country || "");
+            return codeU !== "SA" && codeU !== "XM" && !/saudi arabia/i.test(cName) && !/^euro area$/i.test(cName.trim());
+          })
         : [];
       const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
       const ratesAsOf = asOfObj.wgb_rates || asOfObj.bis || "--";
@@ -1635,14 +1669,14 @@
           const econLabel = item.central_bank ? `${item.country} (${item.central_bank})` : item.country;
           htmlRows.push(`
             <tr>
-              <td class="wrap-cell" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
-              <td>${escapeHtml(item.rating || "--")}</td>
-              <td class="col-bis">${fmtNum(item.policy_rate, 2, "%")}</td>
+              <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
+              <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
+              <td class="col-bis">${fmtNum(item.policy_rate, 0, "%")}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_1m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_3m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_6m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_1y_bps, 0, " bps", true)}</td>
-              <td class="col-wgb10">${fmtNum(item.yield_10y, 2, "%")}</td>
+              <td class="col-wgb10">${fmtNum(item.yield_10y, 0, "%")}</td>
               <td class="col-wgb10">${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
               <td class="col-wgb10">${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
               <td class="col-wgb10">${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
