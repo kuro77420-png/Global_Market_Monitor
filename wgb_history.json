@@ -1,2509 +1,33 @@
 {
   "meta": {
-    "source": "wgb_playwright",
-    "created_at_ist": "05 Dec 2026, 11:27 AM IST",
-    "last_updated_ist": "05 Dec 2026, 12:10 PM IST",
-    "last_updated_utc": "2026-12-05T06:40:30.086238+00:00",
+    "source": "wgb_fallback_snapshot",
+    "mode": "single_latest_fallback",
+    "last_updated_ist": "05 Dec 2026, 12:29 PM IST",
+    "last_updated_utc": "2026-12-05T06:59:02.352194+00:00",
     "diagnostics": {
       "countries_requested": 15,
-      "countries_with_10y": 15,
-      "countries_with_cds": 15,
-      "cds_rows_parsed": 29,
+      "non_us_10y_ok": 14,
+      "cds_5y_ok": 13,
       "errors": [],
-      "elapsed_sec": 19.8
-    },
-    "retention_days": 400
-  },
-  "countries": {
-    "United States": {
-      "code": "US",
-      "country": "United States",
-      "slug": "united-states",
-      "region": "North America",
-      "policy_rate_pct": 3.875,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AA+",
-      "cds_5y_bp": 33.03,
-      "cds_credit_rating": "AA+",
-      "cds_var_1m_pct": -5.33,
-      "cds_var_6m_pct": -13.62,
-      "cds_pd_pct": 0.55,
-      "cds_as_of": "--",
-      "yield_10y_pct": 5.013,
-      "chg_1m_bp": 17.9,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 46.6,
-      "chg_12m_bp": 87.1,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 4.668,
-          "chg_1m_bp": 38.3,
-          "chg_6m_bp": 81.5,
-          "chg_12m_bp": 106.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 4.802,
-          "chg_1m_bp": 34.4,
-          "chg_6m_bp": 64.0,
-          "chg_12m_bp": 123.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 4.823,
-          "chg_1m_bp": 29.5,
-          "chg_6m_bp": 60.7,
-          "chg_12m_bp": 123.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 4.853,
-          "chg_1m_bp": 25.2,
-          "chg_6m_bp": 57.0,
-          "chg_12m_bp": 113.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 4.923,
-          "chg_1m_bp": 21.9,
-          "chg_6m_bp": 51.3,
-          "chg_12m_bp": 101.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 5.013,
-          "chg_1m_bp": 17.9,
-          "chg_6m_bp": 46.6,
-          "chg_12m_bp": 87.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 5.419,
-          "chg_1m_bp": 14.1,
-          "chg_6m_bp": 39.0,
-          "chg_12m_bp": 66.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 5.37,
-          "chg_1m_bp": 11.4,
-          "chg_6m_bp": 36.2,
-          "chg_12m_bp": 57.6,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 3.875,
-          "yield_10y_pct": 5.013,
-          "cds_5y_bp": 33.03,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Germany": {
-      "code": "XM",
-      "country": "Germany",
-      "slug": "germany",
-      "region": "Europe",
-      "policy_rate_pct": 2.5,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AAA",
-      "cds_5y_bp": 12.81,
-      "cds_credit_rating": "AAA",
-      "cds_var_1m_pct": 2.97,
-      "cds_var_6m_pct": 54.34,
-      "cds_pd_pct": 0.21,
-      "cds_as_of": "--",
-      "yield_10y_pct": 3.225,
-      "chg_1m_bp": -2.2,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 19.8,
-      "chg_12m_bp": 42.5,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 3.02,
-          "chg_1m_bp": 11.3,
-          "chg_6m_bp": 49.0,
-          "chg_12m_bp": 97.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 3.076,
-          "chg_1m_bp": 9.7,
-          "chg_6m_bp": 39.9,
-          "chg_12m_bp": 97.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 3.019,
-          "chg_1m_bp": 6.0,
-          "chg_6m_bp": 38.3,
-          "chg_12m_bp": 87.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 3.02,
-          "chg_1m_bp": 3.8,
-          "chg_6m_bp": 31.9,
-          "chg_12m_bp": 70.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 3.059,
-          "chg_1m_bp": 2.0,
-          "chg_6m_bp": 31.0,
-          "chg_12m_bp": 65.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "6Y",
-          "yield_pct": 3.07,
-          "chg_1m_bp": 0.4,
-          "chg_6m_bp": 32.9,
-          "chg_12m_bp": 61.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 3.117,
-          "chg_1m_bp": -0.3,
-          "chg_6m_bp": 28.0,
-          "chg_12m_bp": 56.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "8Y",
-          "yield_pct": 3.119,
-          "chg_1m_bp": -1.0,
-          "chg_6m_bp": 23.6,
-          "chg_12m_bp": 46.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "9Y",
-          "yield_pct": 3.182,
-          "chg_1m_bp": -1.9,
-          "chg_6m_bp": 23.8,
-          "chg_12m_bp": 45.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 3.225,
-          "chg_1m_bp": -2.2,
-          "chg_6m_bp": 19.8,
-          "chg_12m_bp": 42.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 3.475,
-          "chg_1m_bp": -2.2,
-          "chg_6m_bp": 10.8,
-          "chg_12m_bp": 28.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 3.587,
-          "chg_1m_bp": -1.6,
-          "chg_6m_bp": 9.9,
-          "chg_12m_bp": 25.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "25Y",
-          "yield_pct": 3.609,
-          "chg_1m_bp": -0.4,
-          "chg_6m_bp": 5.0,
-          "chg_12m_bp": 16.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 3.621,
-          "chg_1m_bp": -1.2,
-          "chg_6m_bp": 5.4,
-          "chg_12m_bp": 18.0,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 2.5,
-          "yield_10y_pct": 3.225,
-          "cds_5y_bp": 12.81,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "United Kingdom": {
-      "code": "GB",
-      "country": "United Kingdom",
-      "slug": "united-kingdom",
-      "region": "Europe",
-      "policy_rate_pct": 4.0,
-      "policy_chg_1m_bps": 25.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AA",
-      "cds_5y_bp": 24.57,
-      "cds_credit_rating": "AA",
-      "cds_var_1m_pct": -5.93,
-      "cds_var_6m_pct": 30.41,
-      "cds_pd_pct": 0.41,
-      "cds_as_of": "--",
-      "yield_10y_pct": 5.182,
-      "chg_1m_bp": 3.5,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 30.1,
-      "chg_12m_bp": 70.4,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 4.595,
-          "chg_1m_bp": 5.9,
-          "chg_6m_bp": 42.7,
-          "chg_12m_bp": 81.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 4.91,
-          "chg_1m_bp": 15.1,
-          "chg_6m_bp": 58.7,
-          "chg_12m_bp": 111.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 4.915,
-          "chg_1m_bp": 13.1,
-          "chg_6m_bp": 54.2,
-          "chg_12m_bp": 111.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 4.825,
-          "chg_1m_bp": 11.4,
-          "chg_6m_bp": 43.6,
-          "chg_12m_bp": 94.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 4.898,
-          "chg_1m_bp": 11.3,
-          "chg_6m_bp": 45.6,
-          "chg_12m_bp": 95.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "6Y",
-          "yield_pct": 4.975,
-          "chg_1m_bp": 7.7,
-          "chg_6m_bp": 49.0,
-          "chg_12m_bp": 88.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 5.013,
-          "chg_1m_bp": 5.9,
-          "chg_6m_bp": 40.0,
-          "chg_12m_bp": 92.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "8Y",
-          "yield_pct": 5.094,
-          "chg_1m_bp": 4.7,
-          "chg_6m_bp": 34.0,
-          "chg_12m_bp": 72.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "9Y",
-          "yield_pct": 5.133,
-          "chg_1m_bp": 4.0,
-          "chg_6m_bp": 31.2,
-          "chg_12m_bp": 71.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 5.182,
-          "chg_1m_bp": 3.5,
-          "chg_6m_bp": 30.1,
-          "chg_12m_bp": 70.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "12Y",
-          "yield_pct": 5.316,
-          "chg_1m_bp": 3.8,
-          "chg_6m_bp": 22.2,
-          "chg_12m_bp": 54.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 5.437,
-          "chg_1m_bp": 1.1,
-          "chg_6m_bp": 15.6,
-          "chg_12m_bp": 54.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 5.59,
-          "chg_1m_bp": 2.9,
-          "chg_6m_bp": 8.6,
-          "chg_12m_bp": 47.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "25Y",
-          "yield_pct": 5.625,
-          "chg_1m_bp": 2.1,
-          "chg_6m_bp": 6.6,
-          "chg_12m_bp": 46.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 5.622,
-          "chg_1m_bp": 2.0,
-          "chg_6m_bp": 5.9,
-          "chg_12m_bp": 41.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "40Y",
-          "yield_pct": 5.555,
-          "chg_1m_bp": 3.3,
-          "chg_6m_bp": 2.8,
-          "chg_12m_bp": 38.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "50Y",
-          "yield_pct": 5.034,
-          "chg_1m_bp": 3.8,
-          "chg_6m_bp": -9.7,
-          "chg_12m_bp": 34.9,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 4.0,
-          "yield_10y_pct": 5.182,
-          "cds_5y_bp": 24.57,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Japan": {
-      "code": "JP",
-      "country": "Japan",
-      "slug": "japan",
-      "region": "APAC",
-      "policy_rate_pct": 1.25,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "A+",
-      "cds_5y_bp": 29.62,
-      "cds_credit_rating": "A+",
-      "cds_var_1m_pct": -0.24,
-      "cds_var_6m_pct": 7.79,
-      "cds_pd_pct": 0.49,
-      "cds_as_of": "--",
-      "yield_10y_pct": 2.761,
-      "chg_1m_bp": -0.8,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 10.9,
-      "chg_12m_bp": 81.1,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 1.714,
-          "chg_1m_bp": 2.5,
-          "chg_6m_bp": 57.3,
-          "chg_12m_bp": 92.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 1.862,
-          "chg_1m_bp": -0.4,
-          "chg_6m_bp": 45.7,
-          "chg_12m_bp": 81.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 1.955,
-          "chg_1m_bp": -5.0,
-          "chg_6m_bp": 35.8,
-          "chg_12m_bp": 76.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 2.092,
-          "chg_1m_bp": -5.7,
-          "chg_6m_bp": 29.0,
-          "chg_12m_bp": 73.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 2.138,
-          "chg_1m_bp": -5.7,
-          "chg_6m_bp": 22.2,
-          "chg_12m_bp": 70.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "6Y",
-          "yield_pct": 2.375,
-          "chg_1m_bp": -6.5,
-          "chg_6m_bp": 16.2,
-          "chg_12m_bp": 76.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 2.514,
-          "chg_1m_bp": -6.1,
-          "chg_6m_bp": 15.5,
-          "chg_12m_bp": 77.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "8Y",
-          "yield_pct": 2.642,
-          "chg_1m_bp": -4.8,
-          "chg_6m_bp": 14.6,
-          "chg_12m_bp": 79.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "9Y",
-          "yield_pct": 2.726,
-          "chg_1m_bp": -3.1,
-          "chg_6m_bp": 9.5,
-          "chg_12m_bp": 79.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 2.761,
-          "chg_1m_bp": -0.8,
-          "chg_6m_bp": 10.9,
-          "chg_12m_bp": 81.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 4.156,
-          "chg_1m_bp": 4.9,
-          "chg_6m_bp": 22.8,
-          "chg_12m_bp": 125.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 3.677,
-          "chg_1m_bp": 6.4,
-          "chg_6m_bp": 11.5,
-          "chg_12m_bp": 75.8,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 4.009,
-          "chg_1m_bp": 14.4,
-          "chg_6m_bp": 12.7,
-          "chg_12m_bp": 64.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "40Y",
-          "yield_pct": 4.233,
-          "chg_1m_bp": 25.2,
-          "chg_6m_bp": 48.3,
-          "chg_12m_bp": 56.5,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 1.25,
-          "yield_10y_pct": 2.761,
-          "cds_5y_bp": 29.62,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Switzerland": {
-      "code": "CH",
-      "country": "Switzerland",
-      "slug": "switzerland",
-      "region": "Europe",
-      "policy_rate_pct": 0.0,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 0.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AAA",
-      "cds_5y_bp": 6.99,
-      "cds_credit_rating": "AAA",
-      "cds_var_1m_pct": -12.63,
-      "cds_var_6m_pct": 3.56,
-      "cds_pd_pct": 0.12,
-      "cds_as_of": "--",
-      "yield_10y_pct": 0.575,
-      "chg_1m_bp": 11.7,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 15.1,
-      "chg_12m_bp": 37.7,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 0.38,
-          "chg_1m_bp": 20.0,
-          "chg_6m_bp": 18.0,
-          "chg_12m_bp": 28.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 0.355,
-          "chg_1m_bp": 15.6,
-          "chg_6m_bp": 21.1,
-          "chg_12m_bp": 46.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 0.479,
-          "chg_1m_bp": 16.4,
-          "chg_6m_bp": 26.7,
-          "chg_12m_bp": 52.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 0.5,
-          "chg_1m_bp": 14.8,
-          "chg_6m_bp": 30.0,
-          "chg_12m_bp": 47.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 0.525,
-          "chg_1m_bp": 17.5,
-          "chg_6m_bp": 24.7,
-          "chg_12m_bp": 45.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "6Y",
-          "yield_pct": 0.527,
-          "chg_1m_bp": 14.5,
-          "chg_6m_bp": 19.9,
-          "chg_12m_bp": 43.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 0.531,
-          "chg_1m_bp": 13.6,
-          "chg_6m_bp": 18.4,
-          "chg_12m_bp": 42.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "8Y",
-          "yield_pct": 0.535,
-          "chg_1m_bp": 13.5,
-          "chg_6m_bp": 20.5,
-          "chg_12m_bp": 38.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "9Y",
-          "yield_pct": 0.578,
-          "chg_1m_bp": 13.7,
-          "chg_6m_bp": 16.6,
-          "chg_12m_bp": 39.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 0.575,
-          "chg_1m_bp": 11.7,
-          "chg_6m_bp": 15.1,
-          "chg_12m_bp": 37.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 0.655,
-          "chg_1m_bp": 12.2,
-          "chg_6m_bp": 10.5,
-          "chg_12m_bp": 33.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 0.672,
-          "chg_1m_bp": 14.6,
-          "chg_6m_bp": 0.0,
-          "chg_12m_bp": 29.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 0.673,
-          "chg_1m_bp": 12.9,
-          "chg_6m_bp": 2.7,
-          "chg_12m_bp": 31.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "40Y",
-          "yield_pct": 0.656,
-          "chg_1m_bp": 15.7,
-          "chg_6m_bp": 5.4,
-          "chg_12m_bp": 35.2,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 0.0,
-          "yield_10y_pct": 0.575,
-          "cds_5y_bp": 6.99,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Canada": {
-      "code": "CA",
-      "country": "Canada",
-      "slug": "canada",
-      "region": "North America",
-      "policy_rate_pct": 2.5,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AAA",
-      "cds_5y_bp": 39.6,
-      "cds_credit_rating": "AAA",
-      "cds_var_1m_pct": 0.0,
-      "cds_var_6m_pct": 0.0,
-      "cds_pd_pct": 0.66,
-      "cds_as_of": "--",
-      "yield_10y_pct": 3.753,
-      "chg_1m_bp": 8.7,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 27.3,
-      "chg_12m_bp": 33.5,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 3.23,
-          "chg_1m_bp": 26.0,
-          "chg_6m_bp": 60.5,
-          "chg_12m_bp": 81.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 3.365,
-          "chg_1m_bp": 20.9,
-          "chg_6m_bp": 49.3,
-          "chg_12m_bp": 72.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 3.405,
-          "chg_1m_bp": 20.4,
-          "chg_6m_bp": 44.5,
-          "chg_12m_bp": 71.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 3.473,
-          "chg_1m_bp": 17.7,
-          "chg_6m_bp": 40.7,
-          "chg_12m_bp": 65.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 3.522,
-          "chg_1m_bp": 15.0,
-          "chg_6m_bp": 37.3,
-          "chg_12m_bp": 50.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 3.551,
-          "chg_1m_bp": 14.1,
-          "chg_6m_bp": 29.8,
-          "chg_12m_bp": 35.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 3.753,
-          "chg_1m_bp": 8.7,
-          "chg_6m_bp": 27.3,
-          "chg_12m_bp": 33.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 4.009,
-          "chg_1m_bp": 10.1,
-          "chg_6m_bp": 28.0,
-          "chg_12m_bp": 26.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 4.122,
-          "chg_1m_bp": 10.7,
-          "chg_6m_bp": 28.4,
-          "chg_12m_bp": 26.5,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 2.5,
-          "yield_10y_pct": 3.753,
-          "cds_5y_bp": 39.6,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Australia": {
-      "code": "AU",
-      "country": "Australia",
-      "slug": "australia",
-      "region": "APAC",
-      "policy_rate_pct": 4.85,
-      "policy_chg_1m_bps": 25.0,
-      "policy_chg_3m_bps": 50.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AAA",
-      "cds_5y_bp": 16.48,
-      "cds_credit_rating": "AAA",
-      "cds_var_1m_pct": 1.98,
-      "cds_var_6m_pct": 14.84,
-      "cds_pd_pct": 0.27,
-      "cds_as_of": "--",
-      "yield_10y_pct": 4.855,
-      "chg_1m_bp": -14.6,
-      "chg_3m_bp": null,
-      "chg_6m_bp": -9.2,
-      "chg_12m_bp": 14.3,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 4.869,
-          "chg_1m_bp": -3.3,
-          "chg_6m_bp": 19.8,
-          "chg_12m_bp": 100.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 4.743,
-          "chg_1m_bp": -8.0,
-          "chg_6m_bp": 9.3,
-          "chg_12m_bp": 78.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 4.561,
-          "chg_1m_bp": -14.7,
-          "chg_6m_bp": -3.5,
-          "chg_12m_bp": 54.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 4.504,
-          "chg_1m_bp": -15.9,
-          "chg_6m_bp": -9.8,
-          "chg_12m_bp": 39.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 4.519,
-          "chg_1m_bp": -16.5,
-          "chg_6m_bp": -12.1,
-          "chg_12m_bp": 31.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "6Y",
-          "yield_pct": 4.583,
-          "chg_1m_bp": -15.2,
-          "chg_6m_bp": -12.3,
-          "chg_12m_bp": 26.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 4.642,
-          "chg_1m_bp": -16.6,
-          "chg_6m_bp": -12.6,
-          "chg_12m_bp": 20.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "8Y",
-          "yield_pct": 4.725,
-          "chg_1m_bp": -15.7,
-          "chg_6m_bp": -11.9,
-          "chg_12m_bp": 18.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "9Y",
-          "yield_pct": 4.796,
-          "chg_1m_bp": -14.6,
-          "chg_6m_bp": -12.1,
-          "chg_12m_bp": 14.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 4.855,
-          "chg_1m_bp": -14.6,
-          "chg_6m_bp": -9.2,
-          "chg_12m_bp": 14.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "12Y",
-          "yield_pct": 4.913,
-          "chg_1m_bp": -13.3,
-          "chg_6m_bp": -10.6,
-          "chg_12m_bp": 13.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 5.07,
-          "chg_1m_bp": -13.0,
-          "chg_6m_bp": -10.7,
-          "chg_12m_bp": 8.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 5.319,
-          "chg_1m_bp": -7.3,
-          "chg_6m_bp": -2.8,
-          "chg_12m_bp": 13.8,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 5.415,
-          "chg_1m_bp": -5.6,
-          "chg_6m_bp": 0.1,
-          "chg_12m_bp": 18.3,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 4.85,
-          "yield_10y_pct": 4.855,
-          "cds_5y_bp": 16.48,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "New Zealand": {
-      "code": "NZ",
-      "country": "New Zealand",
-      "slug": "new-zealand",
-      "region": "APAC",
-      "policy_rate_pct": 2.75,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AA+",
-      "cds_5y_bp": 21.4,
-      "cds_credit_rating": "--",
-      "cds_var_1m_pct": null,
-      "cds_var_6m_pct": null,
-      "cds_pd_pct": null,
-      "cds_as_of": "--",
-      "yield_10y_pct": 4.805,
-      "chg_1m_bp": 4.0,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 25.0,
-      "chg_12m_bp": 33.0,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 3.76,
-          "chg_1m_bp": 17.2,
-          "chg_6m_bp": 78.0,
-          "chg_12m_bp": 99.0,
-          "last_update": "03 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 3.925,
-          "chg_1m_bp": 11.5,
-          "chg_6m_bp": 42.5,
-          "chg_12m_bp": 73.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 4.32,
-          "chg_1m_bp": 18.7,
-          "chg_6m_bp": 27.2,
-          "chg_12m_bp": 44.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 4.425,
-          "chg_1m_bp": 5.7,
-          "chg_6m_bp": 15.2,
-          "chg_12m_bp": 26.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 4.805,
-          "chg_1m_bp": 4.0,
-          "chg_6m_bp": 25.0,
-          "chg_12m_bp": 33.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 5.09,
-          "chg_1m_bp": 3.5,
-          "chg_6m_bp": 16.5,
-          "chg_12m_bp": 19.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 5.348,
-          "chg_1m_bp": 5.5,
-          "chg_6m_bp": 20.2,
-          "chg_12m_bp": 17.8,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 2.75,
-          "yield_10y_pct": 4.805,
-          "cds_5y_bp": 21.4,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Sweden": {
-      "code": "SE",
-      "country": "Sweden",
-      "slug": "sweden",
-      "region": "Europe",
-      "policy_rate_pct": 2.0,
-      "policy_chg_1m_bps": 25.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AAA",
-      "cds_5y_bp": 9.51,
-      "cds_credit_rating": "AAA",
-      "cds_var_1m_pct": -5.18,
-      "cds_var_6m_pct": 26.8,
-      "cds_pd_pct": 0.16,
-      "cds_as_of": "--",
-      "yield_10y_pct": 3.0,
-      "chg_1m_bp": 2.0,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 11.6,
-      "chg_12m_bp": 13.8,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "2Y",
-          "yield_pct": 2.72,
-          "chg_1m_bp": 10.5,
-          "chg_6m_bp": 37.7,
-          "chg_12m_bp": 57.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 2.802,
-          "chg_1m_bp": 2.5,
-          "chg_6m_bp": 25.7,
-          "chg_12m_bp": 31.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 2.873,
-          "chg_1m_bp": 0.9,
-          "chg_6m_bp": 24.5,
-          "chg_12m_bp": 30.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 3.0,
-          "chg_1m_bp": 2.0,
-          "chg_6m_bp": 11.6,
-          "chg_12m_bp": 13.8,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 3.101,
-          "chg_1m_bp": 1.2,
-          "chg_6m_bp": 9.0,
-          "chg_12m_bp": 1.7,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 2.0,
-          "yield_10y_pct": 3.0,
-          "cds_5y_bp": 9.51,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Norway": {
-      "code": "NO",
-      "country": "Norway",
-      "slug": "norway",
-      "region": "Europe",
-      "policy_rate_pct": 4.5,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AAA",
-      "cds_5y_bp": 12.9,
-      "cds_credit_rating": "--",
-      "cds_var_1m_pct": null,
-      "cds_var_6m_pct": null,
-      "cds_pd_pct": null,
-      "cds_as_of": "--",
-      "yield_10y_pct": 4.209,
-      "chg_1m_bp": -13.5,
-      "chg_3m_bp": null,
-      "chg_6m_bp": -21.1,
-      "chg_12m_bp": 4.6,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 4.789,
-          "chg_1m_bp": -6.9,
-          "chg_6m_bp": 19.5,
-          "chg_12m_bp": 77.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 4.494,
-          "chg_1m_bp": -12.7,
-          "chg_6m_bp": -7.6,
-          "chg_12m_bp": 59.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 4.311,
-          "chg_1m_bp": -13.5,
-          "chg_6m_bp": -12.3,
-          "chg_12m_bp": 35.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 4.209,
-          "chg_1m_bp": -13.5,
-          "chg_6m_bp": -21.1,
-          "chg_12m_bp": 4.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 4.068,
-          "chg_1m_bp": -4.8,
-          "chg_6m_bp": -37.4,
-          "chg_12m_bp": -6.3,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 4.5,
-          "yield_10y_pct": 4.209,
-          "cds_5y_bp": 12.9,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "India": {
-      "code": "IN",
-      "country": "India",
-      "slug": "india",
-      "region": "APAC",
-      "policy_rate_pct": 5.5,
-      "policy_chg_1m_bps": 25.0,
-      "policy_chg_3m_bps": null,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "BBB",
-      "cds_5y_bp": 87.67,
-      "cds_credit_rating": "BBB",
-      "cds_var_1m_pct": 0.0,
-      "cds_var_6m_pct": 0.0,
-      "cds_pd_pct": 1.46,
-      "cds_as_of": "--",
-      "yield_10y_pct": 7.315,
-      "chg_1m_bp": 13.6,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 34.0,
-      "chg_12m_bp": 81.5,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 6.651,
-          "chg_1m_bp": 12.6,
-          "chg_6m_bp": 59.3,
-          "chg_12m_bp": 113.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 7.007,
-          "chg_1m_bp": -2.1,
-          "chg_6m_bp": 71.2,
-          "chg_12m_bp": 131.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 7.019,
-          "chg_1m_bp": 6.5,
-          "chg_6m_bp": 45.0,
-          "chg_12m_bp": 100.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 7.179,
-          "chg_1m_bp": 25.4,
-          "chg_6m_bp": 67.7,
-          "chg_12m_bp": 109.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 7.193,
-          "chg_1m_bp": 17.4,
-          "chg_6m_bp": 54.4,
-          "chg_12m_bp": 102.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "6Y",
-          "yield_pct": 7.212,
-          "chg_1m_bp": 8.5,
-          "chg_6m_bp": 29.3,
-          "chg_12m_bp": 77.8,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 7.284,
-          "chg_1m_bp": 12.4,
-          "chg_6m_bp": 37.8,
-          "chg_12m_bp": 85.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "8Y",
-          "yield_pct": 7.431,
-          "chg_1m_bp": 31.4,
-          "chg_6m_bp": 44.1,
-          "chg_12m_bp": 87.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "9Y",
-          "yield_pct": 7.345,
-          "chg_1m_bp": 22.1,
-          "chg_6m_bp": 48.4,
-          "chg_12m_bp": 76.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 7.315,
-          "chg_1m_bp": 13.6,
-          "chg_6m_bp": 34.0,
-          "chg_12m_bp": 81.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "11Y",
-          "yield_pct": 7.423,
-          "chg_1m_bp": 21.8,
-          "chg_6m_bp": 37.8,
-          "chg_12m_bp": 67.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "12Y",
-          "yield_pct": 7.353,
-          "chg_1m_bp": 14.0,
-          "chg_6m_bp": 29.0,
-          "chg_12m_bp": 57.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "13Y",
-          "yield_pct": 7.418,
-          "chg_1m_bp": 6.9,
-          "chg_6m_bp": 20.9,
-          "chg_12m_bp": 53.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "14Y",
-          "yield_pct": 7.309,
-          "chg_1m_bp": 13.5,
-          "chg_6m_bp": 14.2,
-          "chg_12m_bp": 45.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 7.482,
-          "chg_1m_bp": 16.5,
-          "chg_6m_bp": 20.8,
-          "chg_12m_bp": 61.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "19Y",
-          "yield_pct": 7.636,
-          "chg_1m_bp": 6.3,
-          "chg_6m_bp": 14.3,
-          "chg_12m_bp": 59.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "24Y",
-          "yield_pct": 7.771,
-          "chg_1m_bp": 9.5,
-          "chg_6m_bp": 19.8,
-          "chg_12m_bp": 54.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 7.785,
-          "chg_1m_bp": 17.9,
-          "chg_6m_bp": 18.6,
-          "chg_12m_bp": 51.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "40Y",
-          "yield_pct": 7.837,
-          "chg_1m_bp": 17.5,
-          "chg_6m_bp": 16.8,
-          "chg_12m_bp": 47.6,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 5.5,
-          "yield_10y_pct": 7.315,
-          "cds_5y_bp": 87.67,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "China": {
-      "code": "CN",
-      "country": "China",
-      "slug": "china",
-      "region": "APAC",
-      "policy_rate_pct": 3.0,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": 0.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "A+",
-      "cds_5y_bp": 33.59,
-      "cds_credit_rating": "A+",
-      "cds_var_1m_pct": -7.95,
-      "cds_var_6m_pct": -15.54,
-      "cds_pd_pct": 0.56,
-      "cds_as_of": "--",
-      "yield_10y_pct": 1.559,
-      "chg_1m_bp": -3.5,
-      "chg_3m_bp": null,
-      "chg_6m_bp": -16.0,
-      "chg_12m_bp": -27.4,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 1.16,
-          "chg_1m_bp": -1.3,
-          "chg_6m_bp": 0.0,
-          "chg_12m_bp": -18.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 1.173,
-          "chg_1m_bp": -4.5,
-          "chg_6m_bp": -5.8,
-          "chg_12m_bp": -25.1,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 1.185,
-          "chg_1m_bp": -5.5,
-          "chg_6m_bp": -8.8,
-          "chg_12m_bp": -22.9,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 1.375,
-          "chg_1m_bp": 5.8,
-          "chg_6m_bp": -4.2,
-          "chg_12m_bp": -20.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 1.383,
-          "chg_1m_bp": -3.2,
-          "chg_6m_bp": -16.0,
-          "chg_12m_bp": -31.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 1.559,
-          "chg_1m_bp": -3.5,
-          "chg_6m_bp": -16.0,
-          "chg_12m_bp": -27.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 1.723,
-          "chg_1m_bp": -2.2,
-          "chg_6m_bp": -18.7,
-          "chg_12m_bp": -37.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 2.03,
-          "chg_1m_bp": -1.1,
-          "chg_6m_bp": -17.2,
-          "chg_12m_bp": -27.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 2.057,
-          "chg_1m_bp": 0.6,
-          "chg_6m_bp": -14.2,
-          "chg_12m_bp": -19.3,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 3.0,
-          "yield_10y_pct": 1.559,
-          "cds_5y_bp": 33.59,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "South Korea": {
-      "code": "KR",
-      "country": "South Korea",
-      "slug": "south-korea",
-      "region": "APAC",
-      "policy_rate_pct": 3.0,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": null,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "AA",
-      "cds_5y_bp": 22.42,
-      "cds_credit_rating": "AA",
-      "cds_var_1m_pct": -6.97,
-      "cds_var_6m_pct": -1.32,
-      "cds_pd_pct": 0.37,
-      "cds_as_of": "--",
-      "yield_10y_pct": 3.924,
-      "chg_1m_bp": 3.4,
-      "chg_3m_bp": null,
-      "chg_6m_bp": -32.1,
-      "chg_12m_bp": 55.3,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 3.717,
-          "chg_1m_bp": 16.3,
-          "chg_6m_bp": 48.4,
-          "chg_12m_bp": 121.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 3.76,
-          "chg_1m_bp": 9.7,
-          "chg_6m_bp": -1.8,
-          "chg_12m_bp": 92.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 3.742,
-          "chg_1m_bp": 6.7,
-          "chg_6m_bp": -13.4,
-          "chg_12m_bp": 73.8,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "4Y",
-          "yield_pct": 3.882,
-          "chg_1m_bp": 13.2,
-          "chg_6m_bp": -13.0,
-          "chg_12m_bp": 71.8,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 3.815,
-          "chg_1m_bp": 3.9,
-          "chg_6m_bp": -29.2,
-          "chg_12m_bp": 60.4,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 3.924,
-          "chg_1m_bp": 3.4,
-          "chg_6m_bp": -32.1,
-          "chg_12m_bp": 55.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 4.05,
-          "chg_1m_bp": 5.5,
-          "chg_6m_bp": -27.0,
-          "chg_12m_bp": 71.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 4.029,
-          "chg_1m_bp": 2.9,
-          "chg_6m_bp": -24.4,
-          "chg_12m_bp": 80.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "50Y",
-          "yield_pct": 4.023,
-          "chg_1m_bp": 6.9,
-          "chg_6m_bp": -9.7,
-          "chg_12m_bp": 82.3,
-          "last_update": "03 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 3.0,
-          "yield_10y_pct": 3.924,
-          "cds_5y_bp": 22.42,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Brazil": {
-      "code": "BR",
-      "country": "Brazil",
-      "slug": "brazil",
-      "region": "Latin America",
-      "policy_rate_pct": 13.75,
-      "policy_chg_1m_bps": 0.0,
-      "policy_chg_3m_bps": -25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "BB",
-      "cds_5y_bp": 136.67,
-      "cds_credit_rating": "BB",
-      "cds_var_1m_pct": -7.84,
-      "cds_var_6m_pct": 13.49,
-      "cds_pd_pct": 2.28,
-      "cds_as_of": "--",
-      "yield_10y_pct": 14.643,
-      "chg_1m_bp": -60.7,
-      "chg_3m_bp": null,
-      "chg_6m_bp": -11.7,
-      "chg_12m_bp": 146.8,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 13.753,
-          "chg_1m_bp": -54.7,
-          "chg_6m_bp": -68.7,
-          "chg_12m_bp": -10.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "2Y",
-          "yield_pct": 13.85,
-          "chg_1m_bp": -90.5,
-          "chg_6m_bp": -78.7,
-          "chg_12m_bp": 84.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 14.105,
-          "chg_1m_bp": -86.0,
-          "chg_6m_bp": -68.0,
-          "chg_12m_bp": 147.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 14.27,
-          "chg_1m_bp": -89.5,
-          "chg_6m_bp": -50.5,
-          "chg_12m_bp": 142.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "8Y",
-          "yield_pct": 14.46,
-          "chg_1m_bp": -84.0,
-          "chg_6m_bp": -32.0,
-          "chg_12m_bp": 129.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 14.643,
-          "chg_1m_bp": -60.7,
-          "chg_6m_bp": -11.7,
-          "chg_12m_bp": 146.8,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 13.75,
-          "yield_10y_pct": 14.643,
-          "cds_5y_bp": 136.67,
-          "last_update_wgb": "04 Dec"
-        }
-      }
-    },
-    "Mexico": {
-      "code": "MX",
-      "country": "Mexico",
-      "slug": "mexico",
-      "region": "Latin America",
-      "policy_rate_pct": 6.25,
-      "policy_chg_1m_bps": -25.0,
-      "policy_chg_3m_bps": -25.0,
-      "policy_chg_6m_bps": null,
-      "policy_chg_1y_bps": null,
-      "credit_rating": "BBB",
-      "cds_5y_bp": 97.01,
-      "cds_credit_rating": "BBB",
-      "cds_var_1m_pct": 2.47,
-      "cds_var_6m_pct": 15.2,
-      "cds_pd_pct": 1.62,
-      "cds_as_of": "--",
-      "yield_10y_pct": 9.256,
-      "chg_1m_bp": 15.7,
-      "chg_3m_bp": null,
-      "chg_6m_bp": 9.9,
-      "chg_12m_bp": 59.6,
-      "last_update_wgb": "04 Dec",
-      "curve": [
-        {
-          "tenor": "1Y",
-          "yield_pct": 6.517,
-          "chg_1m_bp": -9.2,
-          "chg_6m_bp": -46.3,
-          "chg_12m_bp": -106.3,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "3Y",
-          "yield_pct": 7.492,
-          "chg_1m_bp": 9.4,
-          "chg_6m_bp": -57.1,
-          "chg_12m_bp": -3.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "5Y",
-          "yield_pct": 8.347,
-          "chg_1m_bp": 15.2,
-          "chg_6m_bp": -26.8,
-          "chg_12m_bp": 36.7,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "7Y",
-          "yield_pct": 8.889,
-          "chg_1m_bp": 18.0,
-          "chg_6m_bp": -5.2,
-          "chg_12m_bp": 36.2,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "10Y",
-          "yield_pct": 9.256,
-          "chg_1m_bp": 15.7,
-          "chg_6m_bp": 9.9,
-          "chg_12m_bp": 59.6,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "15Y",
-          "yield_pct": 9.565,
-          "chg_1m_bp": 15.2,
-          "chg_6m_bp": 14.9,
-          "chg_12m_bp": 39.0,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "20Y",
-          "yield_pct": 9.78,
-          "chg_1m_bp": 16.3,
-          "chg_6m_bp": 18.1,
-          "chg_12m_bp": 49.5,
-          "last_update": "04 Dec"
-        },
-        {
-          "tenor": "30Y",
-          "yield_pct": 9.899,
-          "chg_1m_bp": 18.5,
-          "chg_6m_bp": 28.0,
-          "chg_12m_bp": 57.2,
-          "last_update": "04 Dec"
-        }
-      ],
-      "fetched_date_utc": "2026-12-05",
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "history_400d": {
-        "2026-12-05": {
-          "policy_rate_pct": 6.25,
-          "yield_10y_pct": 9.256,
-          "cds_5y_bp": 97.01,
-          "last_update_wgb": "04 Dec"
-        }
-      }
+      "elapsed_sec": 19.2
     }
   },
-  "latest_10y": {
-    "US": {
-      "code": "US",
-      "country": "United States",
-      "region": "North America",
-      "source": "worldgovernmentbonds",
-      "current": 5.013,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 17.9,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 46.6,
-      "chg_1y_bps": 87.1
-    },
-    "CA": {
-      "code": "CA",
-      "country": "Canada",
-      "region": "North America",
-      "source": "worldgovernmentbonds",
-      "current": 3.753,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 8.7,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 27.3,
-      "chg_1y_bps": 33.5
-    },
-    "XM": {
-      "code": "XM",
-      "country": "Germany",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "current": 3.225,
-      "as_of": "04 Dec",
-      "chg_1m_bps": -2.2,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 19.8,
-      "chg_1y_bps": 42.5
-    },
-    "GB": {
-      "code": "GB",
-      "country": "United Kingdom",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "current": 5.182,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 3.5,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 30.1,
-      "chg_1y_bps": 70.4
-    },
-    "CH": {
-      "code": "CH",
-      "country": "Switzerland",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "current": 0.575,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 11.7,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 15.1,
-      "chg_1y_bps": 37.7
-    },
-    "SE": {
-      "code": "SE",
-      "country": "Sweden",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "current": 3.0,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 2.0,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 11.6,
-      "chg_1y_bps": 13.8
-    },
-    "NO": {
-      "code": "NO",
-      "country": "Norway",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "current": 4.209,
-      "as_of": "04 Dec",
-      "chg_1m_bps": -13.5,
-      "chg_3m_bps": null,
-      "chg_6m_bps": -21.1,
-      "chg_1y_bps": 4.6
-    },
-    "JP": {
-      "code": "JP",
-      "country": "Japan",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "current": 2.761,
-      "as_of": "04 Dec",
-      "chg_1m_bps": -0.8,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 10.9,
-      "chg_1y_bps": 81.1
-    },
-    "AU": {
-      "code": "AU",
-      "country": "Australia",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "current": 4.855,
-      "as_of": "04 Dec",
-      "chg_1m_bps": -14.6,
-      "chg_3m_bps": null,
-      "chg_6m_bps": -9.2,
-      "chg_1y_bps": 14.3
-    },
-    "NZ": {
-      "code": "NZ",
-      "country": "New Zealand",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "current": 4.805,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 4.0,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 25.0,
-      "chg_1y_bps": 33.0
-    },
-    "IN": {
-      "code": "IN",
-      "country": "India",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "current": 7.315,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 13.6,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 34.0,
-      "chg_1y_bps": 81.5
-    },
-    "CN": {
-      "code": "CN",
-      "country": "China",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "current": 1.559,
-      "as_of": "04 Dec",
-      "chg_1m_bps": -3.5,
-      "chg_3m_bps": null,
-      "chg_6m_bps": -16.0,
-      "chg_1y_bps": -27.4
-    },
-    "KR": {
-      "code": "KR",
-      "country": "South Korea",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "current": 3.924,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 3.4,
-      "chg_3m_bps": null,
-      "chg_6m_bps": -32.1,
-      "chg_1y_bps": 55.3
-    },
-    "BR": {
-      "code": "BR",
-      "country": "Brazil",
-      "region": "Latin America",
-      "source": "worldgovernmentbonds",
-      "current": 14.643,
-      "as_of": "04 Dec",
-      "chg_1m_bps": -60.7,
-      "chg_3m_bps": null,
-      "chg_6m_bps": -11.7,
-      "chg_1y_bps": 146.8
-    },
-    "MX": {
-      "code": "MX",
-      "country": "Mexico",
-      "region": "Latin America",
-      "source": "worldgovernmentbonds",
-      "current": 9.256,
-      "as_of": "04 Dec",
-      "chg_1m_bps": 15.7,
-      "chg_3m_bps": null,
-      "chg_6m_bps": 9.9,
-      "chg_1y_bps": 59.6
-    }
-  },
-  "snapshots": {
-    "2026-12-05": {
-      "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-      "latest_10y": {
-        "US": {
-          "code": "US",
-          "country": "United States",
-          "region": "North America",
-          "source": "worldgovernmentbonds",
-          "current": 5.013,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 17.9,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 46.6,
-          "chg_1y_bps": 87.1
-        },
-        "CA": {
-          "code": "CA",
-          "country": "Canada",
-          "region": "North America",
-          "source": "worldgovernmentbonds",
-          "current": 3.753,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 8.7,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 27.3,
-          "chg_1y_bps": 33.5
-        },
-        "XM": {
-          "code": "XM",
-          "country": "Germany",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "current": 3.225,
-          "as_of": "04 Dec",
-          "chg_1m_bps": -2.2,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 19.8,
-          "chg_1y_bps": 42.5
-        },
-        "GB": {
-          "code": "GB",
-          "country": "United Kingdom",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "current": 5.182,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 3.5,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 30.1,
-          "chg_1y_bps": 70.4
-        },
-        "CH": {
-          "code": "CH",
-          "country": "Switzerland",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "current": 0.575,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 11.7,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 15.1,
-          "chg_1y_bps": 37.7
-        },
-        "SE": {
-          "code": "SE",
-          "country": "Sweden",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "current": 3.0,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 2.0,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 11.6,
-          "chg_1y_bps": 13.8
-        },
-        "NO": {
-          "code": "NO",
-          "country": "Norway",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "current": 4.209,
-          "as_of": "04 Dec",
-          "chg_1m_bps": -13.5,
-          "chg_3m_bps": null,
-          "chg_6m_bps": -21.1,
-          "chg_1y_bps": 4.6
-        },
-        "JP": {
-          "code": "JP",
-          "country": "Japan",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "current": 2.761,
-          "as_of": "04 Dec",
-          "chg_1m_bps": -0.8,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 10.9,
-          "chg_1y_bps": 81.1
-        },
-        "AU": {
-          "code": "AU",
-          "country": "Australia",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "current": 4.855,
-          "as_of": "04 Dec",
-          "chg_1m_bps": -14.6,
-          "chg_3m_bps": null,
-          "chg_6m_bps": -9.2,
-          "chg_1y_bps": 14.3
-        },
-        "NZ": {
-          "code": "NZ",
-          "country": "New Zealand",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "current": 4.805,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 4.0,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 25.0,
-          "chg_1y_bps": 33.0
-        },
-        "IN": {
-          "code": "IN",
-          "country": "India",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "current": 7.315,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 13.6,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 34.0,
-          "chg_1y_bps": 81.5
-        },
-        "CN": {
-          "code": "CN",
-          "country": "China",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "current": 1.559,
-          "as_of": "04 Dec",
-          "chg_1m_bps": -3.5,
-          "chg_3m_bps": null,
-          "chg_6m_bps": -16.0,
-          "chg_1y_bps": -27.4
-        },
-        "KR": {
-          "code": "KR",
-          "country": "South Korea",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "current": 3.924,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 3.4,
-          "chg_3m_bps": null,
-          "chg_6m_bps": -32.1,
-          "chg_1y_bps": 55.3
-        },
-        "BR": {
-          "code": "BR",
-          "country": "Brazil",
-          "region": "Latin America",
-          "source": "worldgovernmentbonds",
-          "current": 14.643,
-          "as_of": "04 Dec",
-          "chg_1m_bps": -60.7,
-          "chg_3m_bps": null,
-          "chg_6m_bps": -11.7,
-          "chg_1y_bps": 146.8
-        },
-        "MX": {
-          "code": "MX",
-          "country": "Mexico",
-          "region": "Latin America",
-          "source": "worldgovernmentbonds",
-          "current": 9.256,
-          "as_of": "04 Dec",
-          "chg_1m_bps": 15.7,
-          "chg_3m_bps": null,
-          "chg_6m_bps": 9.9,
-          "chg_1y_bps": 59.6
-        }
-      },
-      "latest_cds": {
-        "US": {
-          "code": "US",
-          "country": "United States",
-          "region": "North America",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 33.03,
-          "credit_rating": "AA+",
-          "var_1m_pct": -5.33,
-          "var_6m_pct": -13.62,
-          "pd_pct": 0.55,
-          "as_of": "--"
-        },
-        "CA": {
-          "code": "CA",
-          "country": "Canada",
-          "region": "North America",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 39.6,
-          "credit_rating": "AAA",
-          "var_1m_pct": 0.0,
-          "var_6m_pct": 0.0,
-          "pd_pct": 0.66,
-          "as_of": "--"
-        },
-        "XM": {
-          "code": "XM",
-          "country": "Germany",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 12.81,
-          "credit_rating": "AAA",
-          "var_1m_pct": 2.97,
-          "var_6m_pct": 54.34,
-          "pd_pct": 0.21,
-          "as_of": "--"
-        },
-        "GB": {
-          "code": "GB",
-          "country": "United Kingdom",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 24.57,
-          "credit_rating": "AA",
-          "var_1m_pct": -5.93,
-          "var_6m_pct": 30.41,
-          "pd_pct": 0.41,
-          "as_of": "--"
-        },
-        "CH": {
-          "code": "CH",
-          "country": "Switzerland",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 6.99,
-          "credit_rating": "AAA",
-          "var_1m_pct": -12.63,
-          "var_6m_pct": 3.56,
-          "pd_pct": 0.12,
-          "as_of": "--"
-        },
-        "SE": {
-          "code": "SE",
-          "country": "Sweden",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 9.51,
-          "credit_rating": "AAA",
-          "var_1m_pct": -5.18,
-          "var_6m_pct": 26.8,
-          "pd_pct": 0.16,
-          "as_of": "--"
-        },
-        "NO": {
-          "code": "NO",
-          "country": "Norway",
-          "region": "Europe",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 12.9,
-          "credit_rating": "AAA",
-          "var_1m_pct": null,
-          "var_6m_pct": null,
-          "pd_pct": null,
-          "as_of": "--"
-        },
-        "JP": {
-          "code": "JP",
-          "country": "Japan",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 29.62,
-          "credit_rating": "A+",
-          "var_1m_pct": -0.24,
-          "var_6m_pct": 7.79,
-          "pd_pct": 0.49,
-          "as_of": "--"
-        },
-        "AU": {
-          "code": "AU",
-          "country": "Australia",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 16.48,
-          "credit_rating": "AAA",
-          "var_1m_pct": 1.98,
-          "var_6m_pct": 14.84,
-          "pd_pct": 0.27,
-          "as_of": "--"
-        },
-        "NZ": {
-          "code": "NZ",
-          "country": "New Zealand",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 21.4,
-          "credit_rating": "AA+",
-          "var_1m_pct": null,
-          "var_6m_pct": null,
-          "pd_pct": null,
-          "as_of": "--"
-        },
-        "IN": {
-          "code": "IN",
-          "country": "India",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 87.67,
-          "credit_rating": "BBB",
-          "var_1m_pct": 0.0,
-          "var_6m_pct": 0.0,
-          "pd_pct": 1.46,
-          "as_of": "--"
-        },
-        "CN": {
-          "code": "CN",
-          "country": "China",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 33.59,
-          "credit_rating": "A+",
-          "var_1m_pct": -7.95,
-          "var_6m_pct": -15.54,
-          "pd_pct": 0.56,
-          "as_of": "--"
-        },
-        "KR": {
-          "code": "KR",
-          "country": "South Korea",
-          "region": "APAC",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 22.42,
-          "credit_rating": "AA",
-          "var_1m_pct": -6.97,
-          "var_6m_pct": -1.32,
-          "pd_pct": 0.37,
-          "as_of": "--"
-        },
-        "BR": {
-          "code": "BR",
-          "country": "Brazil",
-          "region": "Latin America",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 136.67,
-          "credit_rating": "BB",
-          "var_1m_pct": -7.84,
-          "var_6m_pct": 13.49,
-          "pd_pct": 2.28,
-          "as_of": "--"
-        },
-        "MX": {
-          "code": "MX",
-          "country": "Mexico",
-          "region": "Latin America",
-          "source": "worldgovernmentbonds",
-          "cds_5y_bp": 97.01,
-          "credit_rating": "BBB",
-          "var_1m_pct": 2.47,
-          "var_6m_pct": 15.2,
-          "pd_pct": 1.62,
-          "as_of": "--"
-        }
-      }
-    }
-  },
-  "by_region": {
-    "North America": [
-      {
-        "code": "CA",
-        "country": "Canada",
-        "slug": "canada",
-        "region": "North America",
-        "policy_rate_pct": 2.5,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AAA",
-        "cds_5y_bp": 39.6,
-        "cds_credit_rating": "AAA",
-        "cds_var_1m_pct": 0.0,
-        "cds_var_6m_pct": 0.0,
-        "cds_pd_pct": 0.66,
-        "cds_as_of": "--",
-        "yield_10y_pct": 3.753,
-        "chg_1m_bp": 8.7,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 27.3,
-        "chg_12m_bp": 33.5,
-        "last_update_wgb": "04 Dec",
-        "curve": [
-          {
-            "tenor": "1Y",
-            "yield_pct": 3.23,
-            "chg_1m_bp": 26.0,
-            "chg_6m_bp": 60.5,
-            "chg_12m_bp": 81.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 3.365,
-            "chg_1m_bp": 20.9,
-            "chg_6m_bp": 49.3,
-            "chg_12m_bp": 72.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "3Y",
-            "yield_pct": 3.405,
-            "chg_1m_bp": 20.4,
-            "chg_6m_bp": 44.5,
-            "chg_12m_bp": 71.4,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "4Y",
-            "yield_pct": 3.473,
-            "chg_1m_bp": 17.7,
-            "chg_6m_bp": 40.7,
-            "chg_12m_bp": 65.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "5Y",
-            "yield_pct": 3.522,
-            "chg_1m_bp": 15.0,
-            "chg_6m_bp": 37.3,
-            "chg_12m_bp": 50.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "7Y",
-            "yield_pct": 3.551,
-            "chg_1m_bp": 14.1,
-            "chg_6m_bp": 29.8,
-            "chg_12m_bp": 35.4,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "10Y",
-            "yield_pct": 3.753,
-            "chg_1m_bp": 8.7,
-            "chg_6m_bp": 27.3,
-            "chg_12m_bp": 33.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "20Y",
-            "yield_pct": 4.009,
-            "chg_1m_bp": 10.1,
-            "chg_6m_bp": 28.0,
-            "chg_12m_bp": 26.1,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 4.122,
-            "chg_1m_bp": 10.7,
-            "chg_6m_bp": 28.4,
-            "chg_12m_bp": 26.5,
-            "last_update": "04 Dec"
-          }
-        ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 2.5,
-            "yield_10y_pct": 3.753,
-            "cds_5y_bp": 39.6,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      },
-      {
+  "latest_fallback": {
+    "countries": {
+      "United States": {
         "code": "US",
         "country": "United States",
         "slug": "united-states",
         "region": "North America",
-        "policy_rate_pct": 3.875,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AA+",
+        "sp_rating": "AA+",
+        "yield_10y_pct": 5.013,
+        "y10_chg_1m_bp": 17.9,
+        "y10_chg_6m_bp": 46.6,
+        "y10_chg_12m_bp": 87.1,
         "cds_5y_bp": 33.03,
-        "cds_credit_rating": "AA+",
         "cds_var_1m_pct": -5.33,
         "cds_var_6m_pct": -13.62,
-        "cds_pd_pct": 0.55,
-        "cds_as_of": "--",
-        "yield_10y_pct": 5.013,
-        "chg_1m_bp": 17.9,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 46.6,
-        "chg_12m_bp": 87.1,
-        "last_update_wgb": "04 Dec",
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -2511,14 +35,6 @@
             "chg_1m_bp": 38.3,
             "chg_6m_bp": 81.5,
             "chg_12m_bp": 106.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 4.802,
-            "chg_1m_bp": 34.4,
-            "chg_6m_bp": 64.0,
-            "chg_12m_bp": 123.5,
             "last_update": "04 Dec"
           },
           {
@@ -2560,52 +76,90 @@
             "chg_6m_bp": 39.0,
             "chg_12m_bp": 66.2,
             "last_update": "04 Dec"
+          }
+        ],
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "Canada": {
+        "code": "CA",
+        "country": "Canada",
+        "slug": "canada",
+        "region": "North America",
+        "sp_rating": "AAA",
+        "yield_10y_pct": 3.753,
+        "y10_chg_1m_bp": 8.7,
+        "y10_chg_6m_bp": 27.3,
+        "y10_chg_12m_bp": 33.5,
+        "cds_5y_bp": 39.6,
+        "cds_var_1m_pct": 0.0,
+        "cds_var_6m_pct": 0.0,
+        "as_of_wgb": "04 Dec",
+        "curve": [
+          {
+            "tenor": "1Y",
+            "yield_pct": 3.23,
+            "chg_1m_bp": 26.0,
+            "chg_6m_bp": 60.5,
+            "chg_12m_bp": 81.0,
+            "last_update": "04 Dec"
           },
           {
-            "tenor": "30Y",
-            "yield_pct": 5.37,
-            "chg_1m_bp": 11.4,
-            "chg_6m_bp": 36.2,
-            "chg_12m_bp": 57.6,
+            "tenor": "3Y",
+            "yield_pct": 3.405,
+            "chg_1m_bp": 20.4,
+            "chg_6m_bp": 44.5,
+            "chg_12m_bp": 71.4,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "5Y",
+            "yield_pct": 3.522,
+            "chg_1m_bp": 15.0,
+            "chg_6m_bp": 37.3,
+            "chg_12m_bp": 50.6,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "7Y",
+            "yield_pct": 3.551,
+            "chg_1m_bp": 14.1,
+            "chg_6m_bp": 29.8,
+            "chg_12m_bp": 35.4,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "10Y",
+            "yield_pct": 3.753,
+            "chg_1m_bp": 8.7,
+            "chg_6m_bp": 27.3,
+            "chg_12m_bp": 33.5,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "20Y",
+            "yield_pct": 4.009,
+            "chg_1m_bp": 10.1,
+            "chg_6m_bp": 28.0,
+            "chg_12m_bp": 26.1,
             "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 3.875,
-            "yield_10y_pct": 5.013,
-            "cds_5y_bp": 33.03,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      }
-    ],
-    "Europe": [
-      {
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "Germany": {
         "code": "XM",
         "country": "Germany",
         "slug": "germany",
         "region": "Europe",
-        "policy_rate_pct": 2.5,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AAA",
+        "sp_rating": "AAA",
+        "yield_10y_pct": 3.225,
+        "y10_chg_1m_bp": -2.2,
+        "y10_chg_6m_bp": 19.8,
+        "y10_chg_12m_bp": 42.5,
         "cds_5y_bp": 12.81,
-        "cds_credit_rating": "AAA",
         "cds_var_1m_pct": 2.97,
         "cds_var_6m_pct": 54.34,
-        "cds_pd_pct": 0.21,
-        "cds_as_of": "--",
-        "yield_10y_pct": 3.225,
-        "chg_1m_bp": -2.2,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 19.8,
-        "chg_12m_bp": 42.5,
-        "last_update_wgb": "04 Dec",
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -2613,14 +167,6 @@
             "chg_1m_bp": 11.3,
             "chg_6m_bp": 49.0,
             "chg_12m_bp": 97.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 3.076,
-            "chg_1m_bp": 9.7,
-            "chg_6m_bp": 39.9,
-            "chg_12m_bp": 97.7,
             "last_update": "04 Dec"
           },
           {
@@ -2632,27 +178,11 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "4Y",
-            "yield_pct": 3.02,
-            "chg_1m_bp": 3.8,
-            "chg_6m_bp": 31.9,
-            "chg_12m_bp": 70.9,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "5Y",
             "yield_pct": 3.059,
             "chg_1m_bp": 2.0,
             "chg_6m_bp": 31.0,
             "chg_12m_bp": 65.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "6Y",
-            "yield_pct": 3.07,
-            "chg_1m_bp": 0.4,
-            "chg_6m_bp": 32.9,
-            "chg_12m_bp": 61.7,
             "last_update": "04 Dec"
           },
           {
@@ -2664,35 +194,11 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "8Y",
-            "yield_pct": 3.119,
-            "chg_1m_bp": -1.0,
-            "chg_6m_bp": 23.6,
-            "chg_12m_bp": 46.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "9Y",
-            "yield_pct": 3.182,
-            "chg_1m_bp": -1.9,
-            "chg_6m_bp": 23.8,
-            "chg_12m_bp": 45.1,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "10Y",
             "yield_pct": 3.225,
             "chg_1m_bp": -2.2,
             "chg_6m_bp": 19.8,
             "chg_12m_bp": 42.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "15Y",
-            "yield_pct": 3.475,
-            "chg_1m_bp": -2.2,
-            "chg_6m_bp": 10.8,
-            "chg_12m_bp": 28.1,
             "last_update": "04 Dec"
           },
           {
@@ -2702,58 +208,206 @@
             "chg_6m_bp": 9.9,
             "chg_12m_bp": 25.7,
             "last_update": "04 Dec"
-          },
+          }
+        ],
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "United Kingdom": {
+        "code": "GB",
+        "country": "United Kingdom",
+        "slug": "united-kingdom",
+        "region": "Europe",
+        "sp_rating": "AA",
+        "yield_10y_pct": 5.182,
+        "y10_chg_1m_bp": 3.5,
+        "y10_chg_6m_bp": 30.1,
+        "y10_chg_12m_bp": 70.4,
+        "cds_5y_bp": 24.57,
+        "cds_var_1m_pct": -5.93,
+        "cds_var_6m_pct": 30.41,
+        "as_of_wgb": "04 Dec",
+        "curve": [
           {
-            "tenor": "25Y",
-            "yield_pct": 3.609,
-            "chg_1m_bp": -0.4,
-            "chg_6m_bp": 5.0,
-            "chg_12m_bp": 16.4,
+            "tenor": "1Y",
+            "yield_pct": 4.595,
+            "chg_1m_bp": 5.9,
+            "chg_6m_bp": 42.7,
+            "chg_12m_bp": 81.1,
             "last_update": "04 Dec"
           },
           {
-            "tenor": "30Y",
-            "yield_pct": 3.621,
-            "chg_1m_bp": -1.2,
-            "chg_6m_bp": 5.4,
-            "chg_12m_bp": 18.0,
+            "tenor": "3Y",
+            "yield_pct": 4.915,
+            "chg_1m_bp": 13.1,
+            "chg_6m_bp": 54.2,
+            "chg_12m_bp": 111.5,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "5Y",
+            "yield_pct": 4.898,
+            "chg_1m_bp": 11.3,
+            "chg_6m_bp": 45.6,
+            "chg_12m_bp": 95.0,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "7Y",
+            "yield_pct": 5.013,
+            "chg_1m_bp": 5.9,
+            "chg_6m_bp": 40.0,
+            "chg_12m_bp": 92.2,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "10Y",
+            "yield_pct": 5.182,
+            "chg_1m_bp": 3.5,
+            "chg_6m_bp": 30.1,
+            "chg_12m_bp": 70.4,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "20Y",
+            "yield_pct": 5.59,
+            "chg_1m_bp": 2.9,
+            "chg_6m_bp": 8.6,
+            "chg_12m_bp": 47.7,
             "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 2.5,
-            "yield_10y_pct": 3.225,
-            "cds_5y_bp": 12.81,
-            "last_update_wgb": "04 Dec"
-          }
-        }
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
       },
-      {
+      "Switzerland": {
+        "code": "CH",
+        "country": "Switzerland",
+        "slug": "switzerland",
+        "region": "Europe",
+        "sp_rating": "AAA",
+        "yield_10y_pct": 0.575,
+        "y10_chg_1m_bp": 11.7,
+        "y10_chg_6m_bp": 15.1,
+        "y10_chg_12m_bp": 37.7,
+        "cds_5y_bp": 7.0,
+        "cds_var_1m_pct": -12.5,
+        "cds_var_6m_pct": 3.86,
+        "as_of_wgb": "04 Dec",
+        "curve": [
+          {
+            "tenor": "1Y",
+            "yield_pct": 0.38,
+            "chg_1m_bp": 20.0,
+            "chg_6m_bp": 18.0,
+            "chg_12m_bp": 28.0,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "3Y",
+            "yield_pct": 0.479,
+            "chg_1m_bp": 16.4,
+            "chg_6m_bp": 26.7,
+            "chg_12m_bp": 52.5,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "5Y",
+            "yield_pct": 0.525,
+            "chg_1m_bp": 17.5,
+            "chg_6m_bp": 24.7,
+            "chg_12m_bp": 45.6,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "7Y",
+            "yield_pct": 0.531,
+            "chg_1m_bp": 13.6,
+            "chg_6m_bp": 18.4,
+            "chg_12m_bp": 42.5,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "10Y",
+            "yield_pct": 0.575,
+            "chg_1m_bp": 11.7,
+            "chg_6m_bp": 15.1,
+            "chg_12m_bp": 37.7,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "20Y",
+            "yield_pct": 0.672,
+            "chg_1m_bp": 14.6,
+            "chg_6m_bp": 0.0,
+            "chg_12m_bp": 29.3,
+            "last_update": "04 Dec"
+          }
+        ],
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "Sweden": {
+        "code": "SE",
+        "country": "Sweden",
+        "slug": "sweden",
+        "region": "Europe",
+        "sp_rating": "AAA",
+        "yield_10y_pct": 3.0,
+        "y10_chg_1m_bp": 2.0,
+        "y10_chg_6m_bp": 11.6,
+        "y10_chg_12m_bp": 13.8,
+        "cds_5y_bp": 9.51,
+        "cds_var_1m_pct": -5.18,
+        "cds_var_6m_pct": 26.8,
+        "as_of_wgb": "04 Dec",
+        "curve": [
+          {
+            "tenor": "5Y",
+            "yield_pct": 2.802,
+            "chg_1m_bp": 2.5,
+            "chg_6m_bp": 25.7,
+            "chg_12m_bp": 31.2,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "7Y",
+            "yield_pct": 2.873,
+            "chg_1m_bp": 0.9,
+            "chg_6m_bp": 24.5,
+            "chg_12m_bp": 30.7,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "10Y",
+            "yield_pct": 3.0,
+            "chg_1m_bp": 2.0,
+            "chg_6m_bp": 11.6,
+            "chg_12m_bp": 13.8,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "20Y",
+            "yield_pct": 3.101,
+            "chg_1m_bp": 1.2,
+            "chg_6m_bp": 9.0,
+            "chg_12m_bp": 1.7,
+            "last_update": "04 Dec"
+          }
+        ],
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "Norway": {
         "code": "NO",
         "country": "Norway",
         "slug": "norway",
         "region": "Europe",
-        "policy_rate_pct": 4.5,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AAA",
-        "cds_5y_bp": 12.9,
-        "cds_credit_rating": "--",
+        "sp_rating": "AAA",
+        "yield_10y_pct": 4.209,
+        "y10_chg_1m_bp": -13.5,
+        "y10_chg_6m_bp": -21.1,
+        "y10_chg_12m_bp": 4.6,
+        "cds_5y_bp": null,
         "cds_var_1m_pct": null,
         "cds_var_6m_pct": null,
-        "cds_pd_pct": null,
-        "cds_as_of": "--",
-        "yield_10y_pct": 4.209,
-        "chg_1m_bp": -13.5,
-        "chg_3m_bp": null,
-        "chg_6m_bp": -21.1,
-        "chg_12m_bp": 4.6,
-        "last_update_wgb": "04 Dec",
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -2796,438 +450,88 @@
             "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 4.5,
-            "yield_10y_pct": 4.209,
-            "cds_5y_bp": 12.9,
-            "last_update_wgb": "04 Dec"
-          }
-        }
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
       },
-      {
-        "code": "SE",
-        "country": "Sweden",
-        "slug": "sweden",
-        "region": "Europe",
-        "policy_rate_pct": 2.0,
-        "policy_chg_1m_bps": 25.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AAA",
-        "cds_5y_bp": 9.51,
-        "cds_credit_rating": "AAA",
-        "cds_var_1m_pct": -5.18,
-        "cds_var_6m_pct": 26.8,
-        "cds_pd_pct": 0.16,
-        "cds_as_of": "--",
-        "yield_10y_pct": 3.0,
-        "chg_1m_bp": 2.0,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 11.6,
-        "chg_12m_bp": 13.8,
-        "last_update_wgb": "04 Dec",
-        "curve": [
-          {
-            "tenor": "2Y",
-            "yield_pct": 2.72,
-            "chg_1m_bp": 10.5,
-            "chg_6m_bp": 37.7,
-            "chg_12m_bp": 57.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "5Y",
-            "yield_pct": 2.802,
-            "chg_1m_bp": 2.5,
-            "chg_6m_bp": 25.7,
-            "chg_12m_bp": 31.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "7Y",
-            "yield_pct": 2.873,
-            "chg_1m_bp": 0.9,
-            "chg_6m_bp": 24.5,
-            "chg_12m_bp": 30.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "10Y",
-            "yield_pct": 3.0,
-            "chg_1m_bp": 2.0,
-            "chg_6m_bp": 11.6,
-            "chg_12m_bp": 13.8,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "20Y",
-            "yield_pct": 3.101,
-            "chg_1m_bp": 1.2,
-            "chg_6m_bp": 9.0,
-            "chg_12m_bp": 1.7,
-            "last_update": "04 Dec"
-          }
-        ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 2.0,
-            "yield_10y_pct": 3.0,
-            "cds_5y_bp": 9.51,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      },
-      {
-        "code": "CH",
-        "country": "Switzerland",
-        "slug": "switzerland",
-        "region": "Europe",
-        "policy_rate_pct": 0.0,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 0.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AAA",
-        "cds_5y_bp": 6.99,
-        "cds_credit_rating": "AAA",
-        "cds_var_1m_pct": -12.63,
-        "cds_var_6m_pct": 3.56,
-        "cds_pd_pct": 0.12,
-        "cds_as_of": "--",
-        "yield_10y_pct": 0.575,
-        "chg_1m_bp": 11.7,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 15.1,
-        "chg_12m_bp": 37.7,
-        "last_update_wgb": "04 Dec",
+      "Japan": {
+        "code": "JP",
+        "country": "Japan",
+        "slug": "japan",
+        "region": "APAC",
+        "sp_rating": "A+",
+        "yield_10y_pct": 2.761,
+        "y10_chg_1m_bp": -0.8,
+        "y10_chg_6m_bp": 10.9,
+        "y10_chg_12m_bp": 81.1,
+        "cds_5y_bp": 29.62,
+        "cds_var_1m_pct": -0.24,
+        "cds_var_6m_pct": 7.79,
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
-            "yield_pct": 0.38,
-            "chg_1m_bp": 20.0,
-            "chg_6m_bp": 18.0,
-            "chg_12m_bp": 28.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 0.355,
-            "chg_1m_bp": 15.6,
-            "chg_6m_bp": 21.1,
-            "chg_12m_bp": 46.5,
+            "yield_pct": 1.714,
+            "chg_1m_bp": 2.5,
+            "chg_6m_bp": 57.3,
+            "chg_12m_bp": 92.9,
             "last_update": "04 Dec"
           },
           {
             "tenor": "3Y",
-            "yield_pct": 0.479,
-            "chg_1m_bp": 16.4,
-            "chg_6m_bp": 26.7,
-            "chg_12m_bp": 52.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "4Y",
-            "yield_pct": 0.5,
-            "chg_1m_bp": 14.8,
-            "chg_6m_bp": 30.0,
-            "chg_12m_bp": 47.5,
+            "yield_pct": 1.955,
+            "chg_1m_bp": -5.0,
+            "chg_6m_bp": 35.8,
+            "chg_12m_bp": 76.5,
             "last_update": "04 Dec"
           },
           {
             "tenor": "5Y",
-            "yield_pct": 0.525,
-            "chg_1m_bp": 17.5,
-            "chg_6m_bp": 24.7,
-            "chg_12m_bp": 45.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "6Y",
-            "yield_pct": 0.527,
-            "chg_1m_bp": 14.5,
-            "chg_6m_bp": 19.9,
-            "chg_12m_bp": 43.3,
+            "yield_pct": 2.138,
+            "chg_1m_bp": -5.7,
+            "chg_6m_bp": 22.2,
+            "chg_12m_bp": 70.1,
             "last_update": "04 Dec"
           },
           {
             "tenor": "7Y",
-            "yield_pct": 0.531,
-            "chg_1m_bp": 13.6,
-            "chg_6m_bp": 18.4,
-            "chg_12m_bp": 42.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "8Y",
-            "yield_pct": 0.535,
-            "chg_1m_bp": 13.5,
-            "chg_6m_bp": 20.5,
-            "chg_12m_bp": 38.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "9Y",
-            "yield_pct": 0.578,
-            "chg_1m_bp": 13.7,
-            "chg_6m_bp": 16.6,
-            "chg_12m_bp": 39.2,
+            "yield_pct": 2.514,
+            "chg_1m_bp": -6.1,
+            "chg_6m_bp": 15.5,
+            "chg_12m_bp": 77.6,
             "last_update": "04 Dec"
           },
           {
             "tenor": "10Y",
-            "yield_pct": 0.575,
-            "chg_1m_bp": 11.7,
-            "chg_6m_bp": 15.1,
-            "chg_12m_bp": 37.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "15Y",
-            "yield_pct": 0.655,
-            "chg_1m_bp": 12.2,
-            "chg_6m_bp": 10.5,
-            "chg_12m_bp": 33.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "20Y",
-            "yield_pct": 0.672,
-            "chg_1m_bp": 14.6,
-            "chg_6m_bp": 0.0,
-            "chg_12m_bp": 29.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 0.673,
-            "chg_1m_bp": 12.9,
-            "chg_6m_bp": 2.7,
-            "chg_12m_bp": 31.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "40Y",
-            "yield_pct": 0.656,
-            "chg_1m_bp": 15.7,
-            "chg_6m_bp": 5.4,
-            "chg_12m_bp": 35.2,
-            "last_update": "04 Dec"
-          }
-        ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 0.0,
-            "yield_10y_pct": 0.575,
-            "cds_5y_bp": 6.99,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      },
-      {
-        "code": "GB",
-        "country": "United Kingdom",
-        "slug": "united-kingdom",
-        "region": "Europe",
-        "policy_rate_pct": 4.0,
-        "policy_chg_1m_bps": 25.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AA",
-        "cds_5y_bp": 24.57,
-        "cds_credit_rating": "AA",
-        "cds_var_1m_pct": -5.93,
-        "cds_var_6m_pct": 30.41,
-        "cds_pd_pct": 0.41,
-        "cds_as_of": "--",
-        "yield_10y_pct": 5.182,
-        "chg_1m_bp": 3.5,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 30.1,
-        "chg_12m_bp": 70.4,
-        "last_update_wgb": "04 Dec",
-        "curve": [
-          {
-            "tenor": "1Y",
-            "yield_pct": 4.595,
-            "chg_1m_bp": 5.9,
-            "chg_6m_bp": 42.7,
+            "yield_pct": 2.761,
+            "chg_1m_bp": -0.8,
+            "chg_6m_bp": 10.9,
             "chg_12m_bp": 81.1,
             "last_update": "04 Dec"
           },
           {
-            "tenor": "2Y",
-            "yield_pct": 4.91,
-            "chg_1m_bp": 15.1,
-            "chg_6m_bp": 58.7,
-            "chg_12m_bp": 111.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "3Y",
-            "yield_pct": 4.915,
-            "chg_1m_bp": 13.1,
-            "chg_6m_bp": 54.2,
-            "chg_12m_bp": 111.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "4Y",
-            "yield_pct": 4.825,
-            "chg_1m_bp": 11.4,
-            "chg_6m_bp": 43.6,
-            "chg_12m_bp": 94.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "5Y",
-            "yield_pct": 4.898,
-            "chg_1m_bp": 11.3,
-            "chg_6m_bp": 45.6,
-            "chg_12m_bp": 95.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "6Y",
-            "yield_pct": 4.975,
-            "chg_1m_bp": 7.7,
-            "chg_6m_bp": 49.0,
-            "chg_12m_bp": 88.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "7Y",
-            "yield_pct": 5.013,
-            "chg_1m_bp": 5.9,
-            "chg_6m_bp": 40.0,
-            "chg_12m_bp": 92.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "8Y",
-            "yield_pct": 5.094,
-            "chg_1m_bp": 4.7,
-            "chg_6m_bp": 34.0,
-            "chg_12m_bp": 72.9,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "9Y",
-            "yield_pct": 5.133,
-            "chg_1m_bp": 4.0,
-            "chg_6m_bp": 31.2,
-            "chg_12m_bp": 71.4,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "10Y",
-            "yield_pct": 5.182,
-            "chg_1m_bp": 3.5,
-            "chg_6m_bp": 30.1,
-            "chg_12m_bp": 70.4,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "12Y",
-            "yield_pct": 5.316,
-            "chg_1m_bp": 3.8,
-            "chg_6m_bp": 22.2,
-            "chg_12m_bp": 54.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "15Y",
-            "yield_pct": 5.437,
-            "chg_1m_bp": 1.1,
-            "chg_6m_bp": 15.6,
-            "chg_12m_bp": 54.5,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "20Y",
-            "yield_pct": 5.59,
-            "chg_1m_bp": 2.9,
-            "chg_6m_bp": 8.6,
-            "chg_12m_bp": 47.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "25Y",
-            "yield_pct": 5.625,
-            "chg_1m_bp": 2.1,
-            "chg_6m_bp": 6.6,
-            "chg_12m_bp": 46.1,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 5.622,
-            "chg_1m_bp": 2.0,
-            "chg_6m_bp": 5.9,
-            "chg_12m_bp": 41.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "40Y",
-            "yield_pct": 5.555,
-            "chg_1m_bp": 3.3,
-            "chg_6m_bp": 2.8,
-            "chg_12m_bp": 38.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "50Y",
-            "yield_pct": 5.034,
-            "chg_1m_bp": 3.8,
-            "chg_6m_bp": -9.7,
-            "chg_12m_bp": 34.9,
+            "yield_pct": 3.677,
+            "chg_1m_bp": 6.4,
+            "chg_6m_bp": 11.5,
+            "chg_12m_bp": 75.8,
             "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 4.0,
-            "yield_10y_pct": 5.182,
-            "cds_5y_bp": 24.57,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      }
-    ],
-    "APAC": [
-      {
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "Australia": {
         "code": "AU",
         "country": "Australia",
         "slug": "australia",
         "region": "APAC",
-        "policy_rate_pct": 4.85,
-        "policy_chg_1m_bps": 25.0,
-        "policy_chg_3m_bps": 50.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AAA",
+        "sp_rating": "AAA",
+        "yield_10y_pct": 4.855,
+        "y10_chg_1m_bp": -14.6,
+        "y10_chg_6m_bp": -9.2,
+        "y10_chg_12m_bp": 14.3,
         "cds_5y_bp": 16.48,
-        "cds_credit_rating": "AAA",
         "cds_var_1m_pct": 1.98,
         "cds_var_6m_pct": 14.84,
-        "cds_pd_pct": 0.27,
-        "cds_as_of": "--",
-        "yield_10y_pct": 4.855,
-        "chg_1m_bp": -14.6,
-        "chg_3m_bp": null,
-        "chg_6m_bp": -9.2,
-        "chg_12m_bp": 14.3,
-        "last_update_wgb": "04 Dec",
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -3235,14 +539,6 @@
             "chg_1m_bp": -3.3,
             "chg_6m_bp": 19.8,
             "chg_12m_bp": 100.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 4.743,
-            "chg_1m_bp": -8.0,
-            "chg_6m_bp": 9.3,
-            "chg_12m_bp": 78.9,
             "last_update": "04 Dec"
           },
           {
@@ -3254,27 +550,11 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "4Y",
-            "yield_pct": 4.504,
-            "chg_1m_bp": -15.9,
-            "chg_6m_bp": -9.8,
-            "chg_12m_bp": 39.6,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "5Y",
             "yield_pct": 4.519,
             "chg_1m_bp": -16.5,
             "chg_6m_bp": -12.1,
             "chg_12m_bp": 31.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "6Y",
-            "yield_pct": 4.583,
-            "chg_1m_bp": -15.2,
-            "chg_6m_bp": -12.3,
-            "chg_12m_bp": 26.4,
             "last_update": "04 Dec"
           },
           {
@@ -3286,43 +566,11 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "8Y",
-            "yield_pct": 4.725,
-            "chg_1m_bp": -15.7,
-            "chg_6m_bp": -11.9,
-            "chg_12m_bp": 18.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "9Y",
-            "yield_pct": 4.796,
-            "chg_1m_bp": -14.6,
-            "chg_6m_bp": -12.1,
-            "chg_12m_bp": 14.9,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "10Y",
             "yield_pct": 4.855,
             "chg_1m_bp": -14.6,
             "chg_6m_bp": -9.2,
             "chg_12m_bp": 14.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "12Y",
-            "yield_pct": 4.913,
-            "chg_1m_bp": -13.3,
-            "chg_6m_bp": -10.6,
-            "chg_12m_bp": 13.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "15Y",
-            "yield_pct": 5.07,
-            "chg_1m_bp": -13.0,
-            "chg_6m_bp": -10.7,
-            "chg_12m_bp": 8.2,
             "last_update": "04 Dec"
           },
           {
@@ -3332,50 +580,140 @@
             "chg_6m_bp": -2.8,
             "chg_12m_bp": 13.8,
             "last_update": "04 Dec"
+          }
+        ],
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "New Zealand": {
+        "code": "NZ",
+        "country": "New Zealand",
+        "slug": "new-zealand",
+        "region": "APAC",
+        "sp_rating": "AA+",
+        "yield_10y_pct": 4.805,
+        "y10_chg_1m_bp": 4.0,
+        "y10_chg_6m_bp": 25.0,
+        "y10_chg_12m_bp": 33.0,
+        "cds_5y_bp": null,
+        "cds_var_1m_pct": null,
+        "cds_var_6m_pct": null,
+        "as_of_wgb": "04 Dec",
+        "curve": [
+          {
+            "tenor": "1Y",
+            "yield_pct": 3.76,
+            "chg_1m_bp": 17.2,
+            "chg_6m_bp": 78.0,
+            "chg_12m_bp": 99.0,
+            "last_update": "03 Dec"
           },
           {
-            "tenor": "30Y",
-            "yield_pct": 5.415,
-            "chg_1m_bp": -5.6,
-            "chg_6m_bp": 0.1,
-            "chg_12m_bp": 18.3,
+            "tenor": "5Y",
+            "yield_pct": 4.32,
+            "chg_1m_bp": 18.7,
+            "chg_6m_bp": 27.2,
+            "chg_12m_bp": 44.7,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "7Y",
+            "yield_pct": 4.425,
+            "chg_1m_bp": 5.7,
+            "chg_6m_bp": 15.2,
+            "chg_12m_bp": 26.5,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "10Y",
+            "yield_pct": 4.805,
+            "chg_1m_bp": 4.0,
+            "chg_6m_bp": 25.0,
+            "chg_12m_bp": 33.0,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "20Y",
+            "yield_pct": 5.348,
+            "chg_1m_bp": 5.5,
+            "chg_6m_bp": 20.2,
+            "chg_12m_bp": 17.8,
             "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 4.85,
-            "yield_10y_pct": 4.855,
-            "cds_5y_bp": 16.48,
-            "last_update_wgb": "04 Dec"
-          }
-        }
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
       },
-      {
+      "India": {
+        "code": "IN",
+        "country": "India",
+        "slug": "india",
+        "region": "APAC",
+        "sp_rating": "BBB",
+        "yield_10y_pct": 7.315,
+        "y10_chg_1m_bp": 13.6,
+        "y10_chg_6m_bp": 34.0,
+        "y10_chg_12m_bp": 81.5,
+        "cds_5y_bp": 87.67,
+        "cds_var_1m_pct": 0.0,
+        "cds_var_6m_pct": 0.0,
+        "as_of_wgb": "04 Dec",
+        "curve": [
+          {
+            "tenor": "1Y",
+            "yield_pct": 6.651,
+            "chg_1m_bp": 12.6,
+            "chg_6m_bp": 59.3,
+            "chg_12m_bp": 113.3,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "3Y",
+            "yield_pct": 7.019,
+            "chg_1m_bp": 6.5,
+            "chg_6m_bp": 45.0,
+            "chg_12m_bp": 100.0,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "5Y",
+            "yield_pct": 7.193,
+            "chg_1m_bp": 17.4,
+            "chg_6m_bp": 54.4,
+            "chg_12m_bp": 102.2,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "7Y",
+            "yield_pct": 7.284,
+            "chg_1m_bp": 12.4,
+            "chg_6m_bp": 37.8,
+            "chg_12m_bp": 85.1,
+            "last_update": "04 Dec"
+          },
+          {
+            "tenor": "10Y",
+            "yield_pct": 7.315,
+            "chg_1m_bp": 13.6,
+            "chg_6m_bp": 34.0,
+            "chg_12m_bp": 81.5,
+            "last_update": "04 Dec"
+          }
+        ],
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "China": {
         "code": "CN",
         "country": "China",
         "slug": "china",
         "region": "APAC",
-        "policy_rate_pct": 3.0,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 0.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "A+",
+        "sp_rating": "A+",
+        "yield_10y_pct": 1.559,
+        "y10_chg_1m_bp": -3.5,
+        "y10_chg_6m_bp": -16.0,
+        "y10_chg_12m_bp": -27.4,
         "cds_5y_bp": 33.59,
-        "cds_credit_rating": "A+",
         "cds_var_1m_pct": -7.95,
         "cds_var_6m_pct": -15.54,
-        "cds_pd_pct": 0.56,
-        "cds_as_of": "--",
-        "yield_10y_pct": 1.559,
-        "chg_1m_bp": -3.5,
-        "chg_3m_bp": null,
-        "chg_6m_bp": -16.0,
-        "chg_12m_bp": -27.4,
-        "last_update_wgb": "04 Dec",
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -3383,14 +721,6 @@
             "chg_1m_bp": -1.3,
             "chg_6m_bp": 0.0,
             "chg_12m_bp": -18.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 1.173,
-            "chg_1m_bp": -4.5,
-            "chg_6m_bp": -5.8,
-            "chg_12m_bp": -25.1,
             "last_update": "04 Dec"
           },
           {
@@ -3426,492 +756,30 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "15Y",
-            "yield_pct": 1.723,
-            "chg_1m_bp": -2.2,
-            "chg_6m_bp": -18.7,
-            "chg_12m_bp": -37.5,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "20Y",
             "yield_pct": 2.03,
             "chg_1m_bp": -1.1,
             "chg_6m_bp": -17.2,
             "chg_12m_bp": -27.0,
             "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 2.057,
-            "chg_1m_bp": 0.6,
-            "chg_6m_bp": -14.2,
-            "chg_12m_bp": -19.3,
-            "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 3.0,
-            "yield_10y_pct": 1.559,
-            "cds_5y_bp": 33.59,
-            "last_update_wgb": "04 Dec"
-          }
-        }
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
       },
-      {
-        "code": "IN",
-        "country": "India",
-        "slug": "india",
-        "region": "APAC",
-        "policy_rate_pct": 5.5,
-        "policy_chg_1m_bps": 25.0,
-        "policy_chg_3m_bps": null,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "BBB",
-        "cds_5y_bp": 87.67,
-        "cds_credit_rating": "BBB",
-        "cds_var_1m_pct": 0.0,
-        "cds_var_6m_pct": 0.0,
-        "cds_pd_pct": 1.46,
-        "cds_as_of": "--",
-        "yield_10y_pct": 7.315,
-        "chg_1m_bp": 13.6,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 34.0,
-        "chg_12m_bp": 81.5,
-        "last_update_wgb": "04 Dec",
-        "curve": [
-          {
-            "tenor": "1Y",
-            "yield_pct": 6.651,
-            "chg_1m_bp": 12.6,
-            "chg_6m_bp": 59.3,
-            "chg_12m_bp": 113.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 7.007,
-            "chg_1m_bp": -2.1,
-            "chg_6m_bp": 71.2,
-            "chg_12m_bp": 131.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "3Y",
-            "yield_pct": 7.019,
-            "chg_1m_bp": 6.5,
-            "chg_6m_bp": 45.0,
-            "chg_12m_bp": 100.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "4Y",
-            "yield_pct": 7.179,
-            "chg_1m_bp": 25.4,
-            "chg_6m_bp": 67.7,
-            "chg_12m_bp": 109.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "5Y",
-            "yield_pct": 7.193,
-            "chg_1m_bp": 17.4,
-            "chg_6m_bp": 54.4,
-            "chg_12m_bp": 102.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "6Y",
-            "yield_pct": 7.212,
-            "chg_1m_bp": 8.5,
-            "chg_6m_bp": 29.3,
-            "chg_12m_bp": 77.8,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "7Y",
-            "yield_pct": 7.284,
-            "chg_1m_bp": 12.4,
-            "chg_6m_bp": 37.8,
-            "chg_12m_bp": 85.1,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "8Y",
-            "yield_pct": 7.431,
-            "chg_1m_bp": 31.4,
-            "chg_6m_bp": 44.1,
-            "chg_12m_bp": 87.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "9Y",
-            "yield_pct": 7.345,
-            "chg_1m_bp": 22.1,
-            "chg_6m_bp": 48.4,
-            "chg_12m_bp": 76.9,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "10Y",
-            "yield_pct": 7.315,
-            "chg_1m_bp": 13.6,
-            "chg_6m_bp": 34.0,
-            "chg_12m_bp": 81.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "11Y",
-            "yield_pct": 7.423,
-            "chg_1m_bp": 21.8,
-            "chg_6m_bp": 37.8,
-            "chg_12m_bp": 67.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "12Y",
-            "yield_pct": 7.353,
-            "chg_1m_bp": 14.0,
-            "chg_6m_bp": 29.0,
-            "chg_12m_bp": 57.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "13Y",
-            "yield_pct": 7.418,
-            "chg_1m_bp": 6.9,
-            "chg_6m_bp": 20.9,
-            "chg_12m_bp": 53.9,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "14Y",
-            "yield_pct": 7.309,
-            "chg_1m_bp": 13.5,
-            "chg_6m_bp": 14.2,
-            "chg_12m_bp": 45.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "15Y",
-            "yield_pct": 7.482,
-            "chg_1m_bp": 16.5,
-            "chg_6m_bp": 20.8,
-            "chg_12m_bp": 61.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "19Y",
-            "yield_pct": 7.636,
-            "chg_1m_bp": 6.3,
-            "chg_6m_bp": 14.3,
-            "chg_12m_bp": 59.4,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "24Y",
-            "yield_pct": 7.771,
-            "chg_1m_bp": 9.5,
-            "chg_6m_bp": 19.8,
-            "chg_12m_bp": 54.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 7.785,
-            "chg_1m_bp": 17.9,
-            "chg_6m_bp": 18.6,
-            "chg_12m_bp": 51.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "40Y",
-            "yield_pct": 7.837,
-            "chg_1m_bp": 17.5,
-            "chg_6m_bp": 16.8,
-            "chg_12m_bp": 47.6,
-            "last_update": "04 Dec"
-          }
-        ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 5.5,
-            "yield_10y_pct": 7.315,
-            "cds_5y_bp": 87.67,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      },
-      {
-        "code": "JP",
-        "country": "Japan",
-        "slug": "japan",
-        "region": "APAC",
-        "policy_rate_pct": 1.25,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "A+",
-        "cds_5y_bp": 29.62,
-        "cds_credit_rating": "A+",
-        "cds_var_1m_pct": -0.24,
-        "cds_var_6m_pct": 7.79,
-        "cds_pd_pct": 0.49,
-        "cds_as_of": "--",
-        "yield_10y_pct": 2.761,
-        "chg_1m_bp": -0.8,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 10.9,
-        "chg_12m_bp": 81.1,
-        "last_update_wgb": "04 Dec",
-        "curve": [
-          {
-            "tenor": "1Y",
-            "yield_pct": 1.714,
-            "chg_1m_bp": 2.5,
-            "chg_6m_bp": 57.3,
-            "chg_12m_bp": 92.9,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 1.862,
-            "chg_1m_bp": -0.4,
-            "chg_6m_bp": 45.7,
-            "chg_12m_bp": 81.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "3Y",
-            "yield_pct": 1.955,
-            "chg_1m_bp": -5.0,
-            "chg_6m_bp": 35.8,
-            "chg_12m_bp": 76.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "4Y",
-            "yield_pct": 2.092,
-            "chg_1m_bp": -5.7,
-            "chg_6m_bp": 29.0,
-            "chg_12m_bp": 73.4,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "5Y",
-            "yield_pct": 2.138,
-            "chg_1m_bp": -5.7,
-            "chg_6m_bp": 22.2,
-            "chg_12m_bp": 70.1,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "6Y",
-            "yield_pct": 2.375,
-            "chg_1m_bp": -6.5,
-            "chg_6m_bp": 16.2,
-            "chg_12m_bp": 76.1,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "7Y",
-            "yield_pct": 2.514,
-            "chg_1m_bp": -6.1,
-            "chg_6m_bp": 15.5,
-            "chg_12m_bp": 77.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "8Y",
-            "yield_pct": 2.642,
-            "chg_1m_bp": -4.8,
-            "chg_6m_bp": 14.6,
-            "chg_12m_bp": 79.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "9Y",
-            "yield_pct": 2.726,
-            "chg_1m_bp": -3.1,
-            "chg_6m_bp": 9.5,
-            "chg_12m_bp": 79.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "10Y",
-            "yield_pct": 2.761,
-            "chg_1m_bp": -0.8,
-            "chg_6m_bp": 10.9,
-            "chg_12m_bp": 81.1,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "15Y",
-            "yield_pct": 4.156,
-            "chg_1m_bp": 4.9,
-            "chg_6m_bp": 22.8,
-            "chg_12m_bp": 125.6,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "20Y",
-            "yield_pct": 3.677,
-            "chg_1m_bp": 6.4,
-            "chg_6m_bp": 11.5,
-            "chg_12m_bp": 75.8,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 4.009,
-            "chg_1m_bp": 14.4,
-            "chg_6m_bp": 12.7,
-            "chg_12m_bp": 64.9,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "40Y",
-            "yield_pct": 4.233,
-            "chg_1m_bp": 25.2,
-            "chg_6m_bp": 48.3,
-            "chg_12m_bp": 56.5,
-            "last_update": "04 Dec"
-          }
-        ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 1.25,
-            "yield_10y_pct": 2.761,
-            "cds_5y_bp": 29.62,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      },
-      {
-        "code": "NZ",
-        "country": "New Zealand",
-        "slug": "new-zealand",
-        "region": "APAC",
-        "policy_rate_pct": 2.75,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": 25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AA+",
-        "cds_5y_bp": 21.4,
-        "cds_credit_rating": "--",
-        "cds_var_1m_pct": null,
-        "cds_var_6m_pct": null,
-        "cds_pd_pct": null,
-        "cds_as_of": "--",
-        "yield_10y_pct": 4.805,
-        "chg_1m_bp": 4.0,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 25.0,
-        "chg_12m_bp": 33.0,
-        "last_update_wgb": "04 Dec",
-        "curve": [
-          {
-            "tenor": "1Y",
-            "yield_pct": 3.76,
-            "chg_1m_bp": 17.2,
-            "chg_6m_bp": 78.0,
-            "chg_12m_bp": 99.0,
-            "last_update": "03 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 3.925,
-            "chg_1m_bp": 11.5,
-            "chg_6m_bp": 42.5,
-            "chg_12m_bp": 73.2,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "5Y",
-            "yield_pct": 4.32,
-            "chg_1m_bp": 18.7,
-            "chg_6m_bp": 27.2,
-            "chg_12m_bp": 44.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "7Y",
-            "yield_pct": 4.425,
-            "chg_1m_bp": 5.7,
-            "chg_6m_bp": 15.2,
-            "chg_12m_bp": 26.5,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "10Y",
-            "yield_pct": 4.805,
-            "chg_1m_bp": 4.0,
-            "chg_6m_bp": 25.0,
-            "chg_12m_bp": 33.0,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "15Y",
-            "yield_pct": 5.09,
-            "chg_1m_bp": 3.5,
-            "chg_6m_bp": 16.5,
-            "chg_12m_bp": 19.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "20Y",
-            "yield_pct": 5.348,
-            "chg_1m_bp": 5.5,
-            "chg_6m_bp": 20.2,
-            "chg_12m_bp": 17.8,
-            "last_update": "04 Dec"
-          }
-        ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 2.75,
-            "yield_10y_pct": 4.805,
-            "cds_5y_bp": 21.4,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      },
-      {
+      "South Korea": {
         "code": "KR",
         "country": "South Korea",
         "slug": "south-korea",
         "region": "APAC",
-        "policy_rate_pct": 3.0,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": null,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "AA",
+        "sp_rating": "AA",
+        "yield_10y_pct": 3.924,
+        "y10_chg_1m_bp": 3.4,
+        "y10_chg_6m_bp": -32.1,
+        "y10_chg_12m_bp": 55.3,
         "cds_5y_bp": 22.42,
-        "cds_credit_rating": "AA",
         "cds_var_1m_pct": -6.97,
         "cds_var_6m_pct": -1.32,
-        "cds_pd_pct": 0.37,
-        "cds_as_of": "--",
-        "yield_10y_pct": 3.924,
-        "chg_1m_bp": 3.4,
-        "chg_3m_bp": null,
-        "chg_6m_bp": -32.1,
-        "chg_12m_bp": 55.3,
-        "last_update_wgb": "04 Dec",
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -3922,27 +790,11 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "2Y",
-            "yield_pct": 3.76,
-            "chg_1m_bp": 9.7,
-            "chg_6m_bp": -1.8,
-            "chg_12m_bp": 92.6,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "3Y",
             "yield_pct": 3.742,
             "chg_1m_bp": 6.7,
             "chg_6m_bp": -13.4,
             "chg_12m_bp": 73.8,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "4Y",
-            "yield_pct": 3.882,
-            "chg_1m_bp": 13.2,
-            "chg_6m_bp": -13.0,
-            "chg_12m_bp": 71.8,
             "last_update": "04 Dec"
           },
           {
@@ -3968,60 +820,24 @@
             "chg_6m_bp": -27.0,
             "chg_12m_bp": 71.5,
             "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 4.029,
-            "chg_1m_bp": 2.9,
-            "chg_6m_bp": -24.4,
-            "chg_12m_bp": 80.3,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "50Y",
-            "yield_pct": 4.023,
-            "chg_1m_bp": 6.9,
-            "chg_6m_bp": -9.7,
-            "chg_12m_bp": 82.3,
-            "last_update": "03 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 3.0,
-            "yield_10y_pct": 3.924,
-            "cds_5y_bp": 22.42,
-            "last_update_wgb": "04 Dec"
-          }
-        }
-      }
-    ],
-    "Latin America": [
-      {
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+      },
+      "Brazil": {
         "code": "BR",
         "country": "Brazil",
         "slug": "brazil",
         "region": "Latin America",
-        "policy_rate_pct": 13.75,
-        "policy_chg_1m_bps": 0.0,
-        "policy_chg_3m_bps": -25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "BB",
-        "cds_5y_bp": 136.67,
-        "cds_credit_rating": "BB",
-        "cds_var_1m_pct": -7.84,
-        "cds_var_6m_pct": 13.49,
-        "cds_pd_pct": 2.28,
-        "cds_as_of": "--",
+        "sp_rating": "BB",
         "yield_10y_pct": 14.643,
-        "chg_1m_bp": -60.7,
-        "chg_3m_bp": null,
-        "chg_6m_bp": -11.7,
-        "chg_12m_bp": 146.8,
-        "last_update_wgb": "04 Dec",
+        "y10_chg_1m_bp": -60.7,
+        "y10_chg_6m_bp": -11.7,
+        "y10_chg_12m_bp": 146.8,
+        "cds_5y_bp": 140.18,
+        "cds_var_1m_pct": -5.48,
+        "cds_var_6m_pct": 15.93,
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -4029,14 +845,6 @@
             "chg_1m_bp": -54.7,
             "chg_6m_bp": -68.7,
             "chg_12m_bp": -10.7,
-            "last_update": "04 Dec"
-          },
-          {
-            "tenor": "2Y",
-            "yield_pct": 13.85,
-            "chg_1m_bp": -90.5,
-            "chg_6m_bp": -78.7,
-            "chg_12m_bp": 84.5,
             "last_update": "04 Dec"
           },
           {
@@ -4056,14 +864,6 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "8Y",
-            "yield_pct": 14.46,
-            "chg_1m_bp": -84.0,
-            "chg_6m_bp": -32.0,
-            "chg_12m_bp": 129.5,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "10Y",
             "yield_pct": 14.643,
             "chg_1m_bp": -60.7,
@@ -4072,40 +872,22 @@
             "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 13.75,
-            "yield_10y_pct": 14.643,
-            "cds_5y_bp": 136.67,
-            "last_update_wgb": "04 Dec"
-          }
-        }
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
       },
-      {
+      "Mexico": {
         "code": "MX",
         "country": "Mexico",
         "slug": "mexico",
         "region": "Latin America",
-        "policy_rate_pct": 6.25,
-        "policy_chg_1m_bps": -25.0,
-        "policy_chg_3m_bps": -25.0,
-        "policy_chg_6m_bps": null,
-        "policy_chg_1y_bps": null,
-        "credit_rating": "BBB",
+        "sp_rating": "BBB",
+        "yield_10y_pct": 9.256,
+        "y10_chg_1m_bp": 15.7,
+        "y10_chg_6m_bp": 9.9,
+        "y10_chg_12m_bp": 59.6,
         "cds_5y_bp": 97.01,
-        "cds_credit_rating": "BBB",
         "cds_var_1m_pct": 2.47,
         "cds_var_6m_pct": 15.2,
-        "cds_pd_pct": 1.62,
-        "cds_as_of": "--",
-        "yield_10y_pct": 9.256,
-        "chg_1m_bp": 15.7,
-        "chg_3m_bp": null,
-        "chg_6m_bp": 9.9,
-        "chg_12m_bp": 59.6,
-        "last_update_wgb": "04 Dec",
+        "as_of_wgb": "04 Dec",
         "curve": [
           {
             "tenor": "1Y",
@@ -4148,224 +930,1254 @@
             "last_update": "04 Dec"
           },
           {
-            "tenor": "15Y",
-            "yield_pct": 9.565,
-            "chg_1m_bp": 15.2,
-            "chg_6m_bp": 14.9,
-            "chg_12m_bp": 39.0,
-            "last_update": "04 Dec"
-          },
-          {
             "tenor": "20Y",
             "yield_pct": 9.78,
             "chg_1m_bp": 16.3,
             "chg_6m_bp": 18.1,
             "chg_12m_bp": 49.5,
             "last_update": "04 Dec"
-          },
-          {
-            "tenor": "30Y",
-            "yield_pct": 9.899,
-            "chg_1m_bp": 18.5,
-            "chg_6m_bp": 28.0,
-            "chg_12m_bp": 57.2,
-            "last_update": "04 Dec"
           }
         ],
-        "fetched_date_utc": "2026-12-05",
-        "fetched_at_ist": "05 Dec 2026, 12:10 PM IST",
-        "history_400d": {
-          "2026-12-05": {
-            "policy_rate_pct": 6.25,
-            "yield_10y_pct": 9.256,
-            "cds_5y_bp": 97.01,
-            "last_update_wgb": "04 Dec"
-          }
-        }
+        "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
       }
-    ],
-    "Other": []
-  },
-  "latest_cds": {
-    "US": {
-      "code": "US",
-      "country": "United States",
-      "region": "North America",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 33.03,
-      "credit_rating": "AA+",
-      "var_1m_pct": -5.33,
-      "var_6m_pct": -13.62,
-      "pd_pct": 0.55,
-      "as_of": "--"
     },
-    "CA": {
-      "code": "CA",
-      "country": "Canada",
-      "region": "North America",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 39.6,
-      "credit_rating": "AAA",
-      "var_1m_pct": 0.0,
-      "var_6m_pct": 0.0,
-      "pd_pct": 0.66,
-      "as_of": "--"
+    "by_region": {
+      "North America": [
+        {
+          "code": "CA",
+          "country": "Canada",
+          "slug": "canada",
+          "region": "North America",
+          "sp_rating": "AAA",
+          "yield_10y_pct": 3.753,
+          "y10_chg_1m_bp": 8.7,
+          "y10_chg_6m_bp": 27.3,
+          "y10_chg_12m_bp": 33.5,
+          "cds_5y_bp": 39.6,
+          "cds_var_1m_pct": 0.0,
+          "cds_var_6m_pct": 0.0,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 3.23,
+              "chg_1m_bp": 26.0,
+              "chg_6m_bp": 60.5,
+              "chg_12m_bp": 81.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 3.405,
+              "chg_1m_bp": 20.4,
+              "chg_6m_bp": 44.5,
+              "chg_12m_bp": 71.4,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 3.522,
+              "chg_1m_bp": 15.0,
+              "chg_6m_bp": 37.3,
+              "chg_12m_bp": 50.6,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 3.551,
+              "chg_1m_bp": 14.1,
+              "chg_6m_bp": 29.8,
+              "chg_12m_bp": 35.4,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 3.753,
+              "chg_1m_bp": 8.7,
+              "chg_6m_bp": 27.3,
+              "chg_12m_bp": 33.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 4.009,
+              "chg_1m_bp": 10.1,
+              "chg_6m_bp": 28.0,
+              "chg_12m_bp": 26.1,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "US",
+          "country": "United States",
+          "slug": "united-states",
+          "region": "North America",
+          "sp_rating": "AA+",
+          "yield_10y_pct": 5.013,
+          "y10_chg_1m_bp": 17.9,
+          "y10_chg_6m_bp": 46.6,
+          "y10_chg_12m_bp": 87.1,
+          "cds_5y_bp": 33.03,
+          "cds_var_1m_pct": -5.33,
+          "cds_var_6m_pct": -13.62,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 4.668,
+              "chg_1m_bp": 38.3,
+              "chg_6m_bp": 81.5,
+              "chg_12m_bp": 106.2,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 4.823,
+              "chg_1m_bp": 29.5,
+              "chg_6m_bp": 60.7,
+              "chg_12m_bp": 123.3,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 4.853,
+              "chg_1m_bp": 25.2,
+              "chg_6m_bp": 57.0,
+              "chg_12m_bp": 113.6,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 4.923,
+              "chg_1m_bp": 21.9,
+              "chg_6m_bp": 51.3,
+              "chg_12m_bp": 101.4,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 5.013,
+              "chg_1m_bp": 17.9,
+              "chg_6m_bp": 46.6,
+              "chg_12m_bp": 87.1,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 5.419,
+              "chg_1m_bp": 14.1,
+              "chg_6m_bp": 39.0,
+              "chg_12m_bp": 66.2,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        }
+      ],
+      "Europe": [
+        {
+          "code": "XM",
+          "country": "Germany",
+          "slug": "germany",
+          "region": "Europe",
+          "sp_rating": "AAA",
+          "yield_10y_pct": 3.225,
+          "y10_chg_1m_bp": -2.2,
+          "y10_chg_6m_bp": 19.8,
+          "y10_chg_12m_bp": 42.5,
+          "cds_5y_bp": 12.81,
+          "cds_var_1m_pct": 2.97,
+          "cds_var_6m_pct": 54.34,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 3.02,
+              "chg_1m_bp": 11.3,
+              "chg_6m_bp": 49.0,
+              "chg_12m_bp": 97.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 3.019,
+              "chg_1m_bp": 6.0,
+              "chg_6m_bp": 38.3,
+              "chg_12m_bp": 87.3,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 3.059,
+              "chg_1m_bp": 2.0,
+              "chg_6m_bp": 31.0,
+              "chg_12m_bp": 65.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 3.117,
+              "chg_1m_bp": -0.3,
+              "chg_6m_bp": 28.0,
+              "chg_12m_bp": 56.7,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 3.225,
+              "chg_1m_bp": -2.2,
+              "chg_6m_bp": 19.8,
+              "chg_12m_bp": 42.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 3.587,
+              "chg_1m_bp": -1.6,
+              "chg_6m_bp": 9.9,
+              "chg_12m_bp": 25.7,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "NO",
+          "country": "Norway",
+          "slug": "norway",
+          "region": "Europe",
+          "sp_rating": "AAA",
+          "yield_10y_pct": 4.209,
+          "y10_chg_1m_bp": -13.5,
+          "y10_chg_6m_bp": -21.1,
+          "y10_chg_12m_bp": 4.6,
+          "cds_5y_bp": null,
+          "cds_var_1m_pct": null,
+          "cds_var_6m_pct": null,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 4.789,
+              "chg_1m_bp": -6.9,
+              "chg_6m_bp": 19.5,
+              "chg_12m_bp": 77.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 4.494,
+              "chg_1m_bp": -12.7,
+              "chg_6m_bp": -7.6,
+              "chg_12m_bp": 59.6,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 4.311,
+              "chg_1m_bp": -13.5,
+              "chg_6m_bp": -12.3,
+              "chg_12m_bp": 35.1,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 4.209,
+              "chg_1m_bp": -13.5,
+              "chg_6m_bp": -21.1,
+              "chg_12m_bp": 4.6,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 4.068,
+              "chg_1m_bp": -4.8,
+              "chg_6m_bp": -37.4,
+              "chg_12m_bp": -6.3,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "SE",
+          "country": "Sweden",
+          "slug": "sweden",
+          "region": "Europe",
+          "sp_rating": "AAA",
+          "yield_10y_pct": 3.0,
+          "y10_chg_1m_bp": 2.0,
+          "y10_chg_6m_bp": 11.6,
+          "y10_chg_12m_bp": 13.8,
+          "cds_5y_bp": 9.51,
+          "cds_var_1m_pct": -5.18,
+          "cds_var_6m_pct": 26.8,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "5Y",
+              "yield_pct": 2.802,
+              "chg_1m_bp": 2.5,
+              "chg_6m_bp": 25.7,
+              "chg_12m_bp": 31.2,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 2.873,
+              "chg_1m_bp": 0.9,
+              "chg_6m_bp": 24.5,
+              "chg_12m_bp": 30.7,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 3.0,
+              "chg_1m_bp": 2.0,
+              "chg_6m_bp": 11.6,
+              "chg_12m_bp": 13.8,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 3.101,
+              "chg_1m_bp": 1.2,
+              "chg_6m_bp": 9.0,
+              "chg_12m_bp": 1.7,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "CH",
+          "country": "Switzerland",
+          "slug": "switzerland",
+          "region": "Europe",
+          "sp_rating": "AAA",
+          "yield_10y_pct": 0.575,
+          "y10_chg_1m_bp": 11.7,
+          "y10_chg_6m_bp": 15.1,
+          "y10_chg_12m_bp": 37.7,
+          "cds_5y_bp": 7.0,
+          "cds_var_1m_pct": -12.5,
+          "cds_var_6m_pct": 3.86,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 0.38,
+              "chg_1m_bp": 20.0,
+              "chg_6m_bp": 18.0,
+              "chg_12m_bp": 28.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 0.479,
+              "chg_1m_bp": 16.4,
+              "chg_6m_bp": 26.7,
+              "chg_12m_bp": 52.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 0.525,
+              "chg_1m_bp": 17.5,
+              "chg_6m_bp": 24.7,
+              "chg_12m_bp": 45.6,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 0.531,
+              "chg_1m_bp": 13.6,
+              "chg_6m_bp": 18.4,
+              "chg_12m_bp": 42.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 0.575,
+              "chg_1m_bp": 11.7,
+              "chg_6m_bp": 15.1,
+              "chg_12m_bp": 37.7,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 0.672,
+              "chg_1m_bp": 14.6,
+              "chg_6m_bp": 0.0,
+              "chg_12m_bp": 29.3,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "GB",
+          "country": "United Kingdom",
+          "slug": "united-kingdom",
+          "region": "Europe",
+          "sp_rating": "AA",
+          "yield_10y_pct": 5.182,
+          "y10_chg_1m_bp": 3.5,
+          "y10_chg_6m_bp": 30.1,
+          "y10_chg_12m_bp": 70.4,
+          "cds_5y_bp": 24.57,
+          "cds_var_1m_pct": -5.93,
+          "cds_var_6m_pct": 30.41,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 4.595,
+              "chg_1m_bp": 5.9,
+              "chg_6m_bp": 42.7,
+              "chg_12m_bp": 81.1,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 4.915,
+              "chg_1m_bp": 13.1,
+              "chg_6m_bp": 54.2,
+              "chg_12m_bp": 111.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 4.898,
+              "chg_1m_bp": 11.3,
+              "chg_6m_bp": 45.6,
+              "chg_12m_bp": 95.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 5.013,
+              "chg_1m_bp": 5.9,
+              "chg_6m_bp": 40.0,
+              "chg_12m_bp": 92.2,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 5.182,
+              "chg_1m_bp": 3.5,
+              "chg_6m_bp": 30.1,
+              "chg_12m_bp": 70.4,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 5.59,
+              "chg_1m_bp": 2.9,
+              "chg_6m_bp": 8.6,
+              "chg_12m_bp": 47.7,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        }
+      ],
+      "APAC": [
+        {
+          "code": "AU",
+          "country": "Australia",
+          "slug": "australia",
+          "region": "APAC",
+          "sp_rating": "AAA",
+          "yield_10y_pct": 4.855,
+          "y10_chg_1m_bp": -14.6,
+          "y10_chg_6m_bp": -9.2,
+          "y10_chg_12m_bp": 14.3,
+          "cds_5y_bp": 16.48,
+          "cds_var_1m_pct": 1.98,
+          "cds_var_6m_pct": 14.84,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 4.869,
+              "chg_1m_bp": -3.3,
+              "chg_6m_bp": 19.8,
+              "chg_12m_bp": 100.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 4.561,
+              "chg_1m_bp": -14.7,
+              "chg_6m_bp": -3.5,
+              "chg_12m_bp": 54.4,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 4.519,
+              "chg_1m_bp": -16.5,
+              "chg_6m_bp": -12.1,
+              "chg_12m_bp": 31.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 4.642,
+              "chg_1m_bp": -16.6,
+              "chg_6m_bp": -12.6,
+              "chg_12m_bp": 20.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 4.855,
+              "chg_1m_bp": -14.6,
+              "chg_6m_bp": -9.2,
+              "chg_12m_bp": 14.3,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 5.319,
+              "chg_1m_bp": -7.3,
+              "chg_6m_bp": -2.8,
+              "chg_12m_bp": 13.8,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "CN",
+          "country": "China",
+          "slug": "china",
+          "region": "APAC",
+          "sp_rating": "A+",
+          "yield_10y_pct": 1.559,
+          "y10_chg_1m_bp": -3.5,
+          "y10_chg_6m_bp": -16.0,
+          "y10_chg_12m_bp": -27.4,
+          "cds_5y_bp": 33.59,
+          "cds_var_1m_pct": -7.95,
+          "cds_var_6m_pct": -15.54,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 1.16,
+              "chg_1m_bp": -1.3,
+              "chg_6m_bp": 0.0,
+              "chg_12m_bp": -18.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 1.185,
+              "chg_1m_bp": -5.5,
+              "chg_6m_bp": -8.8,
+              "chg_12m_bp": -22.9,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 1.375,
+              "chg_1m_bp": 5.8,
+              "chg_6m_bp": -4.2,
+              "chg_12m_bp": -20.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 1.383,
+              "chg_1m_bp": -3.2,
+              "chg_6m_bp": -16.0,
+              "chg_12m_bp": -31.2,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 1.559,
+              "chg_1m_bp": -3.5,
+              "chg_6m_bp": -16.0,
+              "chg_12m_bp": -27.4,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 2.03,
+              "chg_1m_bp": -1.1,
+              "chg_6m_bp": -17.2,
+              "chg_12m_bp": -27.0,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "IN",
+          "country": "India",
+          "slug": "india",
+          "region": "APAC",
+          "sp_rating": "BBB",
+          "yield_10y_pct": 7.315,
+          "y10_chg_1m_bp": 13.6,
+          "y10_chg_6m_bp": 34.0,
+          "y10_chg_12m_bp": 81.5,
+          "cds_5y_bp": 87.67,
+          "cds_var_1m_pct": 0.0,
+          "cds_var_6m_pct": 0.0,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 6.651,
+              "chg_1m_bp": 12.6,
+              "chg_6m_bp": 59.3,
+              "chg_12m_bp": 113.3,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 7.019,
+              "chg_1m_bp": 6.5,
+              "chg_6m_bp": 45.0,
+              "chg_12m_bp": 100.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 7.193,
+              "chg_1m_bp": 17.4,
+              "chg_6m_bp": 54.4,
+              "chg_12m_bp": 102.2,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 7.284,
+              "chg_1m_bp": 12.4,
+              "chg_6m_bp": 37.8,
+              "chg_12m_bp": 85.1,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 7.315,
+              "chg_1m_bp": 13.6,
+              "chg_6m_bp": 34.0,
+              "chg_12m_bp": 81.5,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "JP",
+          "country": "Japan",
+          "slug": "japan",
+          "region": "APAC",
+          "sp_rating": "A+",
+          "yield_10y_pct": 2.761,
+          "y10_chg_1m_bp": -0.8,
+          "y10_chg_6m_bp": 10.9,
+          "y10_chg_12m_bp": 81.1,
+          "cds_5y_bp": 29.62,
+          "cds_var_1m_pct": -0.24,
+          "cds_var_6m_pct": 7.79,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 1.714,
+              "chg_1m_bp": 2.5,
+              "chg_6m_bp": 57.3,
+              "chg_12m_bp": 92.9,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 1.955,
+              "chg_1m_bp": -5.0,
+              "chg_6m_bp": 35.8,
+              "chg_12m_bp": 76.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 2.138,
+              "chg_1m_bp": -5.7,
+              "chg_6m_bp": 22.2,
+              "chg_12m_bp": 70.1,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 2.514,
+              "chg_1m_bp": -6.1,
+              "chg_6m_bp": 15.5,
+              "chg_12m_bp": 77.6,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 2.761,
+              "chg_1m_bp": -0.8,
+              "chg_6m_bp": 10.9,
+              "chg_12m_bp": 81.1,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 3.677,
+              "chg_1m_bp": 6.4,
+              "chg_6m_bp": 11.5,
+              "chg_12m_bp": 75.8,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "NZ",
+          "country": "New Zealand",
+          "slug": "new-zealand",
+          "region": "APAC",
+          "sp_rating": "AA+",
+          "yield_10y_pct": 4.805,
+          "y10_chg_1m_bp": 4.0,
+          "y10_chg_6m_bp": 25.0,
+          "y10_chg_12m_bp": 33.0,
+          "cds_5y_bp": null,
+          "cds_var_1m_pct": null,
+          "cds_var_6m_pct": null,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 3.76,
+              "chg_1m_bp": 17.2,
+              "chg_6m_bp": 78.0,
+              "chg_12m_bp": 99.0,
+              "last_update": "03 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 4.32,
+              "chg_1m_bp": 18.7,
+              "chg_6m_bp": 27.2,
+              "chg_12m_bp": 44.7,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 4.425,
+              "chg_1m_bp": 5.7,
+              "chg_6m_bp": 15.2,
+              "chg_12m_bp": 26.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 4.805,
+              "chg_1m_bp": 4.0,
+              "chg_6m_bp": 25.0,
+              "chg_12m_bp": 33.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 5.348,
+              "chg_1m_bp": 5.5,
+              "chg_6m_bp": 20.2,
+              "chg_12m_bp": 17.8,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "KR",
+          "country": "South Korea",
+          "slug": "south-korea",
+          "region": "APAC",
+          "sp_rating": "AA",
+          "yield_10y_pct": 3.924,
+          "y10_chg_1m_bp": 3.4,
+          "y10_chg_6m_bp": -32.1,
+          "y10_chg_12m_bp": 55.3,
+          "cds_5y_bp": 22.42,
+          "cds_var_1m_pct": -6.97,
+          "cds_var_6m_pct": -1.32,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 3.717,
+              "chg_1m_bp": 16.3,
+              "chg_6m_bp": 48.4,
+              "chg_12m_bp": 121.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 3.742,
+              "chg_1m_bp": 6.7,
+              "chg_6m_bp": -13.4,
+              "chg_12m_bp": 73.8,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 3.815,
+              "chg_1m_bp": 3.9,
+              "chg_6m_bp": -29.2,
+              "chg_12m_bp": 60.4,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 3.924,
+              "chg_1m_bp": 3.4,
+              "chg_6m_bp": -32.1,
+              "chg_12m_bp": 55.3,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 4.05,
+              "chg_1m_bp": 5.5,
+              "chg_6m_bp": -27.0,
+              "chg_12m_bp": 71.5,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        }
+      ],
+      "Latin America": [
+        {
+          "code": "BR",
+          "country": "Brazil",
+          "slug": "brazil",
+          "region": "Latin America",
+          "sp_rating": "BB",
+          "yield_10y_pct": 14.643,
+          "y10_chg_1m_bp": -60.7,
+          "y10_chg_6m_bp": -11.7,
+          "y10_chg_12m_bp": 146.8,
+          "cds_5y_bp": 140.18,
+          "cds_var_1m_pct": -5.48,
+          "cds_var_6m_pct": 15.93,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 13.753,
+              "chg_1m_bp": -54.7,
+              "chg_6m_bp": -68.7,
+              "chg_12m_bp": -10.7,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 14.105,
+              "chg_1m_bp": -86.0,
+              "chg_6m_bp": -68.0,
+              "chg_12m_bp": 147.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 14.27,
+              "chg_1m_bp": -89.5,
+              "chg_6m_bp": -50.5,
+              "chg_12m_bp": 142.0,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 14.643,
+              "chg_1m_bp": -60.7,
+              "chg_6m_bp": -11.7,
+              "chg_12m_bp": 146.8,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        },
+        {
+          "code": "MX",
+          "country": "Mexico",
+          "slug": "mexico",
+          "region": "Latin America",
+          "sp_rating": "BBB",
+          "yield_10y_pct": 9.256,
+          "y10_chg_1m_bp": 15.7,
+          "y10_chg_6m_bp": 9.9,
+          "y10_chg_12m_bp": 59.6,
+          "cds_5y_bp": 97.01,
+          "cds_var_1m_pct": 2.47,
+          "cds_var_6m_pct": 15.2,
+          "as_of_wgb": "04 Dec",
+          "curve": [
+            {
+              "tenor": "1Y",
+              "yield_pct": 6.517,
+              "chg_1m_bp": -9.2,
+              "chg_6m_bp": -46.3,
+              "chg_12m_bp": -106.3,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "3Y",
+              "yield_pct": 7.492,
+              "chg_1m_bp": 9.4,
+              "chg_6m_bp": -57.1,
+              "chg_12m_bp": -3.5,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "5Y",
+              "yield_pct": 8.347,
+              "chg_1m_bp": 15.2,
+              "chg_6m_bp": -26.8,
+              "chg_12m_bp": 36.7,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "7Y",
+              "yield_pct": 8.889,
+              "chg_1m_bp": 18.0,
+              "chg_6m_bp": -5.2,
+              "chg_12m_bp": 36.2,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "10Y",
+              "yield_pct": 9.256,
+              "chg_1m_bp": 15.7,
+              "chg_6m_bp": 9.9,
+              "chg_12m_bp": 59.6,
+              "last_update": "04 Dec"
+            },
+            {
+              "tenor": "20Y",
+              "yield_pct": 9.78,
+              "chg_1m_bp": 16.3,
+              "chg_6m_bp": 18.1,
+              "chg_12m_bp": 49.5,
+              "last_update": "04 Dec"
+            }
+          ],
+          "fetched_at_ist": "05 Dec 2026, 12:29 PM IST"
+        }
+      ],
+      "Other": []
     },
-    "XM": {
-      "code": "XM",
-      "country": "Germany",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 12.81,
-      "credit_rating": "AAA",
-      "var_1m_pct": 2.97,
-      "var_6m_pct": 54.34,
-      "pd_pct": 0.21,
-      "as_of": "--"
+    "latest_10y": {
+      "CA": {
+        "code": "CA",
+        "country": "Canada",
+        "region": "North America",
+        "source": "worldgovernmentbonds",
+        "current": 3.753,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 8.7,
+        "chg_6m_bps": 27.3,
+        "chg_1y_bps": 33.5
+      },
+      "XM": {
+        "code": "XM",
+        "country": "Germany",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "current": 3.225,
+        "as_of": "04 Dec",
+        "chg_1m_bps": -2.2,
+        "chg_6m_bps": 19.8,
+        "chg_1y_bps": 42.5
+      },
+      "GB": {
+        "code": "GB",
+        "country": "United Kingdom",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "current": 5.182,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 3.5,
+        "chg_6m_bps": 30.1,
+        "chg_1y_bps": 70.4
+      },
+      "CH": {
+        "code": "CH",
+        "country": "Switzerland",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "current": 0.575,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 11.7,
+        "chg_6m_bps": 15.1,
+        "chg_1y_bps": 37.7
+      },
+      "SE": {
+        "code": "SE",
+        "country": "Sweden",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "current": 3.0,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 2.0,
+        "chg_6m_bps": 11.6,
+        "chg_1y_bps": 13.8
+      },
+      "NO": {
+        "code": "NO",
+        "country": "Norway",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "current": 4.209,
+        "as_of": "04 Dec",
+        "chg_1m_bps": -13.5,
+        "chg_6m_bps": -21.1,
+        "chg_1y_bps": 4.6
+      },
+      "JP": {
+        "code": "JP",
+        "country": "Japan",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "current": 2.761,
+        "as_of": "04 Dec",
+        "chg_1m_bps": -0.8,
+        "chg_6m_bps": 10.9,
+        "chg_1y_bps": 81.1
+      },
+      "AU": {
+        "code": "AU",
+        "country": "Australia",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "current": 4.855,
+        "as_of": "04 Dec",
+        "chg_1m_bps": -14.6,
+        "chg_6m_bps": -9.2,
+        "chg_1y_bps": 14.3
+      },
+      "NZ": {
+        "code": "NZ",
+        "country": "New Zealand",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "current": 4.805,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 4.0,
+        "chg_6m_bps": 25.0,
+        "chg_1y_bps": 33.0
+      },
+      "IN": {
+        "code": "IN",
+        "country": "India",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "current": 7.315,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 13.6,
+        "chg_6m_bps": 34.0,
+        "chg_1y_bps": 81.5
+      },
+      "CN": {
+        "code": "CN",
+        "country": "China",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "current": 1.559,
+        "as_of": "04 Dec",
+        "chg_1m_bps": -3.5,
+        "chg_6m_bps": -16.0,
+        "chg_1y_bps": -27.4
+      },
+      "KR": {
+        "code": "KR",
+        "country": "South Korea",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "current": 3.924,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 3.4,
+        "chg_6m_bps": -32.1,
+        "chg_1y_bps": 55.3
+      },
+      "BR": {
+        "code": "BR",
+        "country": "Brazil",
+        "region": "Latin America",
+        "source": "worldgovernmentbonds",
+        "current": 14.643,
+        "as_of": "04 Dec",
+        "chg_1m_bps": -60.7,
+        "chg_6m_bps": -11.7,
+        "chg_1y_bps": 146.8
+      },
+      "MX": {
+        "code": "MX",
+        "country": "Mexico",
+        "region": "Latin America",
+        "source": "worldgovernmentbonds",
+        "current": 9.256,
+        "as_of": "04 Dec",
+        "chg_1m_bps": 15.7,
+        "chg_6m_bps": 9.9,
+        "chg_1y_bps": 59.6
+      }
     },
-    "GB": {
-      "code": "GB",
-      "country": "United Kingdom",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 24.57,
-      "credit_rating": "AA",
-      "var_1m_pct": -5.93,
-      "var_6m_pct": 30.41,
-      "pd_pct": 0.41,
-      "as_of": "--"
-    },
-    "CH": {
-      "code": "CH",
-      "country": "Switzerland",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 6.99,
-      "credit_rating": "AAA",
-      "var_1m_pct": -12.63,
-      "var_6m_pct": 3.56,
-      "pd_pct": 0.12,
-      "as_of": "--"
-    },
-    "SE": {
-      "code": "SE",
-      "country": "Sweden",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 9.51,
-      "credit_rating": "AAA",
-      "var_1m_pct": -5.18,
-      "var_6m_pct": 26.8,
-      "pd_pct": 0.16,
-      "as_of": "--"
-    },
-    "NO": {
-      "code": "NO",
-      "country": "Norway",
-      "region": "Europe",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 12.9,
-      "credit_rating": "AAA",
-      "var_1m_pct": null,
-      "var_6m_pct": null,
-      "pd_pct": null,
-      "as_of": "--"
-    },
-    "JP": {
-      "code": "JP",
-      "country": "Japan",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 29.62,
-      "credit_rating": "A+",
-      "var_1m_pct": -0.24,
-      "var_6m_pct": 7.79,
-      "pd_pct": 0.49,
-      "as_of": "--"
-    },
-    "AU": {
-      "code": "AU",
-      "country": "Australia",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 16.48,
-      "credit_rating": "AAA",
-      "var_1m_pct": 1.98,
-      "var_6m_pct": 14.84,
-      "pd_pct": 0.27,
-      "as_of": "--"
-    },
-    "NZ": {
-      "code": "NZ",
-      "country": "New Zealand",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 21.4,
-      "credit_rating": "AA+",
-      "var_1m_pct": null,
-      "var_6m_pct": null,
-      "pd_pct": null,
-      "as_of": "--"
-    },
-    "IN": {
-      "code": "IN",
-      "country": "India",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 87.67,
-      "credit_rating": "BBB",
-      "var_1m_pct": 0.0,
-      "var_6m_pct": 0.0,
-      "pd_pct": 1.46,
-      "as_of": "--"
-    },
-    "CN": {
-      "code": "CN",
-      "country": "China",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 33.59,
-      "credit_rating": "A+",
-      "var_1m_pct": -7.95,
-      "var_6m_pct": -15.54,
-      "pd_pct": 0.56,
-      "as_of": "--"
-    },
-    "KR": {
-      "code": "KR",
-      "country": "South Korea",
-      "region": "APAC",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 22.42,
-      "credit_rating": "AA",
-      "var_1m_pct": -6.97,
-      "var_6m_pct": -1.32,
-      "pd_pct": 0.37,
-      "as_of": "--"
-    },
-    "BR": {
-      "code": "BR",
-      "country": "Brazil",
-      "region": "Latin America",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 136.67,
-      "credit_rating": "BB",
-      "var_1m_pct": -7.84,
-      "var_6m_pct": 13.49,
-      "pd_pct": 2.28,
-      "as_of": "--"
-    },
-    "MX": {
-      "code": "MX",
-      "country": "Mexico",
-      "region": "Latin America",
-      "source": "worldgovernmentbonds",
-      "cds_5y_bp": 97.01,
-      "credit_rating": "BBB",
-      "var_1m_pct": 2.47,
-      "var_6m_pct": 15.2,
-      "pd_pct": 1.62,
-      "as_of": "--"
+    "latest_cds": {
+      "US": {
+        "code": "US",
+        "country": "United States",
+        "region": "North America",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AA+",
+        "cds_5y_bp": 33.03,
+        "var_1m_pct": -5.33,
+        "var_6m_pct": -13.62,
+        "as_of": "--"
+      },
+      "CA": {
+        "code": "CA",
+        "country": "Canada",
+        "region": "North America",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AAA",
+        "cds_5y_bp": 39.6,
+        "var_1m_pct": 0.0,
+        "var_6m_pct": 0.0,
+        "as_of": "--"
+      },
+      "XM": {
+        "code": "XM",
+        "country": "Germany",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AAA",
+        "cds_5y_bp": 12.81,
+        "var_1m_pct": 2.97,
+        "var_6m_pct": 54.34,
+        "as_of": "--"
+      },
+      "GB": {
+        "code": "GB",
+        "country": "United Kingdom",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AA",
+        "cds_5y_bp": 24.57,
+        "var_1m_pct": -5.93,
+        "var_6m_pct": 30.41,
+        "as_of": "--"
+      },
+      "CH": {
+        "code": "CH",
+        "country": "Switzerland",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AAA",
+        "cds_5y_bp": 7.0,
+        "var_1m_pct": -12.5,
+        "var_6m_pct": 3.86,
+        "as_of": "--"
+      },
+      "SE": {
+        "code": "SE",
+        "country": "Sweden",
+        "region": "Europe",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AAA",
+        "cds_5y_bp": 9.51,
+        "var_1m_pct": -5.18,
+        "var_6m_pct": 26.8,
+        "as_of": "--"
+      },
+      "JP": {
+        "code": "JP",
+        "country": "Japan",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "A+",
+        "cds_5y_bp": 29.62,
+        "var_1m_pct": -0.24,
+        "var_6m_pct": 7.79,
+        "as_of": "--"
+      },
+      "AU": {
+        "code": "AU",
+        "country": "Australia",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AAA",
+        "cds_5y_bp": 16.48,
+        "var_1m_pct": 1.98,
+        "var_6m_pct": 14.84,
+        "as_of": "--"
+      },
+      "IN": {
+        "code": "IN",
+        "country": "India",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "BBB",
+        "cds_5y_bp": 87.67,
+        "var_1m_pct": 0.0,
+        "var_6m_pct": 0.0,
+        "as_of": "--"
+      },
+      "CN": {
+        "code": "CN",
+        "country": "China",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "A+",
+        "cds_5y_bp": 33.59,
+        "var_1m_pct": -7.95,
+        "var_6m_pct": -15.54,
+        "as_of": "--"
+      },
+      "KR": {
+        "code": "KR",
+        "country": "South Korea",
+        "region": "APAC",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "AA",
+        "cds_5y_bp": 22.42,
+        "var_1m_pct": -6.97,
+        "var_6m_pct": -1.32,
+        "as_of": "--"
+      },
+      "BR": {
+        "code": "BR",
+        "country": "Brazil",
+        "region": "Latin America",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "BB",
+        "cds_5y_bp": 140.18,
+        "var_1m_pct": -5.48,
+        "var_6m_pct": 15.93,
+        "as_of": "--"
+      },
+      "MX": {
+        "code": "MX",
+        "country": "Mexico",
+        "region": "Latin America",
+        "source": "worldgovernmentbonds",
+        "sp_rating": "BBB",
+        "cds_5y_bp": 97.01,
+        "var_1m_pct": 2.47,
+        "var_6m_pct": 15.2,
+        "as_of": "--"
+      }
     }
   }
 }
