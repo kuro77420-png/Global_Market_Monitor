@@ -11,32 +11,36 @@ from playwright.sync_api import sync_playwright
 
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
-SCRIPT_BUDGET_SEC = 240.0
+SCRIPT_BUDGET_SEC = 270.0
 
 WGB_HISTORY_FILE = "wgb_history.json"
+CDS_URL = "https://www.worldgovernmentbonds.com/sovereign-cds/"
 COUNTRY_URL_TMPL = "https://www.worldgovernmentbonds.com/country/{slug}/"
 
-# G10 + India + key GCC/EM benchmarks (matching your bis_fetch.py codes)
+REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
+
+# (code, country_name, slug, region)
 WGB_COUNTRIES = [
-    ("US", "United States", "united-states"),
-    ("XM", "Germany", "germany"),
-    ("GB", "United Kingdom", "united-kingdom"),
-    ("JP", "Japan", "japan"),
-    ("CH", "Switzerland", "switzerland"),
-    ("CA", "Canada", "canada"),
-    ("AU", "Australia", "australia"),
-    ("NZ", "New Zealand", "new-zealand"),
-    ("SE", "Sweden", "sweden"),
-    ("NO", "Norway", "norway"),
-    ("IN", "India", "india"),
-    ("CN", "China", "china"),
-    ("KR", "South Korea", "south-korea"),
-    ("BR", "Brazil", "brazil"),
-    ("MX", "Mexico", "mexico"),
+    ("US", "United States", "united-states", "North America"),
+    ("CA", "Canada", "canada", "North America"),
+    ("XM", "Germany", "germany", "Europe"),
+    ("GB", "United Kingdom", "united-kingdom", "Europe"),
+    ("CH", "Switzerland", "switzerland", "Europe"),
+    ("SE", "Sweden", "sweden", "Europe"),
+    ("NO", "Norway", "norway", "Europe"),
+    ("JP", "Japan", "japan", "APAC"),
+    ("AU", "Australia", "australia", "APAC"),
+    ("NZ", "New Zealand", "new-zealand", "APAC"),
+    ("IN", "India", "india", "APAC"),
+    ("CN", "China", "china", "APAC"),
+    ("KR", "South Korea", "south-korea", "APAC"),
+    ("BR", "Brazil", "brazil", "Latin America"),
+    ("MX", "Mexico", "mexico", "Latin America"),
 ]
 
 TENOR_NORMALIZE = {
     "1 year": "1Y",
+    "1 years": "1Y",
     "2 years": "2Y",
     "3 years": "3Y",
     "4 years": "4Y",
@@ -46,10 +50,18 @@ TENOR_NORMALIZE = {
     "8 years": "8Y",
     "9 years": "9Y",
     "10 years": "10Y",
+    "11 years": "11Y",
     "12 years": "12Y",
+    "13 years": "13Y",
+    "14 years": "14Y",
     "15 years": "15Y",
+    "19 years": "19Y",
     "20 years": "20Y",
+    "24 years": "24Y",
+    "25 years": "25Y",
     "30 years": "30Y",
+    "40 years": "40Y",
+    "50 years": "50Y",
 }
 
 
@@ -58,6 +70,17 @@ def clean_txt(val: str | None) -> str:
         return ""
     txt = html.unescape(str(val))
     return re.sub(r"\s+", " ", txt).strip()
+
+
+def normalize_tenor(raw_tenor: str) -> str:
+    s = clean_txt(raw_tenor)
+    low = s.lower()
+    if low in TENOR_NORMALIZE:
+        return TENOR_NORMALIZE[low]
+    m = re.match(r"^(\d+)\s*(?:years?|yr|y)$", low)
+    if m:
+        return f"{m.group(1)}Y"
+    return s
 
 
 def parse_float(val: str | None) -> float | None:
@@ -88,7 +111,72 @@ def save_json(path: str, payload: dict) -> None:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
 
-def parse_rendered_country(html_str: str, code: str, country_name: str, slug: str) -> dict:
+def parse_cds_table(html_str: str) -> dict[str, dict]:
+    """Parse /sovereign-cds/ table keyed by lowercase country name."""
+    soup = BeautifulSoup(html_str, "html.parser")
+    by_country: dict[str, dict] = {}
+
+    for tbl in soup.find_all("table"):
+        headers = [clean_txt(th.get_text()).lower() for th in tbl.find_all("th")]
+        joined_hdr = " ".join(headers)
+        if "cds" not in joined_hdr and "credit default swaps" not in joined_hdr:
+            continue
+
+        tbody = tbl.find("tbody") or tbl
+        for tr in tbody.find_all("tr"):
+            cells = [clean_txt(td.get_text()) for td in tr.find_all("td")]
+            if len(cells) < 3:
+                continue
+
+            # Find country cell (first non-empty text cell that isn't a pure number/percentage)
+            country_idx = next(
+                (i for i, c in enumerate(cells) if c and parse_float(c) is None and not c.endswith("%")),
+                None,
+            )
+            if country_idx is None:
+                continue
+
+            country_name = cells[country_idx]
+            if not country_name:
+                continue
+
+            # Rating is typically right after country if non-numeric
+            rating_str = "--"
+            cds_idx = None
+            for i in range(country_idx + 1, len(cells)):
+                val_f = parse_float(cells[i])
+                if val_f is not None and "%" not in cells[i]:
+                    cds_idx = i
+                    break
+                if rating_str == "--" and cells[i] and "%" not in cells[i]:
+                    rating_str = cells[i]
+
+            if cds_idx is None:
+                continue
+
+            cds_5y_bp = parse_float(cells[cds_idx])
+            var_1m_pct = parse_float(cells[cds_idx + 1]) if len(cells) > cds_idx + 1 else None
+            var_6m_pct = parse_float(cells[cds_idx + 2]) if len(cells) > cds_idx + 2 else None
+            pd_pct = parse_float(cells[cds_idx + 3]) if len(cells) > cds_idx + 3 else None
+            cds_as_of = cells[-1] if cells and parse_float(cells[-1]) is None and "%" not in cells[-1] else "--"
+
+            by_country[country_name.lower()] = {
+                "country": country_name,
+                "cds_5y_bp": cds_5y_bp,
+                "cds_credit_rating": rating_str,
+                "cds_var_1m_pct": var_1m_pct,
+                "cds_var_6m_pct": var_6m_pct,
+                "cds_pd_pct": pd_pct,
+                "cds_as_of": cds_as_of or "--",
+            }
+
+        if by_country:
+            break
+
+    return by_country
+
+
+def parse_rendered_country(html_str: str, code: str, country_name: str, slug: str, region: str) -> dict:
     soup = BeautifulSoup(html_str, "html.parser")
     full_text = clean_txt(soup.get_text(" "))
 
@@ -96,9 +184,15 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
         "code": code,
         "country": country_name,
         "slug": slug,
+        "region": region,
         "policy_rate_pct": None,
         "credit_rating": "--",
         "cds_5y_bp": None,
+        "cds_credit_rating": "--",
+        "cds_var_1m_pct": None,
+        "cds_var_6m_pct": None,
+        "cds_pd_pct": None,
+        "cds_as_of": "--",
         "yield_10y_pct": None,
         "chg_1m_bp": None,
         "chg_6m_bp": None,
@@ -119,7 +213,6 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
     if m_cds:
         rec["cds_5y_bp"] = parse_float(m_cds.group(1))
 
-    # Locate the Residual Maturity / Annualized Yield table shown in your screenshot
     for tbl in soup.find_all("table"):
         hdr_txt = clean_txt(tbl.get_text(" ")).lower()
         if "residual maturity" not in hdr_txt or "annualized yield" not in hdr_txt:
@@ -128,13 +221,11 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
         tbody = tbl.find("tbody") or tbl
         for tr in tbody.find_all("tr"):
             cells = [clean_txt(td.get_text()) for td in tr.find_all("td")]
-            # Expected columns: [checkbox/icon?, Residual Maturity, Last, Chg 1M, Chg 6M, Chg 12M, ZC Last, ZC 1M, ZC 6M, ZC 12M, Cap Growth, Last Update]
             maturity_idx = next((i for i, c in enumerate(cells) if re.search(r"\b\d+\s*year", c, re.I)), None)
             if maturity_idx is None or len(cells) <= maturity_idx + 4:
                 continue
 
-            raw_tenor = cells[maturity_idx].lower()
-            tenor_lbl = TENOR_NORMALIZE.get(raw_tenor, cells[maturity_idx])
+            tenor_lbl = normalize_tenor(cells[maturity_idx])
             y_last = parse_float(cells[maturity_idx + 1])
             c_1m = parse_float(cells[maturity_idx + 2])
             c_6m = parse_float(cells[maturity_idx + 3])
@@ -179,14 +270,21 @@ def run_wgb_fetch() -> dict:
             "created_at_ist": ist_str,
         },
         "countries": {},
+        "by_region": {},
         "latest_10y": {},
+        "latest_cds": {},
+        "snapshots": {},
     })
     store.setdefault("meta", {})
     store["meta"].setdefault("created_at_ist", ist_str)
     countries_store = store.setdefault("countries", {})
-    latest_10y_out = store.setdefault("latest_10y", {})
+    latest_10y_out: dict[str, dict] = {}
+    latest_cds_out: dict[str, dict] = {}
+    cds_by_country: dict[str, dict] = {}
 
     ok_10y = 0
+    ok_cds = 0
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(
@@ -196,7 +294,6 @@ def run_wgb_fetch() -> dict:
             ),
             viewport={"width": 1280, "height": 900},
         )
-        # Block images/fonts/media to keep scraping fast
         context.route(
             "**/*",
             lambda route: route.abort()
@@ -205,7 +302,23 @@ def run_wgb_fetch() -> dict:
         )
         page = context.new_page()
 
-        for code, country_name, slug in WGB_COUNTRIES:
+        # 1. Fetch Sovereign 5Y CDS summary page
+        try:
+            page.goto(CDS_URL, wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_function(
+                """() => {
+                    const cells = Array.from(document.querySelectorAll('table td'));
+                    return cells.some(td => /united states/i.test(td.innerText)) &&
+                           cells.filter(td => /^\\d+\\.\\d+$/.test(td.innerText.trim())).length >= 5;
+                }""",
+                timeout=12000,
+            )
+            cds_by_country = parse_cds_table(page.content())
+        except Exception as exc:
+            errors.append(f"sovereign-cds: {str(exc)[:160]}")
+
+        # 2. Fetch individual country curve & 10Y pages
+        for code, country_name, slug, region in WGB_COUNTRIES:
             if (time.monotonic() - START_TS) > (SCRIPT_BUDGET_SEC - 15):
                 errors.append(f"Stopped at {slug}: time budget reached")
                 break
@@ -213,7 +326,6 @@ def run_wgb_fetch() -> dict:
             url = COUNTRY_URL_TMPL.format(slug=slug)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                # Wait until async JS replaces '--' with a numeric percentage in the yield table
                 page.wait_for_function(
                     """() => {
                         const rows = Array.from(document.querySelectorAll('table tr'));
@@ -221,9 +333,22 @@ def run_wgb_fetch() -> dict:
                     }""",
                     timeout=12000,
                 )
-                rec = parse_rendered_country(page.content(), code, country_name, slug)
+                rec = parse_rendered_country(page.content(), code, country_name, slug, region)
                 rec["fetched_date_utc"] = run_date_iso
                 rec["fetched_at_ist"] = ist_str
+
+                cds_row = cds_by_country.get(country_name.lower())
+                if cds_row:
+                    if cds_row.get("cds_5y_bp") is not None:
+                        rec["cds_5y_bp"] = cds_row["cds_5y_bp"]
+                    rec["cds_credit_rating"] = cds_row.get("cds_credit_rating") or rec["credit_rating"]
+                    rec["cds_var_1m_pct"] = cds_row.get("cds_var_1m_pct")
+                    rec["cds_var_6m_pct"] = cds_row.get("cds_var_6m_pct")
+                    rec["cds_pd_pct"] = cds_row.get("cds_pd_pct")
+                    rec["cds_as_of"] = cds_row.get("cds_as_of") or rec["last_update_wgb"]
+
+                if rec["credit_rating"] == "--" and rec["cds_credit_rating"] != "--":
+                    rec["credit_rating"] = rec["cds_credit_rating"]
 
                 if rec["yield_10y_pct"] is not None:
                     ok_10y += 1
@@ -231,6 +356,7 @@ def run_wgb_fetch() -> dict:
                     latest_10y_out[code] = {
                         "code": code,
                         "country": country_name,
+                        "region": region,
                         "source": "worldgovernmentbonds",
                         "current": rec["yield_10y_pct"],
                         "as_of": rec["last_update_wgb"],
@@ -240,22 +366,58 @@ def run_wgb_fetch() -> dict:
                     }
                 else:
                     errors.append(f"{slug}: rendered but 10Y yield cell not parsed")
+
+                if rec["cds_5y_bp"] is not None:
+                    ok_cds += 1
+                    latest_cds_out[code] = {
+                        "code": code,
+                        "country": country_name,
+                        "region": region,
+                        "source": "worldgovernmentbonds",
+                        "cds_5y_bp": rec["cds_5y_bp"],
+                        "credit_rating": rec["credit_rating"],
+                        "var_1m_pct": rec["cds_var_1m_pct"],
+                        "var_6m_pct": rec["cds_var_6m_pct"],
+                        "pd_pct": rec["cds_pd_pct"],
+                        "as_of": rec["cds_as_of"],
+                    }
             except Exception as exc:
                 errors.append(f"{slug}: {str(exc)[:160]}")
 
         browser.close()
+
+    by_region: dict[str, list[dict]] = {r: [] for r in REGION_ORDER}
+    for _, country_name, _, region in WGB_COUNTRIES:
+        c_obj = countries_store.get(country_name)
+        if c_obj:
+            by_region.setdefault(region, []).append(c_obj)
+
+    snapshots = store.setdefault("snapshots", {})
+    snapshots[run_date_iso] = {
+        "fetched_at_ist": ist_str,
+        "latest_10y": latest_10y_out,
+        "latest_cds": latest_cds_out,
+    }
 
     store["meta"]["last_updated_ist"] = ist_str
     store["meta"]["last_updated_utc"] = now_utc.isoformat()
     store["meta"]["diagnostics"] = {
         "countries_requested": len(WGB_COUNTRIES),
         "countries_with_10y": ok_10y,
+        "countries_with_cds": ok_cds,
+        "cds_rows_parsed": len(cds_by_country),
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
+    store["by_region"] = by_region
+    store["latest_10y"] = latest_10y_out
+    store["latest_cds"] = latest_cds_out
 
     save_json(WGB_HISTORY_FILE, store)
-    print(f"Wrote {WGB_HISTORY_FILE}: with_10y={ok_10y}/{len(WGB_COUNTRIES)}, errors={len(errors)}")
+    print(
+        f"Wrote {WGB_HISTORY_FILE}: with_10y={ok_10y}/{len(WGB_COUNTRIES)}, "
+        f"with_cds={ok_cds}/{len(WGB_COUNTRIES)}, errors={len(errors)}"
+    )
     return store
 
 
