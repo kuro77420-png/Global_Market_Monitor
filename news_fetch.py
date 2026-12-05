@@ -18,9 +18,9 @@ SCRIPT_BUDGET_SEC = 210.0
 
 NEWS_HISTORY_FILE = "news_history.json"
 
-WINDOW_RETENTION_DAYS = 92
+WINDOW_RETENTION_DAYS = 60
 NEWS_LOOKBACK_DAYS = 3
-SEED_LOOKBACK_DAYS = 14
+SEED_LOOKBACK_DAYS = 7
 MAX_ITEMS_PER_QUERY = 25
 RSS_SLEEP_RANGE = (1.3, 2.3)
 
@@ -28,8 +28,18 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 GEMINI_BATCH_SIZE = 12
 GEMINI_MAX_BATCHES_PER_RUN = 8
-GEMINI_MAX_BATCHES_SEED = 14
+GEMINI_MAX_BATCHES_SEED = 10
 GEMINI_BATCH_SLEEP_SEC = 3.5
+
+TAKEAWAY_THEMES = [
+    "UST",
+    "UST Expectations",
+    "Spreads",
+    "Equity",
+    "Commodities",
+    "Currencies",
+    "Policy Rates",
+]
 
 NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
@@ -109,6 +119,14 @@ OUTLOOK_REPORT_RE = re.compile(
     r"20\d\d\s+outlook|research\s+(?:report|note)|house\s+view|strategists\s+(?:see|expect|forecast)\b",
     re.I,
 )
+
+UST_RE = re.compile(r"\b(?:treasur(?:y|ies)|ust|10-year|2-year|30-year|yields?|curve|auction|g-sec|bund|gilt|jgb)\b", re.I)
+UST_EXP_RE = re.compile(r"\b(?:fed|fomc|powell|warsh|fedwatch|rate hike|rate cut|policy path|payrolls?|nfp|jobless|unemployment|cpi|pce|inflation)\b", re.I)
+SPREADS_RE = re.compile(r"\b(?:spreads?|oas|cds|credit|rating|downgrad\w*|upgrad\w*|outlook|default|sukuk|bond issuance|private credit|investment[- ]grade|high yield)\b", re.I)
+EQUITY_RE = re.compile(r"\b(?:stocks?|equities|s&p 500|nasdaq|dow|nifty|sensex|kospi|nikkei|ftse|dax|etfs?|selloff|rally|earnings)\b", re.I)
+COMMODITIES_RE = re.compile(r"\b(?:brent|wti|crude|oil|opec\+?|gold|xau|silver|xag|copper|mcx|bullion|commodity|commodities)\b", re.I)
+CURRENCIES_RE = re.compile(r"\b(?:dollar|usd|euro|eur|yen|jpy|pound|gbp|rupee|inr|peso|mxn|krona|sek|cad|fx|currency|currencies|exchange rate)\b", re.I)
+POLICY_RATES_RE = re.compile(r"\b(?:rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|norges|repo rate|policy rate|rate hike|rate cut|mpc|central bank|monetary policy)\b", re.I)
 
 BANK_KEYS = {
     "ECB": re.compile(r"\b(?:ECB|Lagarde)\b", re.I),
@@ -460,6 +478,166 @@ def _collate_related_source(primary_item: dict, secondary_item: dict) -> None:
         primary_item["summary"] = secondary_item["summary"]
 
 
+def resolve_last_working_day_ist(now_utc: datetime.datetime) -> datetime.date:
+    """Return current IST date on Mon-Fri, or the most recent Friday on Sat-Sun."""
+    d_ist = now_utc.astimezone(IST).date()
+    while d_ist.weekday() >= 5:
+        d_ist -= datetime.timedelta(days=1)
+    return d_ist
+
+
+def _filter_1d_working_items(items: list[dict], target_date_ist: datetime.date) -> list[dict]:
+    day_items = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        ts = int(it.get("ts_epoch") or 0)
+        if ts <= 0:
+            continue
+        dt_ist = datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).astimezone(IST).date()
+        if dt_ist == target_date_ist:
+            day_items.append(it)
+    day_items.sort(key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)))
+    return day_items
+
+
+def _match_theme_items(day_items: list[dict], theme: str) -> list[dict]:
+    matched = []
+    for it in day_items:
+        title = str(it.get("title") or "")
+        summ = str(it.get("summary") or it.get("snippet") or "")
+        hay = f"{title} {summ}"
+        reg = str(it.get("region") or "").upper()
+        top = str(it.get("topic") or "").upper()
+        bank = it.get("bank")
+        cmdty = it.get("commodity")
+
+        hit = False
+        if theme == "UST":
+            hit = (reg == "N.AM" and bool(UST_RE.search(hay))) or bool(re.search(r"\b(?:u\.s\. treasury|us treasury|10-year treasury|2-year treasury|treasury yields?)\b", hay, re.I))
+        elif theme == "UST Expectations":
+            hit = (reg == "N.AM" and bool(UST_EXP_RE.search(hay))) or bool(re.search(r"\b(?:fed rate|fomc|powell|fedwatch|nonfarm payrolls?|payrolls?)\b", hay, re.I))
+        elif theme == "Spreads":
+            hit = top == "RATC" or bool(SPREADS_RE.search(hay))
+        elif theme == "Equity":
+            hit = top == "EQTY" or bool(EQUITY_RE.search(hay))
+        elif theme == "Commodities":
+            hit = bool(cmdty) or bool(COMMODITIES_RE.search(hay))
+        elif theme == "Currencies":
+            hit = bool(CURRENCIES_RE.search(hay))
+        elif theme == "Policy Rates":
+            hit = bool(bank) or bool(POLICY_RATES_RE.search(hay))
+
+        if hit:
+            matched.append(it)
+    return matched[:6]
+
+
+def _fallback_2to3_line_text(theme: str, matched: list[dict], window_label: str) -> str:
+    if not matched:
+        return f"No material {theme.lower()} headlines recorded for {window_label}."
+    snippets = []
+    for it in matched[:2]:
+        txt = re.sub(r"\s+", " ", str(it.get("summary") or it.get("title") or "").strip())
+        if txt and not txt.endswith((".", "!", "?")):
+            txt += "."
+        if txt:
+            snippets.append(txt)
+    joined = " ".join(snippets).strip()
+    if len(joined) > 340:
+        joined = joined[:337].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+    return joined or f"Key {theme.lower()} developments tracked for {window_label}."
+
+
+def build_section_takeaways(
+    kept_items: list[dict],
+    now_utc: datetime.datetime,
+    api_key: str,
+) -> tuple[list[dict], str]:
+    target_day = resolve_last_working_day_ist(now_utc)
+    window_label = target_day.strftime("%d %b %Y (%a, IST)")
+    day_items = _filter_1d_working_items(kept_items, target_day)
+
+    buckets: dict[str, list[dict]] = {th: _match_theme_items(day_items, th) for th in TAKEAWAY_THEMES}
+    gemini_map: dict[str, str] = {}
+
+    if api_key and time_left() >= 15 and any(buckets.values()):
+        compact_input = {}
+        for th in TAKEAWAY_THEMES:
+            compact_input[th] = [
+                {
+                    "title": it.get("title", ""),
+                    "summary": it.get("summary") or it.get("snippet", ""),
+                    "source": it.get("source", ""),
+                }
+                for it in buckets[th][:5]
+            ]
+        prompt = (
+            f"You are writing crisp section takeaways for {window_label} from filtered market news.\n"
+            "For each section key below, write 2 to 3 concise sentences (~45-70 words, roughly 2-3 lines on mobile) "
+            "summarizing the key market driver and reaction grounded strictly in the provided items. "
+            "If a section has no items, write a 1-sentence note that no material headlines were recorded for that session.\n"
+            "Return ONLY valid JSON object mapping each exact section key to its takeaway string.\n\n"
+            f"Sections:\n{json.dumps(compact_input, ensure_ascii=False)}"
+        )
+        body = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": 0.15,
+                "maxOutputTokens": 1400,
+                "responseMimeType": "application/json",
+            },
+        }
+        try:
+            resp = requests.post(
+                GEMINI_URL,
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                json=body,
+                timeout=(6, 25),
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            raw_txt = (
+                data.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+                .strip()
+            )
+            raw_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt).strip()
+            parsed = json.loads(raw_txt)
+            if isinstance(parsed, dict):
+                for k, v in parsed.items():
+                    if isinstance(k, str) and isinstance(v, str) and v.strip():
+                        gemini_map[k.strip()] = re.sub(r"\s+", " ", v.strip())
+        except Exception:
+            pass
+
+    out_takeaways: list[dict] = []
+    for th in TAKEAWAY_THEMES:
+        matched = buckets[th]
+        text_out = gemini_map.get(th) or _fallback_2to3_line_text(th, matched, window_label)
+        links = []
+        seen_src = set()
+        for it in matched:
+            src_name = str(it.get("source") or "").strip()
+            src_link = str(it.get("link") or "").strip()
+            if src_name and src_link and (src_name, src_link) not in seen_src:
+                seen_src.add((src_name, src_link))
+                links.append({"source": src_name, "link": src_link})
+            if len(links) >= 3:
+                break
+        out_takeaways.append({
+            "theme": th,
+            "window_ist": window_label,
+            "story_count": len(matched),
+            "text": text_out,
+            "links": links,
+        })
+
+    return out_takeaways, now_utc.isoformat()
+
+
 def run_news_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
@@ -478,6 +656,8 @@ def run_news_fetch(seed_history: bool = False) -> dict:
             "diagnostics": {},
         },
         "items": [],
+        "takeaways": [],
+        "takeaways_updated_utc": "",
     })
     store.setdefault("meta", {})
     store["meta"].setdefault("created_at_ist", ist_str)
@@ -609,7 +789,11 @@ def run_news_fetch(seed_history: bool = False) -> dict:
             kept_list.append(item)
 
     kept_list.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
+    takeaways_list, takeaways_utc = build_section_takeaways(kept_list, now_utc, gemini_key)
+
     store["items"] = kept_list
+    store["takeaways"] = takeaways_list
+    store["takeaways_updated_utc"] = takeaways_utc
     store["meta"]["last_updated_ist"] = ist_str
     store["meta"]["last_updated_utc"] = now_utc.isoformat()
     store["meta"]["total_items"] = len(kept_list)
@@ -620,13 +804,17 @@ def run_news_fetch(seed_history: bool = False) -> dict:
         "gemini_batches": batches_used,
         "gemini_kept": kept_new,
         "gemini_dropped": dropped_new,
-        "stored_3m": len(kept_list),
+        "stored_60d": len(kept_list),
+        "takeaways_count": len(takeaways_list),
         "seed_history": seed_history,
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
     save_json_dict(NEWS_HISTORY_FILE, store)
-    print(f"Wrote {NEWS_HISTORY_FILE} ({len(kept_list)} items), errors={len(errors)}")
+    print(
+        f"Wrote {NEWS_HISTORY_FILE} ({len(kept_list)} items, {len(takeaways_list)} takeaways), "
+        f"errors={len(errors)}"
+    )
     return store
 
 
