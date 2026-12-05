@@ -34,8 +34,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python fed_fetch.py
-          python bis_fetch.py
-          python wgb_fetch.py
+          python wgb_rates_fetch.py
           python yfinance_fetch.py
           python biquote_fetch.py
           python news_fetch.py
