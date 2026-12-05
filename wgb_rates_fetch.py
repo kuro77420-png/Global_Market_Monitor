@@ -23,7 +23,6 @@ WGB_CDS_URL = "https://www.worldgovernmentbonds.com/sovereign-cds/"
 WGB_COUNTRY_URL_TMPL = "https://www.worldgovernmentbonds.com/country/{slug}/"
 
 POLICY_RETENTION_DAYS = 400
-INCREMENTAL_LOOKBACK_DAYS = 150
 BIS_SLEEP_SEC = 0.25
 
 REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
@@ -194,7 +193,7 @@ def fetch_bis_series(bis_code: str, start_iso: str, errors: list[str]) -> tuple[
     return {}, f"D.{bis_code}"
 
 
-def build_bis_new_to_old_with_wgb_latest(
+def build_bis_series_new_to_old(
     existing_obs_new_to_old: list[dict],
     fetched_obs: dict[str, float],
     wgb_latest_rate: float | None,
@@ -203,68 +202,64 @@ def build_bis_new_to_old_with_wgb_latest(
     max_iso: str,
 ) -> list[dict]:
     """
-    Merge BIS observations into a list sorted NEW TO OLD, insert WGB latest rate at top
-    as current date value if available, and upfill (walk newest->oldest, filling missing
-    values from newer BIS values only; never fill from WGB).
+    Build BIS observation series sorted NEW TO OLD, upfill missing older BIS dates
+    from newer BIS values only (never from WGB), and append/place WGB latest rate at top
+    for the current date.
     """
-    merged_map: dict[str, float | None] = {}
+    bis_map: dict[str, float | None] = {}
+
+    # Seed from prior BIS entries (excluding prior wgb_latest synthetic entries so BIS stays pure)
     for row in (existing_obs_new_to_old or []):
         if isinstance(row, dict) and isinstance(row.get("date"), str):
+            if row.get("source") == "wgb_latest":
+                continue
             d_s = row["date"]
             if cutoff_iso <= d_s <= max_iso:
                 v = row.get("value")
-                merged_map[d_s] = float(v) if v is not None else None
+                bis_map[d_s] = float(v) if v is not None else None
 
+    # Update with fresh 400-day BIS observations if available
     for d_s, v in (fetched_obs or {}).items():
         if isinstance(d_s, str) and cutoff_iso <= d_s <= max_iso:
             try:
                 datetime.date.fromisoformat(d_s)
-                merged_map[d_s] = float(v)
+                bis_map[d_s] = float(v)
             except ValueError:
                 continue
 
-    if wgb_latest_rate is not None:
-        # Place WGB latest rate at top as current date value (without backfilling older BIS gaps from WGB)
-        if wgb_date_iso not in merged_map:
-            merged_map[wgb_date_iso] = float(wgb_latest_rate)
-        else:
-            merged_map[wgb_date_iso] = float(wgb_latest_rate)
-
-    sorted_dates_desc = sorted(merged_map.keys(), reverse=True)
-
-    # Uphill within BIS data only: walk newest -> oldest; if an older BIS point is None,
-    # carry forward the most recent non-null BIS value (excluding WGB-only top point unless
-    # no BIS value exists yet).
+    # Uphill within BIS data only (walk newest -> oldest)
+    bis_dates_desc = sorted(bis_map.keys(), reverse=True)
     last_bis_val: float | None = None
-    series_list: list[dict] = []
-    for d_s in sorted_dates_desc:
-        val = merged_map[d_s]
-        src = "bis"
-        if wgb_latest_rate is not None and d_s == wgb_date_iso:
-            src = "wgb_latest"
-            if val is None:
-                val = float(wgb_latest_rate)
-        else:
-            if val is not None:
-                last_bis_val = float(val)
-            elif last_bis_val is not None:
-                val = last_bis_val
-                src = "bis_upfilled"
+    upfilled_bis: list[dict] = []
 
-        series_list.append({
+    for d_s in bis_dates_desc:
+        val = bis_map[d_s]
+        src = "bis"
+        if val is not None:
+            last_bis_val = float(val)
+        elif last_bis_val is not None:
+            val = last_bis_val
+            src = "bis_upfilled"
+        upfilled_bis.append({
             "date": d_s,
             "value": round(val, 4) if val is not None else None,
             "source": src,
         })
 
-    return series_list
+    # Append/place WGB latest policy rate at top as current date value
+    if wgb_latest_rate is not None:
+        wgb_row = {
+            "date": wgb_date_iso,
+            "value": round(float(wgb_latest_rate), 4),
+            "source": "wgb_latest",
+        }
+        upfilled_bis = [r for r in upfilled_bis if r["date"] != wgb_date_iso]
+        upfilled_bis.insert(0, wgb_row)
+
+    return upfilled_bis
 
 
-def compute_policy_stats_from_new_to_old(
-    series_new_to_old: list[dict],
-    wgb_latest_rate: float | None = None,
-    wgb_as_of: str | None = None,
-) -> dict:
+def compute_policy_stats_from_series(series_new_to_old: list[dict]) -> dict:
     valid_pts = [
         (r["date"], float(r["value"]))
         for r in (series_new_to_old or [])
@@ -272,22 +267,16 @@ def compute_policy_stats_from_new_to_old(
     ]
     if not valid_pts:
         return {
-            "current": round(float(wgb_latest_rate), 4) if wgb_latest_rate is not None else None,
-            "as_of": wgb_as_of,
+            "current": None,
+            "as_of": None,
             "chg_1m_bps": None,
             "chg_3m_bps": None,
             "chg_6m_bps": None,
             "chg_1y_bps": None,
         }
 
-    # valid_pts is already sorted newest -> oldest
     latest_dt_str, latest_val = valid_pts[0]
-    if wgb_latest_rate is not None:
-        latest_val = float(wgb_latest_rate)
-        if wgb_as_of:
-            latest_dt_str = wgb_as_of
-
-    latest_dt = datetime.date.fromisoformat(series_new_to_old[0]["date"])
+    latest_dt = datetime.date.fromisoformat(latest_dt_str)
 
     def val_on_or_before_days(days_back: int) -> float | None:
         cutoff = latest_dt - datetime.timedelta(days=days_back)
@@ -312,7 +301,6 @@ def compute_policy_stats_from_new_to_old(
 
 
 def parse_cb_rates_table(html_str: str) -> dict[str, dict]:
-    """Parse WGB central-bank-rates page for latest policy rate by country name."""
     soup = BeautifulSoup(html_str, "html.parser")
     out: dict[str, dict] = {}
     for tbl in soup.find_all("table"):
@@ -342,7 +330,6 @@ def parse_cb_rates_table(html_str: str) -> dict[str, dict]:
 
 
 def parse_cds_table(html_str: str) -> dict[str, dict]:
-    """Parse WGB Sovereign CDS table columns including 5Y CDS, Var 1m, Var 6m, PD (*), and Date."""
     soup = BeautifulSoup(html_str, "html.parser")
     by_country: dict[str, dict] = {}
 
@@ -497,21 +484,20 @@ def _goto_and_wait(page, url: str, wait_js: str, attempts: int = 2) -> str:
     raise last_exc if last_exc else RuntimeError(f"Failed loading {url}")
 
 
-def run_wgb_rates_fetch(seed_history: bool = False) -> dict:
+def run_wgb_rates_fetch() -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_now = now_utc.astimezone(IST)
     ist_str = ist_now.strftime("%d %b %Y, %I:%M %p IST")
     today_ist_iso = ist_now.date().isoformat()
     max_iso = max(now_utc.date().isoformat(), today_ist_iso)
-    retention_cutoff_iso = (now_utc.date() - datetime.timedelta(days=POLICY_RETENTION_DAYS)).isoformat()
-    bis_pull_start = (
-        retention_cutoff_iso
-        if seed_history
-        else (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
-    )
+    cutoff_iso = (now_utc.date() - datetime.timedelta(days=POLICY_RETENTION_DAYS)).isoformat()
     errors: list[str] = []
 
     prev_store = load_json_dict(WGB_HISTORY_FILE, {})
+    prev_latest = prev_store.get("latest_fallback") if isinstance(prev_store.get("latest_fallback"), dict) else {}
+    prev_countries = prev_latest.get("countries") if isinstance(prev_latest.get("countries"), dict) else {}
+    prev_10y = prev_latest.get("latest_10y") if isinstance(prev_latest.get("latest_10y"), dict) else {}
+    prev_cds = prev_latest.get("latest_cds") if isinstance(prev_latest.get("latest_cds"), dict) else {}
     prev_bis_merged = (prev_store.get("bis_merged") or {}).get("series") or {}
 
     countries_out: dict[str, dict] = {}
@@ -541,101 +527,140 @@ def run_wgb_rates_fetch(seed_history: bool = False) -> dict:
         return rows.some(r => /10\\s*years?/i.test(r.innerText) && /\\d+\\.\\d+%/.test(r.innerText));
     }"""
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            user_agent=HTTP_HEADERS["User-Agent"],
-            viewport={"width": 1280, "height": 900},
-        )
-        context.route(
-            "**/*",
-            lambda route: route.abort()
-            if route.request.resource_type in {"image", "media", "font"}
-            else route.continue_(),
-        )
-        page = context.new_page()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(
+                user_agent=HTTP_HEADERS["User-Agent"],
+                viewport={"width": 1280, "height": 900},
+            )
+            context.route(
+                "**/*",
+                lambda route: route.abort()
+                if route.request.resource_type in {"image", "media", "font"}
+                else route.continue_(),
+            )
+            page = context.new_page()
 
-        try:
-            cb_html = _goto_and_wait(page, WGB_CB_RATES_URL, cb_wait_js, attempts=2)
-            cb_rates_by_country = parse_cb_rates_table(cb_html)
-        except Exception as exc:
-            errors.append(f"wgb-central-bank-rates: {str(exc)[:160]}")
-
-        try:
-            cds_html = _goto_and_wait(page, WGB_CDS_URL, cds_wait_js, attempts=2)
-            cds_by_country = parse_cds_table(cds_html)
-        except Exception as exc:
-            errors.append(f"wgb-sovereign-cds: {str(exc)[:160]}")
-
-        for code, country_name, slug, region, _, _, _ in SOVEREIGN_SPECS:
-            if not slug:
-                continue
-            if (time.monotonic() - START_TS) > (SCRIPT_BUDGET_SEC - 15):
-                errors.append(f"Stopped at {slug}: time budget reached")
-                break
-
-            url = WGB_COUNTRY_URL_TMPL.format(slug=slug)
             try:
-                c_html = _goto_and_wait(page, url, country_wait_js, attempts=2)
-                rec = parse_rendered_country(c_html, code, country_name, slug, region)
-                rec["fetched_at_ist"] = ist_str
-
-                cds_row = cds_by_country.get(country_name.lower())
-                if cds_row:
-                    if cds_row.get("sp_rating") and cds_row["sp_rating"] != "--":
-                        rec["sp_rating"] = cds_row["sp_rating"]
-                    rec["cds_5y_bp"] = cds_row.get("cds_5y_bp")
-                    rec["cds_var_1m_pct"] = cds_row.get("cds_var_1m_pct")
-                    rec["cds_var_6m_pct"] = cds_row.get("cds_var_6m_pct")
-                    rec["cds_pd_pct"] = cds_row.get("cds_pd_pct")
-                    if rec["as_of_wgb"] == "--" and cds_row.get("cds_as_of"):
-                        rec["as_of_wgb"] = cds_row["cds_as_of"]
-
-                if rec["yield_10y_pct"] is not None:
-                    ok_10y += 1
-                    latest_10y_out[code] = {
-                        "code": code,
-                        "country": country_name,
-                        "region": region,
-                        "source": "worldgovernmentbonds",
-                        "current": rec["yield_10y_pct"],
-                        "as_of": rec["as_of_wgb"],
-                        "chg_1m_bps": rec["y10_chg_1m_bp"],
-                        "chg_6m_bps": rec["y10_chg_6m_bp"],
-                        "chg_1y_bps": rec["y10_chg_12m_bp"],
-                    }
-
-                if rec["cds_5y_bp"] is not None:
-                    ok_cds += 1
-                    if rec["cds_pd_pct"] is not None:
-                        ok_pd += 1
-                    latest_cds_out[code] = {
-                        "code": code,
-                        "country": country_name,
-                        "region": region,
-                        "source": "worldgovernmentbonds",
-                        "sp_rating": rec["sp_rating"],
-                        "cds_5y_bp": rec["cds_5y_bp"],
-                        "var_1m_pct": rec["cds_var_1m_pct"],
-                        "var_6m_pct": rec["cds_var_6m_pct"],
-                        "cds_pd_pct": rec["cds_pd_pct"],
-                        "as_of": (cds_row or {}).get("cds_as_of") or rec["as_of_wgb"],
-                    }
-
-                countries_out[country_name] = rec
+                cb_html = _goto_and_wait(page, WGB_CB_RATES_URL, cb_wait_js, attempts=2)
+                cb_rates_by_country = parse_cb_rates_table(cb_html)
             except Exception as exc:
-                errors.append(f"{slug}: {str(exc)[:160]}")
+                errors.append(f"wgb-central-bank-rates: {sanitize_err(exc)}")
 
-        browser.close()
+            try:
+                cds_html = _goto_and_wait(page, WGB_CDS_URL, cds_wait_js, attempts=2)
+                cds_by_country = parse_cds_table(cds_html)
+            except Exception as exc:
+                errors.append(f"wgb-sovereign-cds: {sanitize_err(exc)}")
 
-    # Fetch BIS policy history for all periods on every run and merge with WGB latest rate
+            for code, country_name, slug, region, _, _, _ in SOVEREIGN_SPECS:
+                if not slug:
+                    continue
+                if (time.monotonic() - START_TS) > (SCRIPT_BUDGET_SEC - 15):
+                    errors.append(f"Stopped at {slug}: time budget reached")
+                    break
+
+                url = WGB_COUNTRY_URL_TMPL.format(slug=slug)
+                try:
+                    c_html = _goto_and_wait(page, url, country_wait_js, attempts=2)
+                    rec = parse_rendered_country(c_html, code, country_name, slug, region)
+                    rec["fetched_at_ist"] = ist_str
+
+                    cds_row = cds_by_country.get(country_name.lower())
+                    if cds_row:
+                        if cds_row.get("sp_rating") and cds_row["sp_rating"] != "--":
+                            rec["sp_rating"] = cds_row["sp_rating"]
+                        if cds_row.get("cds_5y_bp") is not None:
+                            rec["cds_5y_bp"] = cds_row["cds_5y_bp"]
+                        if cds_row.get("cds_var_1m_pct") is not None:
+                            rec["cds_var_1m_pct"] = cds_row["cds_var_1m_pct"]
+                        if cds_row.get("cds_var_6m_pct") is not None:
+                            rec["cds_var_6m_pct"] = cds_row["cds_var_6m_pct"]
+                        if cds_row.get("cds_pd_pct") is not None:
+                            rec["cds_pd_pct"] = cds_row["cds_pd_pct"]
+                        if rec["as_of_wgb"] == "--" and cds_row.get("cds_as_of"):
+                            rec["as_of_wgb"] = cds_row["cds_as_of"]
+
+                    # Fallback to prior country record fields if scrape missed anything
+                    prior_c = prev_countries.get(country_name) if isinstance(prev_countries.get(country_name), dict) else {}
+                    if rec["yield_10y_pct"] is None and prior_c.get("yield_10y_pct") is not None:
+                        rec["yield_10y_pct"] = prior_c["yield_10y_pct"]
+                        rec["y10_chg_1m_bp"] = prior_c.get("y10_chg_1m_bp")
+                        rec["y10_chg_6m_bp"] = prior_c.get("y10_chg_6m_bp")
+                        rec["y10_chg_12m_bp"] = prior_c.get("y10_chg_12m_bp")
+                        if rec["as_of_wgb"] == "--":
+                            rec["as_of_wgb"] = prior_c.get("as_of_wgb") or "--"
+                    if not rec["curve"] and isinstance(prior_c.get("curve"), list):
+                        rec["curve"] = prior_c["curve"]
+                    if rec["sp_rating"] == "--" and prior_c.get("sp_rating"):
+                        rec["sp_rating"] = prior_c["sp_rating"]
+                    if rec["cds_5y_bp"] is None and prior_c.get("cds_5y_bp") is not None:
+                        rec["cds_5y_bp"] = prior_c["cds_5y_bp"]
+                        rec["cds_var_1m_pct"] = prior_c.get("cds_var_1m_pct")
+                        rec["cds_var_6m_pct"] = prior_c.get("cds_var_6m_pct")
+                        rec["cds_pd_pct"] = prior_c.get("cds_pd_pct")
+
+                    if rec["yield_10y_pct"] is not None:
+                        ok_10y += 1
+                        latest_10y_out[code] = {
+                            "code": code,
+                            "country": country_name,
+                            "region": region,
+                            "source": "worldgovernmentbonds",
+                            "current": rec["yield_10y_pct"],
+                            "as_of": rec["as_of_wgb"],
+                            "chg_1m_bps": rec["y10_chg_1m_bp"],
+                            "chg_6m_bps": rec["y10_chg_6m_bp"],
+                            "chg_1y_bps": rec["y10_chg_12m_bp"],
+                        }
+                    elif isinstance(prev_10y.get(code), dict):
+                        latest_10y_out[code] = prev_10y[code]
+
+                    if rec["cds_5y_bp"] is not None:
+                        ok_cds += 1
+                        if rec["cds_pd_pct"] is not None:
+                            ok_pd += 1
+                        latest_cds_out[code] = {
+                            "code": code,
+                            "country": country_name,
+                            "region": region,
+                            "source": "worldgovernmentbonds",
+                            "sp_rating": rec["sp_rating"],
+                            "cds_5y_bp": rec["cds_5y_bp"],
+                            "var_1m_pct": rec["cds_var_1m_pct"],
+                            "var_6m_pct": rec["cds_var_6m_pct"],
+                            "cds_pd_pct": rec["cds_pd_pct"],
+                            "as_of": (cds_row or {}).get("cds_as_of") or rec["as_of_wgb"],
+                        }
+                    elif isinstance(prev_cds.get(code), dict):
+                        latest_cds_out[code] = prev_cds[code]
+
+                    countries_out[country_name] = rec
+                except Exception as exc:
+                    errors.append(f"{slug}: {sanitize_err(exc)}")
+                    if isinstance(prev_countries.get(country_name), dict):
+                        countries_out[country_name] = prev_countries[country_name]
+                        if code in prev_10y:
+                            latest_10y_out[code] = prev_10y[code]
+                        if code in prev_cds:
+                            latest_cds_out[code] = prev_cds[code]
+
+            browser.close()
+    except Exception as exc:
+        errors.append(f"playwright-init: {sanitize_err(exc)}")
+        countries_out = dict(prev_countries)
+        latest_10y_out = dict(prev_10y)
+        latest_cds_out = dict(prev_cds)
+
+    # Always fetch 400-day BIS policy rate series; fall back to existing data on error
     fetched_bis_by_code: dict[str, tuple[dict[str, float], str]] = {}
     bis_ok = 0
     for bis_c in sorted({s[5] for s in SOVEREIGN_SPECS}):
         if time_left() < 15:
             errors.append(f"BIS paused at {bis_c}: time budget")
             break
-        obs_map, s_key = fetch_bis_series(bis_c, bis_pull_start, errors)
+        obs_map, s_key = fetch_bis_series(bis_c, cutoff_iso, errors)
         fetched_bis_by_code[bis_c] = (obs_map, s_key)
         if obs_map:
             bis_ok += 1
@@ -660,22 +685,27 @@ def run_wgb_rates_fetch(seed_history: bool = False) -> dict:
         wgb_rate_val = wgb_cb_hit.get("rate_pct") if isinstance(wgb_cb_hit, dict) else None
         if wgb_rate_val is None and code in ("XM", *EURO_AREA_MEMBER_CODES):
             wgb_rate_val = xm_wgb_rate
+        if wgb_rate_val is None and prev_entry.get("wgb_latest_policy_rate") is not None:
+            wgb_rate_val = prev_entry["wgb_latest_policy_rate"]
 
         fetched_obs, used_key = fetched_bis_by_code.get(bis_c, ({}, f"D.{bis_c}"))
-        merged_n2o = build_bis_new_to_old_with_wgb_latest(
+        if not fetched_obs and prev_entry.get("series_key"):
+            used_key = prev_entry["series_key"]
+
+        merged_n2o = build_bis_series_new_to_old(
             existing_obs_new_to_old=prev_n2o,
             fetched_obs=fetched_obs,
             wgb_latest_rate=wgb_rate_val,
             wgb_date_iso=today_ist_iso,
-            cutoff_iso=retention_cutoff_iso,
+            cutoff_iso=cutoff_iso,
             max_iso=max_iso,
         )
 
-        st = compute_policy_stats_from_new_to_old(
-            merged_n2o,
-            wgb_latest_rate=wgb_rate_val,
-            wgb_as_of=today_ist_iso if wgb_rate_val is not None else None,
-        )
+        # If both fresh BIS and prior series are empty, fall back to prior entry as-is
+        if not merged_n2o and prev_n2o:
+            merged_n2o = prev_n2o
+
+        st = compute_policy_stats_from_series(merged_n2o)
 
         bis_merged_series[code] = {
             "code": code,
@@ -685,7 +715,7 @@ def run_wgb_rates_fetch(seed_history: bool = False) -> dict:
             "bis_code": bis_c,
             "series_key": used_key,
             "wgb_latest_policy_rate": wgb_rate_val,
-            "wgb_latest_as_of": today_ist_iso if wgb_rate_val is not None else None,
+            "wgb_latest_as_of": today_ist_iso if wgb_rate_val is not None else prev_entry.get("wgb_latest_as_of"),
             "series_new_to_old": merged_n2o,
         }
 
@@ -723,7 +753,7 @@ def run_wgb_rates_fetch(seed_history: bool = False) -> dict:
     payload = {
         "meta": {
             "source": "wgb_and_bis_merged",
-            "mode": "wgb_latest_plus_bis_history",
+            "mode": "wgb_latest_plus_400d_bis_upfilled",
             "retention_days": POLICY_RETENTION_DAYS,
             "euro_area_member_codes": EURO_AREA_MEMBER_CODES,
             "last_updated_ist": ist_str,
@@ -736,7 +766,6 @@ def run_wgb_rates_fetch(seed_history: bool = False) -> dict:
                 "wgb_cds_5y_ok": ok_cds,
                 "wgb_cds_pd_ok": ok_pd,
                 "bis_series_ok": bis_ok,
-                "seed_history": seed_history,
                 "errors": errors,
                 "elapsed_sec": round(time.monotonic() - START_TS, 1),
             },
@@ -763,10 +792,5 @@ def run_wgb_rates_fetch(seed_history: bool = False) -> dict:
     return payload
 
 
-def main() -> None:
-    seed_mode = os.environ.get("SEED_HISTORY", "").strip().lower() in ("1", "true", "yes")
-    run_wgb_rates_fetch(seed_history=seed_mode)
-
-
 if __name__ == "__main__":
-    main()
+    run_wgb_rates_fetch()
