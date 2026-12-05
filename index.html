@@ -1090,22 +1090,18 @@
       return `${dir} ${shape}`;
     }
 
-    function classifyEquityGroup(row) {
+function classifyEquityGroup(row) {
       const sym = String((row && row.symbol) || "").toUpperCase();
       const name = String((row && row.name) || "");
       const det = String((row && row.detail) || "");
-      if (sym === "^VIX" || sym === "^INDIAVIX" || /volatility/i.test(det) || /\bvix\b/i.test(name)) {
-        return "Volatility";
-      }
-      if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name) || /^global/i.test(det)) {
+      if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name)) {
         return "Global";
       }
-      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\bgcc\b/i.test(name) || det === "GCC") {
-        return "GCC";
+      if (sym === "^VIX" || sym === "^INDIAVIX" || /\bvix\b/i.test(name) || /volatility/i.test(det)) {
+        return "Volatility";
       }
       if (EQ_GROUP_ORDER.includes(det)) return det;
       return "Global";
-    }
 
     function renderMarkets(d, isBackdated) {
       const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
