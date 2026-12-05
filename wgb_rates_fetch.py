@@ -695,6 +695,15 @@ def run_wgb_rates_fetch() -> dict:
         if wgb_fresh_rate is None and code in ("XM", *EURO_AREA_MEMBER_CODES):
             wgb_fresh_rate = xm_wgb_rate
 
+        # Align WGB US rate (upper bound) with BIS effective rate (-0.125)
+        if wgb_fresh_rate is not None and code == "US":
+            wgb_fresh_rate = round(float(wgb_fresh_rate) - 0.125, 4)
+
+        # Align WGB ECB rate with BIS D.XM deposit benchmark if WGB returns MRO (e.g. 2.65% vs 2.50%)
+        if wgb_fresh_rate is not None and code in ("XM", *EURO_AREA_MEMBER_CODES):
+            if float(wgb_fresh_rate) >= 2.60:
+                wgb_fresh_rate = round(float(wgb_fresh_rate) - 0.15, 4)
+
         wgb_rate_val = wgb_fresh_rate if wgb_fresh_rate is not None else prev_entry.get("wgb_latest_policy_rate")
         wgb_as_of_val = today_ist_iso if wgb_fresh_rate is not None else prev_entry.get("wgb_latest_as_of")
 
