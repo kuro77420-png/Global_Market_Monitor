@@ -143,7 +143,6 @@ def resolve_country_code(raw_code: object, raw_name: object) -> str:
     n = clean_txt(raw_name).lower()
     if c == "SA" or n == "saudi arabia":
         return ""
-    # In WGB country tables, Germany is sometimes tagged with code "XM"
     if c == "XM" and n == "germany":
         return "DE"
     if c in CODE_TO_CANONICAL_COUNTRY:
@@ -563,7 +562,6 @@ def build_merged_rates_and_wgb_sections(
         p_6m = b_row.get("chg_6m_bps")
         p_1y = b_row.get("chg_1y_bps")
 
-        # 10Y yield changes use WGB 1M / 6M / 1Y only (no 3M), including US 6M from WGB
         if code == "US" and isinstance(ust_curve.get("10Y"), dict) and ust_curve["10Y"].get("close") is not None:
             u10 = ust_curve["10Y"]
             y10_val = u10.get("close")
