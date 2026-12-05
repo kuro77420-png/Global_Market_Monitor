@@ -2,16 +2,29 @@
   "meta": {
     "source": "fed_and_fred",
     "created_at_ist": "05 Dec 2026, 12:20 AM IST",
-    "last_updated_ist": "05 Dec 2026, 09:08 AM IST",
+    "last_updated_ist": "05 Dec 2026, 11:02 AM IST",
     "retention_days": 730,
-    "last_updated_utc": "2026-12-05T03:38:10.831427+00:00",
+    "last_updated_utc": "2026-12-05T05:32:46.819473+00:00",
     "diagnostics": {
-      "treasury_xml_ok": 2,
-      "seed_history": false,
-      "ust_10y_as_of": "2026-12-04",
-      "fred_series_ok": 19,
-      "errors": [],
-      "elapsed_sec": 9.8
+      "ust_tenors_ok": 12,
+      "fred_series_ok": 0,
+      "seed_history": true,
+      "errors": [
+        "UST XML 2024: 400 Client Error: Bad Request for url: [redacted-url]",
+        "UST XML 2025: 400 Client Error: Bad Request for url: [redacted-url]",
+        "UST XML 2026: 400 Client Error: Bad Request for url: [redacted-url]",
+        "FRED BAMLC0A0CM: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLC0A1CAAA: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLC0A2CAA: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLC0A3CA: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLC0A4CBBB: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLH0A0HYM2: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLH0A1HYBB: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLH0A2HYB: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED BAMLH0A3HYC: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)",
+        "FRED paused at BAMLHE00EHYIOAS: time budget"
+      ],
+      "elapsed_sec": 183.2
     }
   },
   "ust_par": {
@@ -6082,7 +6095,7 @@
     "series": {
       "BAMLC0A0CM": {
         "group": "credit",
-        "label": "us_ig_oas",
+        "label": "US Corporate IG OAS",
         "observations": {
           "2024-12-05": 0.81,
           "2024-12-06": 0.81,
@@ -6609,7 +6622,7 @@
       },
       "BAMLC0A1CAAA": {
         "group": "credit",
-        "label": "us_aaa_oas",
+        "label": "US IG AAA OAS",
         "observations": {
           "2024-12-05": 0.33,
           "2024-12-06": 0.34,
@@ -7137,7 +7150,7 @@
       },
       "BAMLC0A2CAA": {
         "group": "credit",
-        "label": "us_aa_oas",
+        "label": "US IG AA OAS",
         "observations": {
           "2024-12-05": 0.47,
           "2024-12-06": 0.47,
@@ -7665,7 +7678,7 @@
       },
       "BAMLC0A3CA": {
         "group": "credit",
-        "label": "us_a_oas",
+        "label": "US IG A OAS",
         "observations": {
           "2024-12-05": 0.67,
           "2024-12-06": 0.68,
@@ -8193,7 +8206,7 @@
       },
       "BAMLC0A4CBBB": {
         "group": "credit",
-        "label": "us_bbb_oas",
+        "label": "US IG BBB OAS",
         "observations": {
           "2024-12-05": 1.01,
           "2024-12-06": 1.02,
@@ -8721,7 +8734,7 @@
       },
       "BAMLH0A0HYM2": {
         "group": "credit",
-        "label": "us_hy_oas",
+        "label": "US High Yield OAS",
         "observations": {
           "2024-12-05": 2.66,
           "2024-12-06": 2.67,
@@ -9249,7 +9262,7 @@
       },
       "BAMLH0A1HYBB": {
         "group": "credit",
-        "label": "us_bb_oas",
+        "label": "US HY BB OAS",
         "observations": {
           "2024-12-05": 1.61,
           "2024-12-06": 1.62,
@@ -9777,7 +9790,7 @@
       },
       "BAMLH0A2HYB": {
         "group": "credit",
-        "label": "us_b_oas",
+        "label": "US HY Single-B OAS",
         "observations": {
           "2024-12-05": 2.63,
           "2024-12-06": 2.64,
@@ -10305,7 +10318,7 @@
       },
       "BAMLH0A3HYC": {
         "group": "credit",
-        "label": "us_ccc_oas",
+        "label": "US HY CCC & Lower OAS",
         "observations": {
           "2024-12-05": 7.27,
           "2024-12-06": 7.3,
