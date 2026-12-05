@@ -545,7 +545,7 @@ def build_merged_rates_and_wgb_sections(
             code,
             clean_txt(w_row.get("country") or y_row.get("country") or b_row.get("country") or code),
         )
-        cb_name = clean_txt(b_row.get("central_bank"))
+        cb_name = re.sub(r"\s*\(XM\)", "", clean_txt(b_row.get("central_bank")), flags=re.I).strip()
         raw_reg = clean_txt(
             w_row.get("region")
             or y_row.get("region")
