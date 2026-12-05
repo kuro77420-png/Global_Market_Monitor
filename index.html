@@ -54,7 +54,7 @@
     .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 700; color: #f3f5f8; }
     .submeta { color: #b4bccb; font-size: 11px; margin-top: 2px; }
     .asof-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-    .asof-bar input, .asof-bar button, .chip, .dock-btn, .tab-step-btn {
+    .asof-bar input, .asof-bar button, .chip, .dock-btn, .tab-step-btn, .slicer-select {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -63,7 +63,7 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .asof-bar input { cursor: text; }
+    .asof-bar input, .slicer-select { cursor: text; }
     .chip.active, .dock-btn.primary, .tab-step-btn:active {
       background: var(--accent);
       color: #ffffff;
@@ -101,15 +101,36 @@
     .sec-desc { color: var(--muted); font-size: 11.5px; margin-bottom: 10px; }
     .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
     .filter-label { color: var(--muted); font-size: 11px; font-weight: 600; min-width: 52px; }
+    .scroll-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .scroll-table-wrap table {
+      min-width: 1080px;
+      table-layout: auto;
+    }
     table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
     th, td {
       border-bottom: 1px solid var(--border);
-      padding: 6px 5px;
+      padding: 6px 6px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .scroll-table-wrap th, .scroll-table-wrap td {
+      padding: 6px 8px;
+    }
     th { color: var(--muted); font-weight: 700; text-align: right; background: var(--panel-2); }
+    th.group-hdr {
+      text-align: center;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--accent);
+      letter-spacing: 0.02em;
+    }
     th:first-child, td:first-child { text-align: left; }
     td { text-align: right; font-variant-numeric: tabular-nums; }
     td.wrap-cell {
@@ -465,30 +486,65 @@
       </div>
     </section>
 
-    <!-- TAB 4: POLICY RATES -->
+    <!-- TAB 4: RATES (Policy Rates, Sovereign 10Y Yield, 5Y CDS & Sovereign Curve) -->
     <section id="tab-rates" class="tab-panel">
       <div class="card">
-        <h2 id="policyTableTitle">Policy Rates &amp; 10Y Yields</h2>
-        <div class="sec-desc" id="policyTableDesc">Policy rate &amp; 10Y yield levels with 1M, 3M, 6M, and 1Y changes.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 20%;">Economy / CB</th>
-              <th style="width: 10%;">Policy</th>
-              <th style="width: 7.5%;">1M</th>
-              <th style="width: 7.5%;">3M</th>
-              <th style="width: 7.5%;">6M</th>
-              <th style="width: 7.5%;">1Y</th>
-              <th style="width: 10%;">10Y</th>
-              <th style="width: 7.5%;">1M</th>
-              <th style="width: 7.5%;">3M</th>
-              <th style="width: 7.5%;">6M</th>
-              <th style="width: 7.5%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="policyYieldBody"></tbody>
-        </table>
+        <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
+        <div class="sec-desc" id="policyTableDesc">Grouped by region (countries A–Z); scroll horizontally for all columns.</div>
+        <div class="scroll-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th colspan="2" style="text-align:left;">Sovereign</th>
+                <th colspan="5" class="group-hdr">Policy Rate (BIS)</th>
+                <th colspan="5" class="group-hdr">Sovereign 10Y Yield (WGB)</th>
+                <th colspan="4" class="group-hdr">5Y CDS (WGB)</th>
+              </tr>
+              <tr>
+                <th>Economy</th>
+                <th>Rating</th>
+                <th>Policy</th>
+                <th>1M</th>
+                <th>3M</th>
+                <th>6M</th>
+                <th>1Y</th>
+                <th>10Y</th>
+                <th>1M</th>
+                <th>3M</th>
+                <th>6M</th>
+                <th>1Y</th>
+                <th>5Y CDS</th>
+                <th>1M</th>
+                <th>6M</th>
+                <th>PD</th>
+              </tr>
+            </thead>
+            <tbody id="policyYieldBody"></tbody>
+          </table>
+        </div>
         <div class="takeaway-box" id="ratesTakeawayBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="sovCurveTitle">Sovereign Yield Curve</h2>
+        <div class="chart-top">
+          <div class="legend" id="sovCurveLegend">
+            <span><i style="background:#b45309;"></i>Latest</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label for="sovCountrySelect" class="muted">Country:</label>
+            <select id="sovCountrySelect" class="slicer-select"></select>
+            <div class="filter-row" id="sovCurveButtons" style="margin-bottom:0;">
+              <button type="button" class="chip active" data-shorizon="chg_1m_bp">1M</button>
+              <button type="button" class="chip" data-shorizon="chg_6m_bp">6M</button>
+              <button type="button" class="chip" data-shorizon="chg_12m_bp">1Y</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="sovCurveSvg" width="100%" height="100%" viewBox="0 0 700 205"></svg>
+        </div>
+        <div class="inspect-bar" id="sovCurveInspectBar">Select a country and tap any tenor point to inspect yield &amp; changes.</div>
       </div>
     </section>
   </div>
@@ -506,9 +562,10 @@
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v8";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v9";
     const TAB_ORDER = ["markets", "news", "calendar", "rates"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
+    const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
     const EQ_GROUP_ORDER = ["North America", "Europe", "GCC", "APAC", "Global & Volatility"];
     const NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"];
     const NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"];
@@ -519,7 +576,10 @@
       "chg_1w": "#0f766e",
       "chg_1m": "#7c3aed",
       "chg_3m": "#0369a1",
-      "chg_1y": "#be123c"
+      "chg_1y": "#be123c",
+      "chg_1m_bp": "#7c3aed",
+      "chg_6m_bp": "#0369a1",
+      "chg_12m_bp": "#be123c"
     };
 
     const CREDIT_SID_TO_KEY = {
@@ -563,7 +623,10 @@
       newsStep: 1,
       ustHorizons: ["chg_1d"],
       inspectedTenor: null,
-      histCache: { fed: null, yf: null, bq: null, news: null, bis: null }
+      sovCountry: null,
+      sovHorizons: ["chg_1m_bp"],
+      sovInspectedTenor: null,
+      histCache: { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null }
     };
 
     function fmtNum(v, decimals = 2, suffix = "") {
@@ -1082,7 +1145,7 @@
             <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
           </tr>
-        `;
+        `);
       });
       document.getElementById("ustSpreadsBody").innerHTML = spHtml.join("");
       renderTakeawayBox("curveTakeawayBox", d, ["yields", "curve", "ust curve", "spreads", "rates & curve"]);
@@ -1359,73 +1422,196 @@
       body.innerHTML = rows.join("");
     }
 
-    function renderPolicyYields(d) {
-      const bisSnap = Array.isArray(d.policy_rates)
-        ? d.policy_rates
-        : (STATE.histCache.bis && Array.isArray(STATE.histCache.bis.latest_snapshot) ? STATE.histCache.bis.latest_snapshot : []);
-      const sov10yMap = (d.sovereign_10y && typeof d.sovereign_10y === "object") ? d.sovereign_10y : {};
-      const ust10y = (d.ust_curve && d.ust_curve["10Y"]) || null;
-      const bisAsOf = (d.as_of && d.as_of.bis) || "--";
-      document.getElementById("policyTableTitle").textContent = `Policy Rates & 10Y Yields — As of ${bisAsOf}`;
-      document.getElementById("policyTableDesc").textContent = "Policy rate & 10Y yield levels with 1M, 3M, 6M, and 1Y changes.";
-
-      const thead = document.querySelector("#tab-rates thead tr");
-      if (thead) {
-        thead.innerHTML = `
-          <th style="width: 20%;">Economy / CB</th>
-          <th style="width: 10%;">Policy</th>
-          <th style="width: 7.5%;">1M</th>
-          <th style="width: 7.5%;">3M</th>
-          <th style="width: 7.5%;">6M</th>
-          <th style="width: 7.5%;">1Y</th>
-          <th style="width: 10%;">10Y</th>
-          <th style="width: 7.5%;">1M</th>
-          <th style="width: 7.5%;">3M</th>
-          <th style="width: 7.5%;">6M</th>
-          <th style="width: 7.5%;">1Y</th>
-        `;
+    function updateSovInspectBar(curveRows, tenor) {
+      const bar = document.getElementById("sovCurveInspectBar");
+      const row = (curveRows || []).find(r => r.tenor === tenor);
+      if (!row) {
+        bar.innerHTML = "Select a country and tap any tenor point to inspect yield &amp; changes.";
+        return;
       }
+      const fmtBp = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
+        ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)} bps`
+        : "--";
+      bar.innerHTML =
+        `<strong>${escapeHtml(STATE.sovCountry || "")} ${escapeHtml(row.tenor)}</strong> · Yield: <strong>${fmtNum(row.yield_pct, 2, "%")}</strong> · ` +
+        `1M: ${fmtBp(row.chg_1m_bp)} · 6M: ${fmtBp(row.chg_6m_bp)} · 1Y: ${fmtBp(row.chg_12m_bp)}`;
+    }
 
-      const body = document.getElementById("policyYieldBody");
-      if (!bisSnap.length && !Object.keys(sov10yMap).length && !ust10y) {
-        body.innerHTML = `<tr><td colspan="11" class="muted">No policy rate / 10Y yield rows available yet.</td></tr>`;
-        renderTakeawayBox("ratesTakeawayBox", d, ["rates", "policy rates", "rates & curve"]);
+    function renderSovereignCurveChart(d) {
+      const curvesMap = (d && typeof d.sovereign_curves === "object") ? d.sovereign_curves : {};
+      const countryNames = Object.keys(curvesMap).sort((a, b) => a.localeCompare(b));
+      const selEl = document.getElementById("sovCountrySelect");
+
+      if (!countryNames.length) {
+        selEl.innerHTML = `<option value="">--</option>`;
+        document.getElementById("sovCurveTitle").textContent = "Sovereign Yield Curve";
+        document.getElementById("sovCurveSvg").innerHTML =
+          `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Sovereign curve data pending</text>`;
         return;
       }
 
-      const rows = bisSnap.map(item => {
-        const country = item.country || item.code || "--";
-        const cb = item.central_bank ? ` (${item.central_bank})` : "";
-        let y10 = sov10yMap[item.code] || sov10yMap[country] || null;
-        if (!y10 && item.code === "US" && ust10y) {
-          y10 = {
-            current: ust10y.close,
-            chg_1m_bps: ust10y.chg_1m != null ? Number(ust10y.chg_1m) * 100 : null,
-            chg_3m_bps: ust10y.chg_3m != null ? Number(ust10y.chg_3m) * 100 : null,
-            chg_6m_bps: ust10y.chg_6m != null ? Number(ust10y.chg_6m) * 100 : null,
-            chg_1y_bps: ust10y.chg_1y != null ? Number(ust10y.chg_1y) * 100 : null
-          };
+      if (!STATE.sovCountry || !curvesMap[STATE.sovCountry]) {
+        STATE.sovCountry = curvesMap["United States"] ? "United States" : countryNames[0];
+      }
+
+      if (selEl.options.length !== countryNames.length) {
+        selEl.innerHTML = countryNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      }
+      selEl.value = STATE.sovCountry;
+
+      const rawRows = Array.isArray(curvesMap[STATE.sovCountry]) ? curvesMap[STATE.sovCountry] : [];
+      document.getElementById("sovCurveTitle").textContent = `${STATE.sovCountry} Government Bond Curve`;
+
+      const horizons = (Array.isArray(STATE.sovHorizons) && STATE.sovHorizons.length) ? STATE.sovHorizons : ["chg_1m_bp"];
+      const hShortMap = { "chg_1m_bp": "1M", "chg_6m_bp": "6M", "chg_12m_bp": "1Y" };
+      document.getElementById("sovCurveLegend").innerHTML =
+        `<span><i style="background:#b45309;"></i>Latest</span>` +
+        horizons.map(hk =>
+          `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${hShortMap[hk] || hk} Prior</span>`
+        ).join("");
+
+      const pts = rawRows
+        .filter(r => r && r.yield_pct !== null && r.yield_pct !== undefined && !Number.isNaN(Number(r.yield_pct)))
+        .map(r => {
+          const yVal = Number(r.yield_pct);
+          const priors = {};
+          horizons.forEach(hk => {
+            const chgBp = (r[hk] !== null && r[hk] !== undefined && !Number.isNaN(Number(r[hk])))
+              ? Number(r[hk]) : null;
+            priors[hk] = chgBp !== null ? Number((yVal - chgBp / 100.0).toFixed(4)) : null;
+          });
+          return { tenor: String(r.tenor || ""), yield_pct: yVal, priors };
+        });
+
+      const svg = document.getElementById("sovCurveSvg");
+      if (pts.length < 2) {
+        svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Insufficient tenor points for ${escapeHtml(STATE.sovCountry)}</text>`;
+        return;
+      }
+
+      const allVals = pts.flatMap(p => [p.yield_pct, ...Object.values(p.priors).filter(v => v !== null)]);
+      const minV = Math.floor(Math.min(...allVals) * 20) / 20;
+      const maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...allVals) * 20) / 20);
+      const span = maxV - minV;
+
+      const padL = 54, padR = 18, padT = 16, padB = 28;
+      const w = 700 - padL - padR;
+      const h = 205 - padT - padB;
+      const yCoord = v => padT + (1 - (v - minV) / span) * h;
+
+      const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
+      let gridLines = "";
+      for (let i = 0; i <= stepCount; i++) {
+        const tv = minV + (span * i) / stepCount;
+        const ty = yCoord(tv);
+        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
+        gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
+      }
+
+      const coords = pts.map((p, i) => ({
+        ...p,
+        x: padL + (i / Math.max(1, pts.length - 1)) * w,
+        y: yCoord(p.yield_pct)
+      }));
+
+      let priorLayer = "";
+      horizons.forEach(hk => {
+        const col = HORIZON_COLORS[hk] || "#5a6475";
+        const pPts = coords.filter(c => c.priors[hk] !== null);
+        if (pPts.length >= 2) {
+          const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
+          priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,3" points="${polyStr}" />`;
         }
-        const yObj = y10 || {};
-        return `
-          <tr>
-            <td title="${escapeHtml(country + cb)}">${escapeHtml(country + cb)}</td>
-            <td>${fmtNum(item.current, 2, "%")}</td>
-            <td>${fmtSigned(item.chg_1m_bps, 0, " bps", true)}</td>
-            <td>${fmtSigned(item.chg_3m_bps, 0, " bps", true)}</td>
-            <td>${fmtSigned(item.chg_6m_bps, 0, " bps", true)}</td>
-            <td>${fmtSigned(item.chg_1y_bps, 0, " bps", true)}</td>
-            <td>${fmtNum(yObj.current, 2, "%")}</td>
-            <td>${fmtSigned(yObj.chg_1m_bps, 0, " bps", true)}</td>
-            <td>${fmtSigned(yObj.chg_3m_bps, 0, " bps", true)}</td>
-            <td>${fmtSigned(yObj.chg_6m_bps, 0, " bps", true)}</td>
-            <td>${fmtSigned(yObj.chg_1y_bps, 0, " bps", true)}</td>
-          </tr>
-        `;
       });
 
-      body.innerHTML = rows.join("");
+      const showLabels = coords.length <= 12;
+      const labels = coords.map((c, i) => {
+        if (!showLabels && i % 2 === 1 && i !== coords.length - 1) return "";
+        return `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="9.5">${escapeHtml(c.tenor)}</text>`;
+      }).join("");
+
+      const latestDots = coords.map(c => {
+        const isSel = STATE.sovInspectedTenor === c.tenor;
+        return `<circle class="sov-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5" : "3.4"}" fill="${isSel ? "#1f242d" : "#b45309"}" style="cursor:pointer;"><title>${escapeHtml(c.tenor)}: ${c.yield_pct.toFixed(2)}%</title></circle>`;
+      }).join("");
+
+      const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      svg.innerHTML = `
+        ${gridLines}
+        ${priorLayer}
+        <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
+        ${latestDots}
+        ${labels}
+      `;
+
+      svg.querySelectorAll(".sov-pt").forEach(dot => {
+        dot.addEventListener("click", () => {
+          STATE.sovInspectedTenor = dot.getAttribute("data-tenor");
+          renderSovereignCurveChart(d);
+          updateSovInspectBar(rawRows, STATE.sovInspectedTenor);
+        });
+      });
+
+      if (STATE.sovInspectedTenor) {
+        updateSovInspectBar(rawRows, STATE.sovInspectedTenor);
+      }
+    }
+
+    function renderPolicyYields(d) {
+      const rowsList = Array.isArray(d.sovereign_rates) ? d.sovereign_rates : [];
+      const ratesAsOf = (d.as_of && d.as_of.wgb_rates) || (d.as_of && d.as_of.bis) || "--";
+      document.getElementById("policyTableTitle").textContent = `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${ratesAsOf}`;
+
+      const body = document.getElementById("policyYieldBody");
+      if (!rowsList.length) {
+        body.innerHTML = `<tr><td colspan="16" class="muted">No sovereign rate / 10Y yield / CDS rows available yet.</td></tr>`;
+        renderTakeawayBox("ratesTakeawayBox", d, ["rates", "policy rates", "rates & curve"]);
+        renderSovereignCurveChart(d);
+        return;
+      }
+
+      const grouped = {};
+      SOV_REGIONS.forEach(r => { grouped[r] = []; });
+      rowsList.forEach(item => {
+        const reg = SOV_REGIONS.includes(item.region) ? item.region : "Other";
+        grouped[reg].push(item);
+      });
+
+      const htmlRows = [];
+      SOV_REGIONS.forEach(reg => {
+        const list = [...grouped[reg]].sort((a, b) =>
+          String(a.country || a.code || "").localeCompare(String(b.country || b.code || ""))
+        );
+        if (!list.length) return;
+        htmlRows.push(`<tr class="grp-row"><td colspan="16">${escapeHtml(reg)} (${list.length})</td></tr>`);
+        list.forEach(item => {
+          const econLabel = item.central_bank ? `${item.country} (${item.central_bank})` : item.country;
+          htmlRows.push(`
+            <tr>
+              <td title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
+              <td>${escapeHtml(item.rating || "--")}</td>
+              <td>${fmtNum(item.policy_rate, 2, "%")}</td>
+              <td>${fmtSigned(item.policy_chg_1m_bps, 0, " bps", true)}</td>
+              <td>${fmtSigned(item.policy_chg_3m_bps, 0, " bps", true)}</td>
+              <td>${fmtSigned(item.policy_chg_6m_bps, 0, " bps", true)}</td>
+              <td>${fmtSigned(item.policy_chg_1y_bps, 0, " bps", true)}</td>
+              <td>${fmtNum(item.yield_10y, 2, "%")}</td>
+              <td>${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
+              <td>${fmtSigned(item.y10_chg_3m_bps, 1, " bps", true)}</td>
+              <td>${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
+              <td>${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
+              <td>${fmtNum(item.cds_5y_bp, 1, " bps")}</td>
+              <td>${fmtSigned(item.cds_var_1m_pct, 1, "%", true)}</td>
+              <td>${fmtSigned(item.cds_var_6m_pct, 1, "%", true)}</td>
+              <td>${fmtNum(item.cds_pd_pct, 2, "%")}</td>
+            </tr>
+          `);
+        });
+      });
+
+      body.innerHTML = htmlRows.join("");
       renderTakeawayBox("ratesTakeawayBox", d, ["rates", "policy rates", "rates & curve"]);
+      renderSovereignCurveChart(d);
     }
 
     function renderAll(d, isBackdated) {
@@ -1514,11 +1700,36 @@
       });
     });
 
+    document.getElementById("sovCountrySelect").addEventListener("change", e => {
+      STATE.sovCountry = e.target.value;
+      STATE.sovInspectedTenor = null;
+      document.getElementById("sovCurveInspectBar").innerHTML =
+        "Select a country and tap any tenor point to inspect yield &amp; changes.";
+      if (STATE.viewData) renderSovereignCurveChart(STATE.viewData);
+    });
+
+    document.querySelectorAll("#sovCurveButtons .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const hk = btn.getAttribute("data-shorizon");
+        if (STATE.sovHorizons.includes(hk)) {
+          if (STATE.sovHorizons.length > 1) {
+            STATE.sovHorizons = STATE.sovHorizons.filter(x => x !== hk);
+          }
+        } else {
+          STATE.sovHorizons = [...STATE.sovHorizons, hk];
+        }
+        document.querySelectorAll("#sovCurveButtons .chip").forEach(b =>
+          b.classList.toggle("active", STATE.sovHorizons.includes(b.getAttribute("data-shorizon")))
+        );
+        if (STATE.viewData) renderSovereignCurveChart(STATE.viewData);
+      });
+    });
+
     document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
     document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);
     document.getElementById("saveSnapBtn").addEventListener("click", saveCurrentSnapshot);
     document.getElementById("refreshBtn").addEventListener("click", () => {
-      STATE.histCache = { fed: null, yf: null, bq: null, news: null, bis: null };
+      STATE.histCache = { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null };
       STATE.newsStep = 1;
       loadData(true);
     });
