@@ -52,7 +52,7 @@
       margin-bottom: 10px;
     }
     .title-wrap h1 { margin: 0; font-size: 16.5px; font-weight: 700; color: #f3f5f8; }
-    .submeta { color: #b4bccb; font-size: 11.5px; margin-top: 2px; }
+    .submeta { color: #b4bccb; font-size: 11.5px; margin-top: 2px; word-break: break-word; }
     .asof-bar { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
     .asof-bar input, .asof-bar button, .chip, .dock-btn, .tab-step-btn, .slicer-select {
       background: var(--panel-2);
@@ -254,7 +254,7 @@
     <div class="topbar">
       <div class="title-wrap">
         <h1>Global Credit, Rates &amp; Macro Monitor</h1>
-        <div class="submeta" id="topMeta">Loading data.json...</div>
+        <div class="submeta" id="topMeta">Initializing monitor...</div>
       </div>
       <div class="asof-bar">
         <label for="asOfDate" class="muted">As Of:</label>
@@ -560,758 +560,743 @@
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v13";
-    const TAB_ORDER = ["markets", "news", "calendar", "rates"];
-    const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
-    const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
-    const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "GCC", "APAC", "Volatility"];
-    const NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"];
-    const NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"];
-    const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
-    const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
-    const HORIZON_COLORS = {
-      "chg_1d": "#475569",
-      "chg_1w": "#0f766e",
-      "chg_1m": "#7c3aed",
-      "chg_3m": "#0369a1",
-      "chg_1y": "#be123c",
-      "chg_1m_bp": "#7c3aed",
-      "chg_6m_bp": "#0369a1",
-      "chg_12m_bp": "#be123c"
-    };
-
-    const CREDIT_SID_TO_KEY = {
-      "BAMLC0A0CM": "us_ig_oas",
-      "BAMLC0A1CAAA": "us_aaa_oas",
-      "BAMLC0A2CAA": "us_aa_oas",
-      "BAMLC0A3CA": "us_a_oas",
-      "BAMLC0A4CBBB": "us_bbb_oas",
-      "BAMLH0A0HYM2": "us_hy_oas",
-      "BAMLH0A1HYBB": "us_bb_oas",
-      "BAMLH0A2HYB": "us_b_oas",
-      "BAMLH0A3HYC": "us_ccc_oas",
-      "BAMLHE00EHYIOAS": "euro_hy_oas",
-      "BAMLEMCBPIOAS": "em_corp_oas",
-      "BAMLEMIBHGCRPIOAS": "em_hg_corp_oas",
-      "BAMLEMHBHYCRPIOAS": "em_hy_corp_oas",
-      "BAMLEMEBCRPIEOAS": "euro_em_corp_oas",
-      "BAMLEMRECRPIEMEAOAS": "emea_em_corp_oas",
-      "BAMLEMRACRPIASIAOAS": "asia_em_corp_oas",
-      "BAMLEMRLCRPILAOAS": "latam_em_corp_oas"
-    };
-
-    const CREDIT_LABELS = {
-      "us_ig_oas": "US Corporate IG OAS",
-      "us_aaa_oas": "US IG AAA OAS",
-      "us_aa_oas": "US IG AA OAS",
-      "us_a_oas": "US IG A OAS",
-      "us_bbb_oas": "US IG BBB OAS",
-      "us_hy_oas": "US High Yield OAS",
-      "us_bb_oas": "US HY BB OAS",
-      "us_b_oas": "US HY Single-B OAS",
-      "us_ccc_oas": "US HY CCC & Lower OAS",
-      "us_hy_ig_spread": "US HY − IG Spread",
-      "euro_hy_oas": "Euro High Yield OAS",
-      "em_corp_oas": "EM Corporate Plus OAS",
-      "em_hg_corp_oas": "EM High Grade Corp Plus OAS",
-      "em_hy_corp_oas": "EM High Yield Corp Plus OAS",
-      "euro_em_corp_oas": "Euro EM Corporate Plus OAS",
-      "emea_em_corp_oas": "EMEA EM Corporate Plus OAS",
-      "asia_em_corp_oas": "Asia EM Corporate Plus OAS",
-      "latam_em_corp_oas": "Latin America EM Corporate Plus OAS"
-    };
-
-    let STATE = {
-      data: null,
-      viewData: null,
-      activeAsOf: null,
-      tab: "markets",
-      region: "ALL",
-      topic: "ALL",
-      newsStep: 1,
-      ustHorizons: ["chg_1d"],
-      inspectedTenor: null,
-      sovCountry: null,
-      sovHorizons: ["chg_1m_bp"],
-      sovInspectedTenor: null,
-      histCache: { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null }
-    };
-
-    function fmtNum(v, decimals = 2, suffix = "") {
-      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
-      return `${Number(v).toFixed(decimals)}${suffix}`;
-    }
-
-    function fmtSigned(v, decimals = 2, suffix = "", invertColor = false) {
-      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
-      const n = Number(v);
-      const sign = n > 0 ? "+" : "";
-      let cls = "";
-      if (n !== 0) {
-        const isGood = invertColor ? n < 0 : n > 0;
-        cls = isGood ? "pos" : "neg";
+    (function () {
+      function showFatalMeta(msg) {
+        const el = document.getElementById("topMeta");
+        if (el) el.textContent = msg;
       }
-      return `<span class="${cls}">${sign}${n.toFixed(decimals)}${suffix}</span>`;
-    }
 
-    function escapeHtml(s) {
-      return String(s == null ? "" : s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+      window.addEventListener("error", function (ev) {
+        console.error("Global error:", ev.error || ev.message);
+        showFatalMeta(`Script error: ${ev.message || "unknown"} (line ${ev.lineno || "?"})`);
+      });
 
-    function activateTab(target) {
-      if (!TAB_ORDER.includes(target)) return;
-      STATE.tab = target;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
-    }
+      window.addEventListener("unhandledrejection", function (ev) {
+        const reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || "promise rejection");
+        console.error("Unhandled rejection:", ev.reason);
+        showFatalMeta(`Async error: ${reason}`);
+      });
 
-    function stepTab(delta) {
-      const idx = TAB_ORDER.indexOf(STATE.tab);
-      const nextIdx = (idx + delta + TAB_ORDER.length) % TAB_ORDER.length;
-      activateTab(TAB_ORDER[nextIdx]);
-    }
-
-    async function ensureStore(key, filename) {
-      if (STATE.histCache[key]) return STATE.histCache[key];
-      const resp = await fetch(`${filename}?ts=${Date.now()}`, { cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} (${filename})`);
-      const json = await resp.json();
-      STATE.histCache[key] = json;
-      return json;
-    }
-
-    function valueOnOrBefore(seriesObj, targetIso) {
-      const entries = Object.entries(seriesObj || {})
-        .filter(([d, v]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= targetIso && typeof v === "number" && !Number.isNaN(v))
-        .sort((a, b) => a[0].localeCompare(b[0]));
-      return entries.length ? entries[entries.length - 1] : null;
-    }
-
-    function computeObsStats(obsMap, chosenIso, isPctReturn) {
-      const anchor = valueOnOrBefore(obsMap, chosenIso);
-      if (!anchor) return null;
-      const [anchorDate, anchorVal] = anchor;
-      const anchorMs = Date.parse(`${anchorDate}T00:00:00Z`);
-
-      const prevHit = valueOnOrBefore(
-        obsMap,
-        new Date(anchorMs - 86400000).toISOString().slice(0, 10)
-      );
-      const prior1d = prevHit ? prevHit[1] : null;
-
-      const backVal = days => {
-        const iso = new Date(anchorMs - days * 86400000).toISOString().slice(0, 10);
-        const hit = valueOnOrBefore(obsMap, iso);
-        return hit ? hit[1] : null;
+      const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v14";
+      const TAB_ORDER = ["markets", "news", "calendar", "rates"];
+      const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
+      const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
+      const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "GCC", "APAC", "Volatility"];
+      const NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"];
+      const NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"];
+      const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
+      const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
+      const HORIZON_COLORS = {
+        "chg_1d": "#475569",
+        "chg_1w": "#0f766e",
+        "chg_1m": "#7c3aed",
+        "chg_3m": "#0369a1",
+        "chg_1y": "#be123c",
+        "chg_1m_bp": "#7c3aed",
+        "chg_6m_bp": "#0369a1",
+        "chg_12m_bp": "#be123c"
       };
 
-      const calcDelta = ref => {
-        if (ref === null || ref === undefined) return null;
-        if (isPctReturn) return ref !== 0 ? Number((((anchorVal - ref) / ref) * 100).toFixed(2)) : null;
-        return Number((anchorVal - ref).toFixed(4));
+      const CREDIT_SID_TO_KEY = {
+        "BAMLC0A0CM": "us_ig_oas",
+        "BAMLC0A1CAAA": "us_aaa_oas",
+        "BAMLC0A2CAA": "us_aa_oas",
+        "BAMLC0A3CA": "us_a_oas",
+        "BAMLC0A4CBBB": "us_bbb_oas",
+        "BAMLH0A0HYM2": "us_hy_oas",
+        "BAMLH0A1HYBB": "us_bb_oas",
+        "BAMLH0A2HYB": "us_b_oas",
+        "BAMLH0A3HYC": "us_ccc_oas",
+        "BAMLHE00EHYIOAS": "euro_hy_oas",
+        "BAMLEMCBPIOAS": "em_corp_oas",
+        "BAMLEMIBHGCRPIOAS": "em_hg_corp_oas",
+        "BAMLEMHBHYCRPIOAS": "em_hy_corp_oas",
+        "BAMLEMEBCRPIEOAS": "euro_em_corp_oas",
+        "BAMLEMRECRPIEMEAOAS": "emea_em_corp_oas",
+        "BAMLEMRACRPIASIAOAS": "asia_em_corp_oas",
+        "BAMLEMRLCRPILAOAS": "latam_em_corp_oas"
       };
 
-      return {
-        close: Number(anchorVal.toFixed(4)),
-        current: Number(anchorVal.toFixed(2)),
-        as_of: anchorDate,
-        chg_1d: calcDelta(prior1d),
-        chg_1w: calcDelta(backVal(7)),
-        chg_1m: calcDelta(backVal(30)),
-        chg_3m: calcDelta(backVal(91)),
-        chg_1y: calcDelta(backVal(365)),
-        pct_1d: calcDelta(prior1d),
-        pct_1w: calcDelta(backVal(7)),
-        pct_1m: calcDelta(backVal(30)),
-        pct_3m: calcDelta(backVal(91)),
-        pct_1y: calcDelta(backVal(365))
+      const CREDIT_LABELS = {
+        "us_ig_oas": "US Corporate IG OAS",
+        "us_aaa_oas": "US IG AAA OAS",
+        "us_aa_oas": "US IG AA OAS",
+        "us_a_oas": "US IG A OAS",
+        "us_bbb_oas": "US IG BBB OAS",
+        "us_hy_oas": "US High Yield OAS",
+        "us_bb_oas": "US HY BB OAS",
+        "us_b_oas": "US HY Single-B OAS",
+        "us_ccc_oas": "US HY CCC & Lower OAS",
+        "us_hy_ig_spread": "US HY − IG Spread",
+        "euro_hy_oas": "Euro High Yield OAS",
+        "em_corp_oas": "EM Corporate Plus OAS",
+        "em_hg_corp_oas": "EM High Grade Corp Plus OAS",
+        "em_hy_corp_oas": "EM High Yield Corp Plus OAS",
+        "euro_em_corp_oas": "Euro EM Corporate Plus OAS",
+        "emea_em_corp_oas": "EMEA EM Corporate Plus OAS",
+        "asia_em_corp_oas": "Asia EM Corporate Plus OAS",
+        "latam_em_corp_oas": "Latin America EM Corporate Plus OAS"
       };
-    }
 
-    function applyAsOfToView(raw, asOfIso) {
-      const clone = JSON.parse(JSON.stringify(raw || {}));
-      if (!asOfIso) return clone;
+      const STATE = {
+        data: null,
+        viewData: null,
+        activeAsOf: null,
+        tab: "markets",
+        region: "ALL",
+        topic: "ALL",
+        newsStep: 1,
+        ustHorizons: ["chg_1d"],
+        inspectedTenor: null,
+        sovCountry: null,
+        sovHorizons: ["chg_1m_bp"],
+        sovInspectedTenor: null,
+        histCache: { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null }
+      };
 
-      const fedStore = STATE.histCache.fed;
-      if (fedStore) {
-        const tenorsStore = (fedStore.ust_par && fedStore.ust_par.tenors) || {};
-        clone.ust_curve = clone.ust_curve || {};
-        const ustDates = [];
+      function fmtNum(v, decimals = 2, suffix = "") {
+        if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
+        return `${Number(v).toFixed(decimals)}${suffix}`;
+      }
 
-        CHART_TENORS.forEach(t => {
-          const obs = (tenorsStore[t] && tenorsStore[t].observations) || {};
-          const st = computeObsStats(obs, asOfIso, false);
-          if (st) {
-            clone.ust_curve[t] = Object.assign({}, clone.ust_curve[t] || {}, st);
-            ustDates.push(st.as_of);
-          }
-        });
-
-        const spreadDefs = [
-          ["2s10s_bps", "2Y", "10Y"],
-          ["5s10s_bps", "5Y", "10Y"],
-          ["2s30s_bps", "2Y", "30Y"]
-        ];
-        clone.yield_spreads = clone.yield_spreads || {};
-        spreadDefs.forEach(([spKey, sT, lT]) => {
-          const sObs = (tenorsStore[sT] && tenorsStore[sT].observations) || {};
-          const lObs = (tenorsStore[lT] && tenorsStore[lT].observations) || {};
-          const common = {};
-          Object.keys(lObs).forEach(d => {
-            if (d in sObs && typeof lObs[d] === "number" && typeof sObs[d] === "number") {
-              common[d] = lObs[d] - sObs[d];
-            }
-          });
-          const hit = valueOnOrBefore(common, asOfIso);
-          if (hit) {
-            const [aDt, aVal] = hit;
-            const aMs = Date.parse(`${aDt}T00:00:00Z`);
-            const backBps = days => {
-              const iso = new Date(aMs - days * 86400000).toISOString().slice(0, 10);
-              const h = valueOnOrBefore(common, iso);
-              return h ? Number(((aVal - h[1]) * 100).toFixed(1)) : null;
-            };
-            const prevH = valueOnOrBefore(common, new Date(aMs - 86400000).toISOString().slice(0, 10));
-            clone.yield_spreads[spKey] = {
-              close: Number(aVal.toFixed(4)),
-              as_of: aDt,
-              chg_1d: prevH ? Number(((aVal - prevH[1]) * 100).toFixed(1)) : null,
-              chg_1w: backBps(7),
-              chg_1m: backBps(30),
-              chg_3m: backBps(91),
-              chg_1y: backBps(365)
-            };
-          }
-        });
-
-        clone.curve_movement = {};
-        ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"].forEach(hk => {
-          const vals = TABLE_TENORS
-            .map(t => (clone.ust_curve[t] && clone.ust_curve[t][hk]))
-            .filter(v => typeof v === "number" && !Number.isNaN(v))
-            .map(v => v * 100);
-          clone.curve_movement[hk] = vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : null;
-        });
-
-        const fredSeries = (fedStore.fred && fedStore.fred.series) || {};
-        clone.credit_oas = clone.credit_oas || {};
-        const oasDates = [];
-        Object.entries(fredSeries).forEach(([sid, entry]) => {
-          const key = CREDIT_SID_TO_KEY[sid];
-          if (!key) return;
-          const st = computeObsStats((entry && entry.observations) || {}, asOfIso, false);
-          if (st) {
-            clone.credit_oas[key] = Object.assign(
-              {},
-              clone.credit_oas[key] || {},
-              st,
-              { label: CREDIT_LABELS[key] || key }
-            );
-            oasDates.push(st.as_of);
-          }
-        });
-
-        const igObs = (fredSeries["BAMLC0A0CM"] && fredSeries["BAMLC0A0CM"].observations) || {};
-        const hyObs = (fredSeries["BAMLH0A0HYM2"] && fredSeries["BAMLH0A0HYM2"].observations) || {};
-        const hyIgCommon = {};
-        Object.keys(hyObs).forEach(d => {
-          if (d in igObs && typeof hyObs[d] === "number" && typeof igObs[d] === "number") {
-            hyIgCommon[d] = hyObs[d] - igObs[d];
-          }
-        });
-        const hyIgSt = computeObsStats(hyIgCommon, asOfIso, false);
-        if (hyIgSt) {
-          clone.credit_oas["us_hy_ig_spread"] = Object.assign({}, hyIgSt, { label: CREDIT_LABELS["us_hy_ig_spread"] });
+      function fmtSigned(v, decimals = 2, suffix = "", invertColor = false) {
+        if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
+        const n = Number(v);
+        const sign = n > 0 ? "+" : "";
+        let cls = "";
+        if (n !== 0) {
+          const isGood = invertColor ? n < 0 : n > 0;
+          cls = isGood ? "pos" : "neg";
         }
-
-        clone.funding_and_breakevens = clone.funding_and_breakevens || {};
-        [
-          ["sofr", "SOFR", "SOFR (Overnight Repo)"],
-          ["breakeven_5y", "T5YIE", "5-Year Breakeven Inflation Rate"],
-          ["breakeven_10y", "T10YIE", "10-Year Breakeven Inflation Rate"],
-          ["real_10y", "DFII10", "10-Year TIPS Real Yield"]
-        ].forEach(([dk, sid, lbl]) => {
-          const st = computeObsStats(((fredSeries[sid] && fredSeries[sid].observations) || {}), asOfIso, false);
-          if (st) {
-            clone.funding_and_breakevens[dk] = Object.assign({}, st, { label: lbl });
-          }
-        });
-
-        clone.as_of = clone.as_of || {};
-        if (ustDates.length) clone.as_of.ust_par = ustDates.sort().slice(-1)[0];
-        if (oasDates.length) clone.as_of.credit_oas = oasDates.sort().slice(-1)[0];
+        return `<span class="${cls}">${sign}${n.toFixed(decimals)}${suffix}</span>`;
       }
 
-      const yfStore = STATE.histCache.yf;
-      if (yfStore && yfStore.tickers) {
-        clone.as_of = clone.as_of || {};
-        ["equities", "commodities", "fx"].forEach(cat => {
-          const catDates = [];
-          (clone[cat] || []).forEach(row => {
-            if (!row || !row.symbol) return;
-            const lookupSym = yfStore.tickers[row.symbol] ? row.symbol : `^${row.symbol}`;
-            const tObj = yfStore.tickers[lookupSym];
-            if (!tObj || !tObj.prices) return;
-            const st = computeObsStats(tObj.prices, asOfIso, true);
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function activateTab(target) {
+        if (!TAB_ORDER.includes(target)) return;
+        STATE.tab = target;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
+      }
+
+      function stepTab(delta) {
+        const idx = TAB_ORDER.indexOf(STATE.tab);
+        const nextIdx = (idx + delta + TAB_ORDER.length) % TAB_ORDER.length;
+        activateTab(TAB_ORDER[nextIdx]);
+      }
+
+      async function ensureStore(key, filename) {
+        if (STATE.histCache[key]) return STATE.histCache[key];
+        const resp = await fetch(`${filename}?ts=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} (${filename})`);
+        const json = await resp.json();
+        STATE.histCache[key] = json;
+        return json;
+      }
+
+      function valueOnOrBefore(seriesObj, targetIso) {
+        const entries = Object.entries(seriesObj || {})
+          .filter(([d, v]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= targetIso && typeof v === "number" && !Number.isNaN(v))
+          .sort((a, b) => a[0].localeCompare(b[0]));
+        return entries.length ? entries[entries.length - 1] : null;
+      }
+
+      function computeObsStats(obsMap, chosenIso, isPctReturn) {
+        const anchor = valueOnOrBefore(obsMap, chosenIso);
+        if (!anchor) return null;
+        const [anchorDate, anchorVal] = anchor;
+        const anchorMs = Date.parse(`${anchorDate}T00:00:00Z`);
+
+        const prevHit = valueOnOrBefore(
+          obsMap,
+          new Date(anchorMs - 86400000).toISOString().slice(0, 10)
+        );
+        const prior1d = prevHit ? prevHit[1] : null;
+
+        const backVal = days => {
+          const iso = new Date(anchorMs - days * 86400000).toISOString().slice(0, 10);
+          const hit = valueOnOrBefore(obsMap, iso);
+          return hit ? hit[1] : null;
+        };
+
+        const calcDelta = ref => {
+          if (ref === null || ref === undefined) return null;
+          if (isPctReturn) return ref !== 0 ? Number((((anchorVal - ref) / ref) * 100).toFixed(2)) : null;
+          return Number((anchorVal - ref).toFixed(4));
+        };
+
+        return {
+          close: Number(anchorVal.toFixed(4)),
+          current: Number(anchorVal.toFixed(2)),
+          as_of: anchorDate,
+          chg_1d: calcDelta(prior1d),
+          chg_1w: calcDelta(backVal(7)),
+          chg_1m: calcDelta(backVal(30)),
+          chg_3m: calcDelta(backVal(91)),
+          chg_1y: calcDelta(backVal(365)),
+          pct_1d: calcDelta(prior1d),
+          pct_1w: calcDelta(backVal(7)),
+          pct_1m: calcDelta(backVal(30)),
+          pct_3m: calcDelta(backVal(91)),
+          pct_1y: calcDelta(backVal(365))
+        };
+      }
+
+      function applyAsOfToView(raw, asOfIso) {
+        const clone = JSON.parse(JSON.stringify(raw || {}));
+        if (!asOfIso) return clone;
+
+        const fedStore = STATE.histCache.fed;
+        if (fedStore) {
+          const tenorsStore = (fedStore.ust_par && fedStore.ust_par.tenors) || {};
+          clone.ust_curve = clone.ust_curve || {};
+          const ustDates = [];
+
+          CHART_TENORS.forEach(t => {
+            const obs = (tenorsStore[t] && tenorsStore[t].observations) || {};
+            const st = computeObsStats(obs, asOfIso, false);
             if (st) {
-              row.current = st.current;
-              row.as_of = st.as_of;
-              row.pct_1d = st.pct_1d;
-              row.pct_1w = st.pct_1w;
-              row.pct_1m = st.pct_1m;
-              row.pct_3m = st.pct_3m;
-              row.pct_1y = st.pct_1y;
-              catDates.push(st.as_of);
+              clone.ust_curve[t] = Object.assign({}, clone.ust_curve[t] || {}, st);
+              ustDates.push(st.as_of);
             }
           });
-          if (catDates.length) {
-            const latestCatDt = catDates.sort().slice(-1)[0];
-            clone.as_of[cat] = latestCatDt;
-            (clone[cat] || []).forEach(r => { if (r) r.as_of = latestCatDt; });
+
+          const spreadDefs = [
+            ["2s10s_bps", "2Y", "10Y"],
+            ["5s10s_bps", "5Y", "10Y"],
+            ["2s30s_bps", "2Y", "30Y"]
+          ];
+          clone.yield_spreads = clone.yield_spreads || {};
+          spreadDefs.forEach(([spKey, sT, lT]) => {
+            const sObs = (tenorsStore[sT] && tenorsStore[sT].observations) || {};
+            const lObs = (tenorsStore[lT] && tenorsStore[lT].observations) || {};
+            const common = {};
+            Object.keys(lObs).forEach(d => {
+              if (d in sObs && typeof lObs[d] === "number" && typeof sObs[d] === "number") {
+                common[d] = lObs[d] - sObs[d];
+              }
+            });
+            const hit = valueOnOrBefore(common, asOfIso);
+            if (hit) {
+              const [aDt, aVal] = hit;
+              const aMs = Date.parse(`${aDt}T00:00:00Z`);
+              const backBps = days => {
+                const iso = new Date(aMs - days * 86400000).toISOString().slice(0, 10);
+                const h = valueOnOrBefore(common, iso);
+                return h ? Number(((aVal - h[1]) * 100).toFixed(1)) : null;
+              };
+              const prevH = valueOnOrBefore(common, new Date(aMs - 86400000).toISOString().slice(0, 10));
+              clone.yield_spreads[spKey] = {
+                close: Number(aVal.toFixed(4)),
+                as_of: aDt,
+                chg_1d: prevH ? Number(((aVal - prevH[1]) * 100).toFixed(1)) : null,
+                chg_1w: backBps(7),
+                chg_1m: backBps(30),
+                chg_3m: backBps(91),
+                chg_1y: backBps(365)
+              };
+            }
+          });
+
+          clone.curve_movement = {};
+          ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"].forEach(hk => {
+            const vals = TABLE_TENORS
+              .map(t => (clone.ust_curve[t] && clone.ust_curve[t][hk]))
+              .filter(v => typeof v === "number" && !Number.isNaN(v))
+              .map(v => v * 100);
+            clone.curve_movement[hk] = vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : null;
+          });
+
+          const fredSeries = (fedStore.fred && fedStore.fred.series) || {};
+          clone.credit_oas = clone.credit_oas || {};
+          const oasDates = [];
+          Object.entries(fredSeries).forEach(([sid, entry]) => {
+            const key = CREDIT_SID_TO_KEY[sid];
+            if (!key) return;
+            const st = computeObsStats((entry && entry.observations) || {}, asOfIso, false);
+            if (st) {
+              clone.credit_oas[key] = Object.assign(
+                {},
+                clone.credit_oas[key] || {},
+                st,
+                { label: CREDIT_LABELS[key] || key }
+              );
+              oasDates.push(st.as_of);
+            }
+          });
+
+          const igObs = (fredSeries["BAMLC0A0CM"] && fredSeries["BAMLC0A0CM"].observations) || {};
+          const hyObs = (fredSeries["BAMLH0A0HYM2"] && fredSeries["BAMLH0A0HYM2"].observations) || {};
+          const hyIgCommon = {};
+          Object.keys(hyObs).forEach(d => {
+            if (d in igObs && typeof hyObs[d] === "number" && typeof igObs[d] === "number") {
+              hyIgCommon[d] = hyObs[d] - igObs[d];
+            }
+          });
+          const hyIgSt = computeObsStats(hyIgCommon, asOfIso, false);
+          if (hyIgSt) {
+            clone.credit_oas["us_hy_ig_spread"] = Object.assign({}, hyIgSt, { label: CREDIT_LABELS["us_hy_ig_spread"] });
+          }
+
+          clone.funding_and_breakevens = clone.funding_and_breakevens || {};
+          [
+            ["sofr", "SOFR", "SOFR (Overnight Repo)"],
+            ["breakeven_5y", "T5YIE", "5-Year Breakeven Inflation Rate"],
+            ["breakeven_10y", "T10YIE", "10-Year Breakeven Inflation Rate"],
+            ["real_10y", "DFII10", "10-Year TIPS Real Yield"]
+          ].forEach(([dk, sid, lbl]) => {
+            const st = computeObsStats(((fredSeries[sid] && fredSeries[sid].observations) || {}), asOfIso, false);
+            if (st) {
+              clone.funding_and_breakevens[dk] = Object.assign({}, st, { label: lbl });
+            }
+          });
+
+          clone.as_of = clone.as_of || {};
+          if (ustDates.length) clone.as_of.ust_par = ustDates.sort().slice(-1)[0];
+          if (oasDates.length) clone.as_of.credit_oas = oasDates.sort().slice(-1)[0];
+        }
+
+        const yfStore = STATE.histCache.yf;
+        if (yfStore && yfStore.tickers) {
+          clone.as_of = clone.as_of || {};
+          ["equities", "commodities", "fx"].forEach(cat => {
+            const catDates = [];
+            (clone[cat] || []).forEach(row => {
+              if (!row || !row.symbol) return;
+              const lookupSym = yfStore.tickers[row.symbol] ? row.symbol : `^${row.symbol}`;
+              const tObj = yfStore.tickers[lookupSym];
+              if (!tObj || !tObj.prices) return;
+              const st = computeObsStats(tObj.prices, asOfIso, true);
+              if (st) {
+                row.current = st.current;
+                row.as_of = st.as_of;
+                row.pct_1d = st.pct_1d;
+                row.pct_1w = st.pct_1w;
+                row.pct_1m = st.pct_1m;
+                row.pct_3m = st.pct_3m;
+                row.pct_1y = st.pct_1y;
+                catDates.push(st.as_of);
+              }
+            });
+            if (catDates.length) {
+              const latestCatDt = catDates.sort().slice(-1)[0];
+              clone.as_of[cat] = latestCatDt;
+              (clone[cat] || []).forEach(r => { if (r) r.as_of = latestCatDt; });
+            }
+          });
+        }
+
+        return clone;
+      }
+
+      function getSavedSnapshots() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_SNAP_KEY) || "{}");
+        } catch {
+          return {};
+        }
+      }
+
+      function saveCurrentSnapshot() {
+        const target = STATE.viewData || STATE.data;
+        if (!target) return;
+        const snaps = getSavedSnapshots();
+        const key = STATE.activeAsOf || (target.as_of && target.as_of.ust_par) || new Date().toISOString().slice(0, 10);
+        snaps[key] = target;
+        localStorage.setItem(STORAGE_SNAP_KEY, JSON.stringify(snaps));
+        alert(`Saved snapshot for ${key}`);
+      }
+
+      async function applyAsOfSelection() {
+        const val = document.getElementById("asOfDate").value;
+        if (!val) return;
+        STATE.activeAsOf = val;
+        showFatalMeta(`Loading historical stores for As Of ${val}...`);
+        try {
+          await Promise.all([
+            ensureStore("fed", "fed_history.json"),
+            ensureStore("yf", "yfinance_history.json")
+          ]);
+        } catch (err) {
+          showFatalMeta(`History load warning: ${err.message}`);
+        }
+        if (STATE.data) {
+          STATE.viewData = applyAsOfToView(STATE.data, STATE.activeAsOf);
+          renderAll(STATE.viewData, true);
+        }
+      }
+
+      function resetToLatest() {
+        STATE.activeAsOf = null;
+        document.getElementById("asOfDate").value = "";
+        if (STATE.data) {
+          STATE.viewData = JSON.parse(JSON.stringify(STATE.data));
+          renderAll(STATE.viewData, false);
+        }
+      }
+
+      function renderTakeawayBox(boxElId, d, keys) {
+        const el = document.getElementById(boxElId);
+        if (!el) return;
+        const list = (d && Array.isArray(d.takeaways)) ? d.takeaways : [];
+        const lowered = (keys || []).map(k => String(k || "").toLowerCase());
+        const found = list.find(t =>
+          t && typeof t === "object" && lowered.includes(String(t.theme || t.key || t.title || "").trim().toLowerCase())
+        );
+        if (!found) {
+          el.innerHTML = "";
+          return;
+        }
+        const title = String(found.theme || found.title || "").trim();
+        const text = String(found.text || found.detail || "").trim();
+        const links = Array.isArray(found.links) ? found.links.filter(l => l && l.link) : [];
+        const srcHtml = links.length
+          ? ` <span class="news-rel">(${links.map(l =>
+              `<a href="${escapeHtml(l.link)}" target="_blank" rel="noopener">[${escapeHtml(l.source || "Source")}]</a>`
+            ).join(" · ")})</span>`
+          : "";
+        el.innerHTML = `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}${text ? `<div class="news-summary">${escapeHtml(text)}${srcHtml}</div>` : ""}`;
+      }
+
+      function updateInspectBar(curveMap, tenor) {
+        const bar = document.getElementById("curveInspectBar");
+        if (!tenor || !curveMap || !curveMap[tenor]) {
+          bar.innerHTML = "Tap any point on the curve to inspect yield &amp; period shifts.";
+          return;
+        }
+        const c = curveMap[tenor];
+        const fmtBpsShift = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
+          ? `${Number(v) * 100 >= 0 ? "+" : ""}${(Number(v) * 100).toFixed(0)} bps`
+          : "--";
+        bar.innerHTML =
+          `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · ` +
+          `1D: ${fmtBpsShift(c.chg_1d)} · 1W: ${fmtBpsShift(c.chg_1w)} · 1M: ${fmtBpsShift(c.chg_1m)} · 3M: ${fmtBpsShift(c.chg_3m)} · 1Y: ${fmtBpsShift(c.chg_1y)}`;
+      }
+
+      function renderUstCurveChart(curveMap, activeHorizons) {
+        const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
+        const horizons = (Array.isArray(activeHorizons) && activeHorizons.length) ? activeHorizons : ["chg_1d"];
+        const hShortMap = { "chg_1d": "1D", "chg_1w": "1W", "chg_1m": "1M", "chg_3m": "3M", "chg_1y": "1Y" };
+
+        const legendEl = document.getElementById("curveLegend");
+        legendEl.innerHTML =
+          `<span><i style="background:#b45309;"></i>Latest</span>` +
+          horizons.map(hk =>
+            `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${hShortMap[hk] || hk} Prior</span>`
+          ).join("");
+
+        const svg = document.getElementById("ustCurveSvg");
+        const pts = CHART_TENORS
+          .map((t, idx) => {
+            const obj = safeMap[t] || {};
+            const closeVal = (obj.close !== null && obj.close !== undefined && !Number.isNaN(Number(obj.close)))
+              ? Number(obj.close) : null;
+            const priors = {};
+            horizons.forEach(hk => {
+              const chg = (obj[hk] !== null && obj[hk] !== undefined && !Number.isNaN(Number(obj[hk])))
+                ? Number(obj[hk]) : null;
+              priors[hk] = (closeVal !== null && chg !== null) ? Number((closeVal - chg).toFixed(4)) : null;
+            });
+            return { tenor: t, idx, close: closeVal, priors };
+          })
+          .filter(p => p.close !== null);
+
+        if (pts.length < 2) {
+          svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Treasury par curve data pending</text>`;
+          return;
+        }
+
+        const allVals = pts.flatMap(p => {
+          const pVals = Object.values(p.priors).filter(v => v !== null);
+          return [p.close, ...pVals];
+        });
+        const rawMin = Math.min(...allVals);
+        const rawMax = Math.max(...allVals);
+        const minV = Math.floor(rawMin * 20) / 20;
+        const maxV = Math.max(minV + 0.1, Math.ceil(rawMax * 20) / 20);
+        const span = maxV - minV;
+
+        const padL = 54, padR = 18, padT = 16, padB = 28;
+        const w = 700 - padL - padR;
+        const h = 205 - padT - padB;
+        const yCoord = v => padT + (1 - (v - minV) / span) * h;
+
+        const xCoord = idx => {
+          const subCount = 3;
+          if (idx <= subCount) {
+            return padL + (idx / subCount) * (w * 0.22);
+          }
+          const remCount = Math.max(1, pts.length - 1 - subCount);
+          return padL + w * 0.22 + ((idx - subCount) / remCount) * (w * 0.78);
+        };
+
+        const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
+        let gridLines = "";
+        for (let i = 0; i <= stepCount; i++) {
+          const tv = minV + (span * i) / stepCount;
+          const ty = yCoord(tv);
+          gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
+          gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
+        }
+
+        const coords = pts.map((p, i) => ({
+          ...p,
+          x: xCoord(i),
+          y: yCoord(p.close)
+        }));
+
+        let priorLayer = "";
+        horizons.forEach(hk => {
+          const col = HORIZON_COLORS[hk] || "#5a6475";
+          const pPts = coords.filter(c => c.priors[hk] !== null);
+          if (pPts.length >= 2) {
+            const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
+            priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,3" points="${polyStr}" />`;
           }
         });
-      }
 
-      return clone;
-    }
-
-    function getSavedSnapshots() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_SNAP_KEY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function saveCurrentSnapshot() {
-      const target = STATE.viewData || STATE.data;
-      if (!target) return;
-      const snaps = getSavedSnapshots();
-      const key = STATE.activeAsOf || (target.as_of && target.as_of.ust_par) || new Date().toISOString().slice(0, 10);
-      snaps[key] = target;
-      localStorage.setItem(STORAGE_SNAP_KEY, JSON.stringify(snaps));
-      alert(`Saved snapshot for ${key}`);
-    }
-
-    async function applyAsOfSelection() {
-      const val = document.getElementById("asOfDate").value;
-      if (!val) return;
-      STATE.activeAsOf = val;
-      document.getElementById("topMeta").textContent = `Loading historical stores for As Of ${val}...`;
-      try {
-        await Promise.all([
-          ensureStore("fed", "fed_history.json"),
-          ensureStore("yf", "yfinance_history.json")
-        ]);
-      } catch (err) {
-        document.getElementById("topMeta").textContent = `History load warning: ${err.message}`;
-      }
-      if (STATE.data) {
-        STATE.viewData = applyAsOfToView(STATE.data, STATE.activeAsOf);
-        renderAll(STATE.viewData, true);
-      }
-    }
-
-    function resetToLatest() {
-      STATE.activeAsOf = null;
-      document.getElementById("asOfDate").value = "";
-      if (STATE.data) {
-        STATE.viewData = JSON.parse(JSON.stringify(STATE.data));
-        renderAll(STATE.viewData, false);
-      }
-    }
-
-    function renderTakeawayBox(boxElId, d, keys) {
-      const el = document.getElementById(boxElId);
-      if (!el) return;
-      const list = (d && Array.isArray(d.takeaways)) ? d.takeaways : [];
-      const lowered = (keys || []).map(k => String(k || "").toLowerCase());
-      const found = list.find(t =>
-        t && typeof t === "object" && lowered.includes(String(t.theme || t.key || t.title || "").trim().toLowerCase())
-      );
-      if (!found) {
-        el.innerHTML = "";
-        return;
-      }
-      const title = String(found.theme || found.title || "").trim();
-      const text = String(found.text || found.detail || "").trim();
-      const links = Array.isArray(found.links) ? found.links.filter(l => l && l.link) : [];
-      const srcHtml = links.length
-        ? ` <span class="news-rel">(${links.map(l =>
-            `<a href="${escapeHtml(l.link)}" target="_blank" rel="noopener">[${escapeHtml(l.source || "Source")}]</a>`
-          ).join(" · ")})</span>`
-        : "";
-      el.innerHTML = `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}${text ? `<div class="news-summary">${escapeHtml(text)}${srcHtml}</div>` : ""}`;
-    }
-
-    function updateInspectBar(curveMap, tenor) {
-      const bar = document.getElementById("curveInspectBar");
-      if (!tenor || !curveMap || !curveMap[tenor]) {
-        bar.innerHTML = "Tap any point on the curve to inspect yield &amp; period shifts.";
-        return;
-      }
-      const c = curveMap[tenor];
-      const fmtBpsShift = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
-        ? `${Number(v) * 100 >= 0 ? "+" : ""}${(Number(v) * 100).toFixed(0)} bps`
-        : "--";
-      bar.innerHTML =
-        `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · ` +
-        `1D: ${fmtBpsShift(c.chg_1d)} · 1W: ${fmtBpsShift(c.chg_1w)} · 1M: ${fmtBpsShift(c.chg_1m)} · 3M: ${fmtBpsShift(c.chg_3m)} · 1Y: ${fmtBpsShift(c.chg_1y)}`;
-    }
-
-    function renderUstCurveChart(curveMap, activeHorizons) {
-      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
-      const horizons = (Array.isArray(activeHorizons) && activeHorizons.length) ? activeHorizons : ["chg_1d"];
-      const hShortMap = { "chg_1d": "1D", "chg_1w": "1W", "chg_1m": "1M", "chg_3m": "3M", "chg_1y": "1Y" };
-
-      const legendEl = document.getElementById("curveLegend");
-      legendEl.innerHTML =
-        `<span><i style="background:#b45309;"></i>Latest</span>` +
-        horizons.map(hk =>
-          `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${hShortMap[hk] || hk} Prior</span>`
+        const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+        const labels = coords.map(c =>
+          `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="10">${c.tenor}</text>`
         ).join("");
+        const latestDots = coords.map(c => {
+          const isSel = STATE.inspectedTenor === c.tenor;
+          return `<circle class="curve-pt" data-tenor="${c.tenor}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5" : "3.5"}" fill="${isSel ? "#1f242d" : "#b45309"}" style="cursor:pointer;"><title>${c.tenor}: ${c.close.toFixed(2)}%</title></circle>`;
+        }).join("");
 
-      const svg = document.getElementById("ustCurveSvg");
-      const pts = CHART_TENORS
-        .map((t, idx) => {
-          const obj = safeMap[t] || {};
-          const closeVal = (obj.close !== null && obj.close !== undefined && !Number.isNaN(Number(obj.close)))
-            ? Number(obj.close) : null;
-          const priors = {};
-          horizons.forEach(hk => {
-            const chg = (obj[hk] !== null && obj[hk] !== undefined && !Number.isNaN(Number(obj[hk])))
-              ? Number(obj[hk]) : null;
-            priors[hk] = (closeVal !== null && chg !== null) ? Number((closeVal - chg).toFixed(4)) : null;
+        svg.innerHTML = `
+          ${gridLines}
+          ${priorLayer}
+          <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
+          ${latestDots}
+          ${labels}
+        `;
+
+        svg.querySelectorAll(".curve-pt").forEach(dot => {
+          dot.addEventListener("click", () => {
+            STATE.inspectedTenor = dot.getAttribute("data-tenor");
+            renderUstCurveChart(safeMap, STATE.ustHorizons);
+            updateInspectBar(safeMap, STATE.inspectedTenor);
           });
-          return { tenor: t, idx, close: closeVal, priors };
-        })
-        .filter(p => p.close !== null);
-
-      if (pts.length < 2) {
-        svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Treasury par curve data pending</text>`;
-        return;
-      }
-
-      const allVals = pts.flatMap(p => {
-        const pVals = Object.values(p.priors).filter(v => v !== null);
-        return [p.close, ...pVals];
-      });
-      const rawMin = Math.min(...allVals);
-      const rawMax = Math.max(...allVals);
-      const minV = Math.floor(rawMin * 20) / 20;
-      const maxV = Math.max(minV + 0.1, Math.ceil(rawMax * 20) / 20);
-      const span = maxV - minV;
-
-      const padL = 54, padR = 18, padT = 16, padB = 28;
-      const w = 700 - padL - padR;
-      const h = 205 - padT - padB;
-      const yCoord = v => padT + (1 - (v - minV) / span) * h;
-
-      const xCoord = idx => {
-        const subCount = 3;
-        if (idx <= subCount) {
-          return padL + (idx / subCount) * (w * 0.22);
-        }
-        const remCount = Math.max(1, pts.length - 1 - subCount);
-        return padL + w * 0.22 + ((idx - subCount) / remCount) * (w * 0.78);
-      };
-
-      const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
-      let gridLines = "";
-      for (let i = 0; i <= stepCount; i++) {
-        const tv = minV + (span * i) / stepCount;
-        const ty = yCoord(tv);
-        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
-      }
-
-      const coords = pts.map((p, i) => ({
-        ...p,
-        x: xCoord(i),
-        y: yCoord(p.close)
-      }));
-
-      let priorLayer = "";
-      horizons.forEach(hk => {
-        const col = HORIZON_COLORS[hk] || "#5a6475";
-        const pPts = coords.filter(c => c.priors[hk] !== null);
-        if (pPts.length >= 2) {
-          const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
-          priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,3" points="${polyStr}" />`;
-        }
-      });
-
-      const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-      const labels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="10">${c.tenor}</text>`
-      ).join("");
-      const latestDots = coords.map(c => {
-        const isSel = STATE.inspectedTenor === c.tenor;
-        return `<circle class="curve-pt" data-tenor="${c.tenor}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5" : "3.5"}" fill="${isSel ? "#1f242d" : "#b45309"}" style="cursor:pointer;"><title>${c.tenor}: ${c.close.toFixed(2)}%</title></circle>`;
-      }).join("");
-
-      svg.innerHTML = `
-        ${gridLines}
-        ${priorLayer}
-        <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
-        ${latestDots}
-        ${labels}
-      `;
-
-      svg.querySelectorAll(".curve-pt").forEach(dot => {
-        dot.addEventListener("click", () => {
-          STATE.inspectedTenor = dot.getAttribute("data-tenor");
-          renderUstCurveChart(safeMap, STATE.ustHorizons);
-          updateInspectBar(safeMap, STATE.inspectedTenor);
         });
-      });
-    }
-
-    function periodRegimeLabel(curveMap, horizonKey) {
-      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
-      const getBps = t => {
-        const v = safeMap[t] && safeMap[t][horizonKey];
-        return (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Number(v) * 100.0 : null;
-      };
-      const c2 = getBps("2Y");
-      const c10 = getBps("10Y");
-      if (c2 === null || c10 === null) return "--";
-      const avg = (c2 + c10) / 2.0;
-      const dir = avg < -0.5 ? "Bull" : (avg > 0.5 ? "Bear" : "Flat/Mixed");
-      const diff = c10 - c2;
-      let shape = "Parallel";
-      if (Math.abs(diff) >= 2.0) {
-        shape = diff > 0 ? "Steepening" : "Flattening";
       }
-      return `${dir} ${shape}`;
-    }
 
-    function classifyEquityGroup(row) {
-      const sym = String((row && row.symbol) || "").toUpperCase();
-      const name = String((row && row.name) || "");
-      const det = String((row && row.detail) || "");
-      if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name)) {
+      function periodRegimeLabel(curveMap, horizonKey) {
+        const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
+        const getBps = t => {
+          const v = safeMap[t] && safeMap[t][horizonKey];
+          return (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Number(v) * 100.0 : null;
+        };
+        const c2 = getBps("2Y");
+        const c10 = getBps("10Y");
+        if (c2 === null || c10 === null) return "--";
+        const avg = (c2 + c10) / 2.0;
+        const dir = avg < -0.5 ? "Bull" : (avg > 0.5 ? "Bear" : "Flat/Mixed");
+        const diff = c10 - c2;
+        let shape = "Parallel";
+        if (Math.abs(diff) >= 2.0) {
+          shape = diff > 0 ? "Steepening" : "Flattening";
+        }
+        return `${dir} ${shape}`;
+      }
+
+      function classifyEquityGroup(row) {
+        const sym = String((row && row.symbol) || "").toUpperCase();
+        const name = String((row && row.name) || "");
+        const det = String((row && row.detail) || "");
+        if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name)) {
+          return "Global";
+        }
+        if (sym === "^VIX" || sym === "^INDIAVIX" || /\bvix\b/i.test(name) || /volatility/i.test(det)) {
+          return "Volatility";
+        }
+        if (sym === "^SPGGCD" || sym === "SPGGCD" || /\bgcc\b/i.test(name) || det === "GCC") {
+          return "GCC";
+        }
+        if (EQ_GROUP_ORDER.includes(det)) return det;
         return "Global";
       }
-      if (sym === "^VIX" || sym === "^INDIAVIX" || /\bvix\b/i.test(name) || /volatility/i.test(det)) {
-        return "Volatility";
-      }
-      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\bgcc\b/i.test(name) || det === "GCC") {
-        return "GCC";
-      }
-      if (EQ_GROUP_ORDER.includes(det)) return det;
-      return "Global";
-    }
 
-    function renderMarkets(d, isBackdated) {
-      const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
-      const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
-      const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
-      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const ustAsOf = (isBackdated && STATE.activeAsOf)
-        ? STATE.activeAsOf
-        : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
+      function renderMarkets(d, isBackdated) {
+        const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
+        const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
+        const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
+        const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
+        const ustAsOf = (isBackdated && STATE.activeAsOf)
+          ? STATE.activeAsOf
+          : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
 
-      document.getElementById("ustCurveTitle").textContent = `1.1 U.S. Treasury Par Yield Curve — As of ${ustAsOf}`;
-      document.getElementById("ustMoveTitle").textContent = `1.2 U.S. Treasury Yields — As of ${ustAsOf}`;
-      document.getElementById("ustSpreadTitle").textContent = `1.3 UST Curve Movement & Spreads — As of ${ustAsOf}`;
+        document.getElementById("ustCurveTitle").textContent = `1.1 U.S. Treasury Par Yield Curve — As of ${ustAsOf}`;
+        document.getElementById("ustMoveTitle").textContent = `1.2 U.S. Treasury Yields — As of ${ustAsOf}`;
+        document.getElementById("ustSpreadTitle").textContent = `1.3 UST Curve Movement & Spreads — As of ${ustAsOf}`;
 
-      renderUstCurveChart(curve, STATE.ustHorizons);
-      updateInspectBar(curve, STATE.inspectedTenor);
+        renderUstCurveChart(curve, STATE.ustHorizons);
+        updateInspectBar(curve, STATE.inspectedTenor);
 
-      document.getElementById("ustMovementBody").innerHTML = TABLE_TENORS.map(t => {
-        const c = curve[t] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
-        return `
-          <tr>
-            <td class="wrap-cell">UST ${t}</td>
-            <td>${fmtNum(c.close, 2, "%")}</td>
-            <td>${fmtSigned(toBps(c.chg_1d), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1w), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_3m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1y), 0, " bps", true)}</td>
-          </tr>
-        `;
-      }).join("");
+        document.getElementById("ustMovementBody").innerHTML = TABLE_TENORS.map(t => {
+          const c = curve[t] || {};
+          const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
+          return `
+            <tr>
+              <td class="wrap-cell">UST ${t}</td>
+              <td>${fmtNum(c.close, 2, "%")}</td>
+              <td>${fmtSigned(toBps(c.chg_1d), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(c.chg_1w), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(c.chg_1m), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(c.chg_3m), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(c.chg_1y), 0, " bps", true)}</td>
+            </tr>
+          `;
+        }).join("");
 
-      const spHtml = [];
-      spHtml.push(`
-        <tr class="summary-row">
-          <td class="wrap-cell">Curve Movement</td>
-          <td class="muted">--</td>
-          <td>${fmtSigned(curveMove.chg_1d, 1, " bps")}</td>
-          <td>${fmtSigned(curveMove.chg_1w, 1, " bps")}</td>
-          <td>${fmtSigned(curveMove.chg_1m, 1, " bps")}</td>
-          <td>${fmtSigned(curveMove.chg_3m, 1, " bps")}</td>
-          <td>${fmtSigned(curveMove.chg_1y, 1, " bps")}</td>
-        </tr>
-      `);
-      spHtml.push(`
-        <tr class="regime-row">
-          <td>Curve Regime</td>
-          <td class="muted regime-val">--</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1d"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1w"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1m"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_3m"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1y"))}</td>
-        </tr>
-      `);
-      [["2s10s", "2s10s_bps"], ["5s10s", "5s10s_bps"], ["2s30s", "2s30s_bps"]].forEach(([lbl, key]) => {
-        const s = spreads[key] || {};
-        const spCloseBps = (s.close !== null && s.close !== undefined) ? Number(s.close) * 100.0 : null;
+        const spHtml = [];
         spHtml.push(`
-          <tr>
-            <td class="wrap-cell">${lbl}</td>
-            <td>${fmtNum(spCloseBps, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1d, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1w, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1m, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
+          <tr class="summary-row">
+            <td class="wrap-cell">Curve Movement</td>
+            <td class="muted">--</td>
+            <td>${fmtSigned(curveMove.chg_1d, 1, " bps")}</td>
+            <td>${fmtSigned(curveMove.chg_1w, 1, " bps")}</td>
+            <td>${fmtSigned(curveMove.chg_1m, 1, " bps")}</td>
+            <td>${fmtSigned(curveMove.chg_3m, 1, " bps")}</td>
+            <td>${fmtSigned(curveMove.chg_1y, 1, " bps")}</td>
           </tr>
-        `;
-      });
-      document.getElementById("ustSpreadsBody").innerHTML = spHtml.join("");
-      renderTakeawayBox("curveTakeawayBox", d, ["yields", "curve", "ust curve", "spreads", "rates & curve"]);
-
-      const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
-      const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
-      const diagDates = diagOrder.map(k => rDiag[k] && rDiag[k].as_of).filter(Boolean);
-      const diagAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (diagDates.sort().slice(-1)[0] || "--");
-      document.getElementById("fundingDiagTitle").textContent = `1.4 Funding & Breakeven Inflation — As of ${diagAsOf}`;
-      document.getElementById("ratesDiagBody").innerHTML = diagOrder.map(k => {
-        const it = rDiag[k] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
-        return `
-          <tr>
-            <td class="wrap-cell">${escapeHtml(it.label || k)}</td>
-            <td>${fmtNum(it.close, 2, "%")}</td>
-            <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
+        `);
+        spHtml.push(`
+          <tr class="regime-row">
+            <td>Curve Regime</td>
+            <td class="muted regime-val">--</td>
+            <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1d"))}</td>
+            <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1w"))}</td>
+            <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1m"))}</td>
+            <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_3m"))}</td>
+            <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1y"))}</td>
           </tr>
-        `;
-      }).join("");
-
-      const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
-      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
-      document.getElementById("oasTitle").textContent = `1.5 Corporate Credit OAS — As of ${oasAsOf}`;
-
-      const oasRowsSpec = [
-        { type: "grp", label: "US Corporate Investment Grade" },
-        { type: "row", key: "us_ig_oas", indented: false },
-        { type: "row", key: "us_aaa_oas", indented: true },
-        { type: "row", key: "us_aa_oas", indented: true },
-        { type: "row", key: "us_a_oas", indented: true },
-        { type: "row", key: "us_bbb_oas", indented: true },
-        { type: "grp", label: "US Corporate High Yield & HY−IG" },
-        { type: "row", key: "us_hy_oas", indented: false },
-        { type: "row", key: "us_bb_oas", indented: true },
-        { type: "row", key: "us_b_oas", indented: true },
-        { type: "row", key: "us_ccc_oas", indented: true },
-        { type: "row", key: "us_hy_ig_spread", indented: true },
-        { type: "grp", label: "Global & EM Corporate Plus" },
-        { type: "row", key: "euro_hy_oas", indented: false },
-        { type: "row", key: "em_corp_oas", indented: false },
-        { type: "row", key: "em_hg_corp_oas", indented: true },
-        { type: "row", key: "em_hy_corp_oas", indented: true },
-        { type: "row", key: "euro_em_corp_oas", indented: true },
-        { type: "row", key: "emea_em_corp_oas", indented: true },
-        { type: "row", key: "asia_em_corp_oas", indented: true },
-        { type: "row", key: "latam_em_corp_oas", indented: true },
-      ];
-
-      document.getElementById("oasBody").innerHTML = oasRowsSpec.map(spec => {
-        if (spec.type === "grp") {
-          return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
-        }
-        const it = oas[spec.key] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
-        return `
-          <tr class="${spec.indented ? "sub-row" : ""}">
-            <td class="wrap-cell">${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
-            <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
-            <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
-          </tr>
-        `;
-      }).join("");
-      renderTakeawayBox("creditTakeawayBox", d, ["credit"]);
-
-      const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
-      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
-      document.getElementById("commTitle").textContent = `1.6 Commodities — As of ${commAsOf}`;
-      document.getElementById("commBody").innerHTML = commRows.length
-        ? commRows.map(r => `
+        `);
+        [["2s10s", "2s10s_bps"], ["5s10s", "5s10s_bps"], ["2s30s", "2s30s_bps"]].forEach(([lbl, key]) => {
+          const s = spreads[key] || {};
+          const spCloseBps = (s.close !== null && s.close !== undefined) ? Number(s.close) * 100.0 : null;
+          spHtml.push(`
             <tr>
-              <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-              <td>${fmtNum(r.current, 2)}</td>
-              <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
+              <td class="wrap-cell">${lbl}</td>
+              <td>${fmtNum(spCloseBps, 1, " bps")}</td>
+              <td>${fmtSigned(s.chg_1d, 1, " bps")}</td>
+              <td>${fmtSigned(s.chg_1w, 1, " bps")}</td>
+              <td>${fmtSigned(s.chg_1m, 1, " bps")}</td>
+              <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
+              <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
             </tr>
-          `).join("")
-        : `<tr><td colspan="7" class="muted">No Commodities rows available</td></tr>`;
-
-      const mcxList = (d && Array.isArray(d.mcx_news)) ? d.mcx_news.filter(Boolean) : [];
-      const mcxBox = document.getElementById("mcxNewsBox");
-      if (mcxList.length) {
-        mcxBox.innerHTML = `<div class="takeaway-title">MCX Bullion</div><div class="news-summary">${mcxList.map(m => `${escapeHtml(m.metal)}: ${escapeHtml(m.quote)} (${escapeHtml(m.source)})`).join(" · ")}</div>`;
-      } else {
-        mcxBox.innerHTML = "";
-      }
-      renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
-
-      const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
-      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
-      document.getElementById("fxTitle").textContent = `1.7 Currencies (FX) — As of ${fxAsOf}`;
-      document.getElementById("fxBody").innerHTML = fxRows.length
-        ? fxRows.map(r => `
-            <tr>
-              <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
-              <td>${fmtNum(r.current, 2)}</td>
-              <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
-      renderTakeawayBox("fxTakeawayBox", d, ["fx", "currencies"]);
-
-      const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
-      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
-      document.getElementById("eqTitle").textContent = `1.8 Equities & Volatility — As of ${eqAsOf}`;
-      if (!eqRows.length) {
-        document.getElementById("eqBody").innerHTML = `<tr><td colspan="7" class="muted">No Equities rows available</td></tr>`;
-      } else {
-        const groupedEq = {};
-        EQ_GROUP_ORDER.forEach(g => { groupedEq[g] = []; });
-        eqRows.forEach(r => {
-          const grp = classifyEquityGroup(r);
-          groupedEq[grp].push(r);
+          `;
         });
-        const eqHtml = [];
-        EQ_GROUP_ORDER.forEach(grp => {
-          const list = groupedEq[grp];
-          if (!list.length) return;
-          eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)}</td></tr>`);
-          list.forEach(r => {
-            eqHtml.push(`
+        document.getElementById("ustSpreadsBody").innerHTML = spHtml.join("");
+        renderTakeawayBox("curveTakeawayBox", d, ["yields", "curve", "ust curve", "spreads", "rates & curve"]);
+
+        const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
+        const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
+        const diagDates = diagOrder.map(k => rDiag[k] && rDiag[k].as_of).filter(Boolean);
+        const diagAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (diagDates.sort().slice(-1)[0] || "--");
+        document.getElementById("fundingDiagTitle").textContent = `1.4 Funding & Breakeven Inflation — As of ${diagAsOf}`;
+        document.getElementById("ratesDiagBody").innerHTML = diagOrder.map(k => {
+          const it = rDiag[k] || {};
+          const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
+          return `
+            <tr>
+              <td class="wrap-cell">${escapeHtml(it.label || k)}</td>
+              <td>${fmtNum(it.close, 2, "%")}</td>
+              <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
+        const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
+        document.getElementById("oasTitle").textContent = `1.5 Corporate Credit OAS — As of ${oasAsOf}`;
+
+        const oasRowsSpec = [
+          { type: "grp", label: "US Corporate Investment Grade" },
+          { type: "row", key: "us_ig_oas", indented: false },
+          { type: "row", key: "us_aaa_oas", indented: true },
+          { type: "row", key: "us_aa_oas", indented: true },
+          { type: "row", key: "us_a_oas", indented: true },
+          { type: "row", key: "us_bbb_oas", indented: true },
+          { type: "grp", label: "US Corporate High Yield & HY−IG" },
+          { type: "row", key: "us_hy_oas", indented: false },
+          { type: "row", key: "us_bb_oas", indented: true },
+          { type: "row", key: "us_b_oas", indented: true },
+          { type: "row", key: "us_ccc_oas", indented: true },
+          { type: "row", key: "us_hy_ig_spread", indented: true },
+          { type: "grp", label: "Global & EM Corporate Plus" },
+          { type: "row", key: "euro_hy_oas", indented: false },
+          { type: "row", key: "em_corp_oas", indented: false },
+          { type: "row", key: "em_hg_corp_oas", indented: true },
+          { type: "row", key: "em_hy_corp_oas", indented: true },
+          { type: "row", key: "euro_em_corp_oas", indented: true },
+          { type: "row", key: "emea_em_corp_oas", indented: true },
+          { type: "row", key: "asia_em_corp_oas", indented: true },
+          { type: "row", key: "latam_em_corp_oas", indented: true },
+        ];
+
+        document.getElementById("oasBody").innerHTML = oasRowsSpec.map(spec => {
+          if (spec.type === "grp") {
+            return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
+          }
+          const it = oas[spec.key] || {};
+          const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
+          return `
+            <tr class="${spec.indented ? "sub-row" : ""}">
+              <td class="wrap-cell">${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
+              <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
+              <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
+              <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
+            </tr>
+          `;
+        }).join("");
+        renderTakeawayBox("creditTakeawayBox", d, ["credit"]);
+
+        const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
+        const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
+        document.getElementById("commTitle").textContent = `1.6 Commodities — As of ${commAsOf}`;
+        document.getElementById("commBody").innerHTML = commRows.length
+          ? commRows.map(r => `
+              <tr>
+                <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
+                <td>${fmtNum(r.current, 2)}</td>
+                <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="7" class="muted">No Commodities rows available</td></tr>`;
+
+        const mcxList = (d && Array.isArray(d.mcx_news)) ? d.mcx_news.filter(Boolean) : [];
+        const mcxBox = document.getElementById("mcxNewsBox");
+        if (mcxList.length) {
+          mcxBox.innerHTML = `<div class="takeaway-title">MCX Bullion</div><div class="news-summary">${mcxList.map(m => `${escapeHtml(m.metal)}: ${escapeHtml(m.quote)} (${escapeHtml(m.source)})`).join(" · ")}</div>`;
+        } else {
+          mcxBox.innerHTML = "";
+        }
+        renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
+
+        const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
+        const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
+        document.getElementById("fxTitle").textContent = `1.7 Currencies (FX) — As of ${fxAsOf}`;
+        document.getElementById("fxBody").innerHTML = fxRows.length
+          ? fxRows.map(r => `
               <tr>
                 <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
                 <td>${fmtNum(r.current, 2)}</td>
@@ -1321,489 +1306,527 @@
                 <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
                 <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
               </tr>
+            `).join("")
+          : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
+        renderTakeawayBox("fxTakeawayBox", d, ["fx", "currencies"]);
+
+        const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
+        const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
+        document.getElementById("eqTitle").textContent = `1.8 Equities & Volatility — As of ${eqAsOf}`;
+        if (!eqRows.length) {
+          document.getElementById("eqBody").innerHTML = `<tr><td colspan="7" class="muted">No Equities rows available</td></tr>`;
+        } else {
+          const groupedEq = {};
+          EQ_GROUP_ORDER.forEach(g => { groupedEq[g] = []; });
+          eqRows.forEach(r => {
+            const grp = classifyEquityGroup(r);
+            groupedEq[grp].push(r);
+          });
+          const eqHtml = [];
+          EQ_GROUP_ORDER.forEach(grp => {
+            const list = groupedEq[grp];
+            if (!list.length) return;
+            eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)}</td></tr>`);
+            list.forEach(r => {
+              eqHtml.push(`
+                <tr>
+                  <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+                  <td>${fmtNum(r.current, 2)}</td>
+                  <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
+                  <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
+                  <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
+                  <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
+                  <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
+                </tr>
+              `);
+            });
+          });
+          document.getElementById("eqBody").innerHTML = eqHtml.join("");
+        }
+        renderTakeawayBox("equitiesTakeawayBox", d, ["equities"]);
+      }
+
+      function selectNewsItems(allNews, region, topic, step) {
+        const sorted = [...(allNews || [])].filter(Boolean).sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
+        if (region === "ALL" && topic === "ALL") {
+          const perCombo = 3 * step;
+          const buckets = {};
+          for (const it of sorted) {
+            const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
+            const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
+            const key = `${r}|${t}`;
+            buckets[key] = buckets[key] || [];
+            if (buckets[key].length < perCombo) {
+              buckets[key].push(it);
+            }
+          }
+          const picked = [];
+          const seen = new Set();
+          for (const it of sorted) {
+            const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
+            const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
+            const key = `${r}|${t}`;
+            const id = it.id || it.link || it.title;
+            if (!seen.has(id) && (buckets[key] || []).includes(it)) {
+              seen.add(id);
+              picked.push(it);
+            }
+          }
+          return { visible: picked, totalMatching: sorted.length, modeLabel: `${perCombo} per combo (ALL × ALL)` };
+        }
+
+        const filtered = sorted.filter(item => {
+          const rOk = region === "ALL" || item.region === region;
+          const tOk = topic === "ALL" || item.topic === topic;
+          return rOk && tOk;
+        });
+        const limit = 15 * step;
+        return {
+          visible: filtered.slice(0, limit),
+          totalMatching: filtered.length,
+          modeLabel: `up to ${limit} items (${region} × ${topic})`
+        };
+      }
+
+      async function renderNewsWithHistoryFallback(d) {
+        const baseNews = (d && Array.isArray(d.news)) ? d.news : [];
+        if ((STATE.region !== "ALL" || STATE.topic !== "ALL") && !STATE.histCache.news) {
+          const quickMatch = baseNews.filter(it =>
+            it &&
+            (STATE.region === "ALL" || it.region === STATE.region) &&
+            (STATE.topic === "ALL" || it.topic === STATE.topic)
+          );
+          if (quickMatch.length < 15 * STATE.newsStep) {
+            try {
+              await ensureStore("news", "news_history.json");
+            } catch {}
+          }
+        }
+        renderNews(d);
+      }
+
+      function renderNews(d) {
+        const newsStoreItems = (STATE.histCache.news && Array.isArray(STATE.histCache.news.items))
+          ? STATE.histCache.news.items
+          : null;
+        const allNews = newsStoreItems || ((d && Array.isArray(d.news)) ? d.news : []);
+
+        const { visible, totalMatching, modeLabel } = selectNewsItems(
+          allNews, STATE.region, STATE.topic, STATE.newsStep
+        );
+
+        document.getElementById("newsDesc").textContent =
+          `Showing ${visible.length} of ${totalMatching} items • ${modeLabel}`;
+
+        const listEl = document.getElementById("newsList");
+        listEl.innerHTML = visible.length
+          ? visible.map(it => {
+              const relLinks = Array.isArray(it.related_sources) && it.related_sources.length
+                ? `<div class="news-rel">Also covered by: ${it.related_sources.filter(Boolean).map(r =>
+                    r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.source)}</a>` : escapeHtml(r.source)
+                  ).join(" · ")}</div>`
+                : "";
+              return `
+                <div class="news-item">
+                  <div class="news-head">
+                    <span class="badge">${escapeHtml(it.region)}</span>
+                    <span class="badge">${escapeHtml(it.topic)}</span>
+                    <span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span>
+                  </div>
+                  ${it.link
+                    ? `<a class="news-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>`
+                    : `<div class="news-title">${escapeHtml(it.title)}</div>`}
+                  ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}
+                  ${relLinks}
+                </div>
+              `;
+            }).join("")
+          : `<div class="muted">No items match the selected filter.</div>`;
+      }
+
+      function splitDateTimeCompact(dateIstStr) {
+        const s = String(dateIstStr || "").trim();
+        if (!s || s === "--") return { datePart: "--", timePart: "--" };
+        const idx = s.indexOf(",");
+        let dPart = idx !== -1 ? s.slice(0, idx).trim() : s;
+        let tPart = idx !== -1 ? s.slice(idx + 1).trim() : "--";
+        dPart = dPart.replace(/\s+\d{4}$/, "").trim() || "--";
+        tPart = tPart.replace(/\s+IST$/i, "").trim() || "--";
+        return { datePart: dPart, timePart: tPart };
+      }
+
+      function renderCalendar(d) {
+        let groups = (d && d.calendar_groups && typeof d.calendar_groups === "object") ? d.calendar_groups : {};
+        if (STATE.histCache.bq && STATE.histCache.bq.groups) {
+          groups = STATE.histCache.bq.groups;
+        }
+        const totalEv = REGION_GROUPS.reduce((acc, g) => acc + (Array.isArray(groups[g]) ? groups[g].length : 0), 0);
+        document.getElementById("calDesc").textContent =
+          `Grouped by North America, Europe, GCC, and APAC (${totalEv} events) • Oldest to newest (future-only for speeches & summits).`;
+
+        const body = document.getElementById("calendarBody");
+        const rows = [];
+        for (const grp of REGION_GROUPS) {
+          const list = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
+          rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
+          if (!list.length) {
+            rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
+            continue;
+          }
+          for (const ev of list) {
+            const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
+            rows.push(`
+              <tr>
+                <td class="wrap-cell" title="${escapeHtml(ev.indicator)}">${escapeHtml(ev.indicator)}</td>
+                <td>${escapeHtml(ev.country || "--")}</td>
+                <td>${escapeHtml(datePart)}</td>
+                <td>${escapeHtml(timePart)}</td>
+                <td>${escapeHtml(ev.actual || "--")}</td>
+                <td>${escapeHtml(ev.forecast || "--")}</td>
+                <td>${escapeHtml(ev.prior || "--")}</td>
+              </tr>
+            `);
+          }
+        }
+        body.innerHTML = rows.join("");
+      }
+
+      function updateSovInspectBar(curveRows, tenor) {
+        const bar = document.getElementById("sovCurveInspectBar");
+        const row = (curveRows || []).find(r => r && r.tenor === tenor);
+        if (!row) {
+          bar.innerHTML = "Select a country and tap any tenor point to inspect yield &amp; changes.";
+          return;
+        }
+        const fmtBp = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
+          ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)} bps`
+          : "--";
+        bar.innerHTML =
+          `<strong>${escapeHtml(STATE.sovCountry || "")} ${escapeHtml(row.tenor)}</strong> · Yield: <strong>${fmtNum(row.yield_pct, 2, "%")}</strong> · ` +
+          `1M: ${fmtBp(row.chg_1m_bp)} · 6M: ${fmtBp(row.chg_6m_bp)} · 1Y: ${fmtBp(row.chg_12m_bp)}`;
+      }
+
+      function renderSovereignCurveChart(d) {
+        const curvesMap = (d && d.sovereign_curves && typeof d.sovereign_curves === "object") ? d.sovereign_curves : {};
+        const countryNames = Object.keys(curvesMap).sort((a, b) => a.localeCompare(b));
+        const selEl = document.getElementById("sovCountrySelect");
+
+        if (!countryNames.length) {
+          selEl.innerHTML = `<option value="">--</option>`;
+          document.getElementById("sovCurveTitle").textContent = "Sovereign Yield Curve";
+          document.getElementById("sovCurveSvg").innerHTML =
+            `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Sovereign curve data pending</text>`;
+          return;
+        }
+
+        if (!STATE.sovCountry || !curvesMap[STATE.sovCountry]) {
+          STATE.sovCountry = curvesMap["United States"] ? "United States" : countryNames[0];
+        }
+
+        selEl.innerHTML = countryNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        selEl.value = STATE.sovCountry;
+
+        const rawRows = Array.isArray(curvesMap[STATE.sovCountry]) ? curvesMap[STATE.sovCountry] : [];
+        document.getElementById("sovCurveTitle").textContent = `${STATE.sovCountry} Government Bond Curve`;
+
+        const horizons = (Array.isArray(STATE.sovHorizons) && STATE.sovHorizons.length) ? STATE.sovHorizons : ["chg_1m_bp"];
+        const hShortMap = { "chg_1m_bp": "1M", "chg_6m_bp": "6M", "chg_12m_bp": "1Y" };
+        document.getElementById("sovCurveLegend").innerHTML =
+          `<span><i style="background:#b45309;"></i>Latest</span>` +
+          horizons.map(hk =>
+            `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${hShortMap[hk] || hk} Prior</span>`
+          ).join("");
+
+        const pts = rawRows
+          .filter(r => r && r.yield_pct !== null && r.yield_pct !== undefined && !Number.isNaN(Number(r.yield_pct)))
+          .map(r => {
+            const yVal = Number(r.yield_pct);
+            const priors = {};
+            horizons.forEach(hk => {
+              const chgBp = (r[hk] !== null && r[hk] !== undefined && !Number.isNaN(Number(r[hk])))
+                ? Number(r[hk]) : null;
+              priors[hk] = chgBp !== null ? Number((yVal - chgBp / 100.0).toFixed(4)) : null;
+            });
+            return { tenor: String(r.tenor || ""), yield_pct: yVal, priors };
+          });
+
+        const svg = document.getElementById("sovCurveSvg");
+        if (pts.length < 2) {
+          svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Insufficient tenor points for ${escapeHtml(STATE.sovCountry)}</text>`;
+          return;
+        }
+
+        const allVals = pts.flatMap(p => [p.yield_pct, ...Object.values(p.priors).filter(v => v !== null)]);
+        const minV = Math.floor(Math.min(...allVals) * 20) / 20;
+        const maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...allVals) * 20) / 20);
+        const span = maxV - minV;
+
+        const padL = 54, padR = 18, padT = 16, padB = 28;
+        const w = 700 - padL - padR;
+        const h = 205 - padT - padB;
+        const yCoord = v => padT + (1 - (v - minV) / span) * h;
+
+        const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
+        let gridLines = "";
+        for (let i = 0; i <= stepCount; i++) {
+          const tv = minV + (span * i) / stepCount;
+          const ty = yCoord(tv);
+          gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
+          gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
+        }
+
+        const coords = pts.map((p, i) => ({
+          ...p,
+          x: padL + (i / Math.max(1, pts.length - 1)) * w,
+          y: yCoord(p.yield_pct)
+        }));
+
+        let priorLayer = "";
+        horizons.forEach(hk => {
+          const col = HORIZON_COLORS[hk] || "#5a6475";
+          const pPts = coords.filter(c => c.priors[hk] !== null);
+          if (pPts.length >= 2) {
+            const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
+            priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,3" points="${polyStr}" />`;
+          }
+        });
+
+        const labels = coords.map(c =>
+          `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="9.5">${escapeHtml(c.tenor)}</text>`
+        ).join("");
+
+        const latestDots = coords.map(c => {
+          const isSel = STATE.sovInspectedTenor === c.tenor;
+          return `<circle class="sov-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5" : "3.4"}" fill="${isSel ? "#1f242d" : "#b45309"}" style="cursor:pointer;"><title>${escapeHtml(c.tenor)}: ${c.yield_pct.toFixed(2)}%</title></circle>`;
+        }).join("");
+
+        const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+        svg.innerHTML = `
+          ${gridLines}
+          ${priorLayer}
+          <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
+          ${latestDots}
+          ${labels}
+        `;
+
+        svg.querySelectorAll(".sov-pt").forEach(dot => {
+          dot.addEventListener("click", () => {
+            STATE.sovInspectedTenor = dot.getAttribute("data-tenor");
+            renderSovereignCurveChart(d);
+            updateSovInspectBar(rawRows, STATE.sovInspectedTenor);
+          });
+        });
+
+        if (STATE.sovInspectedTenor) {
+          updateSovInspectBar(rawRows, STATE.sovInspectedTenor);
+        }
+      }
+
+      function renderPolicyYields(d) {
+        const rowsList = (d && Array.isArray(d.sovereign_rates)) ? d.sovereign_rates.filter(Boolean) : [];
+        const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
+        const ratesAsOf = asOfObj.wgb_rates || asOfObj.bis || "--";
+        document.getElementById("policyTableTitle").textContent = `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${ratesAsOf}`;
+
+        const body = document.getElementById("policyYieldBody");
+        if (!rowsList.length) {
+          body.innerHTML = `<tr><td colspan="16" class="muted">No sovereign rate / 10Y yield / CDS rows available yet.</td></tr>`;
+          renderTakeawayBox("ratesTakeawayBox", d, ["rates", "policy rates", "rates & curve"]);
+          renderSovereignCurveChart(d);
+          return;
+        }
+
+        const grouped = {};
+        SOV_REGIONS.forEach(r => { grouped[r] = []; });
+        rowsList.forEach(item => {
+          const reg = SOV_REGIONS.includes(item.region) ? item.region : "Other";
+          grouped[reg].push(item);
+        });
+
+        const htmlRows = [];
+        SOV_REGIONS.forEach(reg => {
+          const list = [...grouped[reg]].sort((a, b) =>
+            String(a.country || a.code || "").localeCompare(String(b.country || b.code || ""))
+          );
+          if (!list.length) return;
+          htmlRows.push(`<tr class="grp-row"><td colspan="16">${escapeHtml(reg)} (${list.length})</td></tr>`);
+          list.forEach(item => {
+            const econLabel = item.central_bank ? `${item.country} (${item.central_bank})` : item.country;
+            htmlRows.push(`
+              <tr>
+                <td class="wrap-cell" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
+                <td>${escapeHtml(item.rating || "--")}</td>
+                <td>${fmtNum(item.policy_rate, 2, "%")}</td>
+                <td>${fmtSigned(item.policy_chg_1m_bps, 0, " bps", true)}</td>
+                <td>${fmtSigned(item.policy_chg_3m_bps, 0, " bps", true)}</td>
+                <td>${fmtSigned(item.policy_chg_6m_bps, 0, " bps", true)}</td>
+                <td>${fmtSigned(item.policy_chg_1y_bps, 0, " bps", true)}</td>
+                <td>${fmtNum(item.yield_10y, 2, "%")}</td>
+                <td>${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
+                <td>${fmtSigned(item.y10_chg_3m_bps, 1, " bps", true)}</td>
+                <td>${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
+                <td>${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
+                <td>${fmtNum(item.cds_5y_bp, 1, " bps")}</td>
+                <td>${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
+                <td>${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
+                <td>${fmtNum(item.cds_pd_pct, 2, "%")}</td>
+              </tr>
             `);
           });
         });
-        document.getElementById("eqBody").innerHTML = eqHtml.join("");
-      }
-      renderTakeawayBox("equitiesTakeawayBox", d, ["equities"]);
-    }
 
-    function selectNewsItems(allNews, region, topic, step) {
-      const sorted = [...(allNews || [])].filter(Boolean).sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
-      if (region === "ALL" && topic === "ALL") {
-        const perCombo = 3 * step;
-        const buckets = {};
-        for (const it of sorted) {
-          const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
-          const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
-          const key = `${r}|${t}`;
-          buckets[key] = buckets[key] || [];
-          if (buckets[key].length < perCombo) {
-            buckets[key].push(it);
-          }
-        }
-        const picked = [];
-        const seen = new Set();
-        for (const it of sorted) {
-          const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
-          const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
-          const key = `${r}|${t}`;
-          const id = it.id || it.link || it.title;
-          if (!seen.has(id) && (buckets[key] || []).includes(it)) {
-            seen.add(id);
-            picked.push(it);
-          }
-        }
-        return { visible: picked, totalMatching: sorted.length, modeLabel: `${perCombo} per combo (ALL × ALL)` };
-      }
-
-      const filtered = sorted.filter(item => {
-        const rOk = region === "ALL" || item.region === region;
-        const tOk = topic === "ALL" || item.topic === topic;
-        return rOk && tOk;
-      });
-      const limit = 15 * step;
-      return {
-        visible: filtered.slice(0, limit),
-        totalMatching: filtered.length,
-        modeLabel: `up to ${limit} items (${region} × ${topic})`
-      };
-    }
-
-    async function renderNewsWithHistoryFallback(d) {
-      const baseNews = (d && Array.isArray(d.news)) ? d.news : [];
-      if ((STATE.region !== "ALL" || STATE.topic !== "ALL") && !STATE.histCache.news) {
-        const quickMatch = baseNews.filter(it =>
-          it &&
-          (STATE.region === "ALL" || it.region === STATE.region) &&
-          (STATE.topic === "ALL" || it.topic === STATE.topic)
-        );
-        if (quickMatch.length < 15 * STATE.newsStep) {
-          try {
-            await ensureStore("news", "news_history.json");
-          } catch {}
-        }
-      }
-      renderNews(d);
-    }
-
-    function renderNews(d) {
-      const newsStoreItems = (STATE.histCache.news && Array.isArray(STATE.histCache.news.items))
-        ? STATE.histCache.news.items
-        : null;
-      const allNews = newsStoreItems || ((d && Array.isArray(d.news)) ? d.news : []);
-
-      const { visible, totalMatching, modeLabel } = selectNewsItems(
-        allNews, STATE.region, STATE.topic, STATE.newsStep
-      );
-
-      document.getElementById("newsDesc").textContent =
-        `Showing ${visible.length} of ${totalMatching} items • ${modeLabel}`;
-
-      const listEl = document.getElementById("newsList");
-      listEl.innerHTML = visible.length
-        ? visible.map(it => {
-            const relLinks = Array.isArray(it.related_sources) && it.related_sources.length
-              ? `<div class="news-rel">Also covered by: ${it.related_sources.filter(Boolean).map(r =>
-                  r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.source)}</a>` : escapeHtml(r.source)
-                ).join(" · ")}</div>`
-              : "";
-            return `
-              <div class="news-item">
-                <div class="news-head">
-                  <span class="badge">${escapeHtml(it.region)}</span>
-                  <span class="badge">${escapeHtml(it.topic)}</span>
-                  <span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span>
-                </div>
-                ${it.link
-                  ? `<a class="news-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>`
-                  : `<div class="news-title">${escapeHtml(it.title)}</div>`}
-                ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}
-                ${relLinks}
-              </div>
-            `;
-          }).join("")
-        : `<div class="muted">No items match the selected filter.</div>`;
-    }
-
-    function splitDateTimeCompact(dateIstStr) {
-      const s = String(dateIstStr || "").trim();
-      if (!s || s === "--") return { datePart: "--", timePart: "--" };
-      const idx = s.indexOf(",");
-      let dPart = idx !== -1 ? s.slice(0, idx).trim() : s;
-      let tPart = idx !== -1 ? s.slice(idx + 1).trim() : "--";
-      dPart = dPart.replace(/\s+\d{4}$/, "").trim() || "--";
-      tPart = tPart.replace(/\s+IST$/i, "").trim() || "--";
-      return { datePart: dPart, timePart: tPart };
-    }
-
-    function renderCalendar(d) {
-      let groups = (d && d.calendar_groups && typeof d.calendar_groups === "object") ? d.calendar_groups : {};
-      if (STATE.histCache.bq && STATE.histCache.bq.groups) {
-        groups = STATE.histCache.bq.groups;
-      }
-      const totalEv = REGION_GROUPS.reduce((acc, g) => acc + (Array.isArray(groups[g]) ? groups[g].length : 0), 0);
-      document.getElementById("calDesc").textContent =
-        `Grouped by North America, Europe, GCC, and APAC (${totalEv} events) • Oldest to newest (future-only for speeches & summits).`;
-
-      const body = document.getElementById("calendarBody");
-      const rows = [];
-      for (const grp of REGION_GROUPS) {
-        const list = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
-        rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
-        if (!list.length) {
-          rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
-          continue;
-        }
-        for (const ev of list) {
-          const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
-          rows.push(`
-            <tr>
-              <td class="wrap-cell" title="${escapeHtml(ev.indicator)}">${escapeHtml(ev.indicator)}</td>
-              <td>${escapeHtml(ev.country || "--")}</td>
-              <td>${escapeHtml(datePart)}</td>
-              <td>${escapeHtml(timePart)}</td>
-              <td>${escapeHtml(ev.actual || "--")}</td>
-              <td>${escapeHtml(ev.forecast || "--")}</td>
-              <td>${escapeHtml(ev.prior || "--")}</td>
-            </tr>
-          `);
-        }
-      }
-      body.innerHTML = rows.join("");
-    }
-
-    function updateSovInspectBar(curveRows, tenor) {
-      const bar = document.getElementById("sovCurveInspectBar");
-      const row = (curveRows || []).find(r => r && r.tenor === tenor);
-      if (!row) {
-        bar.innerHTML = "Select a country and tap any tenor point to inspect yield &amp; changes.";
-        return;
-      }
-      const fmtBp = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
-        ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)} bps`
-        : "--";
-      bar.innerHTML =
-        `<strong>${escapeHtml(STATE.sovCountry || "")} ${escapeHtml(row.tenor)}</strong> · Yield: <strong>${fmtNum(row.yield_pct, 2, "%")}</strong> · ` +
-        `1M: ${fmtBp(row.chg_1m_bp)} · 6M: ${fmtBp(row.chg_6m_bp)} · 1Y: ${fmtBp(row.chg_12m_bp)}`;
-    }
-
-    function renderSovereignCurveChart(d) {
-      const curvesMap = (d && d.sovereign_curves && typeof d.sovereign_curves === "object") ? d.sovereign_curves : {};
-      const countryNames = Object.keys(curvesMap).sort((a, b) => a.localeCompare(b));
-      const selEl = document.getElementById("sovCountrySelect");
-
-      if (!countryNames.length) {
-        selEl.innerHTML = `<option value="">--</option>`;
-        document.getElementById("sovCurveTitle").textContent = "Sovereign Yield Curve";
-        document.getElementById("sovCurveSvg").innerHTML =
-          `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Sovereign curve data pending</text>`;
-        return;
-      }
-
-      if (!STATE.sovCountry || !curvesMap[STATE.sovCountry]) {
-        STATE.sovCountry = curvesMap["United States"] ? "United States" : countryNames[0];
-      }
-
-      selEl.innerHTML = countryNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      selEl.value = STATE.sovCountry;
-
-      const rawRows = Array.isArray(curvesMap[STATE.sovCountry]) ? curvesMap[STATE.sovCountry] : [];
-      document.getElementById("sovCurveTitle").textContent = `${STATE.sovCountry} Government Bond Curve`;
-
-      const horizons = (Array.isArray(STATE.sovHorizons) && STATE.sovHorizons.length) ? STATE.sovHorizons : ["chg_1m_bp"];
-      const hShortMap = { "chg_1m_bp": "1M", "chg_6m_bp": "6M", "chg_12m_bp": "1Y" };
-      document.getElementById("sovCurveLegend").innerHTML =
-        `<span><i style="background:#b45309;"></i>Latest</span>` +
-        horizons.map(hk =>
-          `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${hShortMap[hk] || hk} Prior</span>`
-        ).join("");
-
-      const pts = rawRows
-        .filter(r => r && r.yield_pct !== null && r.yield_pct !== undefined && !Number.isNaN(Number(r.yield_pct)))
-        .map(r => {
-          const yVal = Number(r.yield_pct);
-          const priors = {};
-          horizons.forEach(hk => {
-            const chgBp = (r[hk] !== null && r[hk] !== undefined && !Number.isNaN(Number(r[hk])))
-              ? Number(r[hk]) : null;
-            priors[hk] = chgBp !== null ? Number((yVal - chgBp / 100.0).toFixed(4)) : null;
-          });
-          return { tenor: String(r.tenor || ""), yield_pct: yVal, priors };
-        });
-
-      const svg = document.getElementById("sovCurveSvg");
-      if (pts.length < 2) {
-        svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">Insufficient tenor points for ${escapeHtml(STATE.sovCountry)}</text>`;
-        return;
-      }
-
-      const allVals = pts.flatMap(p => [p.yield_pct, ...Object.values(p.priors).filter(v => v !== null)]);
-      const minV = Math.floor(Math.min(...allVals) * 20) / 20;
-      const maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...allVals) * 20) / 20);
-      const span = maxV - minV;
-
-      const padL = 54, padR = 18, padT = 16, padB = 28;
-      const w = 700 - padL - padR;
-      const h = 205 - padT - padB;
-      const yCoord = v => padT + (1 - (v - minV) / span) * h;
-
-      const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
-      let gridLines = "";
-      for (let i = 0; i <= stepCount; i++) {
-        const tv = minV + (span * i) / stepCount;
-        const ty = yCoord(tv);
-        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
-      }
-
-      const coords = pts.map((p, i) => ({
-        ...p,
-        x: padL + (i / Math.max(1, pts.length - 1)) * w,
-        y: yCoord(p.yield_pct)
-      }));
-
-      let priorLayer = "";
-      horizons.forEach(hk => {
-        const col = HORIZON_COLORS[hk] || "#5a6475";
-        const pPts = coords.filter(c => c.priors[hk] !== null);
-        if (pPts.length >= 2) {
-          const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
-          priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,3" points="${polyStr}" />`;
-        }
-      });
-
-      const labels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="9.5">${escapeHtml(c.tenor)}</text>`
-      ).join("");
-
-      const latestDots = coords.map(c => {
-        const isSel = STATE.sovInspectedTenor === c.tenor;
-        return `<circle class="sov-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5" : "3.4"}" fill="${isSel ? "#1f242d" : "#b45309"}" style="cursor:pointer;"><title>${escapeHtml(c.tenor)}: ${c.yield_pct.toFixed(2)}%</title></circle>`;
-      }).join("");
-
-      const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-      svg.innerHTML = `
-        ${gridLines}
-        ${priorLayer}
-        <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
-        ${latestDots}
-        ${labels}
-      `;
-
-      svg.querySelectorAll(".sov-pt").forEach(dot => {
-        dot.addEventListener("click", () => {
-          STATE.sovInspectedTenor = dot.getAttribute("data-tenor");
-          renderSovereignCurveChart(d);
-          updateSovInspectBar(rawRows, STATE.sovInspectedTenor);
-        });
-      });
-
-      if (STATE.sovInspectedTenor) {
-        updateSovInspectBar(rawRows, STATE.sovInspectedTenor);
-      }
-    }
-
-    function renderPolicyYields(d) {
-      const rowsList = (d && Array.isArray(d.sovereign_rates)) ? d.sovereign_rates.filter(Boolean) : [];
-      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const ratesAsOf = asOfObj.wgb_rates || asOfObj.bis || "--";
-      document.getElementById("policyTableTitle").textContent = `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${ratesAsOf}`;
-
-      const body = document.getElementById("policyYieldBody");
-      if (!rowsList.length) {
-        body.innerHTML = `<tr><td colspan="16" class="muted">No sovereign rate / 10Y yield / CDS rows available yet.</td></tr>`;
+        body.innerHTML = htmlRows.join("");
         renderTakeawayBox("ratesTakeawayBox", d, ["rates", "policy rates", "rates & curve"]);
         renderSovereignCurveChart(d);
-        return;
       }
 
-      const grouped = {};
-      SOV_REGIONS.forEach(r => { grouped[r] = []; });
-      rowsList.forEach(item => {
-        const reg = SOV_REGIONS.includes(item.region) ? item.region : "Other";
-        grouped[reg].push(item);
-      });
+      function renderAll(d, isBackdated) {
+        if (!d || typeof d !== "object") return;
+        const baseMeta = `Assembled: ${d.generated_at_ist || "--"}${isBackdated ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
+        showFatalMeta(baseMeta);
 
-      const htmlRows = [];
-      SOV_REGIONS.forEach(reg => {
-        const list = [...grouped[reg]].sort((a, b) =>
-          String(a.country || a.code || "").localeCompare(String(b.country || b.code || ""))
-        );
-        if (!list.length) return;
-        htmlRows.push(`<tr class="grp-row"><td colspan="16">${escapeHtml(reg)} (${list.length})</td></tr>`);
-        list.forEach(item => {
-          const econLabel = item.central_bank ? `${item.country} (${item.central_bank})` : item.country;
-          htmlRows.push(`
-            <tr>
-              <td class="wrap-cell" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
-              <td>${escapeHtml(item.rating || "--")}</td>
-              <td>${fmtNum(item.policy_rate, 2, "%")}</td>
-              <td>${fmtSigned(item.policy_chg_1m_bps, 0, " bps", true)}</td>
-              <td>${fmtSigned(item.policy_chg_3m_bps, 0, " bps", true)}</td>
-              <td>${fmtSigned(item.policy_chg_6m_bps, 0, " bps", true)}</td>
-              <td>${fmtSigned(item.policy_chg_1y_bps, 0, " bps", true)}</td>
-              <td>${fmtNum(item.yield_10y, 2, "%")}</td>
-              <td>${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
-              <td>${fmtSigned(item.y10_chg_3m_bps, 1, " bps", true)}</td>
-              <td>${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
-              <td>${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
-              <td>${fmtNum(item.cds_5y_bp, 1, " bps")}</td>
-              <td>${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
-              <td>${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
-              <td>${fmtNum(item.cds_pd_pct, 2, "%")}</td>
-            </tr>
-          `);
+        const steps = [
+          ["markets", () => renderMarkets(d, isBackdated)],
+          ["news", () => renderNewsWithHistoryFallback(d)],
+          ["calendar", () => renderCalendar(d)],
+          ["rates", () => renderPolicyYields(d)],
+        ];
+
+        const failed = [];
+        for (const [label, fn] of steps) {
+          try {
+            fn();
+          } catch (err) {
+            console.error(`Render error (${label}):`, err);
+            failed.push(`${label}: ${err.message}`);
+          }
+        }
+        if (failed.length) {
+          showFatalMeta(`${baseMeta} · Render warning (${failed.join("; ")})`);
+        }
+      }
+
+      async function loadData(showAlert = false) {
+        showFatalMeta("Fetching data.json...");
+        try {
+          const resp = await fetch(`data.json?ts=${Date.now()}`, { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const rawText = await resp.text();
+          let json;
+          try {
+            json = JSON.parse(rawText);
+          } catch (parseErr) {
+            throw new Error(`JSON parse error: ${parseErr.message}`);
+          }
+          STATE.data = json;
+          STATE.viewData = applyAsOfToView(json, STATE.activeAsOf);
+          renderAll(STATE.viewData, Boolean(STATE.activeAsOf));
+          if (showAlert) alert("Refreshed from data.json");
+        } catch (err) {
+          console.error("loadData error:", err);
+          showFatalMeta(`Fetch error: ${err.message}`);
+        }
+      }
+
+      async function handleLoadMore() {
+        if (STATE.tab === "news") {
+          if (!STATE.histCache.news) {
+            try { await ensureStore("news", "news_history.json"); } catch {}
+          }
+          STATE.newsStep += 1;
+          if (STATE.viewData) renderNews(STATE.viewData);
+        } else if (STATE.tab === "calendar") {
+          try {
+            await ensureStore("bq", "biquote_history.json");
+            if (STATE.viewData) renderCalendar(STATE.viewData);
+          } catch (err) {
+            document.getElementById("calDesc").textContent = `Could not load biquote_history.json: ${err.message}`;
+          }
+        } else {
+          await applyAsOfSelection();
+        }
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => activateTab(btn.getAttribute("data-tab")));
+      });
+      document.getElementById("prevTabBtn").addEventListener("click", () => stepTab(-1));
+      document.getElementById("nextTabBtn").addEventListener("click", () => stepTab(1));
+
+      document.querySelectorAll("#regionFilters .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          STATE.region = btn.getAttribute("data-region");
+          STATE.newsStep = 1;
+          document.querySelectorAll("#regionFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
+          if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData);
         });
       });
 
-      body.innerHTML = htmlRows.join("");
-      renderTakeawayBox("ratesTakeawayBox", d, ["rates", "policy rates", "rates & curve"]);
-      renderSovereignCurveChart(d);
-    }
-
-    function renderAll(d, isBackdated) {
-      if (!d || typeof d !== "object") return;
-      const metaEl = document.getElementById("topMeta");
-      metaEl.textContent =
-        `Assembled: ${d.generated_at_ist || "--"}${isBackdated ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
-
-      const steps = [
-        ["markets", () => renderMarkets(d, isBackdated)],
-        ["news", () => renderNewsWithHistoryFallback(d)],
-        ["calendar", () => renderCalendar(d)],
-        ["rates", () => renderPolicyYields(d)],
-      ];
-
-      const failed = [];
-      for (const [label, fn] of steps) {
-        try {
-          fn();
-        } catch (err) {
-          console.error(`Render error (${label}):`, err);
-          failed.push(`${label}: ${err.message}`);
-        }
-      }
-      if (failed.length) {
-        metaEl.textContent += ` · Render warning (${failed.join("; ")})`;
-      }
-    }
-
-    async function loadData(showAlert = false) {
-      const metaEl = document.getElementById("topMeta");
-      try {
-        const resp = await fetch(`data.json?ts=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
-        STATE.data = json;
-        STATE.viewData = applyAsOfToView(json, STATE.activeAsOf);
-        renderAll(STATE.viewData, Boolean(STATE.activeAsOf));
-        if (showAlert) alert("Refreshed from data.json");
-      } catch (err) {
-        console.error("loadData error:", err);
-        metaEl.textContent = `Error loading data.json: ${err.message}`;
-      }
-    }
-
-    async function handleLoadMore() {
-      if (STATE.tab === "news") {
-        if (!STATE.histCache.news) {
-          try { await ensureStore("news", "news_history.json"); } catch {}
-        }
-        STATE.newsStep += 1;
-        if (STATE.viewData) renderNews(STATE.viewData);
-      } else if (STATE.tab === "calendar") {
-        try {
-          await ensureStore("bq", "biquote_history.json");
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        } catch (err) {
-          document.getElementById("calDesc").textContent = `Could not load biquote_history.json: ${err.message}`;
-        }
-      } else {
-        await applyAsOfSelection();
-      }
-    }
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => activateTab(btn.getAttribute("data-tab")));
-    });
-    document.getElementById("prevTabBtn").addEventListener("click", () => stepTab(-1));
-    document.getElementById("nextTabBtn").addEventListener("click", () => stepTab(1));
-
-    document.querySelectorAll("#regionFilters .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        STATE.region = btn.getAttribute("data-region");
-        STATE.newsStep = 1;
-        document.querySelectorAll("#regionFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
-        if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData);
+      document.querySelectorAll("#topicFilters .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          STATE.topic = btn.getAttribute("data-topic");
+          STATE.newsStep = 1;
+          document.querySelectorAll("#topicFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
+          if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData);
+        });
       });
-    });
 
-    document.querySelectorAll("#topicFilters .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        STATE.topic = btn.getAttribute("data-topic");
-        STATE.newsStep = 1;
-        document.querySelectorAll("#topicFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
-        if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData);
-      });
-    });
-
-    document.querySelectorAll("#ustCurveButtons .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const hk = btn.getAttribute("data-horizon");
-        if (STATE.ustHorizons.includes(hk)) {
-          if (STATE.ustHorizons.length > 1) {
-            STATE.ustHorizons = STATE.ustHorizons.filter(x => x !== hk);
+      document.querySelectorAll("#ustCurveButtons .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const hk = btn.getAttribute("data-horizon");
+          if (STATE.ustHorizons.includes(hk)) {
+            if (STATE.ustHorizons.length > 1) {
+              STATE.ustHorizons = STATE.ustHorizons.filter(x => x !== hk);
+            }
+          } else {
+            STATE.ustHorizons = [...STATE.ustHorizons, hk];
           }
-        } else {
-          STATE.ustHorizons = [...STATE.ustHorizons, hk];
-        }
-        document.querySelectorAll("#ustCurveButtons .chip").forEach(b =>
-          b.classList.toggle("active", STATE.ustHorizons.includes(b.getAttribute("data-horizon")))
-        );
-        if (STATE.viewData) {
-          renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons);
-        }
-      });
-    });
-
-    document.getElementById("sovCountrySelect").addEventListener("change", e => {
-      STATE.sovCountry = e.target.value;
-      STATE.sovInspectedTenor = null;
-      document.getElementById("sovCurveInspectBar").innerHTML =
-        "Select a country and tap any tenor point to inspect yield &amp; changes.";
-      if (STATE.viewData) renderSovereignCurveChart(STATE.viewData);
-    });
-
-    document.querySelectorAll("#sovCurveButtons .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const hk = btn.getAttribute("data-shorizon");
-        if (STATE.sovHorizons.includes(hk)) {
-          if (STATE.sovHorizons.length > 1) {
-            STATE.sovHorizons = STATE.sovHorizons.filter(x => x !== hk);
+          document.querySelectorAll("#ustCurveButtons .chip").forEach(b =>
+            b.classList.toggle("active", STATE.ustHorizons.includes(b.getAttribute("data-horizon")))
+          );
+          if (STATE.viewData) {
+            renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons);
           }
-        } else {
-          STATE.sovHorizons = [...STATE.sovHorizons, hk];
-        }
-        document.querySelectorAll("#sovCurveButtons .chip").forEach(b =>
-          b.classList.toggle("active", STATE.sovHorizons.includes(b.getAttribute("data-shorizon")))
-        );
+        });
+      });
+
+      document.getElementById("sovCountrySelect").addEventListener("change", e => {
+        STATE.sovCountry = e.target.value;
+        STATE.sovInspectedTenor = null;
+        document.getElementById("sovCurveInspectBar").innerHTML =
+          "Select a country and tap any tenor point to inspect yield &amp; changes.";
         if (STATE.viewData) renderSovereignCurveChart(STATE.viewData);
       });
-    });
 
-    document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
-    document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);
-    document.getElementById("saveSnapBtn").addEventListener("click", saveCurrentSnapshot);
-    document.getElementById("refreshBtn").addEventListener("click", () => {
-      STATE.histCache = { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null };
-      STATE.newsStep = 1;
-      loadData(true);
-    });
-    document.getElementById("loadMoreBtn").addEventListener("click", handleLoadMore);
+      document.querySelectorAll("#sovCurveButtons .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const hk = btn.getAttribute("data-shorizon");
+          if (STATE.sovHorizons.includes(hk)) {
+            if (STATE.sovHorizons.length > 1) {
+              STATE.sovHorizons = STATE.sovHorizons.filter(x => x !== hk);
+            }
+          } else {
+            STATE.sovHorizons = [...STATE.sovHorizons, hk];
+          }
+          document.querySelectorAll("#sovCurveButtons .chip").forEach(b =>
+            b.classList.toggle("active", STATE.sovHorizons.includes(b.getAttribute("data-shorizon")))
+          );
+          if (STATE.viewData) renderSovereignCurveChart(STATE.viewData);
+        });
+      });
 
-    loadData(false);
+      document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
+      document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);
+      document.getElementById("saveSnapBtn").addEventListener("click", saveCurrentSnapshot);
+      document.getElementById("refreshBtn").addEventListener("click", () => {
+        STATE.histCache = { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null };
+        STATE.newsStep = 1;
+        loadData(true);
+      });
+      document.getElementById("loadMoreBtn").addEventListener("click", handleLoadMore);
+
+      loadData(false);
+    })();
   </script>
 </body>
 </html>
