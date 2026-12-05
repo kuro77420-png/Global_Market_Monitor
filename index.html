@@ -187,8 +187,18 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       padding: 6px;
+    }
+    .inspect-bar {
+      font-size: 11.5px;
+      color: var(--text);
+      background: #f3f5f8;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      min-height: 28px;
     }
     .thumb-stack {
       position: fixed;
@@ -242,14 +252,13 @@
       <button type="button" class="tab-btn" data-tab="rates">RATES</button>
     </div>
 
-    <!-- TAB 1: MARKETS (UST Curve, Yields, Spreads, Credit OAS, Equities, Commodities & FX) -->
+    <!-- TAB 1: MARKETS -->
     <section id="tab-markets" class="tab-panel active">
       <div class="card">
         <h2 id="ustCurveTitle">1.1 U.S. Treasury Par Yield Curve</h2>
         <div class="chart-top">
-          <div class="legend">
+          <div class="legend" id="curveLegend">
             <span><i style="background:#b45309;"></i>Latest</span>
-            <span><i style="background:#5a6475;"></i><span id="priorCurveLbl">1D Prior</span></span>
           </div>
           <div class="filter-row" id="ustCurveButtons" style="margin-bottom:0;">
             <button type="button" class="chip active" data-horizon="chg_1d">1D</button>
@@ -262,30 +271,11 @@
         <div class="chart-wrap">
           <svg id="ustCurveSvg" width="100%" height="100%" viewBox="0 0 700 205"></svg>
         </div>
+        <div class="inspect-bar" id="curveInspectBar">Tap any point on the curve to inspect yield &amp; period shifts.</div>
       </div>
 
       <div class="card">
-        <h2 id="ustSpreadTitle">1.2 UST Spreads &amp; Curve Movement</h2>
-        <div class="sec-desc">Key curve spreads, movement, and regime classification.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 22%;">Spread / Metric</th>
-              <th style="width: 13%;">Close</th>
-              <th style="width: 13%;">1D</th>
-              <th style="width: 13%;">1W</th>
-              <th style="width: 13%;">1M</th>
-              <th style="width: 13%;">3M</th>
-              <th style="width: 13%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="ustSpreadsBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="curveTakeawayBox"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="ustMoveTitle">1.3 U.S. Treasury Yields</h2>
+        <h2 id="ustMoveTitle">1.2 U.S. Treasury Yields</h2>
         <div class="sec-desc">Benchmark par yield closes and shifts.</div>
         <table>
           <thead>
@@ -304,7 +294,46 @@
       </div>
 
       <div class="card">
-        <h2 id="oasTitle">1.4 Corporate Credit OAS</h2>
+        <h2 id="ustSpreadTitle">1.3 UST Curve Movement &amp; Spreads</h2>
+        <div class="sec-desc">Curve movement, regime classification, and key spreads.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">Spread / Metric</th>
+              <th style="width: 13%;">Close</th>
+              <th style="width: 13%;">1D</th>
+              <th style="width: 13%;">1W</th>
+              <th style="width: 13%;">1M</th>
+              <th style="width: 13%;">3M</th>
+              <th style="width: 13%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="ustSpreadsBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="curveTakeawayBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="ratesDiagTitle">1.4 Funding &amp; Breakeven Inflation</h2>
+        <div class="sec-desc">SOFR, TIPS breakeven inflation, and 10Y real yield.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%;">Series</th>
+              <th style="width: 12%;">Close</th>
+              <th style="width: 12%;">1D</th>
+              <th style="width: 12%;">1W</th>
+              <th style="width: 12%;">1M</th>
+              <th style="width: 12%;">3M</th>
+              <th style="width: 12%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="ratesDiagBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 id="oasTitle">1.5 Corporate Credit OAS</h2>
         <div class="sec-desc" id="oasDesc">Option-adjusted spreads in bps.</div>
         <table>
           <thead>
@@ -321,26 +350,6 @@
           <tbody id="oasBody"></tbody>
         </table>
         <div class="takeaway-box" id="creditTakeawayBox"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="eqTitle">1.5 Equities</h2>
-        <div class="sec-desc" id="eqDesc">Index closing prints.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 30%;">Index</th>
-              <th style="width: 14%;">Close</th>
-              <th style="width: 11.2%;">1D</th>
-              <th style="width: 11.2%;">1W</th>
-              <th style="width: 11.2%;">1M</th>
-              <th style="width: 11.2%;">3M</th>
-              <th style="width: 11.2%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="eqBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="equitiesTakeawayBox"></div>
       </div>
 
       <div class="card">
@@ -382,6 +391,26 @@
           <tbody id="fxBody"></tbody>
         </table>
         <div class="takeaway-box" id="fxTakeawayBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="eqTitle">1.8 Equities &amp; Volatility</h2>
+        <div class="sec-desc" id="eqDesc">Regional indices, global/EM/GCC proxies &amp; volatility.</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%;">Index</th>
+              <th style="width: 14%;">Close</th>
+              <th style="width: 11.2%;">1D</th>
+              <th style="width: 11.2%;">1W</th>
+              <th style="width: 11.2%;">1M</th>
+              <th style="width: 11.2%;">3M</th>
+              <th style="width: 11.2%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="eqBody"></tbody>
+        </table>
+        <div class="takeaway-box" id="equitiesTakeawayBox"></div>
       </div>
     </section>
 
@@ -440,19 +469,21 @@
     <section id="tab-rates" class="tab-panel">
       <div class="card">
         <h2 id="policyTableTitle">Policy Rates &amp; 10Y Yields</h2>
-        <div class="sec-desc" id="policyTableDesc">Policy rate &amp; 10Y yield levels with 1W, 1M, and 3M changes.</div>
+        <div class="sec-desc" id="policyTableDesc">Policy rate &amp; 10Y yield levels with 1M, 3M, 6M, and 1Y changes.</div>
         <table>
           <thead>
             <tr>
-              <th style="width: 22%;">Economy / CB</th>
-              <th style="width: 13%;">Policy</th>
-              <th style="width: 10.5%;">1W</th>
-              <th style="width: 10.5%;">1M</th>
-              <th style="width: 10.5%;">3M</th>
-              <th style="width: 11.5%;">10Y</th>
-              <th style="width: 7.3%;">1W</th>
-              <th style="width: 7.3%;">1M</th>
-              <th style="width: 7.4%;">3M</th>
+              <th style="width: 20%;">Economy / CB</th>
+              <th style="width: 10%;">Policy</th>
+              <th style="width: 7.5%;">1M</th>
+              <th style="width: 7.5%;">3M</th>
+              <th style="width: 7.5%;">6M</th>
+              <th style="width: 7.5%;">1Y</th>
+              <th style="width: 10%;">10Y</th>
+              <th style="width: 7.5%;">1M</th>
+              <th style="width: 7.5%;">3M</th>
+              <th style="width: 7.5%;">6M</th>
+              <th style="width: 7.5%;">1Y</th>
             </tr>
           </thead>
           <tbody id="policyYieldBody"></tbody>
@@ -475,13 +506,21 @@
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v7";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v8";
     const TAB_ORDER = ["markets", "news", "calendar", "rates"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
+    const EQ_GROUP_ORDER = ["North America", "Europe", "GCC", "APAC", "Global & Volatility"];
     const NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"];
     const NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"];
     const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
     const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
+    const HORIZON_COLORS = {
+      "chg_1d": "#475569",
+      "chg_1w": "#0f766e",
+      "chg_1m": "#7c3aed",
+      "chg_3m": "#0369a1",
+      "chg_1y": "#be123c"
+    };
 
     const CREDIT_SID_TO_KEY = {
       "BAMLC0A0CM": "us_ig_oas",
@@ -522,7 +561,8 @@
       region: "ALL",
       topic: "ALL",
       newsStep: 1,
-      ustHorizon: "chg_1d",
+      ustHorizons: ["chg_1d"],
+      inspectedTenor: null,
       histCache: { fed: null, yf: null, bq: null, news: null, bis: null }
     };
 
@@ -717,6 +757,19 @@
           clone.credit_oas["us_hy_ig_spread"] = Object.assign({}, hyIgSt, { label: CREDIT_LABELS["us_hy_ig_spread"] });
         }
 
+        clone.rates_diagnostics = clone.rates_diagnostics || {};
+        [
+          ["sofr", "SOFR", "SOFR (Overnight Repo)"],
+          ["breakeven_5y", "T5YIE", "5Y Breakeven Inflation"],
+          ["breakeven_10y", "T10YIE", "10Y Breakeven Inflation"],
+          ["real_10y", "DFII10", "10Y TIPS Real Yield"]
+        ].forEach(([dk, sid, lbl]) => {
+          const st = computeObsStats(((fredSeries[sid] && fredSeries[sid].observations) || {}), asOfIso, false);
+          if (st) {
+            clone.rates_diagnostics[dk] = Object.assign({}, st, { label: lbl });
+          }
+        });
+
         clone.as_of = clone.as_of || {};
         if (ustDates.length) clone.as_of.ust_par = ustDates.sort().slice(-1)[0];
         if (oasDates.length) clone.as_of.credit_oas = oasDates.sort().slice(-1)[0];
@@ -822,15 +875,31 @@
       el.innerHTML = `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}${text ? `<div class="news-summary">${escapeHtml(text)}${srcHtml}</div>` : ""}`;
     }
 
-    function renderUstCurveChart(curveMap, horizonKey) {
-      const hLabelMap = {
-        "chg_1d": "1D Prior",
-        "chg_1w": "1W Prior",
-        "chg_1m": "1M Prior",
-        "chg_3m": "3M Prior",
-        "chg_1y": "1Y Prior"
-      };
-      document.getElementById("priorCurveLbl").textContent = hLabelMap[horizonKey] || "Prior";
+    function updateInspectBar(curveMap, tenor) {
+      const bar = document.getElementById("curveInspectBar");
+      if (!tenor || !curveMap[tenor]) {
+        bar.innerHTML = "Tap any point on the curve to inspect yield &amp; period shifts.";
+        return;
+      }
+      const c = curveMap[tenor];
+      const fmtBpsShift = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
+        ? `${Number(v) * 100 >= 0 ? "+" : ""}${(Number(v) * 100).toFixed(0)} bps`
+        : "--";
+      bar.innerHTML =
+        `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · ` +
+        `1D: ${fmtBpsShift(c.chg_1d)} · 1W: ${fmtBpsShift(c.chg_1w)} · 1M: ${fmtBpsShift(c.chg_1m)} · 3M: ${fmtBpsShift(c.chg_3m)} · 1Y: ${fmtBpsShift(c.chg_1y)}`;
+    }
+
+    function renderUstCurveChart(curveMap, activeHorizons) {
+      const horizons = (Array.isArray(activeHorizons) && activeHorizons.length) ? activeHorizons : ["chg_1d"];
+      const hShortMap = { "chg_1d": "1D", "chg_1w": "1W", "chg_1m": "1M", "chg_3m": "3M", "chg_1y": "1Y" };
+
+      const legendEl = document.getElementById("curveLegend");
+      legendEl.innerHTML =
+        `<span><i style="background:#b45309;"></i>Latest</span>` +
+        horizons.map(hk =>
+          `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${hShortMap[hk] || hk} Prior</span>`
+        ).join("");
 
       const svg = document.getElementById("ustCurveSvg");
       const pts = CHART_TENORS
@@ -838,10 +907,13 @@
           const obj = curveMap[t] || {};
           const closeVal = (obj.close !== null && obj.close !== undefined && !Number.isNaN(Number(obj.close)))
             ? Number(obj.close) : null;
-          const chgVal = (obj[horizonKey] !== null && obj[horizonKey] !== undefined && !Number.isNaN(Number(obj[horizonKey])))
-            ? Number(obj[horizonKey]) : null;
-          const priorVal = (closeVal !== null && chgVal !== null) ? Number((closeVal - chgVal).toFixed(4)) : null;
-          return { tenor: t, idx, close: closeVal, prior: priorVal };
+          const priors = {};
+          horizons.forEach(hk => {
+            const chg = (obj[hk] !== null && obj[hk] !== undefined && !Number.isNaN(Number(obj[hk])))
+              ? Number(obj[hk]) : null;
+            priors[hk] = (closeVal !== null && chg !== null) ? Number((closeVal - chg).toFixed(4)) : null;
+          });
+          return { tenor: t, idx, close: closeVal, priors };
         })
         .filter(p => p.close !== null);
 
@@ -850,22 +922,34 @@
         return;
       }
 
-      const allVals = pts.flatMap(p => p.prior !== null ? [p.close, p.prior] : [p.close]);
+      const allVals = pts.flatMap(p => {
+        const pVals = Object.values(p.priors).filter(v => v !== null);
+        return [p.close, ...pVals];
+      });
       const rawMin = Math.min(...allVals);
       const rawMax = Math.max(...allVals);
-      const minV = Math.floor((rawMin - 0.05) * 10) / 10;
-      const maxV = Math.ceil((rawMax + 0.05) * 10) / 10;
-      const span = Math.max(0.1, maxV - minV);
+      const minV = Math.floor(rawMin * 20) / 20;
+      const maxV = Math.max(minV + 0.1, Math.ceil(rawMax * 20) / 20);
+      const span = maxV - minV;
 
       const padL = 54, padR = 18, padT = 16, padB = 28;
       const w = 700 - padL - padR;
       const h = 205 - padT - padB;
       const yCoord = v => padT + (1 - (v - minV) / span) * h;
 
-      const ticks = 4;
+      const xCoord = idx => {
+        const subCount = 3;
+        if (idx <= subCount) {
+          return padL + (idx / subCount) * (w * 0.22);
+        }
+        const remCount = Math.max(1, pts.length - 1 - subCount);
+        return padL + w * 0.22 + ((idx - subCount) / remCount) * (w * 0.78);
+      };
+
+      const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
       let gridLines = "";
-      for (let i = 0; i <= ticks; i++) {
-        const tv = minV + (span * i) / ticks;
+      for (let i = 0; i <= stepCount; i++) {
+        const tv = minV + (span * i) / stepCount;
         const ty = yCoord(tv);
         gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
         gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
@@ -873,33 +957,44 @@
 
       const coords = pts.map((p, i) => ({
         ...p,
-        x: padL + (i / Math.max(1, pts.length - 1)) * w,
-        y: yCoord(p.close),
-        py: p.prior !== null ? yCoord(p.prior) : null
+        x: xCoord(i),
+        y: yCoord(p.close)
       }));
 
-      const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-      const priorCoords = coords.filter(c => c.py !== null);
-      const priorPoly = priorCoords.map(c => `${c.x.toFixed(1)},${c.py.toFixed(1)}`).join(" ");
+      let priorLayer = "";
+      horizons.forEach(hk => {
+        const col = HORIZON_COLORS[hk] || "#5a6475";
+        const pPts = coords.filter(c => c.priors[hk] !== null);
+        if (pPts.length >= 2) {
+          const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
+          priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,3" points="${polyStr}" />`;
+        }
+      });
 
+      const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       const labels = coords.map(c =>
         `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="10">${c.tenor}</text>`
       ).join("");
-      const priorDots = priorCoords.map(c =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.py.toFixed(1)}" r="2.5" fill="#5a6475"><title>${c.tenor} Prior: ${c.prior.toFixed(2)}%</title></circle>`
-      ).join("");
-      const latestDots = coords.map(c =>
-        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.2" fill="#b45309"><title>${c.tenor} Latest: ${c.close.toFixed(2)}%</title></circle>`
-      ).join("");
+      const latestDots = coords.map(c => {
+        const isSel = STATE.inspectedTenor === c.tenor;
+        return `<circle class="curve-pt" data-tenor="${c.tenor}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5" : "3.5"}" fill="${isSel ? "#1f242d" : "#b45309"}" style="cursor:pointer;"><title>${c.tenor}: ${c.close.toFixed(2)}%</title></circle>`;
+      }).join("");
 
       svg.innerHTML = `
         ${gridLines}
-        ${priorPoly ? `<polyline fill="none" stroke="#5a6475" stroke-width="1.8" stroke-dasharray="4,3" points="${priorPoly}" />` : ""}
+        ${priorLayer}
         <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
-        ${priorDots}
         ${latestDots}
         ${labels}
       `;
+
+      svg.querySelectorAll(".curve-pt").forEach(dot => {
+        dot.addEventListener("click", () => {
+          STATE.inspectedTenor = dot.getAttribute("data-tenor");
+          renderUstCurveChart(curveMap, STATE.ustHorizons);
+          updateInspectBar(curveMap, STATE.inspectedTenor);
+        });
+      });
     }
 
     function periodRegimeLabel(curveMap, horizonKey) {
@@ -929,31 +1024,29 @@
         : ((d.as_of && d.as_of.ust_par) || (curve["10Y"] && curve["10Y"].as_of) || "--");
 
       document.getElementById("ustCurveTitle").textContent = `1.1 U.S. Treasury Par Yield Curve — As of ${ustAsOf}`;
-      document.getElementById("ustSpreadTitle").textContent = `1.2 UST Spreads & Curve Movement — As of ${ustAsOf}`;
-      document.getElementById("ustMoveTitle").textContent = `1.3 U.S. Treasury Yields — As of ${ustAsOf}`;
+      document.getElementById("ustMoveTitle").textContent = `1.2 U.S. Treasury Yields — As of ${ustAsOf}`;
+      document.getElementById("ustSpreadTitle").textContent = `1.3 UST Curve Movement & Spreads — As of ${ustAsOf}`;
 
-      renderUstCurveChart(curve, STATE.ustHorizon);
+      renderUstCurveChart(curve, STATE.ustHorizons);
+      updateInspectBar(curve, STATE.inspectedTenor);
 
-      const spreadRows = [
-        ["2s10s", "2s10s_bps"],
-        ["5s10s", "5s10s_bps"],
-        ["2s30s", "2s30s_bps"],
-      ];
-      const spHtml = spreadRows.map(([lbl, key]) => {
-        const s = spreads[key] || {};
-        const spCloseBps = (s.close !== null && s.close !== undefined) ? Number(s.close) * 100.0 : null;
+      document.getElementById("ustMovementBody").innerHTML = TABLE_TENORS.map(t => {
+        const c = curve[t] || {};
+        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
           <tr>
-            <td>${lbl}</td>
-            <td>${fmtNum(spCloseBps, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1d, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1w, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1m, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
-            <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
+            <td>UST ${t}</td>
+            <td>${fmtNum(c.close, 2, "%")}</td>
+            <td>${fmtSigned(toBps(c.chg_1d), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_1w), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_1m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_3m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(c.chg_1y), 0, " bps", true)}</td>
           </tr>
         `;
-      });
+      }).join("");
+
+      const spHtml = [];
       spHtml.push(`
         <tr class="summary-row">
           <td>Curve Movement</td>
@@ -976,28 +1069,48 @@
           <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1y"))}</td>
         </tr>
       `);
+      [["2s10s", "2s10s_bps"], ["5s10s", "5s10s_bps"], ["2s30s", "2s30s_bps"]].forEach(([lbl, key]) => {
+        const s = spreads[key] || {};
+        const spCloseBps = (s.close !== null && s.close !== undefined) ? Number(s.close) * 100.0 : null;
+        spHtml.push(`
+          <tr>
+            <td>${lbl}</td>
+            <td>${fmtNum(spCloseBps, 1, " bps")}</td>
+            <td>${fmtSigned(s.chg_1d, 1, " bps")}</td>
+            <td>${fmtSigned(s.chg_1w, 1, " bps")}</td>
+            <td>${fmtSigned(s.chg_1m, 1, " bps")}</td>
+            <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
+            <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
+          </tr>
+        `;
+      });
       document.getElementById("ustSpreadsBody").innerHTML = spHtml.join("");
       renderTakeawayBox("curveTakeawayBox", d, ["yields", "curve", "ust curve", "spreads", "rates & curve"]);
 
-      document.getElementById("ustMovementBody").innerHTML = TABLE_TENORS.map(t => {
-        const c = curve[t] || {};
+      const rDiag = d.rates_diagnostics || {};
+      const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
+      const diagDates = diagOrder.map(k => rDiag[k] && rDiag[k].as_of).filter(Boolean);
+      const diagAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (diagDates.sort().slice(-1)[0] || "--");
+      document.getElementById("ratesDiagTitle").textContent = `1.4 Funding & Breakeven Inflation — As of ${diagAsOf}`;
+      document.getElementById("ratesDiagBody").innerHTML = diagOrder.map(k => {
+        const it = rDiag[k] || {};
         const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
           <tr>
-            <td>UST ${t}</td>
-            <td>${fmtNum(c.close, 2, "%")}</td>
-            <td>${fmtSigned(toBps(c.chg_1d), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1w), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_3m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1y), 0, " bps", true)}</td>
+            <td>${escapeHtml(it.label || k)}</td>
+            <td>${fmtNum(it.close, 2, "%")}</td>
+            <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
+            <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
           </tr>
         `;
       }).join("");
 
       const oas = d.credit_oas || {};
       const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.credit_oas) || "--");
-      document.getElementById("oasTitle").textContent = `1.4 Corporate Credit OAS — As of ${oasAsOf}`;
+      document.getElementById("oasTitle").textContent = `1.5 Corporate Credit OAS — As of ${oasAsOf}`;
 
       const oasOrder = [
         ["us_ig_oas", false], ["us_aaa_oas", true], ["us_aa_oas", true], ["us_a_oas", true], ["us_bbb_oas", true],
@@ -1021,24 +1134,6 @@
         `;
       }).join("");
       renderTakeawayBox("creditTakeawayBox", d, ["credit"]);
-
-      const eqRows = Array.isArray(d.equities) ? d.equities : [];
-      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.equities) || "--");
-      document.getElementById("eqTitle").textContent = `1.5 Equities — As of ${eqAsOf}`;
-      document.getElementById("eqBody").innerHTML = eqRows.length
-        ? eqRows.map(r => `
-            <tr>
-              <td title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-              <td>${fmtNum(r.current, 2)}</td>
-              <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="7" class="muted">No Equities rows available</td></tr>`;
-      renderTakeawayBox("equitiesTakeawayBox", d, ["equities"]);
 
       const commRows = Array.isArray(d.commodities) ? d.commodities : [];
       const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.commodities) || "--");
@@ -1083,6 +1178,41 @@
           `).join("")
         : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
       renderTakeawayBox("fxTakeawayBox", d, ["fx", "currencies"]);
+
+      const eqRows = Array.isArray(d.equities) ? d.equities : [];
+      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.equities) || "--");
+      document.getElementById("eqTitle").textContent = `1.8 Equities & Volatility — As of ${eqAsOf}`;
+      if (!eqRows.length) {
+        document.getElementById("eqBody").innerHTML = `<tr><td colspan="7" class="muted">No Equities rows available</td></tr>`;
+      } else {
+        const groupedEq = {};
+        EQ_GROUP_ORDER.forEach(g => { groupedEq[g] = []; });
+        eqRows.forEach(r => {
+          const grp = EQ_GROUP_ORDER.includes(r.detail) ? r.detail : "Global & Volatility";
+          groupedEq[grp].push(r);
+        });
+        const eqHtml = [];
+        EQ_GROUP_ORDER.forEach(grp => {
+          const list = groupedEq[grp];
+          if (!list.length) return;
+          eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)}</td></tr>`);
+          list.forEach(r => {
+            eqHtml.push(`
+              <tr>
+                <td title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+                <td>${fmtNum(r.current, 2)}</td>
+                <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
+                <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
+              </tr>
+            `);
+          });
+        });
+        document.getElementById("eqBody").innerHTML = eqHtml.join("");
+      }
+      renderTakeawayBox("equitiesTakeawayBox", d, ["equities"]);
     }
 
     function selectNewsItems(allNews, region, topic, step) {
@@ -1237,10 +1367,28 @@
       const ust10y = (d.ust_curve && d.ust_curve["10Y"]) || null;
       const bisAsOf = (d.as_of && d.as_of.bis) || "--";
       document.getElementById("policyTableTitle").textContent = `Policy Rates & 10Y Yields — As of ${bisAsOf}`;
+      document.getElementById("policyTableDesc").textContent = "Policy rate & 10Y yield levels with 1M, 3M, 6M, and 1Y changes.";
+
+      const thead = document.querySelector("#tab-rates thead tr");
+      if (thead) {
+        thead.innerHTML = `
+          <th style="width: 20%;">Economy / CB</th>
+          <th style="width: 10%;">Policy</th>
+          <th style="width: 7.5%;">1M</th>
+          <th style="width: 7.5%;">3M</th>
+          <th style="width: 7.5%;">6M</th>
+          <th style="width: 7.5%;">1Y</th>
+          <th style="width: 10%;">10Y</th>
+          <th style="width: 7.5%;">1M</th>
+          <th style="width: 7.5%;">3M</th>
+          <th style="width: 7.5%;">6M</th>
+          <th style="width: 7.5%;">1Y</th>
+        `;
+      }
 
       const body = document.getElementById("policyYieldBody");
       if (!bisSnap.length && !Object.keys(sov10yMap).length && !ust10y) {
-        body.innerHTML = `<tr><td colspan="9" class="muted">No policy rate / 10Y yield rows available yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="11" class="muted">No policy rate / 10Y yield rows available yet.</td></tr>`;
         renderTakeawayBox("ratesTakeawayBox", d, ["rates", "policy rates", "rates & curve"]);
         return;
       }
@@ -1252,9 +1400,10 @@
         if (!y10 && item.code === "US" && ust10y) {
           y10 = {
             current: ust10y.close,
-            chg_1w_bps: ust10y.chg_1w != null ? Number(ust10y.chg_1w) * 100 : null,
             chg_1m_bps: ust10y.chg_1m != null ? Number(ust10y.chg_1m) * 100 : null,
-            chg_3m_bps: ust10y.chg_3m != null ? Number(ust10y.chg_3m) * 100 : null
+            chg_3m_bps: ust10y.chg_3m != null ? Number(ust10y.chg_3m) * 100 : null,
+            chg_6m_bps: ust10y.chg_6m != null ? Number(ust10y.chg_6m) * 100 : null,
+            chg_1y_bps: ust10y.chg_1y != null ? Number(ust10y.chg_1y) * 100 : null
           };
         }
         const yObj = y10 || {};
@@ -1262,13 +1411,15 @@
           <tr>
             <td title="${escapeHtml(country + cb)}">${escapeHtml(country + cb)}</td>
             <td>${fmtNum(item.current, 2, "%")}</td>
-            <td>${fmtSigned(item.chg_1w_bps, 0, " bps", true)}</td>
             <td>${fmtSigned(item.chg_1m_bps, 0, " bps", true)}</td>
             <td>${fmtSigned(item.chg_3m_bps, 0, " bps", true)}</td>
+            <td>${fmtSigned(item.chg_6m_bps, 0, " bps", true)}</td>
+            <td>${fmtSigned(item.chg_1y_bps, 0, " bps", true)}</td>
             <td>${fmtNum(yObj.current, 2, "%")}</td>
-            <td>${fmtSigned(yObj.chg_1w_bps, 0, " bps", true)}</td>
             <td>${fmtSigned(yObj.chg_1m_bps, 0, " bps", true)}</td>
             <td>${fmtSigned(yObj.chg_3m_bps, 0, " bps", true)}</td>
+            <td>${fmtSigned(yObj.chg_6m_bps, 0, " bps", true)}</td>
+            <td>${fmtSigned(yObj.chg_1y_bps, 0, " bps", true)}</td>
           </tr>
         `;
       });
@@ -1346,11 +1497,19 @@
 
     document.querySelectorAll("#ustCurveButtons .chip").forEach(btn => {
       btn.addEventListener("click", () => {
-        STATE.ustHorizon = btn.getAttribute("data-horizon");
-        document.querySelectorAll("#ustCurveButtons .chip").forEach(b => b.classList.toggle("active", b === btn));
+        const hk = btn.getAttribute("data-horizon");
+        if (STATE.ustHorizons.includes(hk)) {
+          if (STATE.ustHorizons.length > 1) {
+            STATE.ustHorizons = STATE.ustHorizons.filter(x => x !== hk);
+          }
+        } else {
+          STATE.ustHorizons = [...STATE.ustHorizons, hk];
+        }
+        document.querySelectorAll("#ustCurveButtons .chip").forEach(b =>
+          b.classList.toggle("active", STATE.ustHorizons.includes(b.getAttribute("data-horizon")))
+        );
         if (STATE.viewData) {
-          renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizon);
-          renderMarkets(STATE.viewData, Boolean(STATE.activeAsOf));
+          renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons);
         }
       });
     });
