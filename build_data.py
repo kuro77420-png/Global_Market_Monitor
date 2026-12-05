@@ -22,6 +22,49 @@ SOV_REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
 NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
 
+CODE_TO_CANONICAL_COUNTRY = {
+    "US": "United States",
+    "CA": "Canada",
+    "XM": "Euro Area (Germany)",
+    "GB": "United Kingdom",
+    "CH": "Switzerland",
+    "SE": "Sweden",
+    "NO": "Norway",
+    "JP": "Japan",
+    "AU": "Australia",
+    "NZ": "New Zealand",
+    "IN": "India",
+    "CN": "China",
+    "KR": "South Korea",
+    "SA": "Saudi Arabia",
+    "BR": "Brazil",
+    "MX": "Mexico",
+}
+
+NAME_TO_CODE = {
+    "united states": "US",
+    "usa": "US",
+    "canada": "CA",
+    "euro area": "XM",
+    "euro area (germany)": "XM",
+    "germany": "XM",
+    "united kingdom": "GB",
+    "uk": "GB",
+    "switzerland": "CH",
+    "sweden": "SE",
+    "norway": "NO",
+    "japan": "JP",
+    "australia": "AU",
+    "new zealand": "NZ",
+    "india": "IN",
+    "china": "CN",
+    "south korea": "KR",
+    "korea": "KR",
+    "saudi arabia": "SA",
+    "brazil": "BR",
+    "mexico": "MX",
+}
+
 SPEECH_SUMMIT_RE = re.compile(
     r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
     re.I,
@@ -49,6 +92,16 @@ def clean_txt(val: object) -> str:
     txt = re.sub(r"<[^>]+>", " ", txt)
     txt = re.sub(r"\s+", " ", txt).strip()
     return txt
+
+
+def resolve_country_code(raw_code: object, raw_name: object) -> str:
+    c = clean_txt(raw_code).upper()
+    if c in CODE_TO_CANONICAL_COUNTRY:
+        return c
+    n = clean_txt(raw_name).lower()
+    if n in NAME_TO_CODE:
+        return NAME_TO_CODE[n]
+    return c or clean_txt(raw_name).upper()
 
 
 def load_json_dict(path: str, fallback: dict) -> dict:
@@ -392,25 +445,42 @@ def build_bis_and_wgb_sections(
     ust_curve: dict,
 ) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, list], str | None]:
     bis_snap_list = bis_store.get("latest_snapshot") if isinstance(bis_store.get("latest_snapshot"), list) else []
-    bis_by_code = {r.get("code"): r for r in bis_snap_list if isinstance(r, dict) and r.get("code")}
+    bis_by_code: dict[str, dict] = {}
+    for r in bis_snap_list:
+        if isinstance(r, dict):
+            code = resolve_country_code(r.get("code"), r.get("country"))
+            if code:
+                bis_by_code[code] = r
 
     wgb_countries = wgb_store.get("countries") if isinstance(wgb_store.get("countries"), dict) else {}
-    latest_10y = wgb_store.get("latest_10y") if isinstance(wgb_store.get("latest_10y"), dict) else {}
-    latest_cds = wgb_store.get("latest_cds") if isinstance(wgb_store.get("latest_cds"), dict) else {}
+    latest_10y_raw = wgb_store.get("latest_10y") if isinstance(wgb_store.get("latest_10y"), dict) else {}
+    latest_cds_raw = wgb_store.get("latest_cds") if isinstance(wgb_store.get("latest_cds"), dict) else {}
 
-    wgb_by_code = {
-        c_obj.get("code"): c_obj
-        for c_obj in wgb_countries.values()
-        if isinstance(c_obj, dict) and c_obj.get("code")
-    }
+    wgb_by_code: dict[str, dict] = {}
+    for k, c_obj in wgb_countries.items():
+        if isinstance(c_obj, dict):
+            code = resolve_country_code(c_obj.get("code"), c_obj.get("country") or k)
+            if code:
+                wgb_by_code[code] = c_obj
 
-    all_codes = []
-    for r in bis_snap_list:
-        if isinstance(r, dict) and r.get("code") and r["code"] not in all_codes:
-            all_codes.append(r["code"])
-    for _, c_obj in wgb_countries.items():
-        if isinstance(c_obj, dict) and c_obj.get("code") and c_obj["code"] not in all_codes:
-            all_codes.append(c_obj["code"])
+    latest_10y: dict[str, dict] = {}
+    for k, y_obj in latest_10y_raw.items():
+        if isinstance(y_obj, dict):
+            code = resolve_country_code(y_obj.get("code") or k, y_obj.get("country"))
+            if code:
+                latest_10y[code] = y_obj
+
+    latest_cds: dict[str, dict] = {}
+    for k, c_obj in latest_cds_raw.items():
+        if isinstance(c_obj, dict):
+            code = resolve_country_code(c_obj.get("code") or k, c_obj.get("country"))
+            if code:
+                latest_cds[code] = c_obj
+
+    all_codes: list[str] = []
+    for c in list(bis_by_code.keys()) + list(wgb_by_code.keys()) + list(latest_10y.keys()) + list(latest_cds.keys()):
+        if c and c not in all_codes:
+            all_codes.append(c)
 
     merged_rows: list[dict] = []
     sovereign_curves: dict[str, list] = {}
@@ -421,11 +491,13 @@ def build_bis_and_wgb_sections(
         y_row = latest_10y.get(code) or {}
         c_row = latest_cds.get(code) or {}
 
-        country_name = clean_txt(w_row.get("country") or b_row.get("country") or code)
+        country_name = CODE_TO_CANONICAL_COUNTRY.get(
+            code,
+            clean_txt(w_row.get("country") or y_row.get("country") or b_row.get("country") or code),
+        )
         cb_name = clean_txt(b_row.get("central_bank"))
-        region = clean_txt(w_row.get("region") or y_row.get("region") or b_row.get("region") or "Other")
-        if region not in SOV_REGION_ORDER:
-            region = "Other"
+        raw_reg = clean_txt(w_row.get("region") or y_row.get("region") or b_row.get("region") or "Other")
+        region = raw_reg if raw_reg in SOV_REGION_ORDER else "Other"
 
         policy_val = b_row.get("current")
         p_1m = b_row.get("chg_1m_bps")
@@ -579,6 +651,7 @@ def main() -> None:
         "sovereign_10y": sovereign_10y,
         "sovereign_cds": sovereign_cds,
         "sovereign_curves": sovereign_curves,
+        "bis_history": bis_store,
         "wgb_history": wgb_store,
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,

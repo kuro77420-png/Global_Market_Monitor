@@ -29,8 +29,8 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 13px;
-      line-height: 1.42;
+      font-size: 13.5px;
+      line-height: 1.44;
       min-width: 760px;
       text-size-adjust: 100%;
     }
@@ -51,16 +51,16 @@
       padding: 10px 12px;
       margin-bottom: 10px;
     }
-    .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 700; color: #f3f5f8; }
-    .submeta { color: #b4bccb; font-size: 11px; margin-top: 2px; }
-    .asof-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .title-wrap h1 { margin: 0; font-size: 16.5px; font-weight: 700; color: #f3f5f8; }
+    .submeta { color: #b4bccb; font-size: 11.5px; margin-top: 2px; }
+    .asof-bar { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
     .asof-bar input, .asof-bar button, .chip, .dock-btn, .tab-step-btn, .slicer-select {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 5px 9px;
-      font-size: 12px;
+      font-size: 12.5px;
       cursor: pointer;
     }
     .asof-bar input, .slicer-select { cursor: text; }
@@ -79,7 +79,7 @@
       border-radius: 7px;
       padding: 9px 6px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 12.5px;
       letter-spacing: 0.03em;
       cursor: pointer;
     }
@@ -97,10 +97,10 @@
       padding: 12px;
       margin-bottom: 12px;
     }
-    .card h2 { margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: var(--text); }
-    .sec-desc { color: var(--muted); font-size: 11.5px; margin-bottom: 10px; }
+    .card h2 { margin: 0 0 4px 0; font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .sec-desc { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
     .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .filter-label { color: var(--muted); font-size: 11px; font-weight: 600; min-width: 52px; }
+    .filter-label { color: var(--muted); font-size: 11.5px; font-weight: 600; min-width: 54px; }
     .scroll-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -109,16 +109,16 @@
       border-radius: 6px;
     }
     .scroll-table-wrap table {
-      min-width: 1080px;
+      min-width: 1220px;
       table-layout: auto;
     }
-    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 6px 6px;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      text-overflow: clip;
     }
     .scroll-table-wrap th, .scroll-table-wrap td {
       padding: 6px 8px;
@@ -136,12 +136,11 @@
     td.wrap-cell {
       white-space: normal;
       overflow: visible;
-      text-overflow: clip;
       word-break: break-word;
-      line-height: 1.32;
+      line-height: 1.34;
     }
     tr.grp-row td { background: var(--panel-2); color: var(--accent); font-weight: 700; text-align: left; }
-    tr.sub-row td:first-child { padding-left: 16px; color: var(--muted); }
+    tr.sub-row td:first-child { padding-left: 14px; color: var(--muted); }
     tr.summary-row td {
       background: var(--accent-soft);
       font-weight: 700;
@@ -150,10 +149,9 @@
     tr.regime-row td {
       white-space: normal;
       overflow: visible;
-      text-overflow: clip;
       vertical-align: top;
       text-align: left;
-      font-size: 11px;
+      font-size: 11.5px;
       line-height: 1.35;
       background: #f3f5f8;
       color: var(--text);
@@ -174,14 +172,14 @@
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 1px 6px;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--accent);
     }
     .news-title { font-weight: 600; color: var(--text); text-decoration: none; }
     .news-title:hover { text-decoration: underline; }
-    .news-summary { color: var(--muted); font-size: 12px; margin-top: 3px; }
-    .news-rel { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .news-summary { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+    .news-rel { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
     .news-rel a { color: var(--accent); text-decoration: none; }
     .takeaway-box {
       background: var(--panel-2);
@@ -191,7 +189,7 @@
       margin-top: 10px;
     }
     .takeaway-box:empty { display: none; }
-    .takeaway-title { font-weight: 700; font-size: 12px; margin-bottom: 2px; color: var(--accent); }
+    .takeaway-title { font-weight: 700; font-size: 12.5px; margin-bottom: 2px; color: var(--accent); }
     .chart-top {
       display: flex;
       justify-content: space-between;
@@ -200,7 +198,7 @@
       gap: 8px;
       margin-bottom: 6px;
     }
-    .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); align-items: center; }
+    .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); align-items: center; }
     .legend i { display: inline-block; width: 12px; height: 2.5px; margin-right: 5px; vertical-align: middle; }
     .chart-wrap {
       width: 100%;
@@ -212,7 +210,7 @@
       padding: 6px;
     }
     .inspect-bar {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text);
       background: #f3f5f8;
       border: 1px solid var(--border);
@@ -335,18 +333,18 @@
       </div>
 
       <div class="card">
-        <h2 id="ratesDiagTitle">1.4 Funding &amp; Breakeven Inflation</h2>
+        <h2 id="fundingDiagTitle">1.4 Funding &amp; Breakeven Inflation</h2>
         <div class="sec-desc">SOFR, TIPS breakeven inflation, and 10Y real yield.</div>
         <table>
           <thead>
             <tr>
-              <th style="width: 28%;">Series</th>
-              <th style="width: 12%;">Close</th>
-              <th style="width: 12%;">1D</th>
-              <th style="width: 12%;">1W</th>
-              <th style="width: 12%;">1M</th>
-              <th style="width: 12%;">3M</th>
-              <th style="width: 12%;">1Y</th>
+              <th style="width: 31%;">Series</th>
+              <th style="width: 11.5%;">Close</th>
+              <th style="width: 11.5%;">1D</th>
+              <th style="width: 11.5%;">1W</th>
+              <th style="width: 11.5%;">1M</th>
+              <th style="width: 11.5%;">3M</th>
+              <th style="width: 11.5%;">1Y</th>
             </tr>
           </thead>
           <tbody id="ratesDiagBody"></tbody>
@@ -359,13 +357,13 @@
         <table>
           <thead>
             <tr>
-              <th style="width: 28%;">Credit Index / Tier</th>
-              <th style="width: 12%;">Close</th>
-              <th style="width: 12%;">1D</th>
-              <th style="width: 12%;">1W</th>
-              <th style="width: 12%;">1M</th>
-              <th style="width: 12%;">3M</th>
-              <th style="width: 12%;">1Y</th>
+              <th style="width: 31%;">Credit Index / Tier</th>
+              <th style="width: 11.5%;">Close</th>
+              <th style="width: 11.5%;">1D</th>
+              <th style="width: 11.5%;">1W</th>
+              <th style="width: 11.5%;">1M</th>
+              <th style="width: 11.5%;">3M</th>
+              <th style="width: 11.5%;">1Y</th>
             </tr>
           </thead>
           <tbody id="oasBody"></tbody>
@@ -379,13 +377,13 @@
         <table>
           <thead>
             <tr>
-              <th style="width: 30%;">Commodity</th>
-              <th style="width: 14%;">Close</th>
-              <th style="width: 11.2%;">1D</th>
-              <th style="width: 11.2%;">1W</th>
-              <th style="width: 11.2%;">1M</th>
-              <th style="width: 11.2%;">3M</th>
-              <th style="width: 11.2%;">1Y</th>
+              <th style="width: 32%;">Commodity</th>
+              <th style="width: 13.6%;">Close</th>
+              <th style="width: 10.88%;">1D</th>
+              <th style="width: 10.88%;">1W</th>
+              <th style="width: 10.88%;">1M</th>
+              <th style="width: 10.88%;">3M</th>
+              <th style="width: 10.88%;">1Y</th>
             </tr>
           </thead>
           <tbody id="commBody"></tbody>
@@ -400,13 +398,13 @@
         <table>
           <thead>
             <tr>
-              <th style="width: 30%;">Pair</th>
-              <th style="width: 14%;">Close</th>
-              <th style="width: 11.2%;">1D</th>
-              <th style="width: 11.2%;">1W</th>
-              <th style="width: 11.2%;">1M</th>
-              <th style="width: 11.2%;">3M</th>
-              <th style="width: 11.2%;">1Y</th>
+              <th style="width: 32%;">Pair</th>
+              <th style="width: 13.6%;">Close</th>
+              <th style="width: 10.88%;">1D</th>
+              <th style="width: 10.88%;">1W</th>
+              <th style="width: 10.88%;">1M</th>
+              <th style="width: 10.88%;">3M</th>
+              <th style="width: 10.88%;">1Y</th>
             </tr>
           </thead>
           <tbody id="fxBody"></tbody>
@@ -416,17 +414,17 @@
 
       <div class="card">
         <h2 id="eqTitle">1.8 Equities &amp; Volatility</h2>
-        <div class="sec-desc" id="eqDesc">Global &amp; regional indices, GCC proxy &amp; volatility.</div>
+        <div class="sec-desc" id="eqDesc">Global MSCI first, regional &amp; GCC indices, and Volatility at the bottom.</div>
         <table>
           <thead>
             <tr>
-              <th style="width: 30%;">Index</th>
-              <th style="width: 14%;">Close</th>
-              <th style="width: 11.2%;">1D</th>
-              <th style="width: 11.2%;">1W</th>
-              <th style="width: 11.2%;">1M</th>
-              <th style="width: 11.2%;">3M</th>
-              <th style="width: 11.2%;">1Y</th>
+              <th style="width: 32%;">Index</th>
+              <th style="width: 13.6%;">Close</th>
+              <th style="width: 10.88%;">1D</th>
+              <th style="width: 10.88%;">1W</th>
+              <th style="width: 10.88%;">1M</th>
+              <th style="width: 10.88%;">3M</th>
+              <th style="width: 10.88%;">1Y</th>
             </tr>
           </thead>
           <tbody id="eqBody"></tbody>
@@ -490,7 +488,7 @@
     <section id="tab-rates" class="tab-panel">
       <div class="card">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
-        <div class="sec-desc" id="policyTableDesc">Grouped by region (countries A–Z); scroll horizontally for all columns.</div>
+        <div class="sec-desc" id="policyTableDesc">Grouped by region (North America, Europe, APAC, Latin America, Other); countries sorted A–Z.</div>
         <div class="scroll-table-wrap">
           <table>
             <thead>
@@ -562,7 +560,7 @@
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v11";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v12";
     const TAB_ORDER = ["markets", "news", "calendar", "rates"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
@@ -855,7 +853,8 @@
           const catDates = [];
           (clone[cat] || []).forEach(row => {
             if (!row || !row.symbol) return;
-            const tObj = yfStore.tickers[row.symbol];
+            const lookupSym = yfStore.tickers[row.symbol] ? row.symbol : `^${row.symbol}`;
+            const tObj = yfStore.tickers[lookupSym];
             if (!tObj || !tObj.prices) return;
             const st = computeObsStats(tObj.prices, asOfIso, true);
             if (st) {
@@ -1093,9 +1092,17 @@
 
     function classifyEquityGroup(row) {
       const sym = String((row && row.symbol) || "").toUpperCase();
+      const name = String((row && row.name) || "");
       const det = String((row && row.detail) || "");
-      if (sym === "^VIX" || sym === "^INDIAVIX" || /volatility/i.test(det)) return "Volatility";
-      if (sym === "URTH" || sym === "EEM" || /^global/i.test(det)) return "Global";
+      if (sym === "^VIX" || sym === "^INDIAVIX" || /volatility/i.test(det) || /\bvix\b/i.test(name)) {
+        return "Volatility";
+      }
+      if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name) || /^global/i.test(det)) {
+        return "Global";
+      }
+      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\bgcc\b/i.test(name) || det === "GCC") {
+        return "GCC";
+      }
       if (EQ_GROUP_ORDER.includes(det)) return det;
       return "Global";
     }
@@ -1121,7 +1128,7 @@
         const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
           <tr>
-            <td>UST ${t}</td>
+            <td class="wrap-cell">UST ${t}</td>
             <td>${fmtNum(c.close, 2, "%")}</td>
             <td>${fmtSigned(toBps(c.chg_1d), 0, " bps", true)}</td>
             <td>${fmtSigned(toBps(c.chg_1w), 0, " bps", true)}</td>
@@ -1135,7 +1142,7 @@
       const spHtml = [];
       spHtml.push(`
         <tr class="summary-row">
-          <td>Curve Movement</td>
+          <td class="wrap-cell">Curve Movement</td>
           <td class="muted">--</td>
           <td>${fmtSigned(curveMove.chg_1d, 1, " bps")}</td>
           <td>${fmtSigned(curveMove.chg_1w, 1, " bps")}</td>
@@ -1160,7 +1167,7 @@
         const spCloseBps = (s.close !== null && s.close !== undefined) ? Number(s.close) * 100.0 : null;
         spHtml.push(`
           <tr>
-            <td>${lbl}</td>
+            <td class="wrap-cell">${lbl}</td>
             <td>${fmtNum(spCloseBps, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1d, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1w, 1, " bps")}</td>
@@ -1177,13 +1184,13 @@
       const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
       const diagDates = diagOrder.map(k => rDiag[k] && rDiag[k].as_of).filter(Boolean);
       const diagAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (diagDates.sort().slice(-1)[0] || "--");
-      document.getElementById("ratesDiagTitle").textContent = `1.4 Funding & Breakeven Inflation — As of ${diagAsOf}`;
+      document.getElementById("fundingDiagTitle").textContent = `1.4 Funding & Breakeven Inflation — As of ${diagAsOf}`;
       document.getElementById("ratesDiagBody").innerHTML = diagOrder.map(k => {
         const it = rDiag[k] || {};
         const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
           <tr>
-            <td>${escapeHtml(it.label || k)}</td>
+            <td class="wrap-cell">${escapeHtml(it.label || k)}</td>
             <td>${fmtNum(it.close, 2, "%")}</td>
             <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
             <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
@@ -1230,7 +1237,7 @@
         const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
         return `
           <tr class="${spec.indented ? "sub-row" : ""}">
-            <td>${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
+            <td class="wrap-cell">${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
             <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
             <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
             <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
@@ -1248,7 +1255,7 @@
       document.getElementById("commBody").innerHTML = commRows.length
         ? commRows.map(r => `
             <tr>
-              <td title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
+              <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
               <td>${fmtNum(r.current, 2)}</td>
               <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
               <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
@@ -1274,7 +1281,7 @@
       document.getElementById("fxBody").innerHTML = fxRows.length
         ? fxRows.map(r => `
             <tr>
-              <td title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+              <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
               <td>${fmtNum(r.current, 2)}</td>
               <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
               <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
@@ -1306,7 +1313,7 @@
           list.forEach(r => {
             eqHtml.push(`
               <tr>
-                <td title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+                <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
                 <td>${fmtNum(r.current, 2)}</td>
                 <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
                 <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
@@ -1630,7 +1637,7 @@
           const econLabel = item.central_bank ? `${item.country} (${item.central_bank})` : item.country;
           htmlRows.push(`
             <tr>
-              <td title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
+              <td class="wrap-cell" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
               <td>${escapeHtml(item.rating || "--")}</td>
               <td>${fmtNum(item.policy_rate, 2, "%")}</td>
               <td>${fmtSigned(item.policy_chg_1m_bps, 0, " bps", true)}</td>
