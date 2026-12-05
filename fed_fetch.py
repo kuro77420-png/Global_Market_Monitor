@@ -1,5 +1,4 @@
 import datetime
-import io
 import json
 import os
 import re
@@ -11,14 +10,14 @@ import requests
 
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
-SCRIPT_BUDGET_SEC = 180.0
+SCRIPT_BUDGET_SEC = 240.0
 
 FED_HISTORY_FILE = "fed_history.json"
 UST_BASE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
-FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+FRED_API_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
+FRED_CSV_FALLBACK_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
-MARKET_RETENTION_DAYS = 730
-INCREMENTAL_LOOKBACK_DAYS = 45
+SEED_START_ISO = "2024-01-01"
 HTTP_SLEEP_SEC = 0.2
 
 UST_TENOR_FIELDS = [
@@ -36,23 +35,33 @@ UST_TENOR_FIELDS = [
     ("30Y", "BC_30YEAR"),
 ]
 
+# Tuple format: (series_id, group, sub_group, label)
 FRED_SERIES = [
-    ("BAMLC0A0CM", "US Corporate IG OAS"),
-    ("BAMLC0A1CAAA", "US IG AAA OAS"),
-    ("BAMLC0A2CAA", "US IG AA OAS"),
-    ("BAMLC0A3CA", "US IG A OAS"),
-    ("BAMLC0A4CBBB", "US IG BBB OAS"),
-    ("BAMLH0A0HYM2", "US High Yield OAS"),
-    ("BAMLH0A1HYBB", "US HY BB OAS"),
-    ("BAMLH0A2HYB", "US HY Single-B OAS"),
-    ("BAMLH0A3HYC", "US HY CCC & Lower OAS"),
-    ("BAMLHE00EHYIOAS", "Euro High Yield OAS"),
-    ("BAMLEMEBCRPIEOAS", "Euro EM Corporate Plus OAS"),
-    ("BAMLEMCBPIOAS", "EM Corporate Plus OAS"),
-    ("SOFR", "Secured Overnight Financing Rate"),
-    ("T5YIE", "5-Year Breakeven Inflation Rate"),
-    ("T10YIE", "10-Year Breakeven Inflation Rate"),
-    ("DFII10", "10-Year TIPS Real Yield"),
+    # US Corporate IG
+    ("BAMLC0A0CM", "US Corporate IG", "Broad", "US Corporate IG OAS"),
+    ("BAMLC0A1CAAA", "US Corporate IG", "Rating Tier", "US IG AAA OAS"),
+    ("BAMLC0A2CAA", "US Corporate IG", "Rating Tier", "US IG AA OAS"),
+    ("BAMLC0A3CA", "US Corporate IG", "Rating Tier", "US IG A OAS"),
+    ("BAMLC0A4CBBB", "US Corporate IG", "Rating Tier", "US IG BBB OAS"),
+    # US Corporate HY
+    ("BAMLH0A0HYM2", "US Corporate HY", "Broad", "US High Yield OAS"),
+    ("BAMLH0A1HYBB", "US Corporate HY", "Rating Tier", "US HY BB OAS"),
+    ("BAMLH0A2HYB", "US Corporate HY", "Rating Tier", "US HY Single-B OAS"),
+    ("BAMLH0A3HYC", "US Corporate HY", "Rating Tier", "US HY CCC & Lower OAS"),
+    # Global & EM Corporate Plus
+    ("BAMLHE00EHYIOAS", "Global & EM Corporate Plus", "Developed Non-US", "Euro High Yield OAS"),
+    ("BAMLEMCBPIOAS", "Global & EM Corporate Plus", "EM Broad & Tier", "EM Corporate Plus OAS"),
+    ("BAMLEMIBHGCRPIOAS", "Global & EM Corporate Plus", "EM Broad & Tier", "EM High Grade Corp Plus OAS"),
+    ("BAMLEMHBHYCRPIOAS", "Global & EM Corporate Plus", "EM Broad & Tier", "EM High Yield Corp Plus OAS"),
+    ("BAMLEMEBCRPIEOAS", "Global & EM Corporate Plus", "EM Region", "Euro EM Corporate Plus OAS"),
+    ("BAMLEMRECRPIEMEAOAS", "Global & EM Corporate Plus", "EM Region", "EMEA EM Corporate Plus OAS"),
+    ("BAMLEMRACRPIASIAOAS", "Global & EM Corporate Plus", "EM Region", "Asia EM Corporate Plus OAS"),
+    ("BAMLEMRLCRPILAOAS", "Global & EM Corporate Plus", "EM Region", "Latin America EM Corporate Plus OAS"),
+    # Funding & Breakevens
+    ("SOFR", "Funding & Breakevens", "Money Market", "SOFR (Overnight Repo)"),
+    ("T5YIE", "Funding & Breakevens", "Breakeven Inflation", "5-Year Breakeven Inflation Rate"),
+    ("T10YIE", "Funding & Breakevens", "Breakeven Inflation", "10-Year Breakeven Inflation Rate"),
+    ("DFII10", "Funding & Breakevens", "Real Yields", "10-Year TIPS Real Yield"),
 ]
 
 HTTP_HEADERS = {
@@ -60,7 +69,7 @@ HTTP_HEADERS = {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
     ),
-    "Accept": "application/xml, text/xml, text/csv, */*;q=0.8",
+    "Accept": "application/json, application/xml, text/xml, text/csv, */*;q=0.8",
 }
 
 
@@ -91,10 +100,11 @@ def save_json_dict(path: str, payload: dict) -> None:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
 
-def prune_date_map(by_date: dict, cutoff_iso: str, max_iso: str) -> dict:
+def normalize_date_map(by_date: dict, max_iso: str) -> dict:
+    """Keep all valid observations up to max_iso; never delete older historical years."""
     cleaned = {}
     for dt_str, val in (by_date or {}).items():
-        if not isinstance(dt_str, str) or dt_str < cutoff_iso or dt_str > max_iso:
+        if not isinstance(dt_str, str) or dt_str > max_iso:
             continue
         try:
             datetime.date.fromisoformat(dt_str)
@@ -104,7 +114,13 @@ def prune_date_map(by_date: dict, cutoff_iso: str, max_iso: str) -> dict:
     return dict(sorted(cleaned.items()))
 
 
-def _parse_ust_xml_text(xml_text: str, cutoff_iso: str, max_iso: str) -> dict[str, dict[str, float]]:
+def compute_recent_start_iso(now_date: datetime.date) -> str:
+    """Current year start; includes prior year if currently in January."""
+    start_year = now_date.year - 1 if now_date.month == 1 else now_date.year
+    return datetime.date(start_year, 1, 1).isoformat()
+
+
+def _parse_ust_xml_text(xml_text: str, max_iso: str) -> dict[str, dict[str, float]]:
     by_tenor: dict[str, dict[str, float]] = {t: {} for t, _ in UST_TENOR_FIELDS}
     if not xml_text or "<html" in xml_text[:200].lower():
         return by_tenor
@@ -120,14 +136,18 @@ def _parse_ust_xml_text(xml_text: str, cutoff_iso: str, max_iso: str) -> dict[st
     }
     entries = root.findall(".//atom:entry", ns) or root.findall(".//{http://www.w3.org/2005/Atom}entry")
     for entry in entries:
-        props = entry.find(".//m:properties", ns) or entry.find(".//{http://schemas.microsoft.com/ado/2007/08/dataservices/metadata}properties")
+        props = entry.find(".//m:properties", ns) or entry.find(
+            ".//{http://schemas.microsoft.com/ado/2007/08/dataservices/metadata}properties"
+        )
         if props is None:
             continue
-        dt_el = props.find("d:NEW_DATE", ns) or props.find("{http://schemas.microsoft.com/ado/2007/08/dataservices}NEW_DATE")
+        dt_el = props.find("d:NEW_DATE", ns) or props.find(
+            "{http://schemas.microsoft.com/ado/2007/08/dataservices}NEW_DATE"
+        )
         if dt_el is None or not dt_el.text:
             continue
         dt_iso = str(dt_el.text).strip()[:10]
-        if dt_iso < cutoff_iso or dt_iso > max_iso:
+        if dt_iso > max_iso:
             continue
         try:
             datetime.date.fromisoformat(dt_iso)
@@ -135,7 +155,9 @@ def _parse_ust_xml_text(xml_text: str, cutoff_iso: str, max_iso: str) -> dict[st
             continue
 
         for tenor, field_name in UST_TENOR_FIELDS:
-            val_el = props.find(f"d:{field_name}", ns) or props.find(f"{{http://schemas.microsoft.com/ado/2007/08/dataservices}}{field_name}")
+            val_el = props.find(f"d:{field_name}", ns) or props.find(
+                f"{{http://schemas.microsoft.com/ado/2007/08/dataservices}}{field_name}"
+            )
             if val_el is not None and val_el.text not in (None, "", "N/A"):
                 try:
                     by_tenor[tenor][dt_iso] = float(val_el.text.strip())
@@ -144,20 +166,17 @@ def _parse_ust_xml_text(xml_text: str, cutoff_iso: str, max_iso: str) -> dict[st
     return by_tenor
 
 
-def fetch_ust_par_observations(years: list[int], cutoff_iso: str, max_iso: str, errors: list[str]) -> dict[str, dict[str, float]]:
+def fetch_ust_par_observations(years: list[int], max_iso: str, errors: list[str]) -> dict[str, dict[str, float]]:
     merged: dict[str, dict[str, float]] = {t: {} for t, _ in UST_TENOR_FIELDS}
     for yr in years:
         if time_left() < 15:
             errors.append(f"UST XML paused at {yr}: time budget")
             break
-        params = {
-            "field_tdr_date_value_month": f"{yr:04d}01",
-            "count": "1200",
-        }
+        params = {"field_tdr_date_value_month": f"{yr:04d}01"}
         try:
-            resp = requests.get(UST_BASE_URL, params=params, headers=HTTP_HEADERS, timeout=(8, 20))
+            resp = requests.get(UST_BASE_URL, params=params, headers=HTTP_HEADERS, timeout=(10, 25))
             resp.raise_for_status()
-            parsed = _parse_ust_xml_text(resp.text or "", cutoff_iso, max_iso)
+            parsed = _parse_ust_xml_text(resp.text or "", max_iso)
             for t, obs in parsed.items():
                 merged[t].update(obs)
         except Exception as exc:
@@ -166,31 +185,56 @@ def fetch_ust_par_observations(years: list[int], cutoff_iso: str, max_iso: str, 
     return merged
 
 
-def fetch_fred_series_obs(series_id: str, start_iso: str, cutoff_iso: str, max_iso: str, errors: list[str]) -> dict[str, float]:
+def fetch_fred_series_obs(
+    series_id: str,
+    start_iso: str,
+    max_iso: str,
+    api_key: str,
+    errors: list[str],
+) -> dict[str, float]:
     obs: dict[str, float] = {}
-    params = {"id": series_id, "cosd": start_iso}
     try:
-        resp = requests.get(FRED_CSV_URL, params=params, headers=HTTP_HEADERS, timeout=(8, 20))
-        resp.raise_for_status()
-        txt = resp.text or ""
-        if "<html" in txt[:200].lower():
-            errors.append(f"FRED {series_id}: unexpected HTML response")
-            return obs
-        lines = txt.splitlines()
-        if len(lines) < 2:
-            return obs
-        for line in lines[1:]:
-            parts = line.strip().split(",")
-            if len(parts) < 2:
-                continue
-            dt_iso, raw_v = parts[0].strip(), parts[1].strip()
-            if dt_iso < cutoff_iso or dt_iso > max_iso or raw_v in ("", ".", "NaN", "None"):
-                continue
-            try:
-                datetime.date.fromisoformat(dt_iso)
-                obs[dt_iso] = float(raw_v)
-            except ValueError:
-                continue
+        if api_key:
+            params = {
+                "series_id": series_id,
+                "api_key": api_key,
+                "file_type": "json",
+                "observation_start": start_iso,
+                "observation_end": max_iso,
+            }
+            resp = requests.get(FRED_API_OBS_URL, params=params, headers=HTTP_HEADERS, timeout=(10, 25))
+            resp.raise_for_status()
+            payload = resp.json()
+            for row in (payload.get("observations") or []):
+                dt_iso = str(row.get("date") or "").strip()
+                raw_v = str(row.get("value") or "").strip()
+                if not dt_iso or dt_iso > max_iso or raw_v in ("", ".", "NaN", "None", "null"):
+                    continue
+                try:
+                    datetime.date.fromisoformat(dt_iso)
+                    obs[dt_iso] = float(raw_v)
+                except ValueError:
+                    continue
+        else:
+            params = {"id": series_id, "cosd": start_iso}
+            resp = requests.get(FRED_CSV_FALLBACK_URL, params=params, headers=HTTP_HEADERS, timeout=(10, 25))
+            resp.raise_for_status()
+            txt = resp.text or ""
+            if "<html" in txt[:200].lower():
+                errors.append(f"FRED {series_id}: unexpected HTML response")
+                return obs
+            for line in txt.splitlines()[1:]:
+                parts = line.strip().split(",")
+                if len(parts) < 2:
+                    continue
+                dt_iso, raw_v = parts[0].strip(), parts[1].strip()
+                if not dt_iso or dt_iso > max_iso or raw_v in ("", ".", "NaN", "None"):
+                    continue
+                try:
+                    datetime.date.fromisoformat(dt_iso)
+                    obs[dt_iso] = float(raw_v)
+                except ValueError:
+                    continue
     except Exception as exc:
         errors.append(f"FRED {series_id}: {sanitize_err(exc)}")
     return dict(sorted(obs.items()))
@@ -200,71 +244,85 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     max_iso = now_utc.date().isoformat()
-    retention_cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
-    pull_start_iso = (
-        retention_cutoff_iso
-        if seed_history
-        else (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
-    )
+    recent_start_iso = compute_recent_start_iso(now_utc.date())
+    fred_api_key = os.environ.get("FRED_API_KEY", "").strip()
     errors: list[str] = []
 
     store = load_json_dict(FED_HISTORY_FILE, {
         "meta": {
-            "source": "ust_par_and_fred",
+            "source": "ust_par_and_fred_api",
             "created_at_ist": ist_str,
             "last_updated_ist": ist_str,
-            "retention_days": MARKET_RETENTION_DAYS,
+            "retention_policy": "preserve_all_historical_years",
         },
         "ust_par": {"tenors": {}},
         "fred": {"series": {}},
     })
     store.setdefault("meta", {})
     store["meta"].setdefault("created_at_ist", ist_str)
-    store["meta"]["retention_days"] = MARKET_RETENTION_DAYS
+    store["meta"]["retention_policy"] = "preserve_all_historical_years"
 
     tenors_store = store.setdefault("ust_par", {}).setdefault("tenors", {})
-    start_yr = datetime.date.fromisoformat(pull_start_iso).year
+    has_existing_ust = any(
+        bool((tenors_store.get(t) or {}).get("observations")) for t, _ in UST_TENOR_FIELDS
+    )
+    ust_start_iso = SEED_START_ISO if (seed_history or not has_existing_ust) else recent_start_iso
+    start_yr = datetime.date.fromisoformat(ust_start_iso).year
     years = list(range(start_yr, now_utc.date().year + 1))
-    fetched_tenors = fetch_ust_par_observations(years, retention_cutoff_iso, max_iso, errors)
 
+    fetched_tenors = fetch_ust_par_observations(years, max_iso, errors)
     ust_ok = 0
     for tenor, _ in UST_TENOR_FIELDS:
         t_entry = tenors_store.setdefault(tenor, {"observations": {}})
         obs = t_entry.setdefault("observations", {})
         if fetched_tenors.get(tenor):
             obs.update(fetched_tenors[tenor])
-        t_entry["observations"] = prune_date_map(obs, retention_cutoff_iso, max_iso)
+        t_entry["observations"] = normalize_date_map(obs, max_iso)
         if t_entry["observations"]:
             ust_ok += 1
 
     fred_store = store.setdefault("fred", {}).setdefault("series", {})
     fred_ok = 0
-    for sid, label in FRED_SERIES:
+    for sid, grp, sub_grp, label in FRED_SERIES:
         if time_left() < 12:
             errors.append(f"FRED paused at {sid}: time budget")
             break
-        s_entry = fred_store.setdefault(sid, {"label": label, "observations": {}})
+        s_entry = fred_store.setdefault(
+            sid,
+            {"group": grp, "sub_group": sub_grp, "label": label, "observations": {}},
+        )
+        s_entry["group"] = grp
+        s_entry["sub_group"] = sub_grp
         s_entry["label"] = label
         obs = s_entry.setdefault("observations", {})
-        fetched_obs = fetch_fred_series_obs(sid, pull_start_iso, retention_cutoff_iso, max_iso, errors)
+
+        pull_start = SEED_START_ISO if (seed_history or not obs) else recent_start_iso
+        fetched_obs = fetch_fred_series_obs(sid, pull_start, max_iso, fred_api_key, errors)
         if fetched_obs:
             obs.update(fetched_obs)
+        s_entry["observations"] = normalize_date_map(obs, max_iso)
+        if s_entry["observations"]:
             fred_ok += 1
-        s_entry["observations"] = prune_date_map(obs, retention_cutoff_iso, max_iso)
         time.sleep(HTTP_SLEEP_SEC)
 
     store["meta"]["last_updated_ist"] = ist_str
     store["meta"]["last_updated_utc"] = now_utc.isoformat()
+    store["meta"]["used_fred_api"] = bool(fred_api_key)
     store["meta"]["diagnostics"] = {
         "ust_tenors_ok": ust_ok,
         "fred_series_ok": fred_ok,
         "seed_history": seed_history,
+        "used_fred_api": bool(fred_api_key),
+        "recent_pull_start": recent_start_iso,
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
 
     save_json_dict(FED_HISTORY_FILE, store)
-    print(f"Wrote {FED_HISTORY_FILE}: ust_ok={ust_ok}/{len(UST_TENOR_FIELDS)}, fred_ok={fred_ok}/{len(FRED_SERIES)}, errors={len(errors)}")
+    print(
+        f"Wrote {FED_HISTORY_FILE}: ust_ok={ust_ok}/{len(UST_TENOR_FIELDS)}, "
+        f"fred_ok={fred_ok}/{len(FRED_SERIES)}, api={bool(fred_api_key)}, errors={len(errors)}"
+    )
     return store
 
 
