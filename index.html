@@ -562,7 +562,7 @@
   </div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v10";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v11";
     const TAB_ORDER = ["markets", "news", "calendar", "rates"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
@@ -657,7 +657,7 @@
     }
 
     function escapeHtml(s) {
-      return String(s || "")
+      return String(s == null ? "" : s)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -854,6 +854,7 @@
         ["equities", "commodities", "fx"].forEach(cat => {
           const catDates = [];
           (clone[cat] || []).forEach(row => {
+            if (!row || !row.symbol) return;
             const tObj = yfStore.tickers[row.symbol];
             if (!tObj || !tObj.prices) return;
             const st = computeObsStats(tObj.prices, asOfIso, true);
@@ -871,7 +872,7 @@
           if (catDates.length) {
             const latestCatDt = catDates.sort().slice(-1)[0];
             clone.as_of[cat] = latestCatDt;
-            (clone[cat] || []).forEach(r => { r.as_of = latestCatDt; });
+            (clone[cat] || []).forEach(r => { if (r) r.as_of = latestCatDt; });
           }
         });
       }
@@ -929,7 +930,7 @@
       const el = document.getElementById(boxElId);
       if (!el) return;
       const list = (d && Array.isArray(d.takeaways)) ? d.takeaways : [];
-      const lowered = (keys || []).map(k => String(k).toLowerCase());
+      const lowered = (keys || []).map(k => String(k || "").toLowerCase());
       const found = list.find(t =>
         t && typeof t === "object" && lowered.includes(String(t.theme || t.key || t.title || "").trim().toLowerCase())
       );
@@ -950,7 +951,7 @@
 
     function updateInspectBar(curveMap, tenor) {
       const bar = document.getElementById("curveInspectBar");
-      if (!tenor || !curveMap[tenor]) {
+      if (!tenor || !curveMap || !curveMap[tenor]) {
         bar.innerHTML = "Tap any point on the curve to inspect yield &amp; period shifts.";
         return;
       }
@@ -964,6 +965,7 @@
     }
 
     function renderUstCurveChart(curveMap, activeHorizons) {
+      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
       const horizons = (Array.isArray(activeHorizons) && activeHorizons.length) ? activeHorizons : ["chg_1d"];
       const hShortMap = { "chg_1d": "1D", "chg_1w": "1W", "chg_1m": "1M", "chg_3m": "3M", "chg_1y": "1Y" };
 
@@ -977,7 +979,7 @@
       const svg = document.getElementById("ustCurveSvg");
       const pts = CHART_TENORS
         .map((t, idx) => {
-          const obj = curveMap[t] || {};
+          const obj = safeMap[t] || {};
           const closeVal = (obj.close !== null && obj.close !== undefined && !Number.isNaN(Number(obj.close)))
             ? Number(obj.close) : null;
           const priors = {};
@@ -1064,15 +1066,16 @@
       svg.querySelectorAll(".curve-pt").forEach(dot => {
         dot.addEventListener("click", () => {
           STATE.inspectedTenor = dot.getAttribute("data-tenor");
-          renderUstCurveChart(curveMap, STATE.ustHorizons);
-          updateInspectBar(curveMap, STATE.inspectedTenor);
+          renderUstCurveChart(safeMap, STATE.ustHorizons);
+          updateInspectBar(safeMap, STATE.inspectedTenor);
         });
       });
     }
 
     function periodRegimeLabel(curveMap, horizonKey) {
+      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
       const getBps = t => {
-        const v = curveMap[t] && curveMap[t][horizonKey];
+        const v = safeMap[t] && safeMap[t][horizonKey];
         return (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Number(v) * 100.0 : null;
       };
       const c2 = getBps("2Y");
@@ -1098,12 +1101,13 @@
     }
 
     function renderMarkets(d, isBackdated) {
-      const curve = d.ust_curve || {};
-      const spreads = d.yield_spreads || {};
-      const curveMove = d.curve_movement || {};
+      const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
+      const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
+      const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
+      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
       const ustAsOf = (isBackdated && STATE.activeAsOf)
         ? STATE.activeAsOf
-        : ((d.as_of && d.as_of.ust_par) || (curve["10Y"] && curve["10Y"].as_of) || "--");
+        : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
 
       document.getElementById("ustCurveTitle").textContent = `1.1 U.S. Treasury Par Yield Curve — As of ${ustAsOf}`;
       document.getElementById("ustMoveTitle").textContent = `1.2 U.S. Treasury Yields — As of ${ustAsOf}`;
@@ -1164,12 +1168,12 @@
             <td>${fmtSigned(s.chg_3m, 1, " bps")}</td>
             <td>${fmtSigned(s.chg_1y, 1, " bps")}</td>
           </tr>
-        `;
+        `);
       });
       document.getElementById("ustSpreadsBody").innerHTML = spHtml.join("");
       renderTakeawayBox("curveTakeawayBox", d, ["yields", "curve", "ust curve", "spreads", "rates & curve"]);
 
-      const rDiag = d.funding_and_breakevens || d.rates_diagnostics || {};
+      const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
       const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
       const diagDates = diagOrder.map(k => rDiag[k] && rDiag[k].as_of).filter(Boolean);
       const diagAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (diagDates.sort().slice(-1)[0] || "--");
@@ -1190,8 +1194,8 @@
         `;
       }).join("");
 
-      const oas = d.credit_oas || {};
-      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.credit_oas) || "--");
+      const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
+      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
       document.getElementById("oasTitle").textContent = `1.5 Corporate Credit OAS — As of ${oasAsOf}`;
 
       const oasRowsSpec = [
@@ -1238,8 +1242,8 @@
       }).join("");
       renderTakeawayBox("creditTakeawayBox", d, ["credit"]);
 
-      const commRows = Array.isArray(d.commodities) ? d.commodities : [];
-      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.commodities) || "--");
+      const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
+      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
       document.getElementById("commTitle").textContent = `1.6 Commodities — As of ${commAsOf}`;
       document.getElementById("commBody").innerHTML = commRows.length
         ? commRows.map(r => `
@@ -1255,7 +1259,7 @@
           `).join("")
         : `<tr><td colspan="7" class="muted">No Commodities rows available</td></tr>`;
 
-      const mcxList = Array.isArray(d.mcx_news) ? d.mcx_news : [];
+      const mcxList = (d && Array.isArray(d.mcx_news)) ? d.mcx_news.filter(Boolean) : [];
       const mcxBox = document.getElementById("mcxNewsBox");
       if (mcxList.length) {
         mcxBox.innerHTML = `<div class="takeaway-title">MCX Bullion</div><div class="news-summary">${mcxList.map(m => `${escapeHtml(m.metal)}: ${escapeHtml(m.quote)} (${escapeHtml(m.source)})`).join(" · ")}</div>`;
@@ -1264,8 +1268,8 @@
       }
       renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
 
-      const fxRows = Array.isArray(d.fx) ? d.fx : [];
-      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.fx) || "--");
+      const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
+      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
       document.getElementById("fxTitle").textContent = `1.7 Currencies (FX) — As of ${fxAsOf}`;
       document.getElementById("fxBody").innerHTML = fxRows.length
         ? fxRows.map(r => `
@@ -1282,8 +1286,8 @@
         : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
       renderTakeawayBox("fxTakeawayBox", d, ["fx", "currencies"]);
 
-      const eqRows = Array.isArray(d.equities) ? d.equities : [];
-      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : ((d.as_of && d.as_of.equities) || "--");
+      const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
+      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
       document.getElementById("eqTitle").textContent = `1.8 Equities & Volatility — As of ${eqAsOf}`;
       if (!eqRows.length) {
         document.getElementById("eqBody").innerHTML = `<tr><td colspan="7" class="muted">No Equities rows available</td></tr>`;
@@ -1319,7 +1323,7 @@
     }
 
     function selectNewsItems(allNews, region, topic, step) {
-      const sorted = [...allNews].sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
+      const sorted = [...(allNews || [])].filter(Boolean).sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
       if (region === "ALL" && topic === "ALL") {
         const perCombo = 3 * step;
         const buckets = {};
@@ -1361,9 +1365,10 @@
     }
 
     async function renderNewsWithHistoryFallback(d) {
-      const baseNews = Array.isArray(d.news) ? d.news : [];
+      const baseNews = (d && Array.isArray(d.news)) ? d.news : [];
       if ((STATE.region !== "ALL" || STATE.topic !== "ALL") && !STATE.histCache.news) {
         const quickMatch = baseNews.filter(it =>
+          it &&
           (STATE.region === "ALL" || it.region === STATE.region) &&
           (STATE.topic === "ALL" || it.topic === STATE.topic)
         );
@@ -1380,7 +1385,7 @@
       const newsStoreItems = (STATE.histCache.news && Array.isArray(STATE.histCache.news.items))
         ? STATE.histCache.news.items
         : null;
-      const allNews = newsStoreItems || (Array.isArray(d.news) ? d.news : []);
+      const allNews = newsStoreItems || ((d && Array.isArray(d.news)) ? d.news : []);
 
       const { visible, totalMatching, modeLabel } = selectNewsItems(
         allNews, STATE.region, STATE.topic, STATE.newsStep
@@ -1393,7 +1398,7 @@
       listEl.innerHTML = visible.length
         ? visible.map(it => {
             const relLinks = Array.isArray(it.related_sources) && it.related_sources.length
-              ? `<div class="news-rel">Also covered by: ${it.related_sources.map(r =>
+              ? `<div class="news-rel">Also covered by: ${it.related_sources.filter(Boolean).map(r =>
                   r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.source)}</a>` : escapeHtml(r.source)
                 ).join(" · ")}</div>`
               : "";
@@ -1427,7 +1432,7 @@
     }
 
     function renderCalendar(d) {
-      let groups = d.calendar_groups || {};
+      let groups = (d && d.calendar_groups && typeof d.calendar_groups === "object") ? d.calendar_groups : {};
       if (STATE.histCache.bq && STATE.histCache.bq.groups) {
         groups = STATE.histCache.bq.groups;
       }
@@ -1438,7 +1443,7 @@
       const body = document.getElementById("calendarBody");
       const rows = [];
       for (const grp of REGION_GROUPS) {
-        const list = Array.isArray(groups[grp]) ? groups[grp] : [];
+        const list = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
         rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
           rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
@@ -1464,7 +1469,7 @@
 
     function updateSovInspectBar(curveRows, tenor) {
       const bar = document.getElementById("sovCurveInspectBar");
-      const row = (curveRows || []).find(r => r.tenor === tenor);
+      const row = (curveRows || []).find(r => r && r.tenor === tenor);
       if (!row) {
         bar.innerHTML = "Select a country and tap any tenor point to inspect yield &amp; changes.";
         return;
@@ -1478,7 +1483,7 @@
     }
 
     function renderSovereignCurveChart(d) {
-      const curvesMap = (d && typeof d.sovereign_curves === "object") ? d.sovereign_curves : {};
+      const curvesMap = (d && d.sovereign_curves && typeof d.sovereign_curves === "object") ? d.sovereign_curves : {};
       const countryNames = Object.keys(curvesMap).sort((a, b) => a.localeCompare(b));
       const selEl = document.getElementById("sovCountrySelect");
 
@@ -1494,9 +1499,7 @@
         STATE.sovCountry = curvesMap["United States"] ? "United States" : countryNames[0];
       }
 
-      if (selEl.options.length !== countryNames.length) {
-        selEl.innerHTML = countryNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      }
+      selEl.innerHTML = countryNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       selEl.value = STATE.sovCountry;
 
       const rawRows = Array.isArray(curvesMap[STATE.sovCountry]) ? curvesMap[STATE.sovCountry] : [];
@@ -1596,8 +1599,9 @@
     }
 
     function renderPolicyYields(d) {
-      const rowsList = Array.isArray(d.sovereign_rates) ? d.sovereign_rates : [];
-      const ratesAsOf = (d.as_of && d.as_of.wgb_rates) || (d.as_of && d.as_of.bis) || "--";
+      const rowsList = (d && Array.isArray(d.sovereign_rates)) ? d.sovereign_rates.filter(Boolean) : [];
+      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
+      const ratesAsOf = asOfObj.wgb_rates || asOfObj.bis || "--";
       document.getElementById("policyTableTitle").textContent = `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${ratesAsOf}`;
 
       const body = document.getElementById("policyYieldBody");
@@ -1653,16 +1657,34 @@
     }
 
     function renderAll(d, isBackdated) {
-      if (!d) return;
-      document.getElementById("topMeta").textContent =
+      if (!d || typeof d !== "object") return;
+      const metaEl = document.getElementById("topMeta");
+      metaEl.textContent =
         `Assembled: ${d.generated_at_ist || "--"}${isBackdated ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
-      renderMarkets(d, isBackdated);
-      renderNewsWithHistoryFallback(d);
-      renderCalendar(d);
-      renderPolicyYields(d);
+
+      const steps = [
+        ["markets", () => renderMarkets(d, isBackdated)],
+        ["news", () => renderNewsWithHistoryFallback(d)],
+        ["calendar", () => renderCalendar(d)],
+        ["rates", () => renderPolicyYields(d)],
+      ];
+
+      const failed = [];
+      for (const [label, fn] of steps) {
+        try {
+          fn();
+        } catch (err) {
+          console.error(`Render error (${label}):`, err);
+          failed.push(`${label}: ${err.message}`);
+        }
+      }
+      if (failed.length) {
+        metaEl.textContent += ` · Render warning (${failed.join("; ")})`;
+      }
     }
 
     async function loadData(showAlert = false) {
+      const metaEl = document.getElementById("topMeta");
       try {
         const resp = await fetch(`data.json?ts=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -1672,7 +1694,8 @@
         renderAll(STATE.viewData, Boolean(STATE.activeAsOf));
         if (showAlert) alert("Refreshed from data.json");
       } catch (err) {
-        document.getElementById("topMeta").textContent = `Error loading data.json: ${err.message}`;
+        console.error("loadData error:", err);
+        metaEl.textContent = `Error loading data.json: ${err.message}`;
       }
     }
 
