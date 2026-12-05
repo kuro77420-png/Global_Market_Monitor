@@ -3,9 +3,9 @@
     "source": "bis_ws_cbpol",
     "dataflow": "BIS,WS_CBPOL,1.0",
     "created_at_ist": "05 Dec 2026, 01:48 AM IST",
-    "last_updated_ist": "05 Dec 2026, 04:00 PM IST",
+    "last_updated_ist": "05 Dec 2026, 04:48 PM IST",
     "retention_days": 400,
-    "last_updated_utc": "2026-12-05T10:30:52.075334+00:00",
+    "last_updated_utc": "2026-12-05T11:18:10.664733+00:00",
     "common_as_of": "2026-12-01",
     "diagnostics": {
       "series_requested": 16,
@@ -13,8 +13,13 @@
       "seed_history": false,
       "common_as_of": "2026-12-01",
       "errors": [],
-      "elapsed_sec": 13.5
-    }
+      "elapsed_sec": 19.3
+    },
+    "euro_area_member_codes": [
+      "DE",
+      "FR",
+      "IT"
+    ]
   },
   "series": {
     "US": {
@@ -5935,6 +5940,47 @@
       "chg_1m_bps": null,
       "chg_3m_bps": null,
       "chg_1y_bps": null
+    }
+  },
+  "euro_area_member_policy": {
+    "DE": {
+      "code": "DE",
+      "country": "Germany",
+      "central_bank": "ECB (XM)",
+      "series_key": "D.XM",
+      "current": 2.5,
+      "as_of": "2026-12-01",
+      "chg_1m_bps": 0.0,
+      "chg_3m_bps": 25.0,
+      "chg_6m_bps": 50.0,
+      "chg_1y_bps": 50.0,
+      "policy_source": "BIS:XM"
+    },
+    "FR": {
+      "code": "FR",
+      "country": "France",
+      "central_bank": "ECB (XM)",
+      "series_key": "D.XM",
+      "current": 2.5,
+      "as_of": "2026-12-01",
+      "chg_1m_bps": 0.0,
+      "chg_3m_bps": 25.0,
+      "chg_6m_bps": 50.0,
+      "chg_1y_bps": 50.0,
+      "policy_source": "BIS:XM"
+    },
+    "IT": {
+      "code": "IT",
+      "country": "Italy",
+      "central_bank": "ECB (XM)",
+      "series_key": "D.XM",
+      "current": 2.5,
+      "as_of": "2026-12-01",
+      "chg_1m_bps": 0.0,
+      "chg_3m_bps": 25.0,
+      "chg_6m_bps": 50.0,
+      "chg_1y_bps": 50.0,
+      "policy_source": "BIS:XM"
     }
   }
 }
