@@ -22,7 +22,6 @@ NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
 
 SOV_IMPORTANCE_RANK = {
-SOV_IMPORTANCE_RANK = {
     "US": 1,
     "CA": 2,
     "DE": 3,
