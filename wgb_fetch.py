@@ -25,6 +25,8 @@ WGB_COUNTRIES = [
     ("US", "United States", "united-states", "North America"),
     ("CA", "Canada", "canada", "North America"),
     ("XM", "Germany", "germany", "Europe"),
+    ("FR", "France", "france", "Europe"),
+    ("IT", "Italy", "italy", "Europe"),
     ("GB", "United Kingdom", "united-kingdom", "Europe"),
     ("CH", "Switzerland", "switzerland", "Europe"),
     ("SE", "Sweden", "sweden", "Europe"),
@@ -86,6 +88,7 @@ def save_json(path: str, payload: dict) -> None:
 
 
 def parse_cds_table(html_str: str) -> dict[str, dict]:
+    """Parse WGB Sovereign CDS table columns: Country, Rating (S&P), 5Y CDS, Var 1m, Var 6m, PD (*), Date."""
     soup = BeautifulSoup(html_str, "html.parser")
     by_country: dict[str, dict] = {}
 
@@ -128,10 +131,13 @@ def parse_cds_table(html_str: str) -> dict[str, dict]:
             cds_5y_bp = parse_float(cells[cds_idx])
             var_1m_pct = parse_float(cells[cds_idx + 1]) if len(cells) > cds_idx + 1 else None
             var_6m_pct = parse_float(cells[cds_idx + 2]) if len(cells) > cds_idx + 2 else None
-            cds_as_of = next(
-                (c for c in reversed(cells) if c and parse_float(c) is None and "%" not in c and c != sp_rating and c != country_name),
-                "--",
-            )
+            cds_pd_pct = parse_float(cells[cds_idx + 3]) if len(cells) > cds_idx + 3 else None
+
+            cds_as_of = "--"
+            for c in reversed(cells):
+                if c and parse_float(c) is None and "%" not in c and c != sp_rating and c != country_name:
+                    cds_as_of = c
+                    break
 
             by_country[country_name.lower()] = {
                 "country": country_name,
@@ -139,7 +145,8 @@ def parse_cds_table(html_str: str) -> dict[str, dict]:
                 "cds_5y_bp": cds_5y_bp,
                 "cds_var_1m_pct": var_1m_pct,
                 "cds_var_6m_pct": var_6m_pct,
-                "cds_as_of": cds_as_of or "--",
+                "cds_pd_pct": cds_pd_pct,
+                "cds_as_of": cds_as_of,
             }
 
         if by_country:
@@ -165,6 +172,7 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
         "cds_5y_bp": None,
         "cds_var_1m_pct": None,
         "cds_var_6m_pct": None,
+        "cds_pd_pct": None,
         "as_of_wgb": "--",
         "curve": [],
     }
@@ -222,6 +230,19 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
     return rec
 
 
+def _goto_and_wait(page, url: str, wait_js: str, attempts: int = 2) -> str:
+    last_exc: Exception | None = None
+    for _ in range(attempts):
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_function(wait_js, timeout=12000)
+            return page.content()
+        except Exception as exc:
+            last_exc = exc
+            time.sleep(0.5)
+    raise last_exc if last_exc else RuntimeError(f"Failed loading {url}")
+
+
 def run_wgb_fetch() -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
@@ -234,6 +255,18 @@ def run_wgb_fetch() -> dict:
 
     ok_10y = 0
     ok_cds = 0
+    ok_pd = 0
+
+    cds_wait_js = """() => {
+        const cells = Array.from(document.querySelectorAll('table td'));
+        return cells.some(td => /united states/i.test(td.innerText)) &&
+               cells.filter(td => /^\\d+\\.\\d+$/.test(td.innerText.trim())).length >= 5;
+    }"""
+
+    country_wait_js = """() => {
+        const rows = Array.from(document.querySelectorAll('table tr'));
+        return rows.some(r => /10\\s*years?/i.test(r.innerText) && /\\d+\\.\\d+%/.test(r.innerText));
+    }"""
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -253,16 +286,8 @@ def run_wgb_fetch() -> dict:
         page = context.new_page()
 
         try:
-            page.goto(CDS_URL, wait_until="domcontentloaded", timeout=25000)
-            page.wait_for_function(
-                """() => {
-                    const cells = Array.from(document.querySelectorAll('table td'));
-                    return cells.some(td => /united states/i.test(td.innerText)) &&
-                           cells.filter(td => /^\\d+\\.\\d+$/.test(td.innerText.trim())).length >= 5;
-                }""",
-                timeout=12000,
-            )
-            cds_by_country = parse_cds_table(page.content())
+            cds_html = _goto_and_wait(page, CDS_URL, cds_wait_js, attempts=2)
+            cds_by_country = parse_cds_table(cds_html)
         except Exception as exc:
             errors.append(f"sovereign-cds: {str(exc)[:160]}")
 
@@ -273,15 +298,8 @@ def run_wgb_fetch() -> dict:
 
             url = COUNTRY_URL_TMPL.format(slug=slug)
             try:
-                page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                page.wait_for_function(
-                    """() => {
-                        const rows = Array.from(document.querySelectorAll('table tr'));
-                        return rows.some(r => /10\\s*years?/i.test(r.innerText) && /\\d+\\.\\d+%/.test(r.innerText));
-                    }""",
-                    timeout=12000,
-                )
-                rec = parse_rendered_country(page.content(), code, country_name, slug, region)
+                c_html = _goto_and_wait(page, url, country_wait_js, attempts=2)
+                rec = parse_rendered_country(c_html, code, country_name, slug, region)
                 rec["fetched_at_ist"] = ist_str
 
                 cds_row = cds_by_country.get(country_name.lower())
@@ -291,10 +309,10 @@ def run_wgb_fetch() -> dict:
                     rec["cds_5y_bp"] = cds_row.get("cds_5y_bp")
                     rec["cds_var_1m_pct"] = cds_row.get("cds_var_1m_pct")
                     rec["cds_var_6m_pct"] = cds_row.get("cds_var_6m_pct")
+                    rec["cds_pd_pct"] = cds_row.get("cds_pd_pct")
                     if rec["as_of_wgb"] == "--" and cds_row.get("cds_as_of"):
                         rec["as_of_wgb"] = cds_row["cds_as_of"]
 
-                # Non-US 10Y from WGB; US 10Y uses UST par yield curve in build_data.py
                 if code != "US" and rec["yield_10y_pct"] is not None:
                     ok_10y += 1
                     latest_10y_out[code] = {
@@ -311,6 +329,8 @@ def run_wgb_fetch() -> dict:
 
                 if rec["cds_5y_bp"] is not None:
                     ok_cds += 1
+                    if rec["cds_pd_pct"] is not None:
+                        ok_pd += 1
                     latest_cds_out[code] = {
                         "code": code,
                         "country": country_name,
@@ -320,6 +340,7 @@ def run_wgb_fetch() -> dict:
                         "cds_5y_bp": rec["cds_5y_bp"],
                         "var_1m_pct": rec["cds_var_1m_pct"],
                         "var_6m_pct": rec["cds_var_6m_pct"],
+                        "cds_pd_pct": rec["cds_pd_pct"],
                         "as_of": (cds_row or {}).get("cds_as_of") or rec["as_of_wgb"],
                     }
 
@@ -344,6 +365,7 @@ def run_wgb_fetch() -> dict:
                 "countries_requested": len(WGB_COUNTRIES),
                 "non_us_10y_ok": ok_10y,
                 "cds_5y_ok": ok_cds,
+                "cds_pd_ok": ok_pd,
                 "errors": errors,
                 "elapsed_sec": round(time.monotonic() - START_TS, 1),
             },
@@ -358,8 +380,8 @@ def run_wgb_fetch() -> dict:
 
     save_json(WGB_HISTORY_FILE, payload)
     print(
-        f"Wrote {WGB_HISTORY_FILE} (single fallback): non_us_10y={ok_10y}, "
-        f"cds_5y={ok_cds}/{len(WGB_COUNTRIES)}, errors={len(errors)}"
+        f"Wrote {WGB_HISTORY_FILE}: non_us_10y={ok_10y}, "
+        f"cds_5y={ok_cds}/{len(WGB_COUNTRIES)}, pd={ok_pd}/{len(WGB_COUNTRIES)}, errors={len(errors)}"
     )
     return payload
 
