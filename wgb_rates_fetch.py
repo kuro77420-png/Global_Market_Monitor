@@ -34,9 +34,9 @@ SOVEREIGN_SPECS = [
     ("US", "United States", "united-states", "North America", "Fed", "US", "United States"),
     ("CA", "Canada", "canada", "North America", "BoC", "CA", "Canada"),
     ("XM", "Euro Area", None, "Europe", "ECB", "XM", "Euro Area"),
-    ("DE", "Germany", "germany", "Europe", "ECB (XM)", "XM", "Germany"),
-    ("FR", "France", "france", "Europe", "ECB (XM)", "XM", "France"),
-    ("IT", "Italy", "italy", "Europe", "ECB (XM)", "XM", "Italy"),
+    ("DE", "Germany", "germany", "Europe", "ECB", "XM", "Germany"),
+    ("FR", "France", "france", "Europe", "ECB", "XM", "France"),
+    ("IT", "Italy", "italy", "Europe", "ECB", "XM", "Italy"),
     ("GB", "United Kingdom", "united-kingdom", "Europe", "BoE", "GB", "United Kingdom"),
     ("NO", "Norway", "norway", "Europe", "Norges Bank", "NO", "Norway"),
     ("SE", "Sweden", "sweden", "Europe", "Riksbank", "SE", "Sweden"),
@@ -748,7 +748,7 @@ def run_wgb_rates_fetch() -> dict:
                 **xm_snap_row,
                 "code": m_code,
                 "country": member_names[m_code],
-                "central_bank": "ECB (XM)",
+                "central_bank": "ECB",
                 "policy_source": "WGB_LATEST+BIS:XM",
             }
 
