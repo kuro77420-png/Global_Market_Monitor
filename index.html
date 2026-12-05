@@ -296,6 +296,12 @@
       background: var(--panel);
       box-shadow: 1px 0 0 var(--border);
     }
+    #tab-rates .scroll-table-wrap tr.grp-row td.sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--panel-2);
+    }
     #tab-rates .scroll-table-wrap th.sticky-col-1 {
       background: var(--panel-2);
       z-index: 3;
@@ -1664,23 +1670,28 @@
           return String(a.country || a.code || "").localeCompare(String(b.country || b.code || ""));
         });
         if (!list.length) return;
-        htmlRows.push(`<tr class="grp-row"><td colspan="15">${escapeHtml(reg)} (${list.length})</td></tr>`);
+        htmlRows.push(`
+          <tr class="grp-row">
+            <td class="sticky-col-1">${escapeHtml(reg)} (${list.length})</td>
+            <td colspan="14"></td>
+          </tr>
+        `);
         list.forEach(item => {
           const econLabel = item.central_bank ? `${item.country} (${item.central_bank})` : item.country;
           htmlRows.push(`
             <tr>
               <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
               <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
-              <td class="col-bis">${fmtNum(item.policy_rate, 0, "%")}</td>
+              <td class="col-bis">${fmtNum(item.policy_rate, 2, "%")}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_1m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_3m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_6m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_1y_bps, 0, " bps", true)}</td>
               <td class="col-wgb10">${fmtNum(item.yield_10y, 0, "%")}</td>
-              <td class="col-wgb10">${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
-              <td class="col-wgb10">${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
-              <td class="col-wgb10">${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
-              <td class="col-cds">${fmtNum(item.cds_5y_bp, 1, " bps")}</td>
+              <td class="col-wgb10">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
+              <td class="col-wgb10">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
+              <td class="col-wgb10">${fmtSigned(item.y10_chg_1y_bps, 0, " bps", true)}</td>
+              <td class="col-cds">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
               <td class="col-cds">${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
               <td class="col-cds">${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
               <td class="col-cds">${fmtNum(item.cds_pd_pct, 2, "%")}</td>
