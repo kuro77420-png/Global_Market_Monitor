@@ -9,6 +9,7 @@ from biquote_fetch import run_biquote_fetch
 from bis_fetch import run_bis_fetch
 from fed_fetch import run_fed_fetch
 from news_fetch import run_news_fetch
+from wgb_fetch import run_wgb_fetch
 from yfinance_fetch import run_yfinance_fetch
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -63,6 +64,7 @@ def main() -> None:
     steps = [
         ("fed", lambda: run_fed_fetch(seed_history=True)),
         ("bis", lambda: run_bis_fetch(seed_history=True)),
+        ("wgb", lambda: run_wgb_fetch()),
         ("yfinance", lambda: run_yfinance_fetch(seed_history=True)),
         ("biquote", lambda: run_biquote_fetch(seed_history=True)),
         ("news", lambda: run_news_fetch(seed_history=True)),
