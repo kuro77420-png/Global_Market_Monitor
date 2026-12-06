@@ -2165,7 +2165,6 @@
       if (!d || typeof d !== "object") return;
       const metaEl = document.getElementById("topMeta");
       metaEl.textContent = `Assembled: ${d.generated_at_ist || "--"}`;
-      const metaEl = document.getElementById("topMeta");
       
       const steps = [
         ["markets", () => renderMarkets(d, isBackdated)],
