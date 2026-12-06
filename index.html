@@ -596,7 +596,7 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 60;
-      width: 40px;
+      width: 52px;
       height: 68px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(35, 39, 48, 0.78);
@@ -2164,9 +2164,9 @@
     function renderAll(d, isBackdated) {
       if (!d || typeof d !== "object") return;
       const metaEl = document.getElementById("topMeta");
-      metaEl.textContent =
-        `Assembled: ${d.generated_at_ist || "--"}${isBackdated ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
-
+      metaEl.textContent = `Assembled: ${d.generated_at_ist || "--"}`;
+      const metaEl = document.getElementById("topMeta");
+      
       const steps = [
         ["markets", () => renderMarkets(d, isBackdated)],
         ["news", () => renderNewsWithHistoryFallback(d)],
