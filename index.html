@@ -1746,7 +1746,7 @@
         ? commRows.map(r => `
             <tr>
               <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-              <td>${fmtComma(r.current, 0)}</td>
+              <td>${fmtComma(r.current, 1)}</td>
               <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
               <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
               <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
