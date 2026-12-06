@@ -19,6 +19,7 @@ SCRIPT_BUDGET_SEC = 210.0
 NEWS_HISTORY_FILE = "news_history.json"
 
 WINDOW_RETENTION_DAYS = 60
+DEDUP_LOOKBACK_DAYS = 7
 NEWS_LOOKBACK_DAYS = 3
 SEED_LOOKBACK_DAYS = 7
 MAX_ITEMS_PER_QUERY = 25
@@ -54,7 +55,7 @@ NEWS_QUERIES = [
     ("MENA", "FICC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (sukuk OR "bond sale" OR "debt issuance" OR spreads OR yields) when:3d'),
     ("L.AM", "MACRO", '(Brazil OR Mexico OR Chile OR Colombia OR Argentina OR Banxico OR BCB) (rate OR inflation OR bond OR real OR peso) when:3d'),
     ("OTH", "FICC", '(Brent OR WTI OR OPEC OR gold OR silver OR copper OR XAU OR XAG OR MCX) (price OR rally OR slump OR output OR Hormuz) when:3d'),
-    ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR "Moody\'s" OR Fitch OR "S&P Global Ratings" OR DBRS) (downgrade OR upgrade OR outlook OR affirmed OR watchlist) when:3d'),
+    ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR "Moody\'s" OR Fitch OR "S&P Global Ratings" OR DBRS) (downgrade OR upgrade OR outlook OR affirmed OR watchlist OR research OR commentary) when:3d'),
     ("OTH", "EQTY", '(stocks OR equities OR "S&P 500" OR Nasdaq OR Nifty OR Sensex OR KOSPI) (selloff OR rally OR record OR earnings) when:3d'),
     ("OTH", "OTLK", '("global outlook" OR "macro outlook" OR "fixed income outlook" OR "credit outlook" OR "rate outlook" OR "2027 outlook" OR "research report") (bonds OR yields OR economy OR Fed OR RBI) when:3d'),
 ]
@@ -105,9 +106,10 @@ ALLOWED_RATING_AGENCY_RE = re.compile(
     re.I,
 )
 RATING_ACTION_WORDS_RE = re.compile(
-    r"\b(?:downgrad\w*|upgrad\w*|affirm\w*|rating(?:s| action| watch)?|"
+    r"\b(?:downgrad\w*|upgrad\w*|affirm\w*|rating(?:s| action| watch| report)?|"
     r"outlook\s+(?:to\s+)?(?:negative|positive|stable)|(?:negative|positive|stable)\s+outlook|"
-    r"credit\s+watch|sovereign|issuer|junk|investment[- ]grade|sukuk|bonds?|issuance|default)\b",
+    r"credit\s+(?:watch|research|opinion|profile|metrics)|sector\s+outlook|commentary|"
+    r"special\s+report|sovereign|issuer|junk|investment[- ]grade|sukuk|bonds?|issuance|default)\b",
     re.I,
 )
 ANALYST_NOISE_RE = re.compile(
@@ -422,8 +424,8 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
         "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, equities, or outlook/research reports; false for retail stock picks or fluff)\n"
         "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
         "- topic: strictly classify using this priority order into one of [\"OTLK\", \"RATC\", \"FICC\", \"EQTY\", \"MACRO\", \"OTH\"]:\n"
-        "  1. OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and research reports\n"
-        "  2. RATC = Credit ratings and rating actions ONLY when S&P, Moody's, Fitch, or DBRS is paired with rating/credit/sovereign/bond/outlook words (never stock analyst price targets or non-listed agencies)\n"
+        "  1. OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and broader research reports not focused on S&P/Moody's/Fitch/DBRS credit ratings or credit research\n"
+        "  2. RATC = Credit ratings, rating actions, and credit research/sector commentary involving S&P, Moody's, Fitch, or DBRS (never stock analyst price targets or non-listed agencies; broader outlooks can go to OTLK if not agency/credit-focused)\n"
         "  3. FICC = Fixed Income, Treasury/sovereign yields, central bank rate expectations/decisions, credit spreads/bank credit/sukuk, FX, and Commodities (XAU/USD Gold, XAG/USD Silver, Brent/WTI oil, copper)\n"
         "  4. EQTY = Equity indices and stock market moves\n"
         "  5. MACRO = Core economic data prints only (CPI, PCE, GDP, payrolls/jobs, unemployment, PMI, fiscal budgets)\n"
@@ -642,6 +644,7 @@ def run_news_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     retention_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
+    dedup_cutoff_ts = int((now_utc - datetime.timedelta(days=DEDUP_LOOKBACK_DAYS)).timestamp())
     lookback_days = SEED_LOOKBACK_DAYS if seed_history else NEWS_LOOKBACK_DAYS
     rss_cutoff_utc = now_utc - datetime.timedelta(days=lookback_days)
     max_batches = GEMINI_MAX_BATCHES_SEED if seed_history else GEMINI_MAX_BATCHES_PER_RUN
@@ -679,9 +682,11 @@ def run_news_fetch(seed_history: bool = False) -> dict:
                 it["region"] = infer_region(f"{it.get('title', '')} {snip}", it.get("region") or "OTH")
                 it["summarized"] = False
 
-    known_ids = {str(it.get("id") or normalize_link(it.get("link", ""))).strip() for it in stored_items}
-    known_links = {normalize_link(it.get("link", "")) for it in stored_items if it.get("link")}
-    token_to_item: list[tuple[set[str], dict]] = [(title_tokens(it.get("title", "")), it) for it in stored_items]
+    # Deduplicate/collate against existing news from the past 7 days
+    recent_7d_items = [it for it in stored_items if int(it.get("ts_epoch") or 0) >= dedup_cutoff_ts]
+    known_ids = {str(it.get("id") or normalize_link(it.get("link", ""))).strip() for it in recent_7d_items}
+    known_links = {normalize_link(it.get("link", "")) for it in recent_7d_items if it.get("link")}
+    token_to_item: list[tuple[set[str], dict]] = [(title_tokens(it.get("title", "")), it) for it in recent_7d_items]
 
     raw_total = 0
     new_unseen = []
