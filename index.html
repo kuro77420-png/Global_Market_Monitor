@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=760" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#232730" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -337,58 +337,149 @@
     #tab-rates .scroll-table-wrap tr.grp-row td:not(.sticky-col-1) {
       background: var(--panel-2);
     }
-    #tab-rates .scroll-table-wrap th.sticky-col-1,
+    
+    /* ===== v2 overrides: mobile-first, larger tap targets ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    body { min-width: 0; padding: 10px 10px 28px; font-size: 14px; line-height: 1.45; }
+    .container { width: auto; max-width: 800px; margin: 0 auto; }
+    .topbar { display: block; border-radius: 12px; padding: 12px; }
+    .title-wrap h1 { font-size: 18px; line-height: 1.25; }
+    .submeta { font-size: 12px; margin-top: 3px; }
+    .actions { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .act { min-height: 46px; border-radius: 10px; border: 1px solid #475063; background: #323847; color: #f3f5f8; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+    .act.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .act:active { filter: brightness(1.15); }
+    .asof-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; color: #b4bccb; }
+    .asof-bar input { flex: 1 1 140px; min-height: 42px; }
+    .asof-bar input, .asof-bar button { min-height: 42px; border-radius: 10px; padding: 8px 14px; font-size: 14px; }
+    .tabs { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px 0 8px; margin: 0 0 8px; background: var(--bg); }
+    .tab-btn { min-height: 46px; border-radius: 10px; font-size: 14px; letter-spacing: 0; padding: 8px 4px; }
+    .card { border-radius: 12px; padding: 14px; margin-bottom: 14px; scroll-margin-top: 70px; }
+    .card h2 { font-size: 16px; margin-bottom: 4px; }
+    .sec-desc { font-size: 12.5px; }
+    .chip, .slicer-select { min-height: 40px; padding: 8px 15px; font-size: 14px; border-radius: 999px; }
+    .slicer-select { border-radius: 10px; min-width: 150px; }
+    .chip.active { font-weight: 600; }
+    .filter-row { gap: 8px; margin-bottom: 10px; }
+    .filter-label { font-size: 12.5px; min-width: 0; margin-right: 2px; }
+    .jump { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; -webkit-overflow-scrolling: touch; }
+    .jump .chip { flex: 0 0 auto; background: var(--chrome); color: #e9ecf1; border-color: #475063; }
+    .tbl-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
+    .tbl-scroll table { min-width: 560px; table-layout: fixed; }
+    #tab-calendar .tbl-scroll table { min-width: 720px; }
+    .tbl-scroll th, .tbl-scroll td { padding: 10px 8px; font-size: 13.5px; }
+    .tbl-scroll th:first-child, .tbl-scroll td:first-child { position: sticky; left: 0; z-index: 2; background: var(--panel); width: 138px; min-width: 138px; box-shadow: 1px 0 0 var(--border); }
+    #tab-calendar .tbl-scroll th:first-child, #tab-calendar .tbl-scroll td:first-child { width: 190px; min-width: 190px; }
+    .tbl-scroll th:first-child { background: var(--panel-2); z-index: 3; }
+    .tbl-scroll tr.grp-row td:first-child { background: var(--panel-2); }
+    .tbl-scroll tr.sub-grp-row td:first-child { background: #e2e7f0; }
+    .tbl-scroll tr.regime-row td:first-child { background: #f3f5f8; }
+    .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
+    .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
+    td.wrap-cell { white-space: normal; }
+    /* no bold on data points */
+    .pos, .neg { font-weight: 400; }
+    tr.avg-row td { background: transparent; font-weight: 400; border-top: 1px solid var(--border); }
+    tr.regime-row td, tr.regime-row td:first-child, tr.regime-row td.regime-val { font-weight: 400; }
+    tr.regime-row td.regime-val { color: var(--text); }
+    tr.regime-row td { font-size: 12px; padding: 10px 6px; }
+    /* takeaways */
+    .takeaway-box { border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+    .takeaway-body { font-size: 13.5px; line-height: 1.5; }
+    .src-pill { display: inline-block; margin: 4px 4px 0 0; padding: 3px 10px; border: 1px solid var(--accent); border-radius: 999px; font-size: 12px; color: var(--accent); text-decoration: none; background: #fff7ec; }
+    .src-more { font-size: 12px; color: var(--muted); margin-left: 2px; }
+    /* charts */
+    .chart-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 6px; }
+    .multi-toggle { margin: 0 0 10px; }
+    .multi-toggle.active { background: var(--chrome); border-color: var(--chrome); color: #fff; }
+    .legend { flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; margin-bottom: 8px; }
+    .legend i { width: 14px; height: 3px; }
+    .chart-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; }
+    .chart-scroll svg { display: block; }
+    .chart-hint { font-size: 11.5px; color: var(--muted); margin: 6px 2px 8px; }
+    .inspect-bar { font-size: 13px; padding: 9px 11px; border-radius: 8px; line-height: 1.5; }
+    /* news */
+    .news-item { padding: 12px 0; }
+    .news-title { font-size: 14.5px; line-height: 1.4; display: block; }
+    .news-summary { font-size: 13.5px; line-height: 1.5; }
+    .news-rel a { padding: 2px 0; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    /* side tab buttons: vertically centred on screen edges */
+    .side-nav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 60; width: 34px; height: 76px; border: 1px solid rgba(255,255,255,0.25); background: rgba(35,39,48,0.72); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; padding: 0 0 4px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .side-nav.left { left: 0; border-radius: 0 14px 14px 0; border-left: none; }
+    .side-nav.right { right: 0; border-radius: 14px 0 0 14px; border-right: none; }
+    .side-nav:active { background: var(--accent); }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: #111; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 100; max-width: 90%; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 520px) {
+      body { padding: 8px 14px 24px; }
+      .card { padding: 12px; }
+      .side-nav { width: 22px; height: 64px; font-size: 26px; }
+    }
+
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="topbar">
+    <header class="topbar">
       <div class="title-wrap">
         <h1>Global Credit, Rates &amp; Macro Monitor</h1>
         <div class="submeta" id="topMeta">Loading data.json...</div>
       </div>
+      <div class="actions">
+        <button type="button" class="act primary" id="refreshBtn">&#8635; Refresh</button>
+        <button type="button" class="act" id="saveSnapBtn">Save</button>
+        <button type="button" class="act" id="loadMoreBtn">Load more</button>
+      </div>
       <div class="asof-bar">
-        <label for="asOfDate" class="muted">As Of:</label>
+        <label for="asOfDate">As of</label>
         <input type="date" id="asOfDate" />
         <button type="button" id="applyAsOfBtn">Apply</button>
         <button type="button" id="resetLatestBtn">Latest</button>
       </div>
-    </div>
+    </header>
 
-    <div class="tabs" id="tabBar">
-      <button type="button" class="tab-btn active" data-tab="markets">MARKETS</button>
-      <button type="button" class="tab-btn" data-tab="news">NEWS</button>
-      <button type="button" class="tab-btn" data-tab="calendar">CALENDAR</button>
-      <button type="button" class="tab-btn" data-tab="rates">RATES</button>
-    </div>
+    <nav class="tabs" id="tabBar">
+      <button type="button" class="tab-btn active" data-tab="markets">Markets</button>
+      <button type="button" class="tab-btn" data-tab="rates">Rates</button>
+      <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
+      <button type="button" class="tab-btn" data-tab="news">News</button>
+    </nav>
 
     <!-- TAB 1: MARKETS -->
     <section id="tab-markets" class="tab-panel active">
-      <div class="card">
+      <div class="jump" id="marketsJump">
+        <button type="button" class="chip" data-jump="sec-curve">Curve</button>
+        <button type="button" class="chip" data-jump="sec-yields">Yields</button>
+        <button type="button" class="chip" data-jump="sec-funding">Funding</button>
+        <button type="button" class="chip" data-jump="sec-credit">Credit</button>
+        <button type="button" class="chip" data-jump="sec-equity">Equities</button>
+        <button type="button" class="chip" data-jump="sec-fx">FX</button>
+        <button type="button" class="chip" data-jump="sec-comm">Commodities</button>
+      </div>
+      <div class="card" id="sec-curve">
         <h2 id="ustCurveTitle">UST Yield Curve</h2>
-        <div class="chart-top">
-          <div class="legend" id="curveLegend">
-            <span><i style="background:#b45309;"></i>Latest</span>
-          </div>
-          <div class="filter-row" id="ustCurveButtons" style="margin-bottom:0;">
+        <div class="chart-controls">
+          <div class="filter-row" id="ustCurveButtons">
+            <span class="filter-label">Compare to</span>
             <button type="button" class="chip active" data-horizon="chg_1d">1D</button>
             <button type="button" class="chip" data-horizon="chg_1w">1W</button>
             <button type="button" class="chip" data-horizon="chg_1m">1M</button>
             <button type="button" class="chip" data-horizon="chg_3m">3M</button>
             <button type="button" class="chip" data-horizon="chg_1y">1Y</button>
           </div>
+          <button type="button" class="chip multi-toggle" id="ustMultiBtn" aria-pressed="false">Multi-select: OFF</button>
         </div>
-        <div class="chart-wrap">
-          <svg id="ustCurveSvg" width="100%" height="100%" viewBox="0 0 700 205"></svg>
-        </div>
-        <div class="inspect-bar" id="curveInspectBar">Tap any point on the curve to inspect yield &amp; period shifts.</div>
+        <div class="legend" id="curveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
+        <div class="chart-scroll"><svg id="ustCurveSvg"></svg></div>
+        <div class="chart-hint">Latest values are labelled. Tap a hollow dot on a dashed line to see that older value.</div>
+        <div class="inspect-bar" id="curveInspectBar">Tap any filled dot on the curve to inspect yield &amp; period shifts.</div>
         <div class="takeaway-box" id="ustExpectationsTakeawayBox"></div>
       </div>
-
-      <div class="card">
+      <div class="card" id="sec-yields">
         <h2 id="ustUnifiedTitle">U.S. Treasury Yields, Curve Movement &amp; Spreads</h2>
         <div class="sec-desc">Benchmark par yields, curve movement &amp; regime, and key curve spreads (whole bps on movement &amp; spread changes).</div>
-        <table>
+        <div class="tbl-scroll"><table>
           <thead>
             <tr>
               <th style="width: 22%;">Metric / Tenor</th>
@@ -401,15 +492,15 @@
             </tr>
           </thead>
           <tbody id="ustUnifiedBody"></tbody>
-        </table>
+        </table></div>
         <div class="takeaway-box" id="ustTakeawayBox"></div>
         <div class="takeaway-box" id="spreadsTakeawayBox"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="sec-funding">
         <h2 id="fundingDiagTitle">Funding &amp; Breakeven Inflation</h2>
         <div class="sec-desc">SOFR, TIPS breakeven inflation, and 10Y real yield.</div>
-        <table>
+        <div class="tbl-scroll"><table>
           <thead>
             <tr>
               <th style="width: 31%;">Series</th>
@@ -422,13 +513,13 @@
             </tr>
           </thead>
           <tbody id="ratesDiagBody"></tbody>
-        </table>
+        </table></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="sec-credit">
         <h2 id="oasTitle">Corporate Credit OAS</h2>
         <div class="sec-desc" id="oasDesc">Option-adjusted spreads in bps, with EM Corporate Plus split by Rating and Region.</div>
-        <table>
+        <div class="tbl-scroll"><table>
           <thead>
             <tr>
               <th style="width: 31%;">Credit Index / Tier</th>
@@ -441,55 +532,14 @@
             </tr>
           </thead>
           <tbody id="oasBody"></tbody>
-        </table>
+        </table></div>
         <div class="takeaway-box" id="creditTakeawayBox"></div>
       </div>
 
-      <div class="card">
-        <h2 id="commTitle">Commodities</h2>
-        <div class="sec-desc" id="commDesc">Commodity closing prints and period returns.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 32%;">Commodity</th>
-              <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">1D</th>
-              <th style="width: 10.88%;">1W</th>
-              <th style="width: 10.88%;">1M</th>
-              <th style="width: 10.88%;">3M</th>
-              <th style="width: 10.88%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="commBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="mcxNewsBox"></div>
-        <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="fxTitle">Currencies (FX)</h2>
-        <div class="sec-desc" id="fxDesc">Closing FX prints and returns.</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 32%;">Pair</th>
-              <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">1D</th>
-              <th style="width: 10.88%;">1W</th>
-              <th style="width: 10.88%;">1M</th>
-              <th style="width: 10.88%;">3M</th>
-              <th style="width: 10.88%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="fxBody"></tbody>
-        </table>
-        <div class="takeaway-box" id="fxTakeawayBox"></div>
-      </div>
-
-      <div class="card">
+      <div class="card" id="sec-equity">
         <h2 id="eqTitle">Equities &amp; Volatility</h2>
         <div class="sec-desc" id="eqDesc">Global MSCI first, regional &amp; GCC indices, and Volatility at the bottom.</div>
-        <table>
+        <div class="tbl-scroll"><table>
           <thead>
             <tr>
               <th style="width: 32%;">Index</th>
@@ -502,9 +552,49 @@
             </tr>
           </thead>
           <tbody id="eqBody"></tbody>
-        </table>
+        </table></div>
         <div class="takeaway-box" id="equitiesTakeawayBox"></div>
       </div>
+          <div class="card" id="sec-fx">
+        <h2 id="fxTitle">Currencies (FX)</h2>
+        <div class="sec-desc" id="fxDesc">Closing FX prints and returns.</div>
+        <div class="tbl-scroll"><table>
+          <thead>
+            <tr>
+              <th style="width: 32%;">Pair</th>
+              <th style="width: 13.6%;">Close</th>
+              <th style="width: 10.88%;">1D</th>
+              <th style="width: 10.88%;">1W</th>
+              <th style="width: 10.88%;">1M</th>
+              <th style="width: 10.88%;">3M</th>
+              <th style="width: 10.88%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="fxBody"></tbody>
+        </table></div>
+        <div class="takeaway-box" id="fxTakeawayBox"></div>
+      </div>
+
+      <div class="card" id="sec-comm">
+        <h2 id="commTitle">Commodities</h2>
+        <div class="sec-desc" id="commDesc">Commodity closing prints and period returns.</div>
+        <div class="tbl-scroll"><table>
+          <thead>
+            <tr>
+              <th style="width: 32%;">Commodity</th>
+              <th style="width: 13.6%;">Close</th>
+              <th style="width: 10.88%;">1D</th>
+              <th style="width: 10.88%;">1W</th>
+              <th style="width: 10.88%;">1M</th>
+              <th style="width: 10.88%;">3M</th>
+              <th style="width: 10.88%;">1Y</th>
+            </tr>
+          </thead>
+          <tbody id="commBody"></tbody>
+        </table></div>
+        <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
+      </div>
+
     </section>
 
     <!-- TAB 2: NEWS -->
@@ -540,27 +630,38 @@
     <section id="tab-calendar" class="tab-panel">
       <div class="card">
         <h2>Economic Calendar</h2>
-        <div class="sec-desc" id="calDesc">Grouped by North America, Europe, GCC, and APAC; oldest to newest (future-only for speeches &amp; summits).</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 34%;">Indicator</th>
-              <th style="width: 9.5%;">Country</th>
-              <th style="width: 11%;">Date</th>
-              <th style="width: 11%;">Time</th>
-              <th style="width: 11.5%;">Actual</th>
-              <th style="width: 11.5%;">Forecast</th>
-              <th style="width: 11.5%;">Prior</th>
-            </tr>
-          </thead>
-          <tbody id="calendarBody"></tbody>
-        </table>
+        <div class="sec-desc" id="calDesc">Grouped by region; oldest to newest.</div>
+        <div class="filter-row" id="calRegionFilters">
+          <span class="filter-label">Region</span>
+          <button type="button" class="chip active" data-calreg="ALL">ALL</button>
+          <button type="button" class="chip" data-calreg="North America">N. America</button>
+          <button type="button" class="chip" data-calreg="Europe">Europe</button>
+          <button type="button" class="chip" data-calreg="GCC">GCC</button>
+          <button type="button" class="chip" data-calreg="APAC">APAC</button>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Indicator</th>
+                <th>Ctry</th>
+                <th>Date</th>
+                <th>Time (IST)</th>
+                <th>Actual</th>
+                <th>Forecast</th>
+                <th>Prior</th>
+              </tr>
+            </thead>
+            <tbody id="calendarBody"></tbody>
+          </table>
+        </div>
+        <div class="chart-hint">Units (K, M, %) come from the data feed when provided, otherwise they are inferred from the indicator name. Upcoming events are tinted.</div>
       </div>
     </section>
 
     <!-- TAB 4: RATES -->
     <section id="tab-rates" class="tab-panel">
-      <div class="card">
+      <div class="card" id="sec-policy">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
         <div class="sec-desc" id="policyTableDesc">Grouped by region and ordered by importance; 10Y changes reflect WGB 1M / 6M / 1Y (no 3M).</div>
         <div class="scroll-table-wrap">
@@ -597,45 +698,36 @@
         <div class="takeaway-box" id="ratesTakeawayBox"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="sec-sovcurve">
         <h2 id="sovCurveTitle">Sovereign Yield Curve</h2>
-        <div class="chart-top">
-          <div class="legend" id="sovCurveLegend">
-            <span><i style="background:#b45309;"></i>Latest</span>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-            <label for="sovCountrySelect" class="muted">Country:</label>
+        <div class="chart-controls">
+          <div class="filter-row">
+            <label for="sovCountrySelect" class="filter-label">Country</label>
             <select id="sovCountrySelect" class="slicer-select"></select>
-            <div class="filter-row" id="sovCurveButtons" style="margin-bottom:0;">
-              <button type="button" class="chip active" data-shorizon="chg_1m_bp">1M</button>
-              <button type="button" class="chip" data-shorizon="chg_6m_bp">6M</button>
-              <button type="button" class="chip" data-shorizon="chg_12m_bp">1Y</button>
-            </div>
           </div>
+          <div class="filter-row" id="sovCurveButtons">
+            <span class="filter-label">Compare to</span>
+            <button type="button" class="chip active" data-shorizon="chg_1m_bp">1M</button>
+            <button type="button" class="chip" data-shorizon="chg_6m_bp">6M</button>
+            <button type="button" class="chip" data-shorizon="chg_12m_bp">1Y</button>
+          </div>
+          <button type="button" class="chip multi-toggle" id="sovMultiBtn" aria-pressed="false">Multi-select: OFF</button>
         </div>
-        <div class="chart-wrap">
-          <svg id="sovCurveSvg" width="100%" height="100%" viewBox="0 0 700 205"></svg>
-        </div>
-        <div class="inspect-bar" id="sovCurveInspectBar">Select a country and tap any tenor point to inspect yield &amp; changes.</div>
+        <div class="legend" id="sovCurveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
+        <div class="chart-scroll"><svg id="sovCurveSvg"></svg></div>
+        <div class="chart-hint">Latest values are labelled. Tap a hollow dot on a dashed line to see that older value.</div>
+        <div class="inspect-bar" id="sovCurveInspectBar">Select a country and tap any filled dot to inspect yield &amp; changes.</div>
       </div>
     </section>
   </div>
 
-  <div class="thumb-stack">
-    <div class="tab-stepper" aria-label="Switch Tab">
-      <button type="button" class="tab-step-btn" id="prevTabBtn" title="Previous Tab">&lt;</button>
-      <button type="button" class="tab-step-btn" id="nextTabBtn" title="Next Tab">&gt;</button>
-    </div>
-    <div class="dock">
-      <button type="button" class="dock-btn" id="saveSnapBtn">Save</button>
-      <button type="button" class="dock-btn primary" id="refreshBtn">Refresh</button>
-      <button type="button" class="dock-btn" id="loadMoreBtn">Load More</button>
-    </div>
-  </div>
+  <button type="button" class="side-nav left" id="prevTabBtn" title="Previous tab" aria-label="Previous tab">&#8249;</button>
+  <button type="button" class="side-nav right" id="nextTabBtn" title="Next tab" aria-label="Next tab">&#8250;</button>
+  <div class="toast" id="toast" role="status"></div>
 
   <script>
     const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v12";
-    const TAB_ORDER = ["markets", "news", "calendar", "rates"];
+    const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "GCC", "APAC", "Volatility"];
@@ -704,6 +796,9 @@
       topic: "ALL",
       newsStep: 1,
       ustHorizons: ["chg_1d"],
+      ustMulti: false,
+      sovMulti: false,
+      calRegion: "ALL",
       inspectedTenor: null,
       sovCountry: null,
       sovHorizons: ["chg_1m_bp"],
@@ -714,6 +809,21 @@
     function fmtNum(v, decimals = 2, suffix = "") {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
       return `${Number(v).toFixed(decimals)}${suffix}`;
+    }
+
+    function fmtComma(v, decimals = 2, suffix = "") {
+      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
+      return `${Number(v).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
     }
 
     function fmtSigned(v, decimals = 2, suffix = "", invertColor = false) {
@@ -741,6 +851,13 @@
       STATE.tab = target;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
+      window.scrollTo({ top: 0 });
+      if (STATE.viewData) { try { redrawCharts(); } catch (e) { console.error(e); } }
+    }
+
+    function redrawCharts() {
+      if (STATE.tab === "markets") renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons);
+      if (STATE.tab === "rates") renderSovereignCurveChart(STATE.viewData);
     }
 
     function stepTab(delta) {
@@ -968,7 +1085,7 @@
       const key = STATE.activeAsOf || (target.as_of && target.as_of.ust_par) || new Date().toISOString().slice(0, 10);
       snaps[key] = target;
       localStorage.setItem(STORAGE_SNAP_KEY, JSON.stringify(snaps));
-      alert(`Saved snapshot for ${key}`);
+      toast(`Saved snapshot for ${key}`);
     }
 
     async function applyAsOfSelection() {
@@ -1015,12 +1132,24 @@
       const text = String(found.text || found.detail || "").trim();
       const metaParts = [];
       if (found.window_ist) metaParts.push(found.window_ist);
-      if (typeof found.story_count === "number" && found.story_count > 0) metaParts.push(`${found.story_count} stories`);
-      const links = Array.isArray(found.links) ? found.links.filter(l => l && l.link) : [];
+      const storyCount = (typeof found.story_count === "number" && found.story_count > 0) ? found.story_count : 0;
+      const rawLinks = []
+        .concat(Array.isArray(found.links) ? found.links : [])
+        .concat(Array.isArray(found.sources) ? found.sources : [])
+        .concat(Array.isArray(found.stories) ? found.stories : []);
+      const seenLinks = new Set();
+      const links = rawLinks.filter(l => {
+        const u = l && (l.link || l.url);
+        if (!u || seenLinks.has(u)) return false;
+        seenLinks.add(u);
+        return true;
+      });
+      if (storyCount) metaParts.push(`${storyCount} ${storyCount === 1 ? "story" : "stories"}`);
+      const missing = storyCount > links.length ? storyCount - links.length : 0;
       const srcHtml = links.length
-        ? ` <span class="news-rel">${links.map(l =>
-            `<a href="${escapeHtml(l.link)}" target="_blank" rel="noopener">[${escapeHtml(l.source || "Source")}]</a>`
-          ).join(" ")}</span>`
+        ? `<div class="takeaway-links">${links.map((l, i) =>
+            `<a class="src-pill" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">${i + 1}. ${escapeHtml(l.source || l.title || "Source")}</a>`
+          ).join("")}${missing ? `<span class="src-more">+${missing} more (no link in data)</span>` : ""}</div>`
         : "";
       el.innerHTML =
         `${title ? `<div class="takeaway-title"><span>${escapeHtml(title)}</span>${metaParts.length ? `<span class="takeaway-meta">${escapeHtml(metaParts.join(" · "))}</span>` : ""}</div>` : ""}` +
@@ -1032,8 +1161,8 @@
       if (!bar) return;
       if (!tenor || !curveMap || !curveMap[tenor]) {
         bar.innerHTML = prefix === "UST"
-          ? "Tap any point on the curve to inspect yield &amp; period shifts."
-          : "Select a country and tap any tenor point to inspect yield &amp; changes.";
+          ? "Tap any filled dot on the curve to inspect yield &amp; period shifts."
+          : "Select a country and tap any filled dot to inspect yield &amp; changes.";
         return;
       }
       const c = curveMap[tenor];
@@ -1054,32 +1183,44 @@
       }
     }
 
-    function renderCurveSvg({ svgId, legendId, points, activeHorizons, horizonLabels, inspectedTenor, onSelectTenor, emptyMsg }) {
+    const CHART_ARGS = {};
+    const POPUP = {};
+
+    function renderCurveSvg(args) {
+      const { svgId, legendId, points, activeHorizons, horizonLabels, inspectedTenor, onSelectTenor, emptyMsg } = args;
+      CHART_ARGS[svgId] = args;
       const horizons = (Array.isArray(activeHorizons) && activeHorizons.length) ? activeHorizons : [Object.keys(horizonLabels)[0]];
       const legendEl = document.getElementById(legendId);
       if (legendEl) {
         legendEl.innerHTML =
           `<span><i style="background:#b45309;"></i>Latest</span>` +
           horizons.map(hk =>
-            `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${horizonLabels[hk] || hk} Prior</span>`
+            `<span><i style="background:${HORIZON_COLORS[hk] || "#5a6475"};"></i>${horizonLabels[hk] || hk} ago</span>`
           ).join("");
       }
 
       const svg = document.getElementById(svgId);
       if (!svg) return;
+      const scroller = svg.parentElement;
+      const W = Math.max(scroller.clientWidth || 0, 560);
+      const H = 280;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+
       if (!points || points.length < 2) {
-        svg.innerHTML = `<text x="350" y="105" text-anchor="middle" fill="#5a6475" font-size="12">${escapeHtml(emptyMsg || "Curve data pending")}</text>`;
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#5a6475" font-size="13">${escapeHtml(emptyMsg || "Curve data pending")}</text>`;
         return;
       }
 
-      const allVals = points.flatMap(p => [p.val, ...Object.values(p.priors || {}).filter(v => v !== null && v !== undefined)]);
+      const allVals = points.flatMap(p => [p.val, ...Object.entries(p.priors || {}).filter(([k, v]) => horizons.includes(k) && v !== null && v !== undefined).map(([k, v]) => v)]);
       const minV = Math.floor(Math.min(...allVals) * 20) / 20;
       const maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...allVals) * 20) / 20);
       const span = maxV - minV;
 
-      const padL = 54, padR = 18, padT = 16, padB = 28;
-      const w = 700 - padL - padR;
-      const h = 205 - padT - padB;
+      const padL = 58, padR = 24, padT = 30, padB = 32;
+      const w = W - padL - padR;
+      const h = H - padT - padB;
       const yCoord = v => padT + (1 - (v - minV) / span) * h;
 
       const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
@@ -1087,8 +1228,8 @@
       for (let i = 0; i <= stepCount; i++) {
         const tv = minV + (span * i) / stepCount;
         const ty = yCoord(tv);
-        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,2"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10">${tv.toFixed(2)}%</text>`;
+        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,3"}" />`;
+        gridLines += `<text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="11">${tv.toFixed(2)}%</text>`;
       }
 
       const coords = points.map((p, i) => ({
@@ -1098,34 +1239,88 @@
       }));
 
       let priorLayer = "";
+      let priorDots = "";
       horizons.forEach(hk => {
         const col = HORIZON_COLORS[hk] || "#5a6475";
         const pPts = coords.filter(c => c.priors && c.priors[hk] !== null && c.priors[hk] !== undefined);
         if (pPts.length >= 2) {
           const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
-          priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,3" points="${polyStr}" />`;
+          priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5,4" points="${polyStr}" />`;
         }
+        pPts.forEach(c => {
+          const py = yCoord(c.priors[hk]).toFixed(1);
+          const sel = POPUP[svgId] && POPUP[svgId].hk === hk && POPUP[svgId].tenor === c.tenor;
+          priorDots += `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="${sel ? 6 : 4.2}" fill="${sel ? col : "#e9ecf1"}" stroke="${col}" stroke-width="2"></circle>` +
+            `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="13" fill="transparent" style="cursor:pointer;"></circle>`;
+        });
       });
 
       const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-      const labels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="196" text-anchor="middle" fill="#5a6475" font-size="9.5">${escapeHtml(c.tenor)}</text>`
+      const tickLabels = coords.map(c =>
+        `<text x="${c.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#5a6475" font-size="11.5">${escapeHtml(c.tenor)}</text>`
       ).join("");
       const latestDots = coords.map(c => {
         const isSel = inspectedTenor === c.tenor;
-        return `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5" : "3.5"}" fill="${isSel ? "#1f242d" : "#b45309"}" style="cursor:pointer;"><title>${escapeHtml(c.tenor)}: ${c.val.toFixed(2)}%</title></circle>`;
+        return `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "6" : "4.5"}" fill="${isSel ? "#1f242d" : "#b45309"}"></circle>` +
+          `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`;
       }).join("");
+      const latestLabels = coords.map(c => {
+        const above = c.y - 10 >= padT - 8;
+        const ly = above ? c.y - 10 : c.y + 19;
+        return `<text x="${c.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11.5" fill="#7c3a05" stroke="#dde2ea" stroke-width="3.5" paint-order="stroke" style="pointer-events:none;">${c.val.toFixed(2)}</text>`;
+      }).join("");
+
+      let popup = "";
+      const pu = POPUP[svgId];
+      if (pu && horizons.includes(pu.hk)) {
+        const c = coords.find(q => q.tenor === pu.tenor);
+        const pv = c && c.priors ? c.priors[pu.hk] : null;
+        if (c && pv !== null && pv !== undefined) {
+          const chg = Math.round((c.val - pv) * 100);
+          const l1 = `${c.tenor} · ${horizonLabels[pu.hk] || pu.hk} ago: ${pv.toFixed(2)}%`;
+          const l2 = `Now ${c.val.toFixed(2)}% (${chg >= 0 ? "+" : ""}${chg} bps)`;
+          const bw = 196, bh = 44;
+          const py = yCoord(pv);
+          const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+          let by = py - bh - 14;
+          if (by < 2) by = py + 16;
+          popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="8" fill="#232730" opacity="0.95"></rect>` +
+            `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="#fff" font-size="12">${escapeHtml(l1)}</text>` +
+            `<text x="${(bx + 10).toFixed(1)}" y="${(by + 35).toFixed(1)}" fill="#cbd2df" font-size="11.5">${escapeHtml(l2)}</text></g>`;
+        }
+      }
 
       svg.innerHTML = `
         ${gridLines}
         ${priorLayer}
-        <polyline fill="none" stroke="#b45309" stroke-width="2.2" points="${latestPoly}" />
+        <polyline fill="none" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round" points="${latestPoly}" />
+        ${priorDots}
         ${latestDots}
-        ${labels}
+        ${latestLabels}
+        ${tickLabels}
+        ${popup}
       `;
 
+      svg.onclick = ev => {
+        if (ev.target.closest && (ev.target.closest(".svg-pt") || ev.target.closest(".prior-pt"))) return;
+        if (POPUP[svgId]) { POPUP[svgId] = null; renderCurveSvg(CHART_ARGS[svgId]); }
+      };
       svg.querySelectorAll(".svg-pt").forEach(dot => {
-        dot.addEventListener("click", () => onSelectTenor(dot.getAttribute("data-tenor")));
+        dot.addEventListener("click", ev => {
+          ev.stopPropagation();
+          POPUP[svgId] = null;
+          onSelectTenor(dot.getAttribute("data-tenor"));
+        });
+      });
+      svg.querySelectorAll(".prior-pt").forEach(dot => {
+        dot.addEventListener("click", ev => {
+          ev.stopPropagation();
+          const hk = dot.getAttribute("data-hk");
+          const tenor = dot.getAttribute("data-tenor");
+          const cur = POPUP[svgId];
+          POPUP[svgId] = (cur && cur.hk === hk && cur.tenor === tenor) ? null : { hk, tenor };
+          renderCurveSvg(CHART_ARGS[svgId]);
+        });
       });
     }
 
@@ -1232,11 +1427,11 @@
         `);
       });
 
-      ustHtml.push(`<tr class="grp-row"><td colspan="7">Curve Movement</td></tr>`);
+      ustHtml.push(`<tr class="grp-row"><td colspan="7">Curve Summary</td></tr>`);
       const wholeMove = v => (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Math.round(Number(v)) : null;
       ustHtml.push(`
-        <tr class="summary-row">
-          <td class="wrap-cell">Avg Curve Shift</td>
+        <tr class="avg-row">
+          <td class="wrap-cell">Average Yield Change</td>
           <td class="muted">--</td>
           <td>${fmtSigned(wholeMove(curveMove.chg_1d), 0, " bps")}</td>
           <td>${fmtSigned(wholeMove(curveMove.chg_1w), 0, " bps")}</td>
@@ -1247,7 +1442,7 @@
       `);
       ustHtml.push(`
         <tr class="regime-row">
-          <td>Curve Regime</td>
+          <td>Curve Movement</td>
           <td class="muted regime-val">--</td>
           <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1d"))}</td>
           <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1w"))}</td>
@@ -1369,13 +1564,6 @@
           `).join("")
         : `<tr><td colspan="7" class="muted">No Commodities rows available</td></tr>`;
 
-      const mcxList = (d && Array.isArray(d.mcx_news)) ? d.mcx_news.filter(Boolean) : [];
-      const mcxBox = document.getElementById("mcxNewsBox");
-      if (mcxList.length) {
-        mcxBox.innerHTML = `<div class="takeaway-title"><span>MCX Bullion</span></div><div class="takeaway-body">${mcxList.map(m => `${escapeHtml(m.metal)}: ${escapeHtml(m.quote)} (${escapeHtml(m.source)})`).join(" · ")}</div>`;
-      } else {
-        mcxBox.innerHTML = "";
-      }
       renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
 
       const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
@@ -1417,7 +1605,7 @@
             eqHtml.push(`
               <tr>
                 <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
-                <td>${fmtNum(r.current, 2)}</td>
+                <td>${fmtComma(r.current, 2)}</td>
                 <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
                 <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
                 <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
@@ -1541,18 +1729,40 @@
       return { datePart: dPart, timePart: tPart };
     }
 
+    const UNIT_RULES = [
+      [/pmi|barometer|prices paid|\bism\b|index|sentiment|confidence|\bcpi\b$|^cpi$/i, ""],
+      [/m\/m|y\/y|q\/q|\byoy\b|\bmom\b|\bqoq\b|unemployment rate|interest rate|rate decision|growth rate|earnings|inflation/i, "%"],
+      [/jolts|job openings|home sales|housing starts|building permits|crude oil|gasoline|distillate|stocks change|inventories/i, "M"],
+      [/adp|nonfarm|payrolls|employment change|jobless claims|initial claims|continuing claims/i, "K"]
+    ];
+
+    function inferUnit(name) {
+      const n = String(name || "");
+      for (const [re, u] of UNIT_RULES) { if (re.test(n)) return u; }
+      return "";
+    }
+
+    function fmtCalVal(v, unit) {
+      const s = String(v == null ? "" : v).trim();
+      if (!s || s === "--") return "--";
+      if (!unit) return s;
+      if (unit === "%") return `${s}%`;
+      return unit.length <= 2 ? `${s}${unit}` : `${s} ${unit}`;
+    }
+
     function renderCalendar(d) {
       let groups = (d && d.calendar_groups && typeof d.calendar_groups === "object") ? d.calendar_groups : {};
       if (STATE.histCache.bq && STATE.histCache.bq.groups) {
         groups = STATE.histCache.bq.groups;
       }
-      const totalEv = REGION_GROUPS.reduce((acc, g) => acc + (Array.isArray(groups[g]) ? groups[g].length : 0), 0);
+      const shown = STATE.calRegion === "ALL" ? REGION_GROUPS : [STATE.calRegion];
+      const totalEv = shown.reduce((acc, g) => acc + (Array.isArray(groups[g]) ? groups[g].length : 0), 0);
       document.getElementById("calDesc").textContent =
-        `Grouped by North America, Europe, GCC, and APAC (${totalEv} events) • Oldest to newest (future-only for speeches & summits).`;
+        `${totalEv} events • oldest to newest • times in IST • upcoming events tinted`;
 
       const body = document.getElementById("calendarBody");
       const rows = [];
-      for (const grp of REGION_GROUPS) {
+      for (const grp of shown) {
         const list = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
         rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
@@ -1561,15 +1771,17 @@
         }
         for (const ev of list) {
           const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
+          const rawUnit = String(ev.unit || "").trim();
+          const unit = (rawUnit && rawUnit !== "--") ? rawUnit : inferUnit(ev.indicator);
           rows.push(`
-            <tr>
+            <tr class="${ev.is_future ? "cal-up" : ""}">
               <td class="wrap-cell" title="${escapeHtml(ev.indicator)}">${escapeHtml(ev.indicator)}</td>
               <td>${escapeHtml(ev.country || "--")}</td>
               <td>${escapeHtml(datePart)}</td>
               <td>${escapeHtml(timePart)}</td>
-              <td>${escapeHtml(ev.actual || "--")}</td>
-              <td>${escapeHtml(ev.forecast || "--")}</td>
-              <td>${escapeHtml(ev.prior || "--")}</td>
+              <td>${escapeHtml(fmtCalVal(ev.actual, unit))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.forecast, unit))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.prior, unit))}</td>
             </tr>
           `);
         }
@@ -1705,7 +1917,7 @@
               <td class="col-bis">${fmtSigned(item.policy_chg_3m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_6m_bps, 0, " bps", true)}</td>
               <td class="col-bis">${fmtSigned(item.policy_chg_1y_bps, 0, " bps", true)}</td>
-              <td class="col-wgb10">${fmtNum(item.yield_10y, 0, "%")}</td>
+              <td class="col-wgb10">${fmtNum(item.yield_10y, 2, "%")}</td>
               <td class="col-wgb10">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
               <td class="col-wgb10">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
               <td class="col-wgb10">${fmtSigned(item.y10_chg_1y_bps, 0, " bps", true)}</td>
@@ -1723,22 +1935,41 @@
       renderSovereignCurveChart(d);
     }
 
-    function bindMultiHorizonChips(selector, stateKey, attrName, onToggle) {
-      document.querySelectorAll(selector).forEach(btn => {
+    function bindHorizonChips(selector, stateKey, multiKey, attrName, multiBtnId, onToggle) {
+      const chips = () => document.querySelectorAll(selector);
+      const multiBtn = document.getElementById(multiBtnId);
+      const paint = () => {
+        chips().forEach(b => b.classList.toggle("active", STATE[stateKey].includes(b.getAttribute(attrName))));
+        if (multiBtn) {
+          multiBtn.classList.toggle("active", STATE[multiKey]);
+          multiBtn.setAttribute("aria-pressed", STATE[multiKey] ? "true" : "false");
+          multiBtn.textContent = STATE[multiKey] ? "Multi-select: ON" : "Multi-select: OFF";
+        }
+      };
+      chips().forEach(btn => {
         btn.addEventListener("click", () => {
           const hk = btn.getAttribute(attrName);
           const cur = STATE[stateKey];
-          if (cur.includes(hk)) {
+          if (!STATE[multiKey]) {
+            STATE[stateKey] = [hk];
+          } else if (cur.includes(hk)) {
             if (cur.length > 1) STATE[stateKey] = cur.filter(x => x !== hk);
           } else {
             STATE[stateKey] = [...cur, hk];
           }
-          document.querySelectorAll(selector).forEach(b =>
-            b.classList.toggle("active", STATE[stateKey].includes(b.getAttribute(attrName)))
-          );
+          paint();
           if (STATE.viewData) onToggle();
         });
       });
+      if (multiBtn) {
+        multiBtn.addEventListener("click", () => {
+          STATE[multiKey] = !STATE[multiKey];
+          if (!STATE[multiKey] && STATE[stateKey].length > 1) STATE[stateKey] = [STATE[stateKey][STATE[stateKey].length - 1]];
+          paint();
+          if (STATE.viewData) onToggle();
+        });
+      }
+      paint();
     }
 
     function renderAll(d, isBackdated) {
@@ -1777,7 +2008,7 @@
         STATE.data = json;
         STATE.viewData = applyAsOfToView(json, STATE.activeAsOf);
         renderAll(STATE.viewData, Boolean(STATE.activeAsOf));
-        if (showAlert) alert("Refreshed from data.json");
+        if (showAlert) toast("Refreshed");
       } catch (err) {
         console.error("loadData error:", err);
         metaEl.textContent = `Error loading data.json: ${err.message}`;
@@ -1827,21 +2058,43 @@
       });
     });
 
-    bindMultiHorizonChips("#ustCurveButtons .chip", "ustHorizons", "data-horizon", () =>
+    bindHorizonChips("#ustCurveButtons .chip", "ustHorizons", "ustMulti", "data-horizon", "ustMultiBtn", () =>
       renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons)
     );
 
     document.getElementById("sovCountrySelect").addEventListener("change", e => {
       STATE.sovCountry = e.target.value;
       STATE.sovInspectedTenor = null;
+      POPUP["sovCurveSvg"] = null;
       document.getElementById("sovCurveInspectBar").innerHTML =
-        "Select a country and tap any tenor point to inspect yield &amp; changes.";
+        "Select a country and tap any filled dot to inspect yield &amp; changes.";
       if (STATE.viewData) renderSovereignCurveChart(STATE.viewData);
     });
 
-    bindMultiHorizonChips("#sovCurveButtons .chip", "sovHorizons", "data-shorizon", () =>
+    bindHorizonChips("#sovCurveButtons .chip", "sovHorizons", "sovMulti", "data-shorizon", "sovMultiBtn", () =>
       renderSovereignCurveChart(STATE.viewData)
     );
+
+    document.querySelectorAll("#calRegionFilters .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        STATE.calRegion = btn.getAttribute("data-calreg");
+        document.querySelectorAll("#calRegionFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
+        if (STATE.viewData) renderCalendar(STATE.viewData);
+      });
+    });
+
+    document.querySelectorAll("#marketsJump .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.getAttribute("data-jump"));
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 150);
+    });
 
     document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
     document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);

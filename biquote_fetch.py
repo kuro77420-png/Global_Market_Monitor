@@ -120,6 +120,18 @@ def format_ist_display(dt_utc: datetime.datetime | None, time_mode: str) -> str:
     return dt_ist.strftime("%d %b %Y, %I:%M %p IST")
 
 
+UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
+
+
+def pick_unit(raw_ev: dict) -> str:
+    """Return the unit string supplied by the calendar API (e.g. '%', 'K', 'M'), if any."""
+    for k in UNIT_KEYS:
+        val = clean_txt(raw_ev.get(k))
+        if val and val.lower() not in ("none", "null", "--", "nan"):
+            return val
+    return ""
+
+
 def fetch_calendar_slice(tag: str, params: dict, errors: list[str]) -> list[dict]:
     try:
         resp = requests.get(BIQUOTE_CAL_URL, params=params, headers=HEADERS, timeout=(6, 15))
@@ -219,6 +231,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             "actual": act_str,
             "forecast": fc_str,
             "prior": pr_str,
+            "unit": pick_unit(raw_ev) or clean_txt(old_ev.get("unit")),
         }
 
     grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
