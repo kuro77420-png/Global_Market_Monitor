@@ -293,11 +293,17 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                     threads=False,
                 )
                 if df is not None and not df.empty and "Close" in df:
-                    close_s = df["Close"].squeeze()
-                    for idx_dt, val in close_s.items():
-                        d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
-                        if d_str not in prices and val is not None and str(val) not in ("nan", "NaN"):
-                            prices[d_str] = float(val)
+                    close_col = df["Close"]
+                        if hasattr(close_col, "squeeze"):
+                            squeezed = close_col.squeeze()
+                        else:
+                            squeezed = close_col
+                        if hasattr(squeezed, "items"):
+                            for idx_dt, val in squeezed.items():
+                                d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
+                                if d_str not in prices and val is not None and str(val) not in ("nan", "NaN"):
+                                   prices[d_str] = float(val)
+                
                     hist_ok += 1
             except Exception as exc:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
