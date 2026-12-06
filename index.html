@@ -26,6 +26,7 @@
       --grp-cds-fg: #4c1d95;
       --pos: #15803d;
       --neg: #b91c1c;
+      --tab-scale: 1;
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -35,14 +36,13 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 13.5px;
-      line-height: 1.44;
+      font-size: 15px;
+      line-height: 1.46;
       min-width: 760px;
     }
     .container {
       width: 744px;
       margin: 0 auto;
-      transform-origin: top center;
     }
 
     /* Sticky Top Chrome (never collapses on jump) */
@@ -66,35 +66,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: nowrap;
     }
-    .title-wrap {
+    .title-left-group {
       display: flex;
-      align-items: baseline;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
       min-width: 0;
-      flex: 1 1 auto;
     }
-    .title-wrap h1 {
+    .title-left-group h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 19.5px;
       font-weight: 700;
       color: #f3f5f8;
       white-space: nowrap;
-    }
-    .submeta {
-      color: #b4bccb;
-      font-size: 11px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .top-right-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      letter-spacing: -0.01em;
     }
     .zoom-group {
       display: inline-flex;
@@ -104,6 +91,7 @@
       border: 1px solid #3c4352;
       border-radius: 7px;
       padding: 2px 4px;
+      flex-shrink: 0;
     }
     .zoom-btn {
       min-height: 24px;
@@ -127,15 +115,16 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
     }
     .act {
-      min-height: 28px;
-      padding: 4px 9px;
+      min-height: 29px;
+      padding: 4px 10px;
       border-radius: 7px;
       border: 1px solid #475063;
       background: #323847;
       color: #f3f5f8;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -150,18 +139,27 @@
     .topbar-row-2 {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
       margin-top: 6px;
       padding-top: 6px;
       border-top: 1px solid #343b49;
+    }
+    .submeta {
+      color: #b4bccb;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .asof-bar {
       display: flex;
       align-items: center;
       gap: 6px;
       color: #b4bccb;
-      font-size: 12px;
+      font-size: 12.5px;
+      flex-shrink: 0;
     }
     .asof-bar input {
       min-height: 28px;
@@ -170,7 +168,7 @@
       background: var(--panel-2);
       color: var(--text);
       padding: 3px 8px;
-      font-size: 12px;
+      font-size: 12.5px;
       cursor: text;
     }
     .asof-bar button {
@@ -180,7 +178,7 @@
       background: #323847;
       color: #f3f5f8;
       padding: 4px 10px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -194,14 +192,14 @@
       margin: 0 0 6px;
     }
     .tab-btn {
-      min-height: 32px;
+      min-height: 33px;
       background: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 5px 4px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 13px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -224,11 +222,11 @@
       border-color: #475063;
     }
 
-    /* Buttons, Chips & Selects (75% compact scale) */
+    /* Buttons, Chips & Selects */
     .chip, .slicer-select {
-      min-height: 29px;
+      min-height: 30px;
       padding: 4px 11px;
-      font-size: 12px;
+      font-size: 12.5px;
       border-radius: 999px;
       background: var(--panel-2);
       color: var(--text);
@@ -237,7 +235,7 @@
     }
     .slicer-select {
       border-radius: 7px;
-      min-width: 140px;
+      min-width: 145px;
       cursor: text;
     }
     .chip.active {
@@ -252,8 +250,11 @@
       color: #ffffff;
     }
 
-    /* Panels & Cards */
-    .tab-panel { display: none; }
+    /* Panels & Cards (scalable font size inside tabs via --tab-scale) */
+    .tab-panel {
+      display: none;
+      font-size: calc(15px * var(--tab-scale));
+    }
     .tab-panel.active { display: block; }
     .card {
       background: var(--panel);
@@ -261,12 +262,44 @@
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
-      scroll-margin-top: 152px;
+      scroll-margin-top: 158px;
     }
-    .card h2 { margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: var(--text); }
-    .sec-desc { color: var(--muted); font-size: 12px; margin-bottom: 9px; }
-    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .filter-label { color: var(--muted); font-size: 12px; font-weight: 600; margin-right: 2px; }
+    .card h2 {
+      margin: 0 0 4px 0;
+      font-size: calc(16.5px * var(--tab-scale));
+      font-weight: 700;
+      color: var(--text);
+    }
+    .sec-desc {
+      color: var(--muted);
+      font-size: calc(13px * var(--tab-scale));
+      margin-bottom: 9px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .filter-label {
+      color: var(--muted);
+      font-size: calc(13px * var(--tab-scale));
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    /* Frozen News Header + Region & Topic Filters */
+    .news-sticky-controls {
+      position: sticky;
+      top: 120px;
+      z-index: 35;
+      background: var(--panel);
+      padding-top: 2px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
 
     /* Tables */
     .tbl-scroll, .scroll-table-wrap {
@@ -276,7 +309,12 @@
       border: 1px solid var(--border);
       border-radius: 8px;
     }
-    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: calc(13.5px * var(--tab-scale));
+    }
     .tbl-scroll table { min-width: 560px; table-layout: fixed; }
     #tab-calendar .tbl-scroll table { min-width: 720px; }
     th, td {
@@ -286,7 +324,7 @@
       overflow: hidden;
       text-overflow: clip;
       text-align: center;
-      font-size: 13px;
+      font-size: calc(13.8px * var(--tab-scale));
     }
     th { color: var(--muted); font-weight: 700; background: var(--panel-2); }
     th:first-child, td:first-child { text-align: left; }
@@ -295,20 +333,20 @@
       white-space: normal;
       overflow: visible;
       word-break: break-word;
-      line-height: 1.34;
+      line-height: 1.36;
     }
     .tbl-scroll th:first-child, .tbl-scroll td:first-child {
       position: sticky;
       left: 0;
       z-index: 2;
       background: var(--panel);
-      width: 138px;
-      min-width: 138px;
+      width: 144px;
+      min-width: 144px;
       box-shadow: 1px 0 0 var(--border);
     }
     #tab-calendar .tbl-scroll th:first-child, #tab-calendar .tbl-scroll td:first-child {
-      width: 190px;
-      min-width: 190px;
+      width: 196px;
+      min-width: 196px;
     }
     .tbl-scroll th:first-child { background: var(--panel-2); z-index: 3; }
     .tbl-scroll tr.grp-row td:first-child { background: var(--panel-2); }
@@ -355,9 +393,9 @@
       position: sticky;
       left: 0;
       z-index: 3;
-      width: 168px;
-      min-width: 168px;
-      max-width: 168px;
+      width: 174px;
+      min-width: 174px;
+      max-width: 174px;
       background: var(--panel);
     }
     #tab-rates .scroll-table-wrap th.sticky-col-1 {
@@ -367,11 +405,11 @@
     #tab-rates .scroll-table-wrap th.sticky-col-2,
     #tab-rates .scroll-table-wrap td.sticky-col-2 {
       position: sticky;
-      left: 168px;
+      left: 174px;
       z-index: 3;
-      width: 64px;
-      min-width: 64px;
-      max-width: 64px;
+      width: 66px;
+      min-width: 66px;
+      max-width: 66px;
       background: var(--panel);
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
@@ -397,7 +435,7 @@
       background: #e2e7f0;
       color: var(--text);
       font-weight: 700;
-      font-size: 12px;
+      font-size: calc(13px * var(--tab-scale));
       text-align: left;
       padding-left: 12px;
     }
@@ -412,8 +450,8 @@
       overflow: visible;
       vertical-align: middle;
       text-align: center;
-      font-size: 12px;
-      line-height: 1.35;
+      font-size: calc(13px * var(--tab-scale));
+      line-height: 1.36;
       background: #f3f5f8;
       color: var(--text);
       font-weight: 400;
@@ -424,34 +462,34 @@
     .neg { color: var(--neg); font-weight: 400; }
     .muted { color: var(--muted); }
 
-    /* Takeaways */
+    /* Takeaways (inline bracketed links at end of text, no serial numbers) */
     .takeaway-box {
       background: var(--panel-2);
       border-left: 3px solid var(--accent);
       border-radius: 8px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       margin-top: 10px;
     }
     .takeaway-box:empty { display: none; }
     .takeaway-title {
       font-weight: 700;
-      font-size: 12px;
+      font-size: calc(13.5px * var(--tab-scale));
       margin-bottom: 3px;
       color: var(--accent);
     }
-    .takeaway-body { color: var(--text); font-size: 13px; line-height: 1.46; }
-    .takeaway-links { margin-top: 4px; }
-    .src-pill {
-      display: inline-block;
-      margin: 3px 4px 0 0;
-      padding: 2px 9px;
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      font-size: 11.5px;
+    .takeaway-body {
+      color: var(--text);
+      font-size: calc(14px * var(--tab-scale));
+      line-height: 1.48;
+    }
+    .src-bracket {
       color: var(--accent);
       text-decoration: none;
-      background: #fff7ec;
+      font-size: calc(13px * var(--tab-scale));
+      margin-left: 4px;
+      white-space: nowrap;
     }
+    .src-bracket:hover { text-decoration: underline; }
 
     /* Charts */
     .chart-controls {
@@ -463,7 +501,15 @@
       margin-bottom: 6px;
     }
     .chart-controls .filter-row { margin-bottom: 0; }
-    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); align-items: center; margin-bottom: 6px; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: calc(13px * var(--tab-scale));
+      color: var(--muted);
+      align-items: center;
+      margin-bottom: 6px;
+    }
     .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
     .chart-scroll {
       width: 100%;
@@ -474,35 +520,62 @@
       border-radius: 8px;
     }
     .chart-scroll svg { display: block; }
-    .chart-hint { font-size: 11.5px; color: var(--muted); margin: 5px 2px 7px; }
+    .chart-hint {
+      font-size: calc(12.5px * var(--tab-scale));
+      color: var(--muted);
+      margin: 5px 2px 7px;
+    }
     .inspect-bar {
-      font-size: 12.5px;
+      font-size: calc(13.5px * var(--tab-scale));
       color: var(--text);
       background: #f3f5f8;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
-      line-height: 1.45;
-      min-height: 32px;
+      line-height: 1.46;
+      min-height: 34px;
     }
 
     /* News */
-    .news-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .news-item { border-bottom: 1px solid var(--border); padding: 11px 0; }
     .news-item:last-child { border-bottom: none; }
-    .news-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+    .news-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: calc(12.5px * var(--tab-scale));
+    }
     .badge {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 2px 8px;
-      font-size: 11px;
+      font-size: calc(11.5px * var(--tab-scale));
       font-weight: 700;
       color: var(--accent);
     }
-    .news-title { font-weight: 600; font-size: 14px; line-height: 1.38; color: var(--text); text-decoration: none; display: block; }
+    .news-title {
+      font-weight: 600;
+      font-size: calc(15px * var(--tab-scale));
+      line-height: 1.4;
+      color: var(--text);
+      text-decoration: none;
+      display: block;
+    }
     .news-title:hover { text-decoration: underline; }
-    .news-summary { color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 3px; }
-    .news-rel { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .news-summary {
+      color: var(--muted);
+      font-size: calc(14px * var(--tab-scale));
+      line-height: 1.46;
+      margin-top: 3px;
+    }
+    .news-rel {
+      font-size: calc(12.5px * var(--tab-scale));
+      color: var(--muted);
+      margin-top: 4px;
+    }
     .news-rel a { color: var(--accent); text-decoration: none; padding: 2px 0; }
 
     /* Side Tab Buttons (both paired on the right edge, wider tap area) */
@@ -542,7 +615,7 @@
       color: #fff;
       padding: 9px 16px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 13.5px;
       opacity: 0;
       pointer-events: none;
       transition: all .25s;
@@ -557,24 +630,22 @@
     <div class="sticky-header-wrap">
       <header class="topbar">
         <div class="topbar-row-1">
-          <div class="title-wrap">
+          <div class="title-left-group">
             <h1>Global Monitor</h1>
-            <div class="submeta" id="topMeta">Loading data.json...</div>
-          </div>
-          <div class="top-right-controls">
             <div class="zoom-group" aria-label="Text zoom">
               <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">A&minus;</button>
               <span class="zoom-lbl" id="zoomLbl">100%</span>
               <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">A+</button>
             </div>
-            <div class="actions">
-              <button type="button" class="act primary" id="refreshBtn">&#8635; Refresh</button>
-              <button type="button" class="act" id="saveSnapBtn">Save</button>
-              <button type="button" class="act" id="loadMoreBtn">Load more</button>
-            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="act primary" id="refreshBtn">&#8635; Refresh</button>
+            <button type="button" class="act" id="saveSnapBtn">Save</button>
+            <button type="button" class="act" id="loadMoreBtn">Load more</button>
           </div>
         </div>
         <div class="topbar-row-2">
+          <div class="submeta" id="topMeta">Loading data.json...</div>
           <div class="asof-bar">
             <label for="asOfDate">As of</label>
             <input type="date" id="asOfDate" />
@@ -752,27 +823,29 @@
     <!-- TAB 2: NEWS -->
     <section id="tab-news" class="tab-panel">
       <div class="card">
-        <h2>Curated News &amp; Credit Ratings</h2>
-        <div class="sec-desc" id="newsDesc">Deduped feed with S&amp;P, Moody's, Fitch &amp; DBRS rating filter.</div>
-        <div class="filter-row" id="regionFilters">
-          <span class="filter-label">Region:</span>
-          <button type="button" class="chip active" data-region="ALL">ALL</button>
-          <button type="button" class="chip" data-region="N.AM">N.AM</button>
-          <button type="button" class="chip" data-region="MENA">MENA</button>
-          <button type="button" class="chip" data-region="EURO">EURO</button>
-          <button type="button" class="chip" data-region="APAC">APAC</button>
-          <button type="button" class="chip" data-region="L.AM">L.AM</button>
-          <button type="button" class="chip" data-region="OTH">OTH</button>
-        </div>
-        <div class="filter-row" id="topicFilters">
-          <span class="filter-label">Topic:</span>
-          <button type="button" class="chip active" data-topic="ALL">ALL</button>
-          <button type="button" class="chip" data-topic="MACRO">MACRO</button>
-          <button type="button" class="chip" data-topic="FICC">FICC</button>
-          <button type="button" class="chip" data-topic="RATC">RATC</button>
-          <button type="button" class="chip" data-topic="EQTY">EQTY</button>
-          <button type="button" class="chip" data-topic="OTLK">OTLK</button>
-          <button type="button" class="chip" data-topic="OTH">OTH</button>
+        <div class="news-sticky-controls">
+          <h2>Curated News &amp; Credit Ratings</h2>
+          <div class="sec-desc" id="newsDesc">Deduped feed with S&amp;P, Moody's, Fitch &amp; DBRS rating filter.</div>
+          <div class="filter-row" id="regionFilters">
+            <span class="filter-label">Region:</span>
+            <button type="button" class="chip active" data-region="ALL">ALL</button>
+            <button type="button" class="chip" data-region="N.AM">N.AM</button>
+            <button type="button" class="chip" data-region="MENA">MENA</button>
+            <button type="button" class="chip" data-region="EURO">EURO</button>
+            <button type="button" class="chip" data-region="APAC">APAC</button>
+            <button type="button" class="chip" data-region="L.AM">L.AM</button>
+            <button type="button" class="chip" data-region="OTH">OTH</button>
+          </div>
+          <div class="filter-row" id="topicFilters" style="margin-bottom:0;">
+            <span class="filter-label">Topic:</span>
+            <button type="button" class="chip active" data-topic="ALL">ALL</button>
+            <button type="button" class="chip" data-topic="MACRO">MACRO</button>
+            <button type="button" class="chip" data-topic="FICC">FICC</button>
+            <button type="button" class="chip" data-topic="RATC">RATC</button>
+            <button type="button" class="chip" data-topic="EQTY">EQTY</button>
+            <button type="button" class="chip" data-topic="OTLK">OTLK</button>
+            <button type="button" class="chip" data-topic="OTH">OTH</button>
+          </div>
         </div>
         <div id="newsList"></div>
       </div>
@@ -1294,14 +1367,14 @@
         seenLinks.add(u);
         return true;
       });
-      const srcHtml = links.length
-        ? `<div class="takeaway-links">${links.map((l, i) =>
-            `<a class="src-pill" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">${i + 1}. ${escapeHtml(l.source || l.title || "Source")}</a>`
-          ).join("")}</div>`
+      const inlineLinksHtml = links.length
+        ? " " + links.map(l =>
+            `<a class="src-bracket" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">[${escapeHtml(l.source || l.title || "Source")}]</a>`
+          ).join(" ")
         : "";
       el.innerHTML =
         `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}` +
-        `${text ? `<div class="takeaway-body">${escapeHtml(text)}${srcHtml}</div>` : ""}`;
+        `${text ? `<div class="takeaway-body">${escapeHtml(text)}${inlineLinksHtml}</div>` : ""}`;
     }
 
     function updateInspectBar(curveMap, tenor, prefix = "UST", barId = "curveInspectBar") {
@@ -1377,7 +1450,7 @@
         const tv = minV + (span * i) / stepCount;
         const ty = yCoord(tv);
         gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,3"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="11">${tv.toFixed(2)}%</text>`;
+        gridLines += `<text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="11.5">${tv.toFixed(2)}%</text>`;
       }
 
       const coords = points.map((p, i) => ({
@@ -1799,7 +1872,7 @@
             picked.push(it);
           }
         }
-        return { visible: picked, totalMatching: sorted.length, modeLabel: "Click on Load more to load more" };
+        return { visible: picked, totalMatching: sorted.length, modeLabel: "Load more" };
       }
 
       const filtered = sorted.filter(item => {
@@ -2259,11 +2332,8 @@
     const ZOOM_KEY = "gmm_zoom_pct";
     let zoomPct = 100;
     function applyZoom(p) {
-      zoomPct = Math.max(70, Math.min(200, Math.round(p / 5) * 5));
-      const containerEl = document.getElementById("appContainer");
-      if (containerEl) {
-        containerEl.style.zoom = `${zoomPct}%`;
-      }
+      zoomPct = Math.max(100, Math.min(200, Math.round(p / 5) * 5));
+      document.documentElement.style.setProperty("--tab-scale", (zoomPct / 100).toFixed(2));
       document.getElementById("zoomLbl").textContent = `${zoomPct}%`;
       try { localStorage.setItem(ZOOM_KEY, String(zoomPct)); } catch (e) {}
       setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 120);
