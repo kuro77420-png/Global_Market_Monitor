@@ -15,6 +15,7 @@ START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 180.0
 
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
+SPGGCD_SEED_FILE = "spggcd_seed.json"
 
 MARKET_RETENTION_DAYS = 730
 INCREMENTAL_LOOKBACK_DAYS = 45
@@ -196,6 +197,30 @@ def compute_pct_changes(price_map: dict[str, float]) -> dict:
     }
 
 
+def _merge_spggcd_seed(prices: dict[str, float], errors: list[str]) -> None:
+    """Fill missing historical ^SPGGCD dates from spggcd_seed.json without overriding existing dates."""
+    if not os.path.exists(SPGGCD_SEED_FILE):
+        return
+    try:
+        with open(SPGGCD_SEED_FILE, "r", encoding="utf-8") as f:
+            seed_data = json.load(f)
+        seed_map = seed_data.get("prices", seed_data) if isinstance(seed_data, dict) else {}
+        if not isinstance(seed_map, dict):
+            return
+        for dt_str, val in seed_map.items():
+            if not isinstance(dt_str, str) or dt_str in prices or val is None:
+                continue
+            try:
+                datetime.date.fromisoformat(dt_str)
+                px = float(val)
+                if px > 0:
+                    prices[dt_str] = px
+            except (ValueError, TypeError):
+                continue
+    except Exception as exc:
+        errors.append(f"SPGGCD seed: {sanitize_err(exc)}")
+
+
 def run_yfinance_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
@@ -223,6 +248,15 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     store["meta"]["retention_days"] = MARKET_RETENTION_DAYS
     tickers_store = store.setdefault("tickers", {})
 
+    active_symbols = {
+        sym
+        for items in YF_ASSETS.values()
+        for sym, _, _ in items
+    }
+    # Remove any series that were deducted from YF_ASSETS
+    for stale_sym in [k for k in list(tickers_store.keys()) if k not in active_symbols]:
+        del tickers_store[stale_sym]
+
     hist_ok = 0
     live_ok = 0
     stop_early = False
@@ -244,6 +278,10 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             t_entry["detail"] = detail
             prices = t_entry.setdefault("prices", {})
 
+            # Do not overwrite existing dates for matching series
+            if sym == "^SPGGCD":
+                _merge_spggcd_seed(prices, errors)
+
             try:
                 df = yf.download(
                     sym,
@@ -258,14 +296,14 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                     close_s = df["Close"].squeeze()
                     for idx_dt, val in close_s.items():
                         d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
-                        if val is not None and str(val) not in ("nan", "NaN"):
+                        if d_str not in prices and val is not None and str(val) not in ("nan", "NaN"):
                             prices[d_str] = float(val)
                     hist_ok += 1
             except Exception as exc:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
 
             sess_dt_iso, sess_px = fetch_latest_session_print(sym, now_utc)
-            if sess_dt_iso and sess_px is not None:
+            if sess_dt_iso and sess_px is not None and sess_dt_iso not in prices:
                 prices[sess_dt_iso] = float(sess_px)
                 live_ok += 1
 
