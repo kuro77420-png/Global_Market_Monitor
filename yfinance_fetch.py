@@ -253,7 +253,6 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
         for items in YF_ASSETS.values()
         for sym, _, _ in items
     }
-    # Remove any series that were deducted from YF_ASSETS
     for stale_sym in [k for k in list(tickers_store.keys()) if k not in active_symbols]:
         del tickers_store[stale_sym]
 
@@ -278,7 +277,6 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             t_entry["detail"] = detail
             prices = t_entry.setdefault("prices", {})
 
-            # Do not overwrite existing dates for matching series
             if sym == "^SPGGCD":
                 _merge_spggcd_seed(prices, errors)
 
@@ -294,16 +292,12 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 )
                 if df is not None and not df.empty and "Close" in df:
                     close_col = df["Close"]
-                        if hasattr(close_col, "squeeze"):
-                            squeezed = close_col.squeeze()
-                        else:
-                            squeezed = close_col
-                        if hasattr(squeezed, "items"):
-                            for idx_dt, val in squeezed.items():
-                                d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
-                                if d_str not in prices and val is not None and str(val) not in ("nan", "NaN"):
-                                   prices[d_str] = float(val)
-                
+                    squeezed = close_col.squeeze() if hasattr(close_col, "squeeze") else close_col
+                    if hasattr(squeezed, "items"):
+                        for idx_dt, val in squeezed.items():
+                            d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
+                            if d_str not in prices and val is not None and str(val) not in ("nan", "NaN"):
+                                prices[d_str] = float(val)
                     hist_ok += 1
             except Exception as exc:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
