@@ -26,7 +26,6 @@
       --grp-cds-fg: #4c1d95;
       --pos: #15803d;
       --neg: #b91c1c;
-      --tab-scale: 1;
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -59,38 +58,31 @@
       color: #e9ecf1;
       border: 1px solid #3c4352;
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 9px 12px;
       margin-bottom: 6px;
     }
     .topbar-row-1 {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: nowrap;
+      gap: 8px;
     }
-    .title-left-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .title-left-group h1 {
+    .topbar-row-1 h1 {
       margin: 0;
-      font-size: 19.5px;
+      font-size: 20px;
       font-weight: 700;
       color: #f3f5f8;
+      letter-spacing: 0.01em;
       white-space: nowrap;
-      letter-spacing: -0.01em;
     }
     .zoom-group {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       background: #1b1f27;
       border: 1px solid #3c4352;
       border-radius: 7px;
-      padding: 2px 4px;
+      padding: 2px 5px;
       flex-shrink: 0;
     }
     .zoom-btn {
@@ -111,30 +103,7 @@
       color: #e9ecf1;
       font-variant-numeric: tabular-nums;
     }
-    .actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .act {
-      min-height: 29px;
-      padding: 4px 10px;
-      border-radius: 7px;
-      border: 1px solid #475063;
-      background: #323847;
-      color: #f3f5f8;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .act.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .act:active, .zoom-btn:active { filter: brightness(1.15); }
+    .zoom-btn:active { filter: brightness(1.15); }
 
     .topbar-row-2 {
       display: flex;
@@ -147,18 +116,17 @@
     }
     .submeta {
       color: #b4bccb;
-      font-size: 12.5px;
+      font-size: 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
     }
     .asof-bar {
       display: flex;
       align-items: center;
       gap: 6px;
       color: #b4bccb;
-      font-size: 12.5px;
+      font-size: 12px;
       flex-shrink: 0;
     }
     .asof-bar input {
@@ -192,14 +160,14 @@
       margin: 0 0 6px;
     }
     .tab-btn {
-      min-height: 33px;
+      min-height: 32px;
       background: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 5px 4px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -222,9 +190,9 @@
       border-color: #475063;
     }
 
-    /* Buttons, Chips & Selects */
+    /* Buttons, Chips & Selects (75% compact scale) */
     .chip, .slicer-select {
-      min-height: 30px;
+      min-height: 29px;
       padding: 4px 11px;
       font-size: 12.5px;
       border-radius: 999px;
@@ -235,7 +203,7 @@
     }
     .slicer-select {
       border-radius: 7px;
-      min-width: 145px;
+      min-width: 140px;
       cursor: text;
     }
     .chip.active {
@@ -250,9 +218,10 @@
       color: #ffffff;
     }
 
-    /* Panels & Cards (scalable font size inside tabs via --tab-scale) */
+    /* Panels & Cards (scalable font zoom inside tabs via --tab-scale) */
     .tab-panel {
       display: none;
+      --tab-scale: 1;
       font-size: calc(15px * var(--tab-scale));
     }
     .tab-panel.active { display: block; }
@@ -262,11 +231,11 @@
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
-      scroll-margin-top: 158px;
+      scroll-margin-top: 152px;
     }
     .card h2 {
       margin: 0 0 4px 0;
-      font-size: calc(16.5px * var(--tab-scale));
+      font-size: calc(16px * var(--tab-scale));
       font-weight: 700;
       color: var(--text);
     }
@@ -275,31 +244,53 @@
       font-size: calc(13px * var(--tab-scale));
       margin-bottom: 9px;
     }
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
     .filter-label {
       color: var(--muted);
-      font-size: calc(13px * var(--tab-scale));
+      font-size: calc(12.5px * var(--tab-scale));
       font-weight: 600;
       margin-right: 2px;
     }
 
     /* Frozen News Header + Region & Topic Filters */
-    .news-sticky-controls {
+    .news-sticky-head {
       position: sticky;
-      top: 120px;
-      z-index: 35;
+      top: 124px;
+      z-index: 30;
       background: var(--panel);
-      padding-top: 2px;
       padding-bottom: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       border-bottom: 1px solid var(--border);
     }
+    .news-filters-wrap {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .news-filters-rows {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .news-filters-rows .filter-row:last-child { margin-bottom: 0; }
+    .load-more-side-btn {
+      flex: 0 0 auto;
+      min-width: 84px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: calc(12.5px * var(--tab-scale));
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .load-more-side-btn:active { filter: brightness(1.12); }
 
     /* Tables */
     .tbl-scroll, .scroll-table-wrap {
@@ -320,11 +311,12 @@
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 8px 7px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: clip;
+      white-space: normal;
+      word-break: break-word;
+      overflow: visible;
       text-align: center;
-      font-size: calc(13.8px * var(--tab-scale));
+      font-size: calc(14px * var(--tab-scale));
+      line-height: 1.35;
     }
     th { color: var(--muted); font-weight: 700; background: var(--panel-2); }
     th:first-child, td:first-child { text-align: left; }
@@ -451,7 +443,7 @@
       vertical-align: middle;
       text-align: center;
       font-size: calc(13px * var(--tab-scale));
-      line-height: 1.36;
+      line-height: 1.35;
       background: #f3f5f8;
       color: var(--text);
       font-weight: 400;
@@ -462,18 +454,18 @@
     .neg { color: var(--neg); font-weight: 400; }
     .muted { color: var(--muted); }
 
-    /* Takeaways (inline bracketed links at end of text, no serial numbers) */
+    /* Takeaways */
     .takeaway-box {
       background: var(--panel-2);
       border-left: 3px solid var(--accent);
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       margin-top: 10px;
     }
     .takeaway-box:empty { display: none; }
     .takeaway-title {
       font-weight: 700;
-      font-size: calc(13.5px * var(--tab-scale));
+      font-size: calc(13px * var(--tab-scale));
       margin-bottom: 3px;
       color: var(--accent);
     }
@@ -485,6 +477,7 @@
     .src-bracket {
       color: var(--accent);
       text-decoration: none;
+      font-weight: 600;
       font-size: calc(13px * var(--tab-scale));
       margin-left: 4px;
       white-space: nowrap;
@@ -532,12 +525,12 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
-      line-height: 1.46;
-      min-height: 34px;
+      line-height: 1.45;
+      min-height: 32px;
     }
 
     /* News */
-    .news-item { border-bottom: 1px solid var(--border); padding: 11px 0; }
+    .news-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
     .news-item:last-child { border-bottom: none; }
     .news-head {
       display: flex;
@@ -630,18 +623,11 @@
     <div class="sticky-header-wrap">
       <header class="topbar">
         <div class="topbar-row-1">
-          <div class="title-left-group">
-            <h1>Global Monitor</h1>
-            <div class="zoom-group" aria-label="Text zoom">
-              <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">A&minus;</button>
-              <span class="zoom-lbl" id="zoomLbl">100%</span>
-              <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">A+</button>
-            </div>
-          </div>
-          <div class="actions">
-            <button type="button" class="act primary" id="refreshBtn">&#8635; Refresh</button>
-            <button type="button" class="act" id="saveSnapBtn">Save</button>
-            <button type="button" class="act" id="loadMoreBtn">Load more</button>
+          <h1>Global Monitor</h1>
+          <div class="zoom-group" aria-label="Font size zoom">
+            <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Decrease font size">A&minus;</button>
+            <span class="zoom-lbl" id="zoomLbl">100%</span>
+            <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Increase font size">A+</button>
           </div>
         </div>
         <div class="topbar-row-2">
@@ -670,10 +656,6 @@
         <button type="button" class="chip" data-jump="sec-equity">Equities</button>
         <button type="button" class="chip" data-jump="sec-fx">FX</button>
         <button type="button" class="chip" data-jump="sec-comm">Commodities</button>
-      </div>
-      <div class="jump-bar" id="ratesJump">
-        <button type="button" class="chip" data-jump="sec-policy">Policy &amp; 10Y</button>
-        <button type="button" class="chip" data-jump="sec-sovcurve">Sovereign Curve</button>
       </div>
     </div>
 
@@ -823,28 +805,33 @@
     <!-- TAB 2: NEWS -->
     <section id="tab-news" class="tab-panel">
       <div class="card">
-        <div class="news-sticky-controls">
+        <div class="news-sticky-head">
           <h2>Curated News &amp; Credit Ratings</h2>
-          <div class="sec-desc" id="newsDesc">Deduped feed with S&amp;P, Moody's, Fitch &amp; DBRS rating filter.</div>
-          <div class="filter-row" id="regionFilters">
-            <span class="filter-label">Region:</span>
-            <button type="button" class="chip active" data-region="ALL">ALL</button>
-            <button type="button" class="chip" data-region="N.AM">N.AM</button>
-            <button type="button" class="chip" data-region="MENA">MENA</button>
-            <button type="button" class="chip" data-region="EURO">EURO</button>
-            <button type="button" class="chip" data-region="APAC">APAC</button>
-            <button type="button" class="chip" data-region="L.AM">L.AM</button>
-            <button type="button" class="chip" data-region="OTH">OTH</button>
-          </div>
-          <div class="filter-row" id="topicFilters" style="margin-bottom:0;">
-            <span class="filter-label">Topic:</span>
-            <button type="button" class="chip active" data-topic="ALL">ALL</button>
-            <button type="button" class="chip" data-topic="MACRO">MACRO</button>
-            <button type="button" class="chip" data-topic="FICC">FICC</button>
-            <button type="button" class="chip" data-topic="RATC">RATC</button>
-            <button type="button" class="chip" data-topic="EQTY">EQTY</button>
-            <button type="button" class="chip" data-topic="OTLK">OTLK</button>
-            <button type="button" class="chip" data-topic="OTH">OTH</button>
+          <div class="sec-desc" id="newsDesc">Showing 0 of 0 items</div>
+          <div class="news-filters-wrap">
+            <div class="news-filters-rows">
+              <div class="filter-row" id="regionFilters">
+                <span class="filter-label">Region:</span>
+                <button type="button" class="chip active" data-region="ALL">ALL</button>
+                <button type="button" class="chip" data-region="N.AM">N.AM</button>
+                <button type="button" class="chip" data-region="MENA">MENA</button>
+                <button type="button" class="chip" data-region="EURO">EURO</button>
+                <button type="button" class="chip" data-region="APAC">APAC</button>
+                <button type="button" class="chip" data-region="L.AM">L.AM</button>
+                <button type="button" class="chip" data-region="OTH">OTH</button>
+              </div>
+              <div class="filter-row" id="topicFilters">
+                <span class="filter-label">Topic:</span>
+                <button type="button" class="chip active" data-topic="ALL">ALL</button>
+                <button type="button" class="chip" data-topic="MACRO">MACRO</button>
+                <button type="button" class="chip" data-topic="FICC">FICC</button>
+                <button type="button" class="chip" data-topic="RATC">RATC</button>
+                <button type="button" class="chip" data-topic="EQTY">EQTY</button>
+                <button type="button" class="chip" data-topic="OTLK">OTLK</button>
+                <button type="button" class="chip" data-topic="OTH">OTH</button>
+              </div>
+            </div>
+            <button type="button" class="load-more-side-btn" id="loadMoreBtn">Load<br />more</button>
           </div>
         </div>
         <div id="newsList"></div>
@@ -887,7 +874,6 @@
     <section id="tab-rates" class="tab-panel">
       <div class="card" id="sec-policy">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
-        <div class="sec-desc" id="policyTableDesc">Grouped by region and ordered by importance; 10Y changes reflect WGB 1M / 6M / 1Y (no 3M).</div>
         <div class="scroll-table-wrap">
           <table>
             <thead>
@@ -950,7 +936,6 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v1";
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
@@ -1076,7 +1061,6 @@
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
       document.getElementById("marketsJump").classList.toggle("active", target === "markets");
-      document.getElementById("ratesJump").classList.toggle("active", target === "rates");
       window.scrollTo({ top: 0 });
       if (STATE.viewData) { try { redrawCharts(); } catch (e) { console.error(e); } }
     }
@@ -1296,24 +1280,6 @@
       return clone;
     }
 
-    function getSavedSnapshots() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_SNAP_KEY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function saveCurrentSnapshot() {
-      const target = STATE.viewData || STATE.data;
-      if (!target) return;
-      const snaps = getSavedSnapshots();
-      const key = STATE.activeAsOf || (target.as_of && target.as_of.ust_par) || new Date().toISOString().slice(0, 10);
-      snaps[key] = target;
-      localStorage.setItem(STORAGE_SNAP_KEY, JSON.stringify(snaps));
-      toast(`Saved snapshot for ${key}`);
-    }
-
     async function applyAsOfSelection() {
       const val = document.getElementById("asOfDate").value;
       if (!val) return;
@@ -1450,7 +1416,7 @@
         const tv = minV + (span * i) / stepCount;
         const ty = yCoord(tv);
         gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,3"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="11.5">${tv.toFixed(2)}%</text>`;
+        gridLines += `<text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="11">${tv.toFixed(2)}%</text>`;
       }
 
       const coords = points.map((p, i) => ({
@@ -1872,7 +1838,7 @@
             picked.push(it);
           }
         }
-        return { visible: picked, totalMatching: sorted.length, modeLabel: "Load more" };
+        return { visible: picked, totalMatching: sorted.length, subLabel: "" };
       }
 
       const filtered = sorted.filter(item => {
@@ -1884,7 +1850,7 @@
       return {
         visible: filtered.slice(0, limit),
         totalMatching: filtered.length,
-        modeLabel: `up to ${limit} items (${region} × ${topic})`
+        subLabel: ` • up to ${limit} items (${region} × ${topic})`
       };
     }
 
@@ -1911,12 +1877,12 @@
         : null;
       const allNews = newsStoreItems || ((d && Array.isArray(d.news)) ? d.news : []);
 
-      const { visible, totalMatching, modeLabel } = selectNewsItems(
+      const { visible, totalMatching, subLabel } = selectNewsItems(
         allNews, STATE.region, STATE.topic, STATE.newsStep
       );
 
       document.getElementById("newsDesc").textContent =
-        `Showing ${visible.length} of ${totalMatching} items • ${modeLabel}`;
+        `Showing ${visible.length} of ${totalMatching} items${subLabel}`;
 
       const listEl = document.getElementById("newsList");
       listEl.innerHTML = visible.length
@@ -2238,23 +2204,12 @@
       }
     }
 
-    async function handleLoadMore() {
-      if (STATE.tab === "news") {
-        if (!STATE.histCache.news) {
-          try { await ensureStore("news", "news_history.json"); } catch {}
-        }
-        STATE.newsStep += 1;
-        if (STATE.viewData) renderNews(STATE.viewData);
-      } else if (STATE.tab === "calendar") {
-        try {
-          await ensureStore("bq", "biquote_history.json");
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        } catch (err) {
-          toast(`Could not load biquote_history.json: ${err.message}`);
-        }
-      } else if (document.getElementById("asOfDate").value) {
-        await applyAsOfSelection();
+    async function handleLoadMoreNews() {
+      if (!STATE.histCache.news) {
+        try { await ensureStore("news", "news_history.json"); } catch {}
       }
+      STATE.newsStep += 1;
+      if (STATE.viewData) renderNews(STATE.viewData);
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -2321,19 +2276,16 @@
 
     document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
     document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);
-    document.getElementById("saveSnapBtn").addEventListener("click", saveCurrentSnapshot);
-    document.getElementById("refreshBtn").addEventListener("click", () => {
-      STATE.histCache = { fed: null, yf: null, bq: null, news: null };
-      STATE.newsStep = 1;
-      loadData(true);
-    });
-    document.getElementById("loadMoreBtn").addEventListener("click", handleLoadMore);
+    document.getElementById("loadMoreBtn").addEventListener("click", handleLoadMoreNews);
 
-    const ZOOM_KEY = "gmm_zoom_pct";
+    const ZOOM_KEY = "gmm_font_zoom_pct";
     let zoomPct = 100;
     function applyZoom(p) {
-      zoomPct = Math.max(100, Math.min(200, Math.round(p / 5) * 5));
-      document.documentElement.style.setProperty("--tab-scale", (zoomPct / 100).toFixed(2));
+      zoomPct = Math.max(70, Math.min(200, Math.round(p / 5) * 5));
+      const scale = zoomPct / 100;
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.style.setProperty("--tab-scale", String(scale));
+      });
       document.getElementById("zoomLbl").textContent = `${zoomPct}%`;
       try { localStorage.setItem(ZOOM_KEY, String(zoomPct)); } catch (e) {}
       setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 120);
