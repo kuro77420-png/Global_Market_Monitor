@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#232730" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Global Credit, Rates &amp; Macro Monitor</title>
+  <title>Global Monitor</title>
   <style>
     :root {
       --bg: #2b303a;
@@ -28,65 +28,180 @@
       --neg: #b91c1c;
     }
     * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
-      padding: 10px 10px 118px 10px;
+      padding: 8px 10px 36px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 14px;
-      line-height: 1.45;
-      min-width: 0;
-      text-size-adjust: 100%;
+      font-size: 13.5px;
+      line-height: 1.44;
+      min-width: 760px;
     }
     .container {
-      width: auto;
-      max-width: 744px;
+      width: 744px;
       margin: 0 auto;
+      transform-origin: top center;
+    }
+
+    /* Sticky Top Chrome (never collapses on jump) */
+    .sticky-header-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: var(--bg);
+      padding-top: 2px;
+      padding-bottom: 4px;
     }
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
       background: var(--chrome);
       color: #e9ecf1;
       border: 1px solid #3c4352;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 6px;
     }
-    .title-wrap h1 { margin: 0; font-size: 16.5px; font-weight: 700; color: #f3f5f8; }
-    .submeta { color: #b4bccb; font-size: 11.5px; margin-top: 2px; }
-    .asof-bar { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
-    .asof-bar input, .asof-bar button, .chip, .dock-btn, .tab-step-btn, .slicer-select {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 12.5px;
+    .topbar-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f3f5f8;
+      white-space: nowrap;
+    }
+    .submeta {
+      color: #b4bccb;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #1b1f27;
+      border: 1px solid #3c4352;
+      border-radius: 7px;
+      padding: 2px 4px;
+    }
+    .zoom-btn {
+      min-height: 24px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid #475063;
+      background: #323847;
+      color: #f3f5f8;
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .asof-bar input, .slicer-select { cursor: text; }
-    .chip.active, .dock-btn.primary, .tab-step-btn:active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-      font-weight: 700;
+    .zoom-lbl {
+      min-width: 38px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #e9ecf1;
+      font-variant-numeric: tabular-nums;
     }
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .act {
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid #475063;
+      background: #323847;
+      color: #f3f5f8;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .act.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .act:active, .zoom-btn:active { filter: brightness(1.15); }
+
+    .topbar-row-2 {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #343b49;
+    }
+    .asof-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #b4bccb;
+      font-size: 12px;
+    }
+    .asof-bar input {
+      min-height: 28px;
+      border-radius: 7px;
+      border: 1px solid #475063;
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 3px 8px;
+      font-size: 12px;
+      cursor: text;
+    }
+    .asof-bar button {
+      min-height: 28px;
+      border-radius: 7px;
+      border: 1px solid #475063;
+      background: #323847;
+      color: #f3f5f8;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .asof-bar button:active { background: var(--accent); border-color: var(--accent); }
+
+    /* Main Tabs & Frozen Jump Bar */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 0 0 6px;
+    }
     .tab-btn {
-      flex: 1;
+      min-height: 32px;
       background: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 9px 6px;
+      border-radius: 8px;
+      padding: 5px 4px;
       font-weight: 700;
-      font-size: 12.5px;
-      letter-spacing: 0.03em;
+      font-size: 12px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -94,41 +209,84 @@
       color: var(--accent);
       border-color: var(--accent);
     }
+    .jump-bar {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .jump-bar.active { display: flex; }
+    .jump-bar .chip {
+      flex: 0 0 auto;
+      background: var(--chrome);
+      color: #e9ecf1;
+      border-color: #475063;
+    }
+
+    /* Buttons, Chips & Selects (75% compact scale) */
+    .chip, .slicer-select {
+      min-height: 29px;
+      padding: 4px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .slicer-select {
+      border-radius: 7px;
+      min-width: 140px;
+      cursor: text;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .multi-toggle.active {
+      background: var(--chrome);
+      border-color: var(--chrome);
+      color: #ffffff;
+    }
+
+    /* Panels & Cards */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
+      scroll-margin-top: 152px;
     }
-    .card h2 { margin: 0 0 4px 0; font-size: 14.5px; font-weight: 700; color: var(--text); }
-    .sec-desc { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+    .card h2 { margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: var(--text); }
+    .sec-desc { color: var(--muted); font-size: 12px; margin-bottom: 9px; }
     .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .filter-label { color: var(--muted); font-size: 11.5px; font-weight: 600; min-width: 54px; }
-    .scroll-table-wrap {
+    .filter-label { color: var(--muted); font-size: 12px; font-weight: 600; margin-right: 2px; }
+
+    /* Tables */
+    .tbl-scroll, .scroll-table-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-    .scroll-table-wrap table {
-      min-width: 1180px;
-      table-layout: auto;
+      border-radius: 8px;
     }
     table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
+    .tbl-scroll table { min-width: 560px; table-layout: fixed; }
+    #tab-calendar .tbl-scroll table { min-width: 720px; }
     th, td {
       border-bottom: 1px solid var(--border);
-      padding: 6px 6px;
+      padding: 8px 7px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: clip;
       text-align: center;
-    }
-    .scroll-table-wrap th, .scroll-table-wrap td {
-      padding: 6px 8px;
+      font-size: 13px;
     }
     th { color: var(--muted); font-weight: 700; background: var(--panel-2); }
     th:first-child, td:first-child { text-align: left; }
@@ -139,6 +297,27 @@
       word-break: break-word;
       line-height: 1.34;
     }
+    .tbl-scroll th:first-child, .tbl-scroll td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--panel);
+      width: 138px;
+      min-width: 138px;
+      box-shadow: 1px 0 0 var(--border);
+    }
+    #tab-calendar .tbl-scroll th:first-child, #tab-calendar .tbl-scroll td:first-child {
+      width: 190px;
+      min-width: 190px;
+    }
+    .tbl-scroll th:first-child { background: var(--panel-2); z-index: 3; }
+    .tbl-scroll tr.grp-row td:first-child { background: var(--panel-2); }
+    .tbl-scroll tr.sub-grp-row td:first-child { background: #e2e7f0; }
+    .tbl-scroll tr.regime-row td:first-child { background: #f3f5f8; }
+    .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
+    .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
+
+    /* Rates Table Column Groups & Frozen Sovereign/Rating Columns */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
@@ -156,138 +335,6 @@
     th.grp-cds { background: var(--grp-cds-bg); color: var(--grp-cds-fg); border-left: 2px solid #c4b5fd; }
     td.col-cds:first-of-type, th.sub-cds-start { border-left: 2px solid #c4b5fd; }
 
-    tr.grp-row td {
-      background: var(--panel-2);
-      color: var(--accent);
-      font-weight: 700;
-      text-align: left;
-    }
-    tr.sub-grp-row td {
-      background: #e2e7f0;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 12px;
-      text-align: left;
-      padding-left: 12px;
-    }
-    tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
-    tr.summary-row td {
-      background: var(--accent-soft);
-      font-weight: 700;
-      border-top: 1px solid var(--accent);
-    }
-    tr.regime-row td {
-      white-space: normal;
-      overflow: visible;
-      vertical-align: middle;
-      text-align: center;
-      font-size: 11.5px;
-      line-height: 1.35;
-      background: #f3f5f8;
-      color: var(--text);
-    }
-    tr.regime-row td:first-child { text-align: left; font-weight: 600; }
-    tr.regime-row td.regime-val {
-      font-weight: 600;
-      color: var(--accent);
-    }
-    .pos { color: var(--pos); font-weight: 600; }
-    .neg { color: var(--neg); font-weight: 600; }
-    .muted { color: var(--muted); }
-    .news-item { border-bottom: 1px solid var(--border); padding: 9px 0; }
-    .news-item:last-child { border-bottom: none; }
-    .news-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
-    .badge {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .news-title { font-weight: 600; color: var(--text); text-decoration: none; }
-    .news-title:hover { text-decoration: underline; }
-    .news-summary { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
-    .news-rel { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
-    .news-rel a { color: var(--accent); text-decoration: none; }
-    .takeaway-box {
-      background: var(--panel-2);
-      border-left: 3px solid var(--accent);
-      border-radius: 4px;
-      padding: 8px 10px;
-      margin-top: 10px;
-    }
-    .takeaway-box:empty { display: none; }
-    .takeaway-title {
-      font-weight: 700;
-      font-size: 12px;
-      margin-bottom: 3px;
-      color: var(--accent);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .takeaway-meta { font-weight: 500; font-size: 11px; color: var(--muted); }
-    .takeaway-body { color: var(--text); font-size: 12.5px; line-height: 1.42; }
-    .chart-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); align-items: center; }
-    .legend i { display: inline-block; width: 12px; height: 2.5px; margin-right: 5px; vertical-align: middle; }
-    .chart-wrap {
-      width: 100%;
-      height: 215px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 6px;
-      padding: 6px;
-    }
-    .inspect-bar {
-      font-size: 12px;
-      color: var(--text);
-      background: #f3f5f8;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 5px 8px;
-      margin-bottom: 8px;
-      min-height: 28px;
-    }
-    .thumb-stack {
-      position: fixed;
-      bottom: 10px;
-      right: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      z-index: 50;
-    }
-    .tab-stepper {
-      display: flex;
-      gap: 6px;
-    }
-    .tab-step-btn {
-      background: var(--chrome);
-      color: #f3f5f8;
-      border: 1px solid #475063;
-      border-radius: 7px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      min-width: 44px;
-    }
-    .dock {
-      display: flex;
-      gap: 6px;
-    }
     #tab-rates .scroll-table-wrap {
       position: relative;
       overflow-x: auto;
@@ -301,6 +348,7 @@
     #tab-rates .scroll-table-wrap th,
     #tab-rates .scroll-table-wrap td {
       border-right: 1px solid var(--border);
+      padding: 7px 8px;
     }
     #tab-rates .scroll-table-wrap th.sticky-col-1,
     #tab-rates .scroll-table-wrap td.sticky-col-1 {
@@ -338,121 +386,212 @@
     #tab-rates .scroll-table-wrap tr.grp-row td:not(.sticky-col-1) {
       background: var(--panel-2);
     }
-    
-    /* ===== v2 overrides: mobile-first, larger tap targets ===== */
-    html { -webkit-text-size-adjust: 100%; }
-    body { min-width: 0; padding: 10px 10px 28px; font-size: 14px; line-height: 1.45; }
-    .container { width: auto; max-width: 800px; margin: 0 auto; }
-    .topbar { display: block; border-radius: 12px; padding: 12px; }
-    .title-wrap h1 { font-size: 18px; line-height: 1.25; }
-    .submeta { font-size: 12px; margin-top: 3px; }
-    .actions { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .act { min-height: 46px; border-radius: 10px; border: 1px solid #475063; background: #323847; color: #f3f5f8; font-size: 14.5px; font-weight: 600; cursor: pointer; }
-    .act.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .act:active { filter: brightness(1.15); }
-    .asof-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; color: #b4bccb; }
-    .asof-bar input { flex: 1 1 140px; min-height: 42px; }
-    .asof-bar input, .asof-bar button { min-height: 42px; border-radius: 10px; padding: 8px 14px; font-size: 14px; }
-    .tabs { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px 0 8px; margin: 0 0 8px; background: var(--bg); }
-    .tab-btn { min-height: 46px; border-radius: 10px; font-size: 14px; letter-spacing: 0; padding: 8px 4px; }
-    .card { border-radius: 12px; padding: 14px; margin-bottom: 14px; scroll-margin-top: 70px; }
-    .card h2 { font-size: 16px; margin-bottom: 4px; }
-    .sec-desc { font-size: 12.5px; }
-    .chip, .slicer-select { min-height: 40px; padding: 8px 15px; font-size: 14px; border-radius: 999px; }
-    .slicer-select { border-radius: 10px; min-width: 150px; }
-    .chip.active { font-weight: 600; }
-    .filter-row { gap: 8px; margin-bottom: 10px; }
-    .filter-label { font-size: 12.5px; min-width: 0; margin-right: 2px; }
-    .jump { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; -webkit-overflow-scrolling: touch; }
-    .jump .chip { flex: 0 0 auto; background: var(--chrome); color: #e9ecf1; border-color: #475063; }
-    .tbl-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
-    .tbl-scroll table { min-width: 560px; table-layout: fixed; }
-    #tab-calendar .tbl-scroll table { min-width: 720px; }
-    .tbl-scroll th, .tbl-scroll td { padding: 10px 8px; font-size: 13.5px; }
-    .tbl-scroll th:first-child, .tbl-scroll td:first-child { position: sticky; left: 0; z-index: 2; background: var(--panel); width: 138px; min-width: 138px; box-shadow: 1px 0 0 var(--border); }
-    #tab-calendar .tbl-scroll th:first-child, #tab-calendar .tbl-scroll td:first-child { width: 190px; min-width: 190px; }
-    .tbl-scroll th:first-child { background: var(--panel-2); z-index: 3; }
-    .tbl-scroll tr.grp-row td:first-child { background: var(--panel-2); }
-    .tbl-scroll tr.sub-grp-row td:first-child { background: #e2e7f0; }
-    .tbl-scroll tr.regime-row td:first-child { background: #f3f5f8; }
-    .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
-    .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
-    td.wrap-cell { white-space: normal; }
-    /* no bold on data points */
-    .pos, .neg { font-weight: 400; }
-    tr.avg-row td { background: transparent; font-weight: 400; border-top: 1px solid var(--border); }
-    tr.regime-row td, tr.regime-row td:first-child, tr.regime-row td.regime-val { font-weight: 400; }
-    tr.regime-row td.regime-val { color: var(--text); }
-    tr.regime-row td { font-size: 12px; padding: 10px 6px; }
-    /* takeaways */
-    .takeaway-box { border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
-    .takeaway-body { font-size: 13.5px; line-height: 1.5; }
-    .src-pill { display: inline-block; margin: 4px 4px 0 0; padding: 3px 10px; border: 1px solid var(--accent); border-radius: 999px; font-size: 12px; color: var(--accent); text-decoration: none; background: #fff7ec; }
-    .src-more { font-size: 12px; color: var(--muted); margin-left: 2px; }
-    /* charts */
-    .chart-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 6px; }
-    .multi-toggle { margin: 0 0 10px; }
-    .multi-toggle.active { background: var(--chrome); border-color: var(--chrome); color: #fff; }
-    .legend { flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; margin-bottom: 8px; }
-    .legend i { width: 14px; height: 3px; }
-    .chart-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; }
-    .chart-scroll svg { display: block; }
-    .chart-hint { font-size: 11.5px; color: var(--muted); margin: 6px 2px 8px; }
-    .inspect-bar { font-size: 13px; padding: 9px 11px; border-radius: 8px; line-height: 1.5; }
-    /* news */
-    .news-item { padding: 12px 0; }
-    .news-title { font-size: 14.5px; line-height: 1.4; display: block; }
-    .news-summary { font-size: 13.5px; line-height: 1.5; }
-    .news-rel a { padding: 2px 0; }
-    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
-    /* side tab buttons: vertically centred on screen edges */
-    .side-nav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 60; width: 34px; height: 76px; border: 1px solid rgba(255,255,255,0.25); background: rgba(35,39,48,0.72); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; padding: 0 0 4px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-    .side-nav.left { left: 0; border-radius: 0 14px 14px 0; border-left: none; }
-    .side-nav.right { right: 0; border-radius: 14px 0 0 14px; border-right: none; }
-    .side-nav:active { background: var(--accent); }
-    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: #111; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 100; max-width: 90%; }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    @media (max-width: 520px) {
-      body { padding: 8px 14px 24px; }
-      .card { padding: 12px; }
-      .side-nav { width: 22px; height: 64px; font-size: 26px; }
+
+    tr.grp-row td {
+      background: var(--panel-2);
+      color: var(--accent);
+      font-weight: 700;
+      text-align: left;
+    }
+    tr.sub-grp-row td {
+      background: #e2e7f0;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: left;
+      padding-left: 12px;
+    }
+    tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
+    tr.avg-row td {
+      background: transparent;
+      font-weight: 400;
+      border-top: 1px solid var(--border);
+    }
+    tr.regime-row td {
+      white-space: normal;
+      overflow: visible;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.35;
+      background: #f3f5f8;
+      color: var(--text);
+      font-weight: 400;
+      padding: 8px 6px;
+    }
+    tr.regime-row td:first-child { text-align: left; font-weight: 400; }
+    .pos { color: var(--pos); font-weight: 400; }
+    .neg { color: var(--neg); font-weight: 400; }
+    .muted { color: var(--muted); }
+
+    /* Takeaways */
+    .takeaway-box {
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 10px;
+    }
+    .takeaway-box:empty { display: none; }
+    .takeaway-title {
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 3px;
+      color: var(--accent);
+    }
+    .takeaway-body { color: var(--text); font-size: 13px; line-height: 1.46; }
+    .takeaway-links { margin-top: 4px; }
+    .src-pill {
+      display: inline-block;
+      margin: 3px 4px 0 0;
+      padding: 2px 9px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--accent);
+      text-decoration: none;
+      background: #fff7ec;
     }
 
+    /* Charts */
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+    .chart-controls .filter-row { margin-bottom: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); align-items: center; margin-bottom: 6px; }
+    .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
+    .chart-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .chart-scroll svg { display: block; }
+    .chart-hint { font-size: 11.5px; color: var(--muted); margin: 5px 2px 7px; }
+    .inspect-bar {
+      font-size: 12.5px;
+      color: var(--text);
+      background: #f3f5f8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      line-height: 1.45;
+      min-height: 32px;
+    }
+
+    /* News */
+    .news-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .news-item:last-child { border-bottom: none; }
+    .news-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+    .badge {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .news-title { font-weight: 600; font-size: 14px; line-height: 1.38; color: var(--text); text-decoration: none; display: block; }
+    .news-title:hover { text-decoration: underline; }
+    .news-summary { color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 3px; }
+    .news-rel { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .news-rel a { color: var(--accent); text-decoration: none; padding: 2px 0; }
+
+    /* Side Tab Buttons (both paired on the right edge, wider tap area) */
+    .side-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      width: 40px;
+      height: 68px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(35, 39, 48, 0.78);
+      color: #fff;
+      font-size: 26px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 0 3px;
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .side-nav.prev {
+      right: 44px;
+      border-radius: 12px 0 0 12px;
+    }
+    .side-nav.next {
+      right: 2px;
+      border-radius: 0 12px 12px 0;
+    }
+    .side-nav:active { background: var(--accent); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .25s;
+      z-index: 100;
+      max-width: 90%;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div class="title-wrap">
-        <h1>Global Credit, Rates &amp; Macro Monitor</h1>
-        <div class="submeta" id="topMeta">Loading data.json...</div>
-      </div>
-      <div class="actions">
-        <button type="button" class="act primary" id="refreshBtn">&#8635; Refresh</button>
-        <button type="button" class="act" id="saveSnapBtn">Save</button>
-        <button type="button" class="act" id="loadMoreBtn">Load more</button>
-      </div>
-      <div class="asof-bar">
-        <label for="asOfDate">As of</label>
-        <input type="date" id="asOfDate" />
-        <button type="button" id="applyAsOfBtn">Apply</button>
-        <button type="button" id="resetLatestBtn">Latest</button>
-        <button type="button" id="zoomOutBtn" aria-label="Zoom out">A&minus;</button>
-        <span id="zoomLbl" style="min-width:44px;text-align:center;">100%</span>
-        <button type="button" id="zoomInBtn" aria-label="Zoom in">A+</button> 
-      </div>
-    </header>
+  <div class="container" id="appContainer">
+    <div class="sticky-header-wrap">
+      <header class="topbar">
+        <div class="topbar-row-1">
+          <div class="title-wrap">
+            <h1>Global Monitor</h1>
+            <div class="submeta" id="topMeta">Loading data.json...</div>
+          </div>
+          <div class="top-right-controls">
+            <div class="zoom-group" aria-label="Text zoom">
+              <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">A&minus;</button>
+              <span class="zoom-lbl" id="zoomLbl">100%</span>
+              <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">A+</button>
+            </div>
+            <div class="actions">
+              <button type="button" class="act primary" id="refreshBtn">&#8635; Refresh</button>
+              <button type="button" class="act" id="saveSnapBtn">Save</button>
+              <button type="button" class="act" id="loadMoreBtn">Load more</button>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-row-2">
+          <div class="asof-bar">
+            <label for="asOfDate">As of</label>
+            <input type="date" id="asOfDate" />
+            <button type="button" id="applyAsOfBtn">Apply</button>
+            <button type="button" id="resetLatestBtn">Latest</button>
+          </div>
+        </div>
+      </header>
 
-    <nav class="tabs" id="tabBar">
-      <button type="button" class="tab-btn active" data-tab="markets">Markets</button>
-      <button type="button" class="tab-btn" data-tab="rates">Rates</button>
-      <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
-      <button type="button" class="tab-btn" data-tab="news">News</button>
-    </nav>
+      <nav class="tabs" id="tabBar">
+        <button type="button" class="tab-btn active" data-tab="markets">Markets</button>
+        <button type="button" class="tab-btn" data-tab="rates">Rates</button>
+        <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
+        <button type="button" class="tab-btn" data-tab="news">News</button>
+      </nav>
 
-    <!-- TAB 1: MARKETS -->
-    <section id="tab-markets" class="tab-panel active">
-      <div class="jump" id="marketsJump">
+      <div class="jump-bar active" id="marketsJump">
         <button type="button" class="chip" data-jump="sec-curve">Curve</button>
         <button type="button" class="chip" data-jump="sec-yields">Yields</button>
         <button type="button" class="chip" data-jump="sec-funding">Funding</button>
@@ -461,9 +600,18 @@
         <button type="button" class="chip" data-jump="sec-fx">FX</button>
         <button type="button" class="chip" data-jump="sec-comm">Commodities</button>
       </div>
+      <div class="jump-bar" id="ratesJump">
+        <button type="button" class="chip" data-jump="sec-policy">Policy &amp; 10Y</button>
+        <button type="button" class="chip" data-jump="sec-sovcurve">Sovereign Curve</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: MARKETS -->
+    <section id="tab-markets" class="tab-panel active">
       <div class="card" id="sec-curve">
         <h2 id="ustCurveTitle">UST Yield Curve</h2>
         <div class="chart-controls">
+          <button type="button" class="chip multi-toggle" id="ustMultiBtn" aria-pressed="false">Multi-select: OFF</button>
           <div class="filter-row" id="ustCurveButtons">
             <span class="filter-label">Compare to</span>
             <button type="button" class="chip active" data-horizon="chg_1d">1D</button>
@@ -472,14 +620,14 @@
             <button type="button" class="chip" data-horizon="chg_3m">3M</button>
             <button type="button" class="chip" data-horizon="chg_1y">1Y</button>
           </div>
-          <button type="button" class="chip multi-toggle" id="ustMultiBtn" aria-pressed="false">Multi-select: OFF</button>
         </div>
         <div class="legend" id="curveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
         <div class="chart-scroll"><svg id="ustCurveSvg"></svg></div>
-        <div class="chart-hint">Latest values are labelled. Tap a hollow dot on a dashed line to see that older value.</div>
+        <div class="chart-hint">Tap any filled dot for latest yield, or a hollow dot on a dashed line to inspect prior values.</div>
         <div class="inspect-bar" id="curveInspectBar">Tap any filled dot on the curve to inspect yield &amp; period shifts.</div>
         <div class="takeaway-box" id="ustExpectationsTakeawayBox"></div>
       </div>
+
       <div class="card" id="sec-yields">
         <h2 id="ustUnifiedTitle">U.S. Treasury Yields, Curve Movement &amp; Spreads</h2>
         <div class="sec-desc">Benchmark par yields, curve movement &amp; regime, and key curve spreads (whole bps on movement &amp; spread changes).</div>
@@ -559,7 +707,8 @@
         </table></div>
         <div class="takeaway-box" id="equitiesTakeawayBox"></div>
       </div>
-          <div class="card" id="sec-fx">
+
+      <div class="card" id="sec-fx">
         <h2 id="fxTitle">Currencies (FX)</h2>
         <div class="sec-desc" id="fxDesc">Closing FX prints and returns.</div>
         <div class="tbl-scroll"><table>
@@ -598,7 +747,6 @@
         </table></div>
         <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
       </div>
-
     </section>
 
     <!-- TAB 2: NEWS -->
@@ -634,7 +782,6 @@
     <section id="tab-calendar" class="tab-panel">
       <div class="card">
         <h2>Economic Calendar</h2>
-        <div class="sec-desc" id="calDesc">Grouped by region; oldest to newest.</div>
         <div class="filter-row" id="calRegionFilters">
           <span class="filter-label">Region</span>
           <button type="button" class="chip active" data-calreg="ALL">ALL</button>
@@ -709,28 +856,28 @@
             <label for="sovCountrySelect" class="filter-label">Country</label>
             <select id="sovCountrySelect" class="slicer-select"></select>
           </div>
+          <button type="button" class="chip multi-toggle" id="sovMultiBtn" aria-pressed="false">Multi-select: OFF</button>
           <div class="filter-row" id="sovCurveButtons">
             <span class="filter-label">Compare to</span>
             <button type="button" class="chip active" data-shorizon="chg_1m_bp">1M</button>
             <button type="button" class="chip" data-shorizon="chg_6m_bp">6M</button>
             <button type="button" class="chip" data-shorizon="chg_12m_bp">1Y</button>
           </div>
-          <button type="button" class="chip multi-toggle" id="sovMultiBtn" aria-pressed="false">Multi-select: OFF</button>
         </div>
         <div class="legend" id="sovCurveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
         <div class="chart-scroll"><svg id="sovCurveSvg"></svg></div>
-        <div class="chart-hint">Latest values are labelled. Tap a hollow dot on a dashed line to see that older value.</div>
+        <div class="chart-hint">Tap any filled dot for latest yield, or a hollow dot on a dashed line to inspect prior values.</div>
         <div class="inspect-bar" id="sovCurveInspectBar">Select a country and tap any filled dot to inspect yield &amp; changes.</div>
       </div>
     </section>
   </div>
 
-  <button type="button" class="side-nav left" id="prevTabBtn" title="Previous tab" aria-label="Previous tab">&#8249;</button>
-  <button type="button" class="side-nav right" id="nextTabBtn" title="Next tab" aria-label="Next tab">&#8250;</button>
+  <button type="button" class="side-nav prev" id="prevTabBtn" title="Previous tab" aria-label="Previous tab">&#8249;</button>
+  <button type="button" class="side-nav next" id="nextTabBtn" title="Next tab" aria-label="Next tab">&#8250;</button>
   <div class="toast" id="toast" role="status"></div>
 
   <script>
-    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v12";
+    const STORAGE_SNAP_KEY = "gmm_saved_snapshots_v1";
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"];
     const SOV_REGIONS = ["North America", "Europe", "APAC", "Latin America", "Other"];
@@ -807,7 +954,7 @@
       sovCountry: null,
       sovHorizons: ["chg_1m_bp"],
       sovInspectedTenor: null,
-      histCache: { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null }
+      histCache: { fed: null, yf: null, bq: null, news: null }
     };
 
     function fmtNum(v, decimals = 2, suffix = "") {
@@ -855,6 +1002,8 @@
       STATE.tab = target;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
+      document.getElementById("marketsJump").classList.toggle("active", target === "markets");
+      document.getElementById("ratesJump").classList.toggle("active", target === "rates");
       window.scrollTo({ top: 0 });
       if (STATE.viewData) { try { redrawCharts(); } catch (e) { console.error(e); } }
     }
@@ -1134,9 +1283,6 @@
       }
       const title = String(found.theme || found.title || "").trim();
       const text = String(found.text || found.detail || "").trim();
-      const metaParts = [];
-      if (found.window_ist) metaParts.push(found.window_ist);
-      const storyCount = (typeof found.story_count === "number" && found.story_count > 0) ? found.story_count : 0;
       const rawLinks = []
         .concat(Array.isArray(found.links) ? found.links : [])
         .concat(Array.isArray(found.sources) ? found.sources : [])
@@ -1148,15 +1294,13 @@
         seenLinks.add(u);
         return true;
       });
-      if (storyCount) metaParts.push(`${storyCount} ${storyCount === 1 ? "story" : "stories"}`);
-      const missing = storyCount > links.length ? storyCount - links.length : 0;
       const srcHtml = links.length
         ? `<div class="takeaway-links">${links.map((l, i) =>
             `<a class="src-pill" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">${i + 1}. ${escapeHtml(l.source || l.title || "Source")}</a>`
-          ).join("")}${missing ? `<span class="src-more">+${missing} more (no link in data)</span>` : ""}</div>`
+          ).join("")}</div>`
         : "";
       el.innerHTML =
-        `${title ? `<div class="takeaway-title"><span>${escapeHtml(title)}</span>${metaParts.length ? `<span class="takeaway-meta">${escapeHtml(metaParts.join(" · "))}</span>` : ""}</div>` : ""}` +
+        `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}` +
         `${text ? `<div class="takeaway-body">${escapeHtml(text)}${srcHtml}</div>` : ""}`;
     }
 
@@ -1179,7 +1323,7 @@
           `1D: ${fmtBpsShift(c.chg_1d)} · 1W: ${fmtBpsShift(c.chg_1w)} · 1M: ${fmtBpsShift(c.chg_1m)} · 3M: ${fmtBpsShift(c.chg_3m)} · 1Y: ${fmtBpsShift(c.chg_1y)}`;
       } else {
         const fmtBp = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
-          ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)} bps`
+          ? `${Number(v) >= 0 ? "+" : ""}${Math.round(Number(v))} bps`
           : "--";
         bar.innerHTML =
           `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · ` +
@@ -1207,7 +1351,7 @@
       if (!svg) return;
       const scroller = svg.parentElement;
       const W = Math.max(scroller.clientWidth || 0, 560);
-      const H = 280;
+      const H = 260;
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W);
       svg.setAttribute("height", H);
@@ -1222,7 +1366,7 @@
       const maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...allVals) * 20) / 20);
       const span = maxV - minV;
 
-      const padL = 58, padR = 24, padT = 30, padB = 32;
+      const padL = 58, padR = 24, padT = 26, padB = 30;
       const w = W - padL - padR;
       const h = H - padT - padB;
       const yCoord = v => padT + (1 - (v - minV) / span) * h;
@@ -1261,36 +1405,41 @@
 
       const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       const tickLabels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#5a6475" font-size="11.5">${escapeHtml(c.tenor)}</text>`
+        `<text x="${c.x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="#5a6475" font-size="11.5">${escapeHtml(c.tenor)}</text>`
       ).join("");
       const latestDots = coords.map(c => {
         const isSel = inspectedTenor === c.tenor;
         return `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "6" : "4.5"}" fill="${isSel ? "#1f242d" : "#b45309"}"></circle>` +
           `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`;
       }).join("");
-      const latestLabels = coords.map(c => {
-        const above = c.y - 10 >= padT - 8;
-        const ly = above ? c.y - 10 : c.y + 19;
-        return `<text x="${c.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11.5" fill="#7c3a05" stroke="#dde2ea" stroke-width="3.5" paint-order="stroke" style="pointer-events:none;">${c.val.toFixed(2)}</text>`;
-      }).join("");
 
       let popup = "";
       const pu = POPUP[svgId];
-      if (pu && horizons.includes(pu.hk)) {
+      if (pu) {
         const c = coords.find(q => q.tenor === pu.tenor);
-        const pv = c && c.priors ? c.priors[pu.hk] : null;
-        if (c && pv !== null && pv !== undefined) {
-          const chg = Math.round((c.val - pv) * 100);
-          const l1 = `${c.tenor} · ${horizonLabels[pu.hk] || pu.hk} ago: ${pv.toFixed(2)}%`;
-          const l2 = `Now ${c.val.toFixed(2)}% (${chg >= 0 ? "+" : ""}${chg} bps)`;
-          const bw = 196, bh = 44;
-          const py = yCoord(pv);
+        if (c && pu.hk === "latest") {
+          const l1 = `${c.tenor} · Latest: ${c.val.toFixed(2)}%`;
+          const bw = 164, bh = 28;
           const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
-          let by = py - bh - 14;
-          if (by < 2) by = py + 16;
-          popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="8" fill="#232730" opacity="0.95"></rect>` +
-            `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="#fff" font-size="12">${escapeHtml(l1)}</text>` +
-            `<text x="${(bx + 10).toFixed(1)}" y="${(by + 35).toFixed(1)}" fill="#cbd2df" font-size="11.5">${escapeHtml(l2)}</text></g>`;
+          let by = c.y - bh - 12;
+          if (by < 2) by = c.y + 14;
+          popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="7" fill="#232730" opacity="0.95"></rect>` +
+            `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="#fff" font-size="12">${escapeHtml(l1)}</text></g>`;
+        } else if (c && horizons.includes(pu.hk)) {
+          const pv = c.priors ? c.priors[pu.hk] : null;
+          if (pv !== null && pv !== undefined) {
+            const chg = Math.round((c.val - pv) * 100);
+            const l1 = `${c.tenor} · ${horizonLabels[pu.hk] || pu.hk} ago: ${pv.toFixed(2)}%`;
+            const l2 = `Now ${c.val.toFixed(2)}% (${chg >= 0 ? "+" : ""}${chg} bps)`;
+            const bw = 196, bh = 44;
+            const py = yCoord(pv);
+            const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+            let by = py - bh - 14;
+            if (by < 2) by = py + 16;
+            popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="8" fill="#232730" opacity="0.95"></rect>` +
+              `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="#fff" font-size="12">${escapeHtml(l1)}</text>` +
+              `<text x="${(bx + 10).toFixed(1)}" y="${(by + 35).toFixed(1)}" fill="#cbd2df" font-size="11.5">${escapeHtml(l2)}</text></g>`;
+          }
         }
       }
 
@@ -1300,7 +1449,6 @@
         <polyline fill="none" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round" points="${latestPoly}" />
         ${priorDots}
         ${latestDots}
-        ${latestLabels}
         ${tickLabels}
         ${popup}
       `;
@@ -1312,8 +1460,9 @@
       svg.querySelectorAll(".svg-pt").forEach(dot => {
         dot.addEventListener("click", ev => {
           ev.stopPropagation();
-          POPUP[svgId] = null;
-          onSelectTenor(dot.getAttribute("data-tenor"));
+          const tenor = dot.getAttribute("data-tenor");
+          POPUP[svgId] = { hk: "latest", tenor };
+          onSelectTenor(tenor);
         });
       });
       svg.querySelectorAll(".prior-pt").forEach(dot => {
@@ -1447,12 +1596,12 @@
       ustHtml.push(`
         <tr class="regime-row">
           <td>Curve Movement</td>
-          <td class="muted regime-val">--</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1d"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1w"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1m"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_3m"))}</td>
-          <td class="regime-val">${escapeHtml(periodRegimeLabel(curve, "chg_1y"))}</td>
+          <td class="muted">--</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1d"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1w"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1m"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_3m"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1y"))}</td>
         </tr>
       `);
 
@@ -1650,7 +1799,7 @@
             picked.push(it);
           }
         }
-        return { visible: picked, totalMatching: sorted.length, modeLabel: `${perCombo} per combo (ALL × ALL)` };
+        return { visible: picked, totalMatching: sorted.length, modeLabel: "Click on Load more to load more" };
       }
 
       const filtered = sorted.filter(item => {
@@ -1760,9 +1909,6 @@
         groups = STATE.histCache.bq.groups;
       }
       const shown = STATE.calRegion === "ALL" ? REGION_GROUPS : [STATE.calRegion];
-      const totalEv = shown.reduce((acc, g) => acc + (Array.isArray(groups[g]) ? groups[g].length : 0), 0);
-      document.getElementById("calDesc").textContent =
-        `${totalEv} events • oldest to newest • times in IST • upcoming events tinted`;
 
       const body = document.getElementById("calendarBody");
       const rows = [];
@@ -2031,7 +2177,7 @@
           await ensureStore("bq", "biquote_history.json");
           if (STATE.viewData) renderCalendar(STATE.viewData);
         } catch (err) {
-          document.getElementById("calDesc").textContent = `Could not load biquote_history.json: ${err.message}`;
+          toast(`Could not load biquote_history.json: ${err.message}`);
         }
       } else if (document.getElementById("asOfDate").value) {
         await applyAsOfSelection();
@@ -2087,7 +2233,7 @@
       });
     });
 
-    document.querySelectorAll("#marketsJump .chip").forEach(btn => {
+    document.querySelectorAll(".jump-bar .chip").forEach(btn => {
       btn.addEventListener("click", () => {
         const el = document.getElementById(btn.getAttribute("data-jump"));
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2104,7 +2250,7 @@
     document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);
     document.getElementById("saveSnapBtn").addEventListener("click", saveCurrentSnapshot);
     document.getElementById("refreshBtn").addEventListener("click", () => {
-      STATE.histCache = { fed: null, yf: null, bq: null, news: null, bis: null, wgb: null };
+      STATE.histCache = { fed: null, yf: null, bq: null, news: null };
       STATE.newsStep = 1;
       loadData(true);
     });
@@ -2113,17 +2259,19 @@
     const ZOOM_KEY = "gmm_zoom_pct";
     let zoomPct = 100;
     function applyZoom(p) {
-      zoomPct = Math.max(100, Math.min(200, Math.round(p / 5) * 5));
-      const w = Math.round(760 * 100 / zoomPct);
-      document.querySelector('meta[name="viewport"]').setAttribute("content", `width=${w}`);
+      zoomPct = Math.max(70, Math.min(200, Math.round(p / 5) * 5));
+      const containerEl = document.getElementById("appContainer");
+      if (containerEl) {
+        containerEl.style.zoom = `${zoomPct}%`;
+      }
       document.getElementById("zoomLbl").textContent = `${zoomPct}%`;
       try { localStorage.setItem(ZOOM_KEY, String(zoomPct)); } catch (e) {}
-     setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 250);
+      setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 120);
     }
-   document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomPct + 5));
-   document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomPct - 5));
-   try { applyZoom(Number(localStorage.getItem(ZOOM_KEY)) || 100); } catch (e) { applyZoom(100); }
-   
+    document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomPct + 5));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomPct - 5));
+    try { applyZoom(Number(localStorage.getItem(ZOOM_KEY)) || 100); } catch (e) { applyZoom(100); }
+
     loadData(false);
   </script>
 </body>
