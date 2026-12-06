@@ -44,7 +44,7 @@
       margin: 0 auto;
     }
 
-    /* Sticky Top Chrome (never collapses on jump) */
+    /* Sticky Top Chrome (+10% typography on header, tabs & jump bar) */
     .sticky-header-wrap {
       position: sticky;
       top: 0;
@@ -69,7 +69,7 @@
     }
     .topbar-row-1 h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
       color: #f3f5f8;
       letter-spacing: 0.01em;
@@ -86,20 +86,20 @@
       flex-shrink: 0;
     }
     .zoom-btn {
-      min-height: 24px;
-      padding: 2px 7px;
+      min-height: 26px;
+      padding: 2px 8px;
       border-radius: 5px;
       border: 1px solid #475063;
       background: #323847;
       color: #f3f5f8;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
     .zoom-lbl {
-      min-width: 38px;
+      min-width: 40px;
       text-align: center;
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: #e9ecf1;
       font-variant-numeric: tabular-nums;
     }
@@ -110,49 +110,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 6px;
-      padding-top: 6px;
+      margin-top: 5px;
+      padding-top: 5px;
       border-top: 1px solid #343b49;
     }
     .submeta {
       color: #b4bccb;
-      font-size: 12px;
+      font-size: 13px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .asof-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: #b4bccb;
-      font-size: 12px;
-      flex-shrink: 0;
-    }
-    .asof-bar input {
-      min-height: 28px;
-      border-radius: 7px;
-      border: 1px solid #475063;
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 3px 8px;
-      font-size: 12.5px;
-      cursor: text;
-    }
-    .asof-bar button {
-      min-height: 28px;
-      border-radius: 7px;
-      border: 1px solid #475063;
-      background: #323847;
-      color: #f3f5f8;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .asof-bar button:active { background: var(--accent); border-color: var(--accent); }
 
-    /* Main Tabs & Frozen Jump Bar */
+    /* Main Tabs (+10% font size) */
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -160,14 +130,14 @@
       margin: 0 0 6px;
     }
     .tab-btn {
-      min-height: 32px;
+      min-height: 35px;
       background: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 5px 4px;
+      padding: 6px 4px;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 14px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -175,22 +145,71 @@
       color: var(--accent);
       border-color: var(--accent);
     }
-    .jump-bar {
+
+    /* Markets Sub-bar: Section Jump Chips (left) + As Of Controls (right) */
+    .markets-subbar {
       display: none;
-      gap: 6px;
-      overflow-x: auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding: 2px 0 4px;
-      -webkit-overflow-scrolling: touch;
     }
-    .jump-bar.active { display: flex; }
-    .jump-bar .chip {
+    .markets-subbar.active { display: flex; }
+    .jump-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      min-width: 0;
+    }
+    .jump-chips .chip {
       flex: 0 0 auto;
       background: var(--chrome);
       color: #e9ecf1;
       border-color: #475063;
+      font-size: 13.5px;
+      padding: 4px 10px;
+      min-height: 31px;
     }
+    .asof-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #e9ecf1;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .asof-bar label {
+      font-weight: 600;
+      color: #b4bccb;
+      white-space: nowrap;
+    }
+    .asof-bar input {
+      min-height: 30px;
+      border-radius: 7px;
+      border: 1px solid #475063;
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 2px 6px;
+      font-size: 13px;
+      width: 122px;
+      cursor: text;
+    }
+    .asof-bar button {
+      min-height: 30px;
+      border-radius: 7px;
+      border: 1px solid #475063;
+      background: #323847;
+      color: #f3f5f8;
+      padding: 4px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .asof-bar button:active { background: var(--accent); border-color: var(--accent); }
 
-    /* Buttons, Chips & Selects (75% compact scale) */
+    /* Buttons, Chips & Selects */
     .chip, .slicer-select {
       min-height: 29px;
       padding: 4px 11px;
@@ -231,7 +250,7 @@
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
-      scroll-margin-top: 152px;
+      scroll-margin-top: 148px;
     }
     .card h2 {
       margin: 0 0 4px 0;
@@ -255,7 +274,7 @@
     /* Frozen News Header + Region & Topic Filters */
     .news-sticky-head {
       position: sticky;
-      top: 124px;
+      top: 112px;
       z-index: 30;
       background: var(--panel);
       padding-bottom: 6px;
@@ -332,8 +351,8 @@
       left: 0;
       z-index: 2;
       background: var(--panel);
-      width: 144px;
-      min-width: 144px;
+      width: 156px;
+      min-width: 156px;
       box-shadow: 1px 0 0 var(--border);
     }
     #tab-calendar .tbl-scroll th:first-child, #tab-calendar .tbl-scroll td:first-child {
@@ -632,12 +651,6 @@
         </div>
         <div class="topbar-row-2">
           <div class="submeta" id="topMeta">Loading data.json...</div>
-          <div class="asof-bar">
-            <label for="asOfDate">As of</label>
-            <input type="date" id="asOfDate" />
-            <button type="button" id="applyAsOfBtn">Apply</button>
-            <button type="button" id="resetLatestBtn">Latest</button>
-          </div>
         </div>
       </header>
 
@@ -648,14 +661,21 @@
         <button type="button" class="tab-btn" data-tab="news">News</button>
       </nav>
 
-      <div class="jump-bar active" id="marketsJump">
-        <button type="button" class="chip" data-jump="sec-curve">Curve</button>
-        <button type="button" class="chip" data-jump="sec-yields">Yields</button>
-        <button type="button" class="chip" data-jump="sec-funding">Funding</button>
-        <button type="button" class="chip" data-jump="sec-credit">Credit</button>
-        <button type="button" class="chip" data-jump="sec-equity">Equities</button>
-        <button type="button" class="chip" data-jump="sec-fx">FX</button>
-        <button type="button" class="chip" data-jump="sec-comm">Commodities</button>
+      <div class="markets-subbar active" id="marketsSubbar">
+        <div class="jump-chips" id="marketsJump">
+          <button type="button" class="chip" data-jump="sec-curve">Curve</button>
+          <button type="button" class="chip" data-jump="sec-ust">U.S. Treasury</button>
+          <button type="button" class="chip" data-jump="sec-credit">Credit</button>
+          <button type="button" class="chip" data-jump="sec-equity">Equities</button>
+          <button type="button" class="chip" data-jump="sec-fx">FX</button>
+          <button type="button" class="chip" data-jump="sec-comm">Commodities</button>
+        </div>
+        <div class="asof-bar">
+          <label for="asOfDate">As of</label>
+          <input type="date" id="asOfDate" />
+          <button type="button" id="applyAsOfBtn">Apply</button>
+          <button type="button" id="resetLatestBtn">Latest</button>
+        </div>
       </div>
     </div>
 
@@ -681,44 +701,25 @@
         <div class="takeaway-box" id="ustExpectationsTakeawayBox"></div>
       </div>
 
-      <div class="card" id="sec-yields">
-        <h2 id="ustUnifiedTitle">U.S. Treasury Yields, Curve Movement &amp; Spreads</h2>
-        <div class="sec-desc">Benchmark par yields, curve movement &amp; regime, and key curve spreads (whole bps on movement &amp; spread changes).</div>
+      <div class="card" id="sec-ust">
+        <h2 id="ustUnifiedTitle">U.S. Treasury</h2>
+        <div class="sec-desc">Benchmark par yields, curve movement &amp; regime, key spreads, and SOFR / TIPS breakevens &amp; real yield.</div>
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
-              <th style="width: 22%;">Metric / Tenor</th>
-              <th style="width: 13%;">Close</th>
-              <th style="width: 13%;">1D</th>
-              <th style="width: 13%;">1W</th>
-              <th style="width: 13%;">1M</th>
-              <th style="width: 13%;">3M</th>
-              <th style="width: 13%;">1Y</th>
+              <th style="width: 24%;">Metric / Tenor</th>
+              <th style="width: 12.66%;">Close</th>
+              <th style="width: 12.66%;">1D</th>
+              <th style="width: 12.66%;">1W</th>
+              <th style="width: 12.66%;">1M</th>
+              <th style="width: 12.66%;">3M</th>
+              <th style="width: 12.66%;">1Y</th>
             </tr>
           </thead>
           <tbody id="ustUnifiedBody"></tbody>
         </table></div>
         <div class="takeaway-box" id="ustTakeawayBox"></div>
         <div class="takeaway-box" id="spreadsTakeawayBox"></div>
-      </div>
-
-      <div class="card" id="sec-funding">
-        <h2 id="fundingDiagTitle">Funding &amp; Breakeven Inflation</h2>
-        <div class="sec-desc">SOFR, TIPS breakeven inflation, and 10Y real yield.</div>
-        <div class="tbl-scroll"><table>
-          <thead>
-            <tr>
-              <th style="width: 31%;">Series</th>
-              <th style="width: 11.5%;">Close</th>
-              <th style="width: 11.5%;">1D</th>
-              <th style="width: 11.5%;">1W</th>
-              <th style="width: 11.5%;">1M</th>
-              <th style="width: 11.5%;">3M</th>
-              <th style="width: 11.5%;">1Y</th>
-            </tr>
-          </thead>
-          <tbody id="ratesDiagBody"></tbody>
-        </table></div>
       </div>
 
       <div class="card" id="sec-credit">
@@ -1020,7 +1021,7 @@
       return `${Number(v).toFixed(decimals)}${suffix}`;
     }
 
-    function fmtComma(v, decimals = 2, suffix = "") {
+    function fmtComma(v, decimals = 0, suffix = "") {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
       return `${Number(v).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
     }
@@ -1035,7 +1036,7 @@
       toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
     }
 
-    function fmtSigned(v, decimals = 2, suffix = "", invertColor = false) {
+    function fmtSigned(v, decimals = 1, suffix = "", invertColor = false) {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
       const n = Number(v);
       const sign = n > 0 ? "+" : "";
@@ -1060,7 +1061,7 @@
       STATE.tab = target;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
-      document.getElementById("marketsJump").classList.toggle("active", target === "markets");
+      document.getElementById("marketsSubbar").classList.toggle("active", target === "markets");
       window.scrollTo({ top: 0 });
       if (STATE.viewData) { try { redrawCharts(); } catch (e) { console.error(e); } }
     }
@@ -1595,7 +1596,7 @@
         : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
 
       document.getElementById("ustCurveTitle").textContent = `UST Yield Curve — As of ${ustAsOf}`;
-      document.getElementById("ustUnifiedTitle").textContent = `U.S. Treasury Yields, Curve Movement & Spreads — As of ${ustAsOf}`;
+      document.getElementById("ustUnifiedTitle").textContent = `U.S. Treasury — As of ${ustAsOf}`;
 
       renderUstCurveChart(curve, STATE.ustHorizons);
       updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
@@ -1661,19 +1662,14 @@
           </tr>
         `);
       });
-      document.getElementById("ustUnifiedBody").innerHTML = ustHtml.join("");
-      renderTakeawayBox("ustTakeawayBox", d, ["ust"]);
-      renderTakeawayBox("spreadsTakeawayBox", d, ["spreads"]);
 
       const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
       const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
-      const diagDates = diagOrder.map(k => rDiag[k] && rDiag[k].as_of).filter(Boolean);
-      const diagAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (diagDates.sort().slice(-1)[0] || "--");
-      document.getElementById("fundingDiagTitle").textContent = `Funding & Breakeven Inflation — As of ${diagAsOf}`;
-      document.getElementById("ratesDiagBody").innerHTML = diagOrder.map(k => {
+      ustHtml.push(`<tr class="grp-row"><td colspan="7">Funding &amp; Breakevens</td></tr>`);
+      diagOrder.forEach(k => {
         const it = rDiag[k] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
-        return `
+        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
+        ustHtml.push(`
           <tr>
             <td class="wrap-cell">${escapeHtml(it.label || k)}</td>
             <td>${fmtNum(it.close, 2, "%")}</td>
@@ -1683,8 +1679,12 @@
             <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
             <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
           </tr>
-        `;
-      }).join("");
+        `);
+      });
+
+      document.getElementById("ustUnifiedBody").innerHTML = ustHtml.join("");
+      renderTakeawayBox("ustTakeawayBox", d, ["ust"]);
+      renderTakeawayBox("spreadsTakeawayBox", d, ["spreads"]);
 
       const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
       const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
@@ -1724,7 +1724,7 @@
           return `<tr class="sub-grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
         }
         const it = oas[spec.key] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Number(val) * 100.0 : null;
+        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
         return `
           <tr class="${spec.indented ? "sub-row" : ""}">
             <td class="wrap-cell">${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
@@ -1746,12 +1746,12 @@
         ? commRows.map(r => `
             <tr>
               <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-              <td>${fmtComma(r.current, 2)}</td>
-              <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
+              <td>${fmtComma(r.current, 0)}</td>
+              <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
             </tr>
           `).join("")
         : `<tr><td colspan="7" class="muted">No Commodities rows available</td></tr>`;
@@ -1766,11 +1766,11 @@
             <tr>
               <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
               <td>${fmtNum(r.current, 2)}</td>
-              <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
-              <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
+              <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
+              <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
             </tr>
           `).join("")
         : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
@@ -1797,12 +1797,12 @@
             eqHtml.push(`
               <tr>
                 <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
-                <td>${fmtComma(r.current, 2)}</td>
-                <td>${fmtSigned(r.pct_1d, 2, "%")}</td>
-                <td>${fmtSigned(r.pct_1w, 2, "%")}</td>
-                <td>${fmtSigned(r.pct_1m, 2, "%")}</td>
-                <td>${fmtSigned(r.pct_3m, 2, "%")}</td>
-                <td>${fmtSigned(r.pct_1y, 2, "%")}</td>
+                <td>${fmtComma(r.current, 0)}</td>
+                <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
+                <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
+                <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
+                <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
+                <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
               </tr>
             `);
           });
@@ -2113,7 +2113,7 @@
               <td class="col-cds">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
               <td class="col-cds">${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
               <td class="col-cds">${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
-              <td class="col-cds">${fmtNum(item.cds_pd_pct, 2, "%")}</td>
+              <td class="col-cds">${fmtNum(item.cds_pd_pct, 1, "%")}</td>
             </tr>
           `);
         });
@@ -2261,7 +2261,7 @@
       });
     });
 
-    document.querySelectorAll(".jump-bar .chip").forEach(btn => {
+    document.querySelectorAll("#marketsJump .chip").forEach(btn => {
       btn.addEventListener("click", () => {
         const el = document.getElementById(btn.getAttribute("data-jump"));
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
