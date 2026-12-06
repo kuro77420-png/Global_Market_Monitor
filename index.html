@@ -1746,7 +1746,7 @@
         ? commRows.map(r => `
             <tr>
               <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-              <td>${fmtComma(r.current, 1)}</td>
+              <td>${fmtComma(r.current, 2)}</td>
               <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
               <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
               <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
@@ -2289,8 +2289,8 @@
       try { localStorage.setItem(ZOOM_KEY, String(zoomPct)); } catch (e) {}
       setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 120);
     }
-    document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomPct + 5));
-    document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomPct - 5));
+    document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomPct + 2));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomPct - 2));
     try { applyZoom(Number(localStorage.getItem(ZOOM_KEY)) || 100); } catch (e) { applyZoom(100); }
 
     loadData(false);
