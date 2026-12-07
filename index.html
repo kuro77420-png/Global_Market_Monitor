@@ -451,6 +451,11 @@
       padding-left: 12px;
     }
     tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
+    tr.hy-ig-row td,
+    .tbl-scroll tr.hy-ig-row td:first-child {
+      background: #f6efe6;
+      font-weight: 600;
+    }
     tr.avg-row td {
       background: transparent;
       font-weight: 400;
@@ -468,7 +473,12 @@
       font-weight: 400;
       padding: 8px 6px;
     }
-    tr.regime-row td:first-child { text-align: left; font-weight: 400; }
+    tr.regime-row td:first-child,
+    .tbl-scroll tr.regime-row td:first-child {
+      text-align: left;
+      font-weight: 400;
+      background: #f3f5f8;
+    }
     .pos { color: var(--pos); font-weight: 400; }
     .neg { color: var(--neg); font-weight: 400; }
     .muted { color: var(--muted); }
@@ -1056,6 +1066,20 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatStaleEquityName(row, headerAsOf) {
+      if (!row || !row.as_of || !headerAsOf || headerAsOf === "--" || row.as_of >= headerAsOf) {
+        return row ? row.name : "";
+      }
+      const dt = new Date(`${row.as_of}T00:00:00Z`);
+      if (Number.isNaN(dt.getTime())) return row.name;
+      const tag = dt.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        timeZone: "UTC",
+      });
+      return `${row.name} (${tag})`;
+    }
+
     function activateTab(target) {
       if (!TAB_ORDER.includes(target)) return;
       STATE.tab = target;
@@ -1273,7 +1297,9 @@
           if (catDates.length) {
             const latestCatDt = catDates.sort().slice(-1)[0];
             clone.as_of[cat] = latestCatDt;
-            (clone[cat] || []).forEach(r => { if (r) r.as_of = latestCatDt; });
+            if (cat !== "equities") {
+              (clone[cat] || []).forEach(r => { if (r) r.as_of = latestCatDt; });
+            }
           }
         });
       }
@@ -1725,8 +1751,11 @@
         }
         const it = oas[spec.key] || {};
         const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
+        const rowCls = spec.key === "us_hy_ig_spread"
+          ? "sub-row hy-ig-row"
+          : (spec.indented ? "sub-row" : "");
         return `
-          <tr class="${spec.indented ? "sub-row" : ""}">
+          <tr class="${rowCls}">
             <td class="wrap-cell">${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
             <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
             <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
@@ -1794,9 +1823,10 @@
           if (!list.length) return;
           eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)}</td></tr>`);
           list.forEach(r => {
+            const eqLabel = formatStaleEquityName(r, eqAsOf);
             eqHtml.push(`
               <tr>
-                <td class="wrap-cell" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+                <td class="wrap-cell" title="${escapeHtml(eqLabel)}">${escapeHtml(eqLabel)}</td>
                 <td>${fmtComma(r.current, 0)}</td>
                 <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
                 <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
@@ -2165,7 +2195,7 @@
       if (!d || typeof d !== "object") return;
       const metaEl = document.getElementById("topMeta");
       metaEl.textContent = `Assembled: ${d.generated_at_ist || "--"}`;
-      
+
       const steps = [
         ["markets", () => renderMarkets(d, isBackdated)],
         ["news", () => renderNewsWithHistoryFallback(d)],
