@@ -27,9 +27,9 @@ RSS_SLEEP_RANGE = (1.3, 2.3)
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-GEMINI_BATCH_SIZE = 12
-GEMINI_MAX_BATCHES_PER_RUN = 8
-GEMINI_MAX_BATCHES_SEED = 10
+GEMINI_BATCH_SIZE = 15
+GEMINI_MAX_BATCHES_PER_RUN = 12
+GEMINI_MAX_BATCHES_SEED = 14
 GEMINI_BATCH_SLEEP_SEC = 3.5
 
 TAKEAWAY_THEMES = [
@@ -682,7 +682,7 @@ def run_news_fetch(seed_history: bool = False) -> dict:
                 it["region"] = infer_region(f"{it.get('title', '')} {snip}", it.get("region") or "OTH")
                 it["summarized"] = False
 
-    # Deduplicate/collate against existing news from the past 7 days
+    # Always deduplicate/collate against existing news from the past 7 days
     recent_7d_items = [it for it in stored_items if int(it.get("ts_epoch") or 0) >= dedup_cutoff_ts]
     known_ids = {str(it.get("id") or normalize_link(it.get("link", ""))).strip() for it in recent_7d_items}
     known_links = {normalize_link(it.get("link", "")) for it in recent_7d_items if it.get("link")}
@@ -735,7 +735,17 @@ def run_news_fetch(seed_history: bool = False) -> dict:
 
     stored_items = [it for it in stored_items if not it.get("_superseded")]
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    pending = [it for it in stored_items if not it.get("summarized")] + new_unseen
+
+    # Process latest unseen news first; only touch older unsummarized items if batch capacity remains
+    latest_unseen = sorted(new_unseen, key=lambda x: -int(x.get("ts_epoch") or 0))
+    older_unsummarized = sorted(
+        [
+            it for it in stored_items
+            if not it.get("summarized") and int(it.get("ts_epoch") or 0) >= dedup_cutoff_ts
+        ],
+        key=lambda x: -int(x.get("ts_epoch") or 0),
+    )
+    pending = latest_unseen + older_unsummarized
     kept_list = [it for it in stored_items if it.get("summarized")]
     kept_new = 0
     dropped_new = 0
