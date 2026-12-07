@@ -2280,7 +2280,7 @@
     const ZOOM_KEY = "gmm_font_zoom_pct";
     let zoomPct = 100;
     function applyZoom(p) {
-      zoomPct = Math.max(70, Math.min(200, Math.round(p / 5) * 5));
+      zoomPct = Math.max(70, Math.min(200, Math.round(p / 2) * 2));
       const scale = zoomPct / 100;
       document.querySelectorAll(".tab-panel").forEach(panel => {
         panel.style.setProperty("--tab-scale", String(scale));
