@@ -38,7 +38,7 @@ SYMBOL_TZ = {
     "000001.SS": ZoneInfo("Asia/Shanghai"),
     "URTH": US_EASTERN,
     "EEM": US_EASTERN,
-    "^SPGGCD": US_EASTERN,
+    "^SPGGCD": ZoneInfo("Asia/Riyadh"),
     "^VIX": US_EASTERN,
     "BZ=F": US_EASTERN,
     "CL=F": US_EASTERN,
@@ -303,7 +303,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
 
             sess_dt_iso, sess_px = fetch_latest_session_print(sym, now_utc)
-            if sess_dt_iso and sess_px is not None and sess_dt_iso not in prices:
+            if sess_dt_iso and sess_px is not None and sess_px > 0:
                 prices[sess_dt_iso] = float(sess_px)
                 live_ok += 1
 
@@ -319,14 +319,15 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
         for sym, name, detail in items:
             p_map = (tickers_store.get(sym) or {}).get("prices") or {}
             st = compute_pct_changes(p_map)
-            if st.get("as_of"):
-                cat_dates.append(st["as_of"])
+            row_as_of = st.get("as_of")
+            if row_as_of:
+                cat_dates.append(row_as_of)
             rows.append({
                 "symbol": sym,
                 "name": name,
                 "detail": detail,
                 "current": st.get("current"),
-                "as_of": st.get("as_of"),
+                "as_of": row_as_of,
                 "pct_1d": st.get("pct_1d"),
                 "pct_1w": st.get("pct_1w"),
                 "pct_1m": st.get("pct_1m"),
@@ -334,9 +335,6 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 "pct_1y": st.get("pct_1y"),
             })
         common_as_of[cat] = max(cat_dates) if cat_dates else None
-        for r in rows:
-            if common_as_of[cat]:
-                r["as_of"] = common_as_of[cat]
         aligned_sections[cat] = rows
 
     ratios = {}
