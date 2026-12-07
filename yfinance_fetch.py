@@ -280,6 +280,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             if sym == "^SPGGCD":
                 _merge_spggcd_seed(prices, errors)
 
+            daily_dates_seen: set[str] = set()
             try:
                 df = yf.download(
                     sym,
@@ -296,16 +297,22 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                     if hasattr(squeezed, "items"):
                         for idx_dt, val in squeezed.items():
                             d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
-                            if d_str not in prices and val is not None and str(val) not in ("nan", "NaN"):
-                                prices[d_str] = float(val)
+                            if val is not None and str(val) not in ("nan", "NaN"):
+                                px_d = float(val)
+                                if px_d > 0:
+                                    daily_dates_seen.add(d_str)
+                                    # Prefer settled 1d daily close when available
+                                    prices[d_str] = px_d
                     hist_ok += 1
             except Exception as exc:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
 
             sess_dt_iso, sess_px = fetch_latest_session_print(sym, now_utc)
             if sess_dt_iso and sess_px is not None and sess_px > 0:
-                prices[sess_dt_iso] = float(sess_px)
-                live_ok += 1
+                # Only use 1h print when 1d daily close for this session date is not yet present
+                if sess_dt_iso not in daily_dates_seen:
+                    prices[sess_dt_iso] = float(sess_px)
+                    live_ok += 1
 
             t_entry["prices"] = prune_date_map(prices, retention_cutoff_iso, max_local_iso)
             time.sleep(YF_SLEEP_SEC)
