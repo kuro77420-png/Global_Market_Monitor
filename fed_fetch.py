@@ -61,9 +61,13 @@ FRED_SERIES = [
     ("BAMLEMRACRPIASIAOAS", "Global & EM Corporate Plus", "EM Region", "Asia EM Corporate Plus OAS"),
     ("BAMLEMRLCRPILAOAS", "Global & EM Corporate Plus", "EM Region", "Latin America EM Corporate Plus OAS"),
     ("SOFR", "Funding & Breakevens", "Money Market", "SOFR (Overnight Repo)"),
+    ("DFF", "Funding & Breakevens", "Policy & Money Market", "Effective Fed Funds Rate (DFF)"),
+    ("DGS1", "Funding & Breakevens", "Treasury Constant Maturity", "1-Year Treasury Yield (DGS1)"),
     ("T5YIE", "Funding & Breakevens", "Breakeven Inflation", "5-Year Breakeven Inflation Rate"),
     ("T10YIE", "Funding & Breakevens", "Breakeven Inflation", "10-Year Breakeven Inflation Rate"),
     ("DFII10", "Funding & Breakevens", "Real Yields", "10-Year TIPS Real Yield"),
+    ("WALCL", "Funding & Breakevens", "Liquidity", "Fed Total Assets (WALCL)"),
+    ("RRPONTSYD", "Funding & Breakevens", "Liquidity", "Overnight Reverse Repo (RRPONTSYD)"),
 ]
 
 HTTP_HEADERS = {
