@@ -462,6 +462,7 @@
     .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
     .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
 
+
     /* Rates Table: Alternating Theme-Matched Group Colors & Wider Columns */
     th.group-hdr {
       text-align: center;
@@ -507,14 +508,27 @@
       border-right: 2px solid rgba(180, 83, 9, 0.45);
       font-weight: 600;
     }
-
+    
+    /* Keep headers wrapping cleanly while keeping numeric cells on a single line */
+    th {
+      white-space: normal;
+      word-break: break-word;
+    }
+    td {
+      white-space: nowrap;
+    }
+    td.wrap-cell {
+      white-space: normal;
+      word-break: break-word;
+    }
+    
     #tab-rates .scroll-table-wrap {
       position: relative;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
     #tab-rates .scroll-table-wrap table {
-      min-width: 1280px;
+      min-width: 1460px;
       border-collapse: separate;
       border-spacing: 0;
     }
@@ -522,7 +536,7 @@
     #tab-rates .scroll-table-wrap td {
       border-right: 1px solid var(--border);
       padding: 8px 10px;
-      min-width: 74px;
+      min-width: 94px;
     }
     #tab-rates .scroll-table-wrap th.col-gap,
     #tab-rates .scroll-table-wrap td.col-gap {
@@ -533,9 +547,9 @@
       position: sticky;
       left: 0;
       z-index: 3;
-      width: 196px;
-      min-width: 196px;
-      max-width: 196px;
+      width: 210px;
+      min-width: 210px;
+      max-width: 210px;
       background: var(--panel);
     }
     #tab-rates .scroll-table-wrap th.sticky-col-1 {
@@ -545,11 +559,11 @@
     #tab-rates .scroll-table-wrap th.sticky-col-2,
     #tab-rates .scroll-table-wrap td.sticky-col-2 {
       position: sticky;
-      left: 196px;
+      left: 210px;
       z-index: 3;
-      width: 76px;
-      min-width: 76px;
-      max-width: 76px;
+      width: 82px;
+      min-width: 82px;
+      max-width: 82px;
       background: var(--panel);
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
@@ -567,7 +581,6 @@
 
     tr.grp-row td {
       background: var(--panel-2);
-      color: var(--accent);
       font-weight: 700;
       text-align: left;
     }
