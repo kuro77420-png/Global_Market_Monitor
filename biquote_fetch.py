@@ -35,6 +35,7 @@ SPEECH_SUMMIT_RE = re.compile(
     r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
     re.I,
 )
+PERCENT_WORD_RE = re.compile(r"\bpercent(?:age\s+points?)?\b", re.I)
 
 HEADERS = {
     "User-Agent": (
@@ -64,10 +65,19 @@ def clean_txt(val: object) -> str:
     return txt
 
 
+def normalize_percent_str(val: object) -> str:
+    s = clean_txt(val)
+    if not s or s in ("--", "None", "null", "NaN"):
+        return s
+    s = PERCENT_WORD_RE.sub("%", s)
+    s = re.sub(r"\s+%", "%", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def fmt_val(val: object) -> str:
     if val is None:
         return "--"
-    s = clean_txt(val)
+    s = normalize_percent_str(val)
     if s in ("", "None", "null", "NaN"):
         return "--"
     return s
@@ -141,7 +151,7 @@ UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
 
 def pick_unit(raw_ev: dict) -> str:
     for k in UNIT_KEYS:
-        val = clean_txt(raw_ev.get(k))
+        val = normalize_percent_str(raw_ev.get(k))
         if val and val.lower() not in ("none", "null", "--", "nan"):
             return val
     return ""
@@ -233,15 +243,15 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         else:
             act_str = fmt_val(raw_ev.get("actual"))
             if act_str == "--" and old_ev.get("actual") not in (None, "", "--"):
-                act_str = clean_txt(old_ev.get("actual"))
+                act_str = fmt_val(old_ev.get("actual"))
 
         fc_str = fmt_val(raw_ev.get("forecast"))
         if fc_str == "--" and old_ev.get("forecast") not in (None, "", "--"):
-            fc_str = clean_txt(old_ev.get("forecast"))
+            fc_str = fmt_val(old_ev.get("forecast"))
 
         pr_str = fmt_val(prior_val)
         if pr_str == "--" and old_ev.get("prior") not in (None, "", "--"):
-            pr_str = clean_txt(old_ev.get("prior"))
+            pr_str = fmt_val(old_ev.get("prior"))
 
         merged_by_id[dedup_key] = {
             "event_id": dedup_key,
@@ -258,7 +268,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             "actual": act_str,
             "forecast": fc_str,
             "prior": pr_str,
-            "unit": pick_unit(raw_ev) or clean_txt(old_ev.get("unit")),
+            "unit": pick_unit(raw_ev) or fmt_val(old_ev.get("unit")),
         }
 
     grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
@@ -275,7 +285,10 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             reg = classify_region(ev.get("country") or "")
         ev["region_group"] = reg
         ev["is_future"] = is_fut
-        ev["actual"] = "--" if is_fut else (fmt_val(ev.get("actual")))
+        ev["actual"] = "--" if is_fut else fmt_val(ev.get("actual"))
+        ev["forecast"] = fmt_val(ev.get("forecast"))
+        ev["prior"] = fmt_val(ev.get("prior"))
+        ev["unit"] = fmt_val(ev.get("unit"))
         grouped[reg].append(ev)
 
     for grp in REGION_GROUPS:
