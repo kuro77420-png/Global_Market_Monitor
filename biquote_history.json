@@ -6,23 +6,23 @@
     "from_utc": "2026-12-01T00:00:00Z",
     "to_utc": "2026-12-15T23:59:59Z",
     "created_at_ist": "05 Dec 2026, 12:29 AM IST",
-    "last_updated_ist": "08 Dec 2026, 10:07 AM IST",
-    "last_updated_utc": "2026-12-08T04:37:23.632409+00:00",
+    "last_updated_ist": "08 Dec 2026, 11:57 AM IST",
+    "last_updated_utc": "2026-12-08T06:27:31.972516+00:00",
     "diagnostics": {
       "gcc_raw_count": 9,
       "majors_high_raw_count": 34,
-      "kept_total": 35,
+      "kept_total": 38,
       "filtered_past_speeches_summits": 2,
       "counts_by_group": {
         "North America": 23,
         "Europe": 2,
-        "GCC": 6,
+        "GCC": 9,
         "APAC": 4,
         "Latin America": 0,
         "Other": 0
       },
       "errors": [],
-      "elapsed_sec": 0.9
+      "elapsed_sec": 1.0
     }
   },
   "previous_fallback": {
@@ -1230,7 +1230,7 @@
         "unit": "%"
       }
     ],
-    "last_updated_ist": "08 Dec 2026, 10:02 AM IST"
+    "last_updated_ist": "08 Dec 2026, 10:07 AM IST"
   },
   "groups": {
     "North America": [
@@ -1702,14 +1702,14 @@
         "ts_epoch": 1796709600,
         "time_utc": "2026-12-08T06:00:00+00:00",
         "date_ist": "08 Dec 2026, 11:30 AM IST",
-        "is_future": true,
+        "is_future": false,
         "country": "SA",
         "currency": "SAR",
         "region_group": "GCC",
         "indicator": "GDP Growth Rate YoY Final",
         "type": "indicator",
         "importance": "low",
-        "actual": "--",
+        "actual": "-3.2",
         "forecast": "-3.8",
         "prior": "-4.7",
         "unit": "%"
@@ -1763,6 +1763,57 @@
         "actual": "--",
         "forecast": "-9.0",
         "prior": "-10.9",
+        "unit": "%"
+      },
+      {
+        "event_id": "b:sa:inflation-rate-mom",
+        "ts_epoch": 1797314400,
+        "time_utc": "2026-12-15T06:00:00+00:00",
+        "date_ist": "15 Dec 2026, 11:30 AM IST",
+        "is_future": true,
+        "country": "SA",
+        "currency": "SAR",
+        "region_group": "GCC",
+        "indicator": "Inflation Rate MoM",
+        "type": "indicator",
+        "importance": "low",
+        "actual": "--",
+        "forecast": "--",
+        "prior": "0.1",
+        "unit": "%"
+      },
+      {
+        "event_id": "b:sa:inflation-rate",
+        "ts_epoch": 1797314400,
+        "time_utc": "2026-12-15T06:00:00+00:00",
+        "date_ist": "15 Dec 2026, 11:30 AM IST",
+        "is_future": true,
+        "country": "SA",
+        "currency": "SAR",
+        "region_group": "GCC",
+        "indicator": "Inflation Rate YoY",
+        "type": "indicator",
+        "importance": "low",
+        "actual": "--",
+        "forecast": "1.9",
+        "prior": "1.7",
+        "unit": "%"
+      },
+      {
+        "event_id": "b:sa:producer-prices-change",
+        "ts_epoch": 1797314400,
+        "time_utc": "2026-12-15T06:00:00+00:00",
+        "date_ist": "15 Dec 2026, 11:30 AM IST",
+        "is_future": true,
+        "country": "SA",
+        "currency": "SAR",
+        "region_group": "GCC",
+        "indicator": "Wholesale Prices YoY",
+        "type": "indicator",
+        "importance": "low",
+        "actual": "--",
+        "forecast": "3.9",
+        "prior": "4.5",
         "unit": "%"
       }
     ],
@@ -2304,14 +2355,14 @@
       "ts_epoch": 1796709600,
       "time_utc": "2026-12-08T06:00:00+00:00",
       "date_ist": "08 Dec 2026, 11:30 AM IST",
-      "is_future": true,
+      "is_future": false,
       "country": "SA",
       "currency": "SAR",
       "region_group": "GCC",
       "indicator": "GDP Growth Rate YoY Final",
       "type": "indicator",
       "importance": "low",
-      "actual": "--",
+      "actual": "-3.2",
       "forecast": "-3.8",
       "prior": "-4.7",
       "unit": "%"
@@ -2365,6 +2416,57 @@
       "actual": "--",
       "forecast": "-9.0",
       "prior": "-10.9",
+      "unit": "%"
+    },
+    {
+      "event_id": "b:sa:inflation-rate-mom",
+      "ts_epoch": 1797314400,
+      "time_utc": "2026-12-15T06:00:00+00:00",
+      "date_ist": "15 Dec 2026, 11:30 AM IST",
+      "is_future": true,
+      "country": "SA",
+      "currency": "SAR",
+      "region_group": "GCC",
+      "indicator": "Inflation Rate MoM",
+      "type": "indicator",
+      "importance": "low",
+      "actual": "--",
+      "forecast": "--",
+      "prior": "0.1",
+      "unit": "%"
+    },
+    {
+      "event_id": "b:sa:inflation-rate",
+      "ts_epoch": 1797314400,
+      "time_utc": "2026-12-15T06:00:00+00:00",
+      "date_ist": "15 Dec 2026, 11:30 AM IST",
+      "is_future": true,
+      "country": "SA",
+      "currency": "SAR",
+      "region_group": "GCC",
+      "indicator": "Inflation Rate YoY",
+      "type": "indicator",
+      "importance": "low",
+      "actual": "--",
+      "forecast": "1.9",
+      "prior": "1.7",
+      "unit": "%"
+    },
+    {
+      "event_id": "b:sa:producer-prices-change",
+      "ts_epoch": 1797314400,
+      "time_utc": "2026-12-15T06:00:00+00:00",
+      "date_ist": "15 Dec 2026, 11:30 AM IST",
+      "is_future": true,
+      "country": "SA",
+      "currency": "SAR",
+      "region_group": "GCC",
+      "indicator": "Wholesale Prices YoY",
+      "type": "indicator",
+      "importance": "low",
+      "actual": "--",
+      "forecast": "3.9",
+      "prior": "4.5",
       "unit": "%"
     },
     {
