@@ -19,9 +19,17 @@ INCREMENTAL_WINDOW_DAYS = 7
 SEED_WINDOW_DAYS = 90
 
 CAL_GCC_COUNTRIES = "SA,AE,QA,KW,OM,BH"
-CAL_MAJOR_COUNTRIES = "US,IN,EU,DE,FR,CA,JP,AU,NZ"
+CAL_MAJOR_COUNTRIES = "US,IN,EU,DE,FR,ES,IT,CA,JP,AU,NZ"
 
-REGION_GROUPS = ["North America", "Europe", "GCC", "APAC"]
+REGION_GROUPS = ["North America", "Europe", "GCC", "APAC", "Latin America", "Other"]
+LATAM_CODES = {"BR", "MX", "CL", "CO", "AR", "PE"}
+GCC_CODES = {"SA", "AE", "QA", "KW", "OM", "BH"}
+NA_CODES = {"US", "CA"}
+APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR", "SG", "HK", "TW", "TH", "MY", "ID", "PH"}
+EUROPE_CODES = {
+    "EU", "XM", "DE", "FR", "IT", "ES", "GB", "UK", "CH", "SE", "NO",
+    "NL", "BE", "AT", "PT", "IE", "FI", "GR", "PL", "CZ", "HU", "RO", "DK",
+}
 
 SPEECH_SUMMIT_RE = re.compile(
     r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
@@ -102,13 +110,21 @@ def parse_event_dt(raw_time: object) -> datetime.datetime | None:
 
 def classify_region(country_code: str) -> str:
     c = str(country_code or "").strip().upper()
-    if c in {"SA", "AE", "QA", "KW", "OM", "BH"}:
+    if c in GCC_CODES:
         return "GCC"
-    if c in {"US", "CA"}:
+    if c in NA_CODES:
         return "North America"
-    if c in {"IN", "JP", "AU", "NZ", "CN", "KR", "SG", "HK", "TW", "TH", "MY", "ID", "PH"}:
+    if c in APAC_CODES:
         return "APAC"
-    return "Europe"
+    if c in LATAM_CODES:
+        return "Latin America"
+    if c in EUROPE_CODES:
+        return "Europe"
+    return "Other"
+
+
+def should_drop_event(indicator: str, is_future: bool) -> bool:
+    return bool(SPEECH_SUMMIT_RE.search(indicator or "") and not is_future)
 
 
 def format_ist_display(dt_utc: datetime.datetime | None, time_mode: str) -> str:
@@ -124,7 +140,6 @@ UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
 
 
 def pick_unit(raw_ev: dict) -> str:
-    """Return the unit string supplied by the calendar API (e.g. '%', 'K', 'M'), if any."""
     for k in UNIT_KEYS:
         val = clean_txt(raw_ev.get(k))
         if val and val.lower() not in ("none", "null", "--", "nan"):
@@ -152,6 +167,7 @@ def fetch_calendar_slice(tag: str, params: dict, errors: list[str]) -> list[dict
 
 def run_biquote_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
+    now_epoch = int(now_utc.timestamp())
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     win_days = SEED_WINDOW_DAYS if seed_history else INCREMENTAL_WINDOW_DAYS
     from_dt = now_utc - datetime.timedelta(days=win_days)
@@ -163,8 +179,14 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
     errors: list[str] = []
 
     prev_store = load_json_dict(BIQUOTE_HISTORY_FILE, {})
+    prev_fallback = {
+        "groups": prev_store.get("groups") if isinstance(prev_store.get("groups"), dict) else {},
+        "events": prev_store.get("events") if isinstance(prev_store.get("events"), list) else [],
+        "last_updated_ist": (prev_store.get("meta") or {}).get("last_updated_ist"),
+    }
+
     merged_by_id: dict[str, dict] = {}
-    for ev in (prev_store.get("events") or []):
+    for ev in prev_fallback["events"]:
         if isinstance(ev, dict):
             eid = clean_txt(ev.get("event_id"))
             ts = int(ev.get("ts_epoch") or 0)
@@ -193,8 +215,10 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             continue
 
         dt_utc = parse_event_dt(raw_ev.get("time") or raw_ev.get("date"))
-        is_future = (dt_utc is not None) and (dt_utc > now_utc)
-        if SPEECH_SUMMIT_RE.search(name) and not is_future:
+        ts_val = int(dt_utc.timestamp()) if dt_utc else 0
+        is_future = (dt_utc is not None) and (dt_utc > now_utc or ts_val > now_epoch)
+
+        if should_drop_event(name, is_future):
             filtered_past_speeches += 1
             continue
 
@@ -204,9 +228,12 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         prior_val = raw_ev.get("revisedPrevious") if raw_ev.get("revisedPrevious") is not None else raw_ev.get("previous")
 
         old_ev = merged_by_id.get(dedup_key) or {}
-        act_str = fmt_val(raw_ev.get("actual"))
-        if act_str == "--" and old_ev.get("actual") not in (None, "", "--"):
-            act_str = clean_txt(old_ev.get("actual"))
+        if is_future:
+            act_str = "--"
+        else:
+            act_str = fmt_val(raw_ev.get("actual"))
+            if act_str == "--" and old_ev.get("actual") not in (None, "", "--"):
+                act_str = clean_txt(old_ev.get("actual"))
 
         fc_str = fmt_val(raw_ev.get("forecast"))
         if fc_str == "--" and old_ev.get("forecast") not in (None, "", "--"):
@@ -218,7 +245,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
         merged_by_id[dedup_key] = {
             "event_id": dedup_key,
-            "ts_epoch": int(dt_utc.timestamp()) if dt_utc else int(old_ev.get("ts_epoch") or 0),
+            "ts_epoch": ts_val if ts_val else int(old_ev.get("ts_epoch") or 0),
             "time_utc": dt_utc.isoformat() if dt_utc else clean_txt(old_ev.get("time_utc")),
             "date_ist": format_ist_display(dt_utc, time_mode) if dt_utc else (clean_txt(old_ev.get("date_ist")) or "--"),
             "is_future": is_future,
@@ -239,14 +266,16 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         ts = int(ev.get("ts_epoch") or 0)
         if ts != 0 and not (min_keep_epoch <= ts <= max_keep_epoch):
             continue
-        is_fut = bool(ev.get("is_future")) or (ts > int(now_utc.timestamp()))
-        if SPEECH_SUMMIT_RE.search(ev.get("indicator") or "") and not is_fut:
+        is_fut = bool(ev.get("is_future")) or (ts > now_epoch)
+        ind_txt = clean_txt(ev.get("indicator"))
+        if should_drop_event(ind_txt, is_fut):
             continue
         reg = clean_txt(ev.get("region_group"))
         if reg not in REGION_GROUPS:
             reg = classify_region(ev.get("country") or "")
         ev["region_group"] = reg
         ev["is_future"] = is_fut
+        ev["actual"] = "--" if is_fut else (fmt_val(ev.get("actual")))
         grouped[reg].append(ev)
 
     for grp in REGION_GROUPS:
@@ -258,6 +287,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         "meta": {
             "source": "biquote_calendar",
             "window": f"last_{win_days}d_to_next_{win_days}d",
+            "retention_policy": "rolling_window_plus_previous_fallback",
             "from_utc": from_utc,
             "to_utc": to_utc,
             "created_at_ist": ((prev_store.get("meta") or {}).get("created_at_ist")) or ist_str,
@@ -273,14 +303,14 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
                 "elapsed_sec": round(time.monotonic() - START_TS, 1),
             },
         },
+        "previous_fallback": prev_fallback,
         "groups": grouped,
         "events": flat_sorted,
     }
     save_json_dict(BIQUOTE_HISTORY_FILE, store)
     print(
-        f"Wrote {BIQUOTE_HISTORY_FILE}: kept={len(flat_sorted)} "
-        f"(NA={len(grouped['North America'])}, EU={len(grouped['Europe'])}, "
-        f"GCC={len(grouped['GCC'])}, APAC={len(grouped['APAC'])}), errors={len(errors)}"
+        f"Wrote {BIQUOTE_HISTORY_FILE}: kept={len(flat_sorted)}, "
+        f"errors={len(errors)}"
     )
     return store
 
