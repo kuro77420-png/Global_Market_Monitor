@@ -13,17 +13,14 @@
       --chrome: #232730;
       --panel: #e9ecf1;
       --panel-2: #dde2ea;
+      --panel-alt: #e3e7ee;
+      --gap-bg: #f4eadc;
+      --gap-fg: #8c3f06;
       --border: #b8c0ce;
       --text: #1f242d;
       --muted: #5a6475;
       --accent: #b45309;
       --accent-soft: #fde8cd;
-      --grp-bis-bg: #dbeafe;
-      --grp-bis-fg: #1e3a8a;
-      --grp-wgb10-bg: #dcfce7;
-      --grp-wgb10-fg: #14532d;
-      --grp-cds-bg: #ede9fe;
-      --grp-cds-fg: #4c1d95;
       --pos: #15803d;
       --neg: #b91c1c;
     }
@@ -465,23 +462,51 @@
     .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
     .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
 
-    /* Rates Table Column Groups & Frozen Sovereign/Rating Columns */
+    /* Rates Table: Alternating Theme-Matched Group Colors & Wider Columns */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
       border-bottom: 1px solid var(--border);
     }
-    th.grp-bis, td.col-bis { background-color: rgba(219, 234, 254, 0.35); }
-    th.grp-bis { background: var(--grp-bis-bg); color: var(--grp-bis-fg); border-left: 2px solid #93c5fd; }
-    td.col-bis:first-of-type, th.sub-bis-start { border-left: 2px solid #93c5fd; }
+    th.grp-even, td.col-even {
+      background-color: rgba(221, 226, 234, 0.45);
+    }
+    th.grp-even {
+      background: var(--panel-2);
+      color: var(--text);
+      border-left: 2px solid var(--border);
+    }
+    td.col-even:first-of-type, th.sub-even-start {
+      border-left: 2px solid var(--border);
+    }
 
-    th.grp-wgb10, td.col-wgb10 { background-color: rgba(220, 252, 231, 0.35); }
-    th.grp-wgb10 { background: var(--grp-wgb10-bg); color: var(--grp-wgb10-fg); border-left: 2px solid #86efac; }
-    td.col-wgb10:first-of-type, th.sub-wgb10-start { border-left: 2px solid #86efac; }
+    th.grp-odd, td.col-odd {
+      background-color: rgba(243, 245, 248, 0.72);
+    }
+    th.grp-odd {
+      background: var(--panel-alt);
+      color: var(--text);
+      border-left: 2px solid var(--border);
+    }
+    td.col-odd:first-of-type, th.sub-odd-start {
+      border-left: 2px solid var(--border);
+    }
 
-    th.grp-cds, td.col-cds { background-color: rgba(237, 233, 254, 0.38); }
-    th.grp-cds { background: var(--grp-cds-bg); color: var(--grp-cds-fg); border-left: 2px solid #c4b5fd; }
-    td.col-cds:first-of-type, th.sub-cds-start { border-left: 2px solid #c4b5fd; }
+    th.grp-gap, td.col-gap {
+      background-color: var(--gap-bg);
+    }
+    th.grp-gap {
+      background: var(--gap-bg);
+      color: var(--gap-fg);
+      border-left: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+    td.col-gap {
+      background-color: rgba(244, 234, 220, 0.65);
+      border-left: 2px solid rgba(180, 83, 9, 0.45);
+      border-right: 2px solid rgba(180, 83, 9, 0.45);
+      font-weight: 600;
+    }
 
     #tab-rates .scroll-table-wrap {
       position: relative;
@@ -489,23 +514,28 @@
       -webkit-overflow-scrolling: touch;
     }
     #tab-rates .scroll-table-wrap table {
-      min-width: 1120px;
+      min-width: 1280px;
       border-collapse: separate;
       border-spacing: 0;
     }
     #tab-rates .scroll-table-wrap th,
     #tab-rates .scroll-table-wrap td {
       border-right: 1px solid var(--border);
-      padding: 7px 7px;
+      padding: 8px 10px;
+      min-width: 74px;
+    }
+    #tab-rates .scroll-table-wrap th.col-gap,
+    #tab-rates .scroll-table-wrap td.col-gap {
+      min-width: 88px;
     }
     #tab-rates .scroll-table-wrap th.sticky-col-1,
     #tab-rates .scroll-table-wrap td.sticky-col-1 {
       position: sticky;
       left: 0;
       z-index: 3;
-      width: 174px;
-      min-width: 174px;
-      max-width: 174px;
+      width: 196px;
+      min-width: 196px;
+      max-width: 196px;
       background: var(--panel);
     }
     #tab-rates .scroll-table-wrap th.sticky-col-1 {
@@ -515,11 +545,11 @@
     #tab-rates .scroll-table-wrap th.sticky-col-2,
     #tab-rates .scroll-table-wrap td.sticky-col-2 {
       position: sticky;
-      left: 174px;
+      left: 196px;
       z-index: 3;
-      width: 66px;
-      min-width: 66px;
-      max-width: 66px;
+      width: 76px;
+      min-width: 76px;
+      max-width: 76px;
       background: var(--panel);
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
@@ -925,34 +955,35 @@
     <section id="tab-rates" class="tab-panel">
       <div class="card" id="sec-policy">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
-        <div class="sec-desc">ECB policy rate is shown only on Germany (DE). 1Y&minus;Pol gap (bps) sits as the last column in the rates/10Y section where 1Y yields are available.</div>
+        <div class="sec-desc">ECB policy rate is shown only on Germany (DE). 1Y&minus;Pol gap (bps) sits right after Policy Rate changes and before Sovereign 10Y yields where 1Y yields are available.</div>
         <div class="scroll-table-wrap">
           <table>
             <thead>
               <tr>
                 <th class="sticky-col-1" style="text-align:left; border-right:none;">Sovereign</th>
                 <th class="sticky-col-2"></th>
-                <th colspan="5" class="group-hdr grp-bis">Policy Rate (BIS)</th>
-                <th colspan="5" class="group-hdr grp-wgb10">Sovereign 10Y &amp; 1Y Gap (WGB)</th>
-                <th colspan="4" class="group-hdr grp-cds">5Y CDS &amp; PD (WGB)</th>
+                <th colspan="5" class="group-hdr grp-even">Policy Rate (BIS)</th>
+                <th colspan="1" class="group-hdr grp-gap">1Y Policy Gap</th>
+                <th colspan="4" class="group-hdr grp-odd">Sovereign 10Y Yield (WGB)</th>
+                <th colspan="4" class="group-hdr grp-even">5Y CDS &amp; PD (WGB)</th>
               </tr>
               <tr>
                 <th class="sticky-col-1">Economy</th>
                 <th class="sticky-col-2">Rating</th>
-                <th class="sub-bis-start grp-bis">Policy</th>
-                <th class="grp-bis">1M</th>
-                <th class="grp-bis">3M</th>
-                <th class="grp-bis">6M</th>
-                <th class="grp-bis">1Y</th>
-                <th class="sub-wgb10-start grp-wgb10">10Y</th>
-                <th class="grp-wgb10">1M</th>
-                <th class="grp-wgb10">6M</th>
-                <th class="grp-wgb10">1Y</th>
-                <th class="grp-wgb10">1Y&minus;Pol</th>
-                <th class="sub-cds-start grp-cds">5Y CDS</th>
-                <th class="grp-cds">1M</th>
-                <th class="grp-cds">6M</th>
-                <th class="grp-cds">PD</th>
+                <th class="sub-even-start grp-even">Policy</th>
+                <th class="grp-even">1M</th>
+                <th class="grp-even">3M</th>
+                <th class="grp-even">6M</th>
+                <th class="grp-even">1Y</th>
+                <th class="grp-gap">1Y&minus;Pol</th>
+                <th class="sub-odd-start grp-odd">10Y</th>
+                <th class="grp-odd">1M</th>
+                <th class="grp-odd">6M</th>
+                <th class="grp-odd">1Y</th>
+                <th class="sub-even-start grp-even">5Y CDS</th>
+                <th class="grp-even">1M</th>
+                <th class="grp-even">6M</th>
+                <th class="grp-even">PD</th>
               </tr>
             </thead>
             <tbody id="policyYieldBody"></tbody>
@@ -2486,20 +2517,20 @@
             <tr>
               <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
               <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
-              <td class="col-bis">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>ECB→DE</span>"}</td>
-              <td class="col-bis">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-bis">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-bis">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-bis">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-wgb10">${fmtNum(item.yield_10y, 2, "%")}</td>
-              <td class="col-wgb10">${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
-              <td class="col-wgb10">${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
-              <td class="col-wgb10">${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
-              <td class="col-wgb10">${gap1y !== null ? fmtSigned(gap1y, 0, " bps") : "<span class='muted'>--</span>"}</td>
-              <td class="col-cds">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
-              <td class="col-cds">${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
-              <td class="col-cds">${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
-              <td class="col-cds">${fmtNum(item.cds_pd_pct, 1, "%")}</td>
+              <td class="col-even">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>ECB→DE</span>"}</td>
+              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${gap1y !== null ? fmtSigned(gap1y, 0, " bps") : "<span class='muted'>--</span>"}</td>
+              <td class="col-odd">${fmtNum(item.yield_10y, 2, "%")}</td>
+              <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
+              <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
+              <td class="col-odd">${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
+              <td class="col-even">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
+              <td class="col-even">${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
+              <td class="col-even">${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
+              <td class="col-even">${fmtNum(item.cds_pd_pct, 1, "%")}</td>
             </tr>
           `);
         });
@@ -2510,7 +2541,7 @@
       renderBelowTableExpectations(d, orderedFlatRows);
       setSectionFooter(
         "footer-rates-table",
-        "Sources: BIS WS_CBPOL (policy rates; ECB shown on Germany DE only) &amp; World Government Bonds (10Y yields, 1Y&minus;Pol gap at end of rates/10Y block, 5Y CDS/PD). Caveat: 1Y&minus;Pol is a market-implied spread mixing rate expectations, term/risk premia, and liquidity—not a literal rate-hike forecast."
+        "Sources: BIS WS_CBPOL (policy rates; ECB shown on Germany DE only) &amp; World Government Bonds (1Y&minus;Pol gap placed between policy rate changes and 10Y yields, plus 10Y yields &amp; 5Y CDS/PD). Caveat: 1Y&minus;Pol is a market-implied spread mixing rate expectations, term/risk premia, and liquidity—not a literal rate-hike forecast."
       );
       renderSovereignCurveChart(d);
     }
