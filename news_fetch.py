@@ -122,13 +122,13 @@ OUTLOOK_REPORT_RE = re.compile(
     re.I,
 )
 
-UST_RE = re.compile(r"\b(?:treasur(?:y|ies)|ust|10-year|2-year|30-year|yields?|curve|auction|g-sec|bund|gilt|jgb)\b", re.I)
+UST_RE = re.compile(r"\b(?:treasur(?:y|ies)|ust|10-year|2-year|30-year|yields?|curve|auction)\b", re.I)
 UST_EXP_RE = re.compile(r"\b(?:fed|fomc|powell|warsh|fedwatch|rate hike|rate cut|policy path|payrolls?|nfp|jobless|unemployment|cpi|pce|inflation)\b", re.I)
 SPREADS_RE = re.compile(r"\b(?:spreads?|oas|cds|credit|rating|downgrad\w*|upgrad\w*|outlook|default|sukuk|bond issuance|private credit|investment[- ]grade|high yield)\b", re.I)
 EQUITY_RE = re.compile(r"\b(?:stocks?|equities|s&p 500|nasdaq|dow|nifty|sensex|kospi|nikkei|ftse|dax|etfs?|selloff|rally|earnings)\b", re.I)
 COMMODITIES_RE = re.compile(r"\b(?:brent|wti|crude|oil|opec\+?|gold|xau|silver|xag|copper|mcx|bullion|commodity|commodities)\b", re.I)
 CURRENCIES_RE = re.compile(r"\b(?:dollar|usd|euro|eur|yen|jpy|pound|gbp|rupee|inr|peso|mxn|krona|sek|cad|fx|currency|currencies|exchange rate)\b", re.I)
-POLICY_RATES_RE = re.compile(r"\b(?:rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|norges|repo rate|policy rate|rate hike|rate cut|mpc|central bank|monetary policy)\b", re.I)
+NON_US_POLICY_RE = re.compile(r"\b(?:rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|norges|banxico|bcb|pboc|repo rate|policy rate|mpc)\b", re.I)
 
 BANK_KEYS = {
     "ECB": re.compile(r"\b(?:ECB|Lagarde)\b", re.I),
@@ -304,13 +304,13 @@ def infer_region(hay: str, fallback: str) -> str:
     h = hay.lower()
     if re.search(r"\b(saudi|aramco|uae|dubai|abu dhabi|qatar|kuwait|oman|bahrain|gcc|tadawul)\b", h):
         return "MENA"
-    if re.search(r"\b(india|indian|rbi|rupee|nifty|sensex|mumbai|g-sec|mcx|boj|japan|jgb|yen|china|pboc|yuan|korea|kospi|hang seng|asia)\b", h):
+    if re.search(r"\b(india|indian|rbi|rupee|nifty|sensex|mumbai|g-sec|mcx|indonesia|jakarta|boj|japan|jgb|yen|china|pboc|yuan|korea|kospi|hang seng|taiwan|asia)\b", h):
         return "APAC"
-    if re.search(r"\b(ecb|lagarde|boe|bank of england|eurozone|euro area|germany|german|bund|france|french|oat|italy|italian|btp|uk|u\.k\.|britain|gilt|ftse|dax|snb|swiss)\b", h):
+    if re.search(r"\b(ecb|lagarde|boe|bank of england|eurozone|euro area|germany|german|bund|france|french|oat|italy|italian|btp|spain|uk|u\.k\.|britain|gilt|ftse|dax|snb|swiss|poland)\b", h):
         return "EURO"
     if re.search(r"\b(brazil|bovespa|mexico|banxico|argentina|chile|colombia|peru|latin america|latam)\b", h):
         return "L.AM"
-    if re.search(r"\b(fed|fomc|powell|treasury|wall street|s&p 500|nasdaq|dow jones|u\.s\.|us|canada|boc)\b", h):
+    if re.search(r"\b(fed|fomc|powell|warsh|treasury|wall street|s&p 500|nasdaq|dow jones|u\.s\.|united states|canada|boc)\b", h):
         return "N.AM"
     return fallback if fallback in NEWS_REGIONS else "OTH"
 
@@ -401,6 +401,30 @@ def fetch_rss_3d(
     return len(entries), chosen
 
 
+def _post_gemini_with_retry(body: dict, api_key: str, max_tokens: int) -> tuple[dict | None, str | None]:
+    payload = {**body, "generationConfig": {**(body.get("generationConfig") or {}), "maxOutputTokens": max_tokens}}
+    attempts = 3
+    for attempt in range(attempts):
+        try:
+            resp = requests.post(
+                GEMINI_URL,
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                json=payload,
+                timeout=(6, 25),
+            )
+            if resp.status_code in (429, 503, 502, 504) and attempt < attempts - 1:
+                time.sleep(min(12.0, (2.0 ** attempt) + random.uniform(0.3, 1.2)))
+                continue
+            resp.raise_for_status()
+            return resp.json(), None
+        except Exception as exc:
+            if attempt < attempts - 1 and time_left() >= 20:
+                time.sleep(min(12.0, (2.0 ** attempt) + random.uniform(0.3, 1.2)))
+                continue
+            return None, sanitize_err(exc, api_key=api_key)
+    return None, "Gemini retry exhausted"
+
+
 def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[int, dict], str | None]:
     payload_items = [
         {
@@ -425,8 +449,8 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
         "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
         "- topic: strictly classify using this priority order into one of [\"OTLK\", \"RATC\", \"FICC\", \"EQTY\", \"MACRO\", \"OTH\"]:\n"
         "  1. OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and broader research reports not focused on S&P/Moody's/Fitch/DBRS credit ratings or credit research\n"
-        "  2. RATC = Credit ratings, rating actions, and credit research/sector commentary involving S&P, Moody's, Fitch, or DBRS (never stock analyst price targets or non-listed agencies; broader outlooks can go to OTLK if not agency/credit-focused)\n"
-        "  3. FICC = Fixed Income, Treasury/sovereign yields, central bank rate expectations/decisions, credit spreads/bank credit/sukuk, FX, and Commodities (XAU/USD Gold, XAG/USD Silver, Brent/WTI oil, copper)\n"
+        "  2. RATC = Credit ratings, rating actions, and credit research/sector commentary involving S&P, Moody's, Fitch, or DBRS\n"
+        "  3. FICC = Fixed Income, Treasury/sovereign yields, central bank rate expectations/decisions, credit spreads/bank credit/sukuk, FX, and Commodities\n"
         "  4. EQTY = Equity indices and stock market moves\n"
         "  5. MACRO = Core economic data prints only (CPI, PCE, GDP, payrolls/jobs, unemployment, PMI, fiscal budgets)\n"
         "  6. OTH = Market-relevant geopolitics, sanctions, defense/trade policy\n"
@@ -435,24 +459,12 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
         f"Items:\n{json.dumps(payload_items, ensure_ascii=False)}"
     )
 
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.1,
-            "maxOutputTokens": 2400,
-            "responseMimeType": "application/json",
-        },
-    }
+    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"}}
+    data, err = _post_gemini_with_retry(body, api_key, max_tokens=2400)
+    if err or not data:
+        return {}, err or "Empty Gemini response"
 
     try:
-        resp = requests.post(
-            GEMINI_URL,
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-            json=body,
-            timeout=(6, 25),
-        )
-        resp.raise_for_status()
-        data = resp.json()
         text = (
             data.get("candidates", [{}])[0]
             .get("content", {})
@@ -481,7 +493,6 @@ def _collate_related_source(primary_item: dict, secondary_item: dict) -> None:
 
 
 def resolve_last_working_day_ist(now_utc: datetime.datetime) -> datetime.date:
-    """Return current IST date on Mon-Fri, or the most recent Friday on Sat-Sun."""
     d_ist = now_utc.astimezone(IST).date()
     while d_ist.weekday() >= 5:
         d_ist -= datetime.timedelta(days=1)
@@ -516,9 +527,11 @@ def _match_theme_items(day_items: list[dict], theme: str) -> list[dict]:
 
         hit = False
         if theme == "UST":
-            hit = (reg == "N.AM" and bool(UST_RE.search(hay))) or bool(re.search(r"\b(?:u\.s\. treasury|us treasury|10-year treasury|2-year treasury|treasury yields?)\b", hay, re.I))
+            hit = (reg == "N.AM" and bool(UST_RE.search(hay))) or bool(
+                re.search(r"\b(?:u\.s\. treasury|us treasury|10-year treasury|2-year treasury|treasury yields?)\b", hay, re.I)
+            )
         elif theme == "UST Expectations":
-            hit = (reg == "N.AM" and bool(UST_EXP_RE.search(hay))) or bool(re.search(r"\b(?:fed rate|fomc|powell|fedwatch|nonfarm payrolls?|payrolls?)\b", hay, re.I))
+            hit = (reg == "N.AM" and bool(UST_EXP_RE.search(hay)) and not bool(NON_US_POLICY_RE.search(title)))
         elif theme == "Spreads":
             hit = top == "RATC" or bool(SPREADS_RE.search(hay))
         elif theme == "Equity":
@@ -528,27 +541,34 @@ def _match_theme_items(day_items: list[dict], theme: str) -> list[dict]:
         elif theme == "Currencies":
             hit = bool(CURRENCIES_RE.search(hay))
         elif theme == "Policy Rates":
-            hit = bool(bank) or bool(POLICY_RATES_RE.search(hay))
+            hit = bool(bank) or bool(NON_US_POLICY_RE.search(hay))
 
         if hit:
             matched.append(it)
     return matched[:6]
 
 
-def _fallback_2to3_line_text(theme: str, matched: list[dict], window_label: str) -> str:
+def _clean_sentence_digest(matched: list[dict], theme: str, window_label: str) -> str:
     if not matched:
         return f"No material {theme.lower()} headlines recorded for {window_label}."
-    snippets = []
-    for it in matched[:2]:
+    parts = []
+    for it in matched[:3]:
         txt = re.sub(r"\s+", " ", str(it.get("summary") or it.get("title") or "").strip())
-        if txt and not txt.endswith((".", "!", "?")):
+        if not txt:
+            continue
+        if not txt.endswith((".", "!", "?")):
             txt += "."
-        if txt:
-            snippets.append(txt)
-    joined = " ".join(snippets).strip()
-    if len(joined) > 340:
-        joined = joined[:337].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
-    return joined or f"Key {theme.lower()} developments tracked for {window_label}."
+        parts.append(txt)
+    if not parts:
+        return f"Key {theme.lower()} headlines recorded for {window_label}."
+    combined = " ".join(parts).strip()
+    if len(combined) > 520:
+        cut = combined[:517]
+        last_period = max(cut.rfind("."), cut.rfind("!"), cut.rfind("?"))
+        if last_period >= 180:
+            return cut[: last_period + 1].strip()
+        return cut.rsplit(" ", 1)[0].rstrip(".,;:") + "."
+    return combined
 
 
 def build_section_takeaways(
@@ -564,9 +584,8 @@ def build_section_takeaways(
     gemini_map: dict[str, str] = {}
 
     if api_key and time_left() >= 15 and any(buckets.values()):
-        compact_input = {}
-        for th in TAKEAWAY_THEMES:
-            compact_input[th] = [
+        compact_input = {
+            th: [
                 {
                     "title": it.get("title", ""),
                     "summary": it.get("summary") or it.get("snippet", ""),
@@ -574,51 +593,43 @@ def build_section_takeaways(
                 }
                 for it in buckets[th][:5]
             ]
+            for th in TAKEAWAY_THEMES
+        }
         prompt = (
-            f"You are writing crisp section takeaways for {window_label} from filtered market news.\n"
-            "For each section key below, write 2 to 3 concise sentences (~45-70 words, roughly 2-3 lines on mobile) "
-            "summarizing the key market driver and reaction grounded strictly in the provided items. "
-            "If a section has no items, write a 1-sentence note that no material headlines were recorded for that session.\n"
-            "Return ONLY valid JSON object mapping each exact section key to its takeaway string.\n\n"
+            f"You are writing cross-correlated market synthesis paragraphs for {window_label} for a fixed-income analyst.\n"
+            "For each section key below, write a cohesive 5 to 6 sentence paragraph (~95-130 words) that connects related "
+            "drivers, policy/rate expectations, credit/spread or cross-asset reactions, and risks grounded strictly in "
+            "the provided items. If a section has no items, write a 1-sentence note that no material headlines were "
+            "recorded for that session. Return ONLY valid JSON mapping each exact section key to its paragraph.\n\n"
             f"Sections:\n{json.dumps(compact_input, ensure_ascii=False)}"
         )
         body = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "temperature": 0.15,
-                "maxOutputTokens": 1400,
-                "responseMimeType": "application/json",
-            },
+            "generationConfig": {"temperature": 0.15, "responseMimeType": "application/json"},
         }
-        try:
-            resp = requests.post(
-                GEMINI_URL,
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                json=body,
-                timeout=(6, 25),
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            raw_txt = (
-                data.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-                .strip()
-            )
-            raw_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt).strip()
-            parsed = json.loads(raw_txt)
-            if isinstance(parsed, dict):
-                for k, v in parsed.items():
-                    if isinstance(k, str) and isinstance(v, str) and v.strip():
-                        gemini_map[k.strip()] = re.sub(r"\s+", " ", v.strip())
-        except Exception:
-            pass
+        data, err = _post_gemini_with_retry(body, api_key, max_tokens=2200)
+        if not err and data:
+            try:
+                raw_txt = (
+                    data.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                    .strip()
+                )
+                raw_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt).strip()
+                parsed = json.loads(raw_txt)
+                if isinstance(parsed, dict):
+                    for k, v in parsed.items():
+                        if isinstance(k, str) and isinstance(v, str) and v.strip():
+                            gemini_map[k.strip()] = re.sub(r"\s+", " ", v.strip())
+            except Exception:
+                pass
 
     out_takeaways: list[dict] = []
     for th in TAKEAWAY_THEMES:
         matched = buckets[th]
-        text_out = gemini_map.get(th) or _fallback_2to3_line_text(th, matched, window_label)
+        text_out = gemini_map.get(th) or _clean_sentence_digest(matched, th, window_label)
         links = []
         seen_src = set()
         for it in matched:
@@ -627,7 +638,7 @@ def build_section_takeaways(
             if src_name and src_link and (src_name, src_link) not in seen_src:
                 seen_src.add((src_name, src_link))
                 links.append({"source": src_name, "link": src_link})
-            if len(links) >= 3:
+            if len(links) >= 4:
                 break
         out_takeaways.append({
             "theme": th,
@@ -682,7 +693,6 @@ def run_news_fetch(seed_history: bool = False) -> dict:
                 it["region"] = infer_region(f"{it.get('title', '')} {snip}", it.get("region") or "OTH")
                 it["summarized"] = False
 
-    # Always deduplicate/collate against existing news from the past 7 days
     recent_7d_items = [it for it in stored_items if int(it.get("ts_epoch") or 0) >= dedup_cutoff_ts]
     known_ids = {str(it.get("id") or normalize_link(it.get("link", ""))).strip() for it in recent_7d_items}
     known_links = {normalize_link(it.get("link", "")) for it in recent_7d_items if it.get("link")}
@@ -736,7 +746,6 @@ def run_news_fetch(seed_history: bool = False) -> dict:
     stored_items = [it for it in stored_items if not it.get("_superseded")]
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
-    # Process latest unseen news first; only touch older unsummarized items if batch capacity remains
     latest_unseen = sorted(new_unseen, key=lambda x: -int(x.get("ts_epoch") or 0))
     older_unsummarized = sorted(
         [
