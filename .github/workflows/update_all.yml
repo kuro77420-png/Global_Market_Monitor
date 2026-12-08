@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "30 1-16 * * *"
   workflow_dispatch:
+    inputs:
+      seed_history:
+        description: "Seed backward history for fetchers that support it"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -21,6 +30,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install Python & Playwright dependencies
         run: |
@@ -32,6 +42,7 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEED_HISTORY: ${{ github.event.inputs.seed_history || 'false' }}
         run: |
           python fed_fetch.py
           python wgb_rates_fetch.py
