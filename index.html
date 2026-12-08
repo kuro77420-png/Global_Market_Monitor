@@ -880,7 +880,7 @@
 
       <div class="card" id="sec-credit">
         <h2 id="oasTitle">Corporate Credit OAS</h2>
-        <div class="sec-desc" id="oasDesc">Option-adjusted spreads in bps, with EM Corporate Plus split by Rating and Region.</div>
+        <div class="sec-desc" id="oasDesc">Option-adjusted spreads in bps. Latest data lags by 2 working days.</div>
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
@@ -901,7 +901,6 @@
 
       <div class="card" id="sec-equity">
         <h2 id="eqTitle">Equities &amp; Volatility</h2>
-        <div class="sec-desc" id="eqDesc">Global MSCI first, regional &amp; GCC indices, and Volatility at the bottom.</div>
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
@@ -922,7 +921,6 @@
 
       <div class="card" id="sec-fx">
         <h2 id="fxTitle">Currencies (FX)</h2>
-        <div class="sec-desc" id="fxDesc">Closing FX prints and returns.</div>
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
@@ -943,7 +941,6 @@
 
       <div class="card" id="sec-comm">
         <h2 id="commTitle">Commodities</h2>
-        <div class="sec-desc" id="commDesc">Commodity closing prints and period returns.</div>
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
@@ -967,7 +964,7 @@
     <section id="tab-rates" class="tab-panel">
       <div class="card" id="sec-policy">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
-        <div class="sec-desc">ECB policy rate is shown only on Germany (DE). 1Y&minus;Pol gap (bps) sits right after Policy Rate changes and before Sovereign 10Y yields where 1Y yields are available.</div>
+        <div class="sec-desc">ECB policy rate is shown only on Germany (DE).</div>
         <div class="scroll-table-wrap">
           <table>
             <thead>
@@ -981,7 +978,7 @@
               </tr>
               <tr>
                 <th class="sticky-col-1">Economy</th>
-                <th class="sticky-col-2">Rating</th>
+                <th class="sticky-col-2">S&P Rating</th>
                 <th class="sub-even-start grp-even">Policy</th>
                 <th class="grp-even">1M</th>
                 <th class="grp-even">3M</th>
@@ -1057,7 +1054,6 @@
             <tbody id="calendarBody"></tbody>
           </table>
         </div>
-        <div class="chart-hint">Units (K, M, %) come from the data feed when provided, otherwise they are inferred from the indicator name. Future events mask Actual (&ldquo;--&rdquo;) and are tinted.</div>
         <div class="sec-footer" id="footer-calendar"></div>
       </div>
     </section>
@@ -1171,14 +1167,14 @@
 
     const CREDIT_LABELS = {
       "us_ig_oas": "US Corporate IG OAS",
-      "us_aaa_oas": "US IG AAA OAS",
-      "us_aa_oas": "US IG AA OAS",
-      "us_a_oas": "US IG A OAS",
-      "us_bbb_oas": "US IG BBB OAS",
+      "us_aaa_oas": "AAA OAS",
+      "us_aa_oas": "AA OAS",
+      "us_a_oas": "Single-A OAS",
+      "us_bbb_oas": "BBB OAS",
       "us_hy_oas": "US High Yield OAS",
-      "us_bb_oas": "US HY BB OAS",
-      "us_b_oas": "US HY Single-B OAS",
-      "us_ccc_oas": "US HY CCC & Lower OAS",
+      "us_bb_oas": "BB OAS",
+      "us_b_oas": "Single-B OAS",
+      "us_ccc_oas": "CCC & Lower OAS",
       "us_hy_ig_spread": "US HY − IG Spread",
       "euro_hy_oas": "Euro High Yield OAS",
       "em_corp_oas": "EM Corporate Plus OAS",
@@ -2137,13 +2133,12 @@
       }
       renderTakeawayBox("equitiesTakeawayBox", d, ["equity", "equities"]);
 
-      const baseCaveat = "Sources: U.S. Treasury XML, FRED (ICE BofA OAS, SOFR, TIPS, breakevens), Yahoo Finance. FRED/UST often lag equities/FX by 1–3 business days.";
-      setSectionFooter("footer-curve", `${baseCaveat} Curve As Of: <strong>${escapeHtml(ustAsOf)}</strong>.`);
+      const baseCaveat = "Sources: U.S. Treasury XML, FRED (ICE BofA OAS, SOFR, TIPS, breakevens)";
       setSectionFooter("footer-ust", `${baseCaveat} Green on yields/funding/OAS indicates lower yields or tighter spreads; spread changes show directional bps delta.`);
-      setSectionFooter("footer-credit", `${baseCaveat} Credit OAS As Of: <strong>${escapeHtml(oasAsOf)}</strong>. Index OAS reflects cash bond option-adjusted spreads.`);
-      setSectionFooter("footer-equity", `Source: Yahoo Finance (ETFs/futures/indices used as zero-cost proxies). Equities As Of: <strong>${escapeHtml(eqAsOf)}</strong>.`);
-      setSectionFooter("footer-fx", `Source: Yahoo Finance FX feeds. FX As Of: <strong>${escapeHtml(fxAsOf)}</strong>.`);
-      setSectionFooter("footer-comm", `Source: Yahoo Finance futures feeds (roll effects possible near contract expiry). Commodities As Of: <strong>${escapeHtml(commAsOf)}</strong>.`);
+      setSectionFooter("footer-credit", `${baseCaveat} Index OAS reflects cash bond option-adjusted spreads.`);
+      setSectionFooter("footer-equity", `Source: Yahoo Finance. Shows changes based on latest day on which exchange was open or as of selected date.`);
+      setSectionFooter("footer-fx", `Source: Yahoo Finance.`);
+      setSectionFooter("footer-comm", `Source: Yahoo Finance.`);
     }
 
     function selectNewsItems(allNews, region, topic, step) {
@@ -2246,7 +2241,7 @@
       const storeMeta = (STATE.histCache.news && STATE.histCache.news.meta) || {};
       const updatedTxt = storeMeta.last_updated_ist || (d && d.generated_at_ist) || "--";
       document.getElementById("newsFrozenFooterText").textContent =
-        `Sources: Google News RSS + Gemini triage · Store items: ${allNews.length} · Updated: ${updatedTxt} · Verify headlines against primary releases.`;
+        `Sources: Google News RSS + Gemini triage.`;
     }
 
     function splitDateTimeCompact(dateIstStr) {
@@ -2319,7 +2314,7 @@
       body.innerHTML = rows.join("");
 
       const bqUpd = ((STATE.histCache.bq && STATE.histCache.bq.meta) || {}).last_updated_ist || (d && d.generated_at_ist) || "--";
-      setSectionFooter("footer-calendar", `Source: Biquote Calendar API (rolling window + previous fallback). Updated: <strong>${escapeHtml(bqUpd)}</strong>. Past speeches/summits filtered; future Actuals masked.`);
+      setSectionFooter("footer-calendar", `Source: Biquote Calendar API (7 days actual + 7 days upcoming data). Future events are tinted.`);
     }
 
     function buildCountryExpectationsFromNews(d, countryName) {
@@ -2459,7 +2454,7 @@
       const presentList = pts.map(p => p.tenor);
       setSectionFooter(
         "footer-sov-curve",
-        `Source: World Government Bonds (plotted tenors: 3M, 6M, 1Y, 3Y, 5Y, 7Y, 10Y, 20Y; available for ${escapeHtml(STATE.sovCountry)}: ${escapeHtml(presentList.join(", ") || "--")}). Short tenors such as 6M on Sweden can act as front-end proxies where 1Y is absent.`
+        `Source: World Government Bonds (plotted tenors: 3M, 6M, 1Y, 3Y, 5Y, 7Y, 10Y, 20Y; available for ${escapeHtml(STATE.sovCountry)}: ${escapeHtml(presentList.join(", ") || "--")}).`
       );
     }
 
@@ -2553,7 +2548,7 @@
       renderBelowTableExpectations(d, orderedFlatRows);
       setSectionFooter(
         "footer-rates-table",
-        "Sources: BIS WS_CBPOL (policy rates; ECB shown on Germany DE only) &amp; World Government Bonds (1Y&minus;Pol gap placed between policy rate changes and 10Y yields, plus 10Y yields &amp; 5Y CDS/PD). Caveat: 1Y&minus;Pol is a market-implied spread mixing rate expectations, term/risk premia, and liquidity—not a literal rate-hike forecast."
+        "Sources: BIS WS_CBPOL (policy rates; ECB shown on Germany DE only) &amp; World Government Bonds. Caveat: 1Y&minus;Pol is a market-implied spread mixing rate expectations, term/risk premia, and liquidity—not a literal rate-hike forecast. Short tenors such as 6M used as proxies where 1Y is unavailable."
       );
       renderSovereignCurveChart(d);
     }
