@@ -1,7 +1,15 @@
-name: Fetch WGB & BIS Sovereign Rates
-
+name: Fetch WGB & BIS
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode (standard or previous-fallback check)"
+        required: false
+        default: "standard"
+        type: choice
+        options:
+          - "standard"
+          - "fallback-check"
 
 permissions:
   contents: write
@@ -10,6 +18,7 @@ jobs:
   fetch-wgb-rates:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,6 +36,8 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Run WGB + BIS sovereign rates fetcher
+        env:
+          WGB_RUN_MODE: ${{ inputs.mode }}
         run: python wgb_rates_fetch.py
 
       - name: Commit updated wgb_history.json if changed
@@ -36,6 +47,7 @@ jobs:
           git add wgb_history.json
           if ! git diff --staged --quiet; then
             git commit -m "Update WGB & BIS sovereign rates history [skip ci]"
+            git pull --rebase origin main || true
             git push
           else
             echo "No changes to wgb_history.json"
