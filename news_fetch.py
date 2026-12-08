@@ -33,6 +33,7 @@ GEMINI_MAX_BATCHES_SEED = 14
 GEMINI_BATCH_SLEEP_SEC = 3.5
 
 TAKEAWAY_THEMES = [
+    "Market Consolidation",
     "UST",
     "UST Expectations",
     "Spreads",
@@ -447,7 +448,7 @@ def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[i
         "- idx: exact integer index from input\n"
         "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, equities, or outlook/research reports; false for retail stock picks or fluff)\n"
         "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
-        "- topic: strictly classify using this priority order into one of [\"OTLK\", \"RATC\", \"FICC\", \"EQTY\", \"MACRO\", \"OTH\"]:\n"
+        "- topic: strictly classify using this priority order into one of [\"OTLK\", \"RATC\", \"FICC\", \"EQTY\", \"MACRO\", \"OTH\"]\n"
         "  1. OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and broader research reports not focused on S&P/Moody's/Fitch/DBRS credit ratings or credit research\n"
         "  2. RATC = Credit ratings, rating actions, and credit research/sector commentary involving S&P, Moody's, Fitch, or DBRS\n"
         "  3. FICC = Fixed Income, Treasury/sovereign yields, central bank rate expectations/decisions, credit spreads/bank credit/sukuk, FX, and Commodities\n"
@@ -515,6 +516,8 @@ def _filter_1d_working_items(items: list[dict], target_date_ist: datetime.date) 
 
 
 def _match_theme_items(day_items: list[dict], theme: str) -> list[dict]:
+    if theme == "Market Consolidation":
+        return day_items[:8]
     matched = []
     for it in day_items:
         title = str(it.get("title") or "")
@@ -545,14 +548,16 @@ def _match_theme_items(day_items: list[dict], theme: str) -> list[dict]:
 
         if hit:
             matched.append(it)
-    return matched[:6]
+    return matched[:5]
 
 
-def _clean_sentence_digest(matched: list[dict], theme: str, window_label: str) -> str:
+def _concise_fallback_text(matched: list[dict], theme: str, window_label: str, is_consolidated: bool) -> str:
     if not matched:
         return f"No material {theme.lower()} headlines recorded for {window_label}."
+    limit = 3 if is_consolidated else 2
+    max_chars = 460 if is_consolidated else 240
     parts = []
-    for it in matched[:3]:
+    for it in matched[:limit]:
         txt = re.sub(r"\s+", " ", str(it.get("summary") or it.get("title") or "").strip())
         if not txt:
             continue
@@ -562,11 +567,8 @@ def _clean_sentence_digest(matched: list[dict], theme: str, window_label: str) -
     if not parts:
         return f"Key {theme.lower()} headlines recorded for {window_label}."
     combined = " ".join(parts).strip()
-    if len(combined) > 520:
-        cut = combined[:517]
-        last_period = max(cut.rfind("."), cut.rfind("!"), cut.rfind("?"))
-        if last_period >= 180:
-            return cut[: last_period + 1].strip()
+    if len(combined) > max_chars:
+        cut = combined[:max_chars]
         return cut.rsplit(" ", 1)[0].rstrip(".,;:") + "."
     return combined
 
@@ -596,18 +598,17 @@ def build_section_takeaways(
             for th in TAKEAWAY_THEMES
         }
         prompt = (
-            f"You are writing cross-correlated market synthesis paragraphs for {window_label} for a fixed-income analyst.\n"
-            "For each section key below, write a cohesive 5 to 6 sentence paragraph (~95-130 words) that connects related "
-            "drivers, policy/rate expectations, credit/spread or cross-asset reactions, and risks grounded strictly in "
-            "the provided items. If a section has no items, write a 1-sentence note that no material headlines were "
-            "recorded for that session. Return ONLY valid JSON mapping each exact section key to its paragraph.\n\n"
+            f"You are writing fixed-income market takeaways for {window_label} from filtered news.\n"
+            "- For 'Market Consolidation': write ONE consolidated 5-to-6 sentence paragraph (~95-120 words) connecting rates, policy expectations, credit/spreads, and cross-asset moves.\n"
+            "- For all other section keys ('UST', 'UST Expectations', 'Spreads', 'Equity', 'Commodities', 'Currencies', 'Policy Rates'): write a concise 2-to-3 sentence summary (~35-55 words). If a section has no items, write a 1-sentence note that no material headlines were recorded for that session.\n"
+            "Ground all statements strictly in the provided items. Return ONLY valid JSON mapping each exact key to its text.\n\n"
             f"Sections:\n{json.dumps(compact_input, ensure_ascii=False)}"
         )
         body = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.15, "responseMimeType": "application/json"},
         }
-        data, err = _post_gemini_with_retry(body, api_key, max_tokens=2200)
+        data, err = _post_gemini_with_retry(body, api_key, max_tokens=2000)
         if not err and data:
             try:
                 raw_txt = (
@@ -629,16 +630,18 @@ def build_section_takeaways(
     out_takeaways: list[dict] = []
     for th in TAKEAWAY_THEMES:
         matched = buckets[th]
-        text_out = gemini_map.get(th) or _clean_sentence_digest(matched, th, window_label)
+        is_cons = th == "Market Consolidation"
+        text_out = gemini_map.get(th) or _concise_fallback_text(matched, th, window_label, is_cons)
         links = []
         seen_src = set()
+        link_cap = 6 if is_cons else 3
         for it in matched:
             src_name = str(it.get("source") or "").strip()
             src_link = str(it.get("link") or "").strip()
             if src_name and src_link and (src_name, src_link) not in seen_src:
                 seen_src.add((src_name, src_link))
                 links.append({"source": src_name, "link": src_link})
-            if len(links) >= 4:
+            if len(links) >= link_cap:
                 break
         out_takeaways.append({
             "theme": th,
