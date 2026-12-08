@@ -26,7 +26,7 @@ POLICY_RETENTION_DAYS = 400
 BIS_SLEEP_SEC = 0.25
 
 REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
-PREFERRED_TENOR_ORDER = ["3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"]
+CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
 EURO_AREA_MEMBER_CODES = ["DE", "FR", "IT", "ES"]
 
 # (code, country_name, wgb_slug, region, cb_name, bis_code, wgb_cb_country)
@@ -59,8 +59,6 @@ TENOR_NORMALIZE = {
     "6 month": "6M",
     "1 year": "1Y",
     "1 years": "1Y",
-    "2 years": "2Y",
-    "2 year": "2Y",
     "3 years": "3Y",
     "3 year": "3Y",
     "5 years": "5Y",
@@ -71,8 +69,6 @@ TENOR_NORMALIZE = {
     "10 year": "10Y",
     "20 years": "20Y",
     "20 year": "20Y",
-    "30 years": "30Y",
-    "30 year": "30Y",
 }
 
 HTTP_HEADERS = {
@@ -130,19 +126,6 @@ def normalize_tenor(raw_tenor: str) -> str:
     if m_mo:
         return f"{m_mo.group(1)}M"
     return s
-
-
-def _tenor_sort_key(tenor_lbl: str) -> tuple[int, int, str]:
-    t = str(tenor_lbl or "").strip().upper()
-    if t in PREFERRED_TENOR_ORDER:
-        return (0, PREFERRED_TENOR_ORDER.index(t), t)
-    m_m = re.match(r"^(\d+)M$", t)
-    if m_m:
-        return (1, int(m_m.group(1)), t)
-    m_y = re.match(r"^(\d+)Y$", t)
-    if m_y:
-        return (2, int(m_y.group(1)), t)
-    return (3, 999, t)
 
 
 def parse_float(val: str | None) -> float | None:
@@ -420,7 +403,6 @@ def parse_cds_table(html_str: str) -> dict[str, dict]:
 
 
 def parse_rendered_country(html_str: str, code: str, country_name: str, slug: str, region: str) -> dict:
-    """Parse ALL available maturities/tenors from a WGB country page (e.g., 6M, 1Y, 2Y, 3Y, 5Y, 7Y, 10Y, 20Y)."""
     soup = BeautifulSoup(html_str, "html.parser")
     full_text = clean_txt(soup.get_text(" "))
 
@@ -464,7 +446,7 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
                 continue
 
             tenor_lbl = normalize_tenor(cells[maturity_idx])
-            if not tenor_lbl:
+            if tenor_lbl not in CURVE_TENORS:
                 continue
 
             y_last = parse_float(cells[maturity_idx + 1])
@@ -496,9 +478,9 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
         if curve_by_tenor:
             break
 
-    sorted_tenors = sorted(curve_by_tenor.keys(), key=_tenor_sort_key)
-    rec["available_tenors"] = sorted_tenors
-    rec["curve"] = [curve_by_tenor[t] for t in sorted_tenors]
+    ordered_tenors = [t for t in CURVE_TENORS if t in curve_by_tenor]
+    rec["available_tenors"] = ordered_tenors
+    rec["curve"] = [curve_by_tenor[t] for t in ordered_tenors]
     return rec
 
 
@@ -638,9 +620,11 @@ def run_wgb_rates_fetch() -> dict:
                             rec["y10_chg_12m_bp"] = prior_c.get("y10_chg_12m_bp")
                             rec["as_of_wgb"] = prior_c.get("as_of_wgb") or "--"
                         if not rec["curve"] and isinstance(prior_c.get("curve"), list):
-                            rec["curve"] = prior_c["curve"]
-                        if not rec["available_tenors"] and isinstance(prior_c.get("available_tenors"), list):
-                            rec["available_tenors"] = prior_c["available_tenors"]
+                            rec["curve"] = [
+                                pt for pt in prior_c["curve"]
+                                if isinstance(pt, dict) and str(pt.get("tenor") or "").upper() in CURVE_TENORS
+                            ]
+                        rec["available_tenors"] = [pt.get("tenor") for pt in rec["curve"] if pt.get("tenor")]
                         if isinstance(prev_10y.get(code), dict):
                             latest_10y_out[code] = prev_10y[code]
 
@@ -731,12 +715,10 @@ def run_wgb_rates_fetch() -> dict:
             wgb_fresh_rate = xm_wgb_rate
 
         heuristic_note = None
-        # Heuristic alignment: WGB US rate (upper bound) vs BIS effective rate (-0.125)
         if wgb_fresh_rate is not None and code == "US":
             wgb_fresh_rate = round(float(wgb_fresh_rate) - 0.125, 4)
             heuristic_note = "heuristic_-0.125_us_alignment"
 
-        # Heuristic alignment: WGB ECB MRO vs BIS D.XM deposit rate (-0.15 when >= 2.60%)
         if wgb_fresh_rate is not None and code in ("XM", *EURO_AREA_MEMBER_CODES):
             if float(wgb_fresh_rate) >= 2.60:
                 wgb_fresh_rate = round(float(wgb_fresh_rate) - 0.15, 4)
