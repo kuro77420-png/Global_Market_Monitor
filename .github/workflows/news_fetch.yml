@@ -4,10 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       seed_history:
-        description: "Re-tag/seed recent news window (true/false)"
+        description: "Re-tag and seed recent news window"
         required: false
         default: "false"
-        type: string
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -25,6 +28,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install dependencies
         run: pip install requests feedparser
@@ -43,7 +47,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No news_history.json changes to commit"
           else
-            git commit -m "chore: update news_history.json"
+            git commit -m "chore: update news_history.json [skip ci]"
             git pull --rebase origin main || true
             git push
           fi
