@@ -18,6 +18,7 @@ OUT_DATA_FILE = "data.json"
 
 REGION_GROUPS = ["North America", "Europe", "GCC", "APAC", "Latin America", "Other"]
 SOV_REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
+CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
 NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
 NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
 
@@ -462,7 +463,6 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, s
 
 def _extract_1y_and_proxy_gap(
     code: str,
-    country_name: str,
     policy_val: object,
     w_curve: list,
     ust_curve: dict,
@@ -489,7 +489,7 @@ def _extract_1y_and_proxy_gap(
     proxy_tenor: str | None = None
     proxy_gap_bps: float | None = None
     if gap_1y_bps is None and isinstance(w_curve, list):
-        for candidate_t in ("6M", "2Y", "3M", "3Y", "5Y"):
+        for candidate_t in ("6M", "3M", "3Y", "5Y"):
             for pt in w_curve:
                 if isinstance(pt, dict) and str(pt.get("tenor") or "").upper() == candidate_t:
                     if isinstance(pt.get("yield_pct"), (int, float)):
@@ -642,9 +642,16 @@ def build_merged_rates_and_wgb_sections(
             or c_row.get("credit_rating")
         ) or "--"
 
-        w_curve = w_row.get("curve") if isinstance(w_row.get("curve"), list) else []
+        raw_curve = w_row.get("curve") if isinstance(w_row.get("curve"), list) else []
+        by_t = {
+            str(pt.get("tenor") or "").upper(): pt
+            for pt in raw_curve
+            if isinstance(pt, dict) and str(pt.get("tenor") or "").upper() in CURVE_TENORS
+        }
+        ordered_curve = [by_t[t] for t in CURVE_TENORS if t in by_t]
+
         gap_1y_bps, proxy_tenor, proxy_gap_bps = _extract_1y_and_proxy_gap(
-            code, country_name, policy_val, w_curve, ust_curve
+            code, policy_val, ordered_curve, ust_curve
         )
 
         merged_rows.append({
@@ -667,7 +674,7 @@ def build_merged_rates_and_wgb_sections(
             "y1_minus_policy_bps": gap_1y_bps,
             "short_tenor_proxy": proxy_tenor,
             "short_minus_policy_bps": proxy_gap_bps,
-            "available_tenors": w_row.get("available_tenors") or [r.get("tenor") for r in w_curve if isinstance(r, dict) and r.get("tenor")],
+            "available_tenors": [pt.get("tenor") for pt in ordered_curve if pt.get("tenor")],
             "cds_5y_bp": cds_val,
             "cds_chg_1m": cds_1m,
             "cds_chg_6m": cds_6m,
@@ -675,8 +682,8 @@ def build_merged_rates_and_wgb_sections(
             "as_of": y_as_of,
         })
 
-        if w_curve:
-            sovereign_curves[country_name] = w_curve
+        if ordered_curve:
+            sovereign_curves[country_name] = ordered_curve
 
     merged_rows.sort(key=lambda r: (
         SOV_REGION_ORDER.index(r["region"]) if r["region"] in SOV_REGION_ORDER else len(SOV_REGION_ORDER),
