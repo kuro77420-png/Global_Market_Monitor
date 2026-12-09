@@ -35,7 +35,17 @@ SPEECH_SUMMIT_RE = re.compile(
     r"\b(speech|speeches|speaks|remarks|summit|forum|symposium|conference|testimony|address)\b",
     re.I,
 )
-PERCENT_WORD_RE = re.compile(r"\bpercent(?:age\s+points?)?\b", re.I)
+PERCENT_WORD_RE = re.compile(r"\bpercent(?:age(?:\s+points?)?)?\b", re.I)
+
+UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
+MULTIPLIER_KEYS = (
+    "multiplier",
+    "multipliers",
+    "unitMultiplier",
+    "scaleMultiplier",
+    "magnitude",
+    "factor",
+)
 
 HEADERS = {
     "User-Agent": (
@@ -62,7 +72,42 @@ def clean_txt(val: object) -> str:
         return ""
     txt = html.unescape(str(val))
     txt = re.sub(r"\s+", " ", txt).strip()
-    return PERCENT_WORD_RE.sub("%", txt)
+    return txt
+
+
+def normalize_unit(val: object) -> str:
+    s = clean_txt(val)
+    if not s or s.lower() in ("none", "null", "--", "nan"):
+        return ""
+    if PERCENT_WORD_RE.search(s) or s == "%":
+        s = PERCENT_WORD_RE.sub("%", s)
+        s = re.sub(r"\s*%\s*", "%", s)
+        return "%" if s == "%" else s
+    return s
+
+
+def normalize_multiplier(val: object) -> str:
+    s = clean_txt(val)
+    if not s or s.lower() in ("none", "null", "--", "nan"):
+        return ""
+    low = s.lower()
+    if low in ("k", "thousand", "thousands"):
+        return "K"
+    if low in ("m", "million", "millions"):
+        return "M"
+    if low in ("b", "billion", "billions"):
+        return "B"
+    if low in ("t", "trillion", "trillions"):
+        return "T"
+    if "trillion" in low:
+        return "T"
+    if "billion" in low:
+        return "B"
+    if "million" in low:
+        return "M"
+    if "thousand" in low:
+        return "K"
+    return s
 
 
 def fmt_val(val: object) -> str:
@@ -71,6 +116,8 @@ def fmt_val(val: object) -> str:
     s = clean_txt(val)
     if s in ("", "None", "null", "NaN"):
         return "--"
+    s = PERCENT_WORD_RE.sub("%", s)
+    s = re.sub(r"\s*%\s*", "%", s)
     return s
 
 
@@ -137,13 +184,18 @@ def format_ist_display(dt_utc: datetime.datetime | None, time_mode: str) -> str:
     return dt_ist.strftime("%d %b %Y, %I:%M %p IST")
 
 
-UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
-
-
 def pick_unit(raw_ev: dict) -> str:
     for k in UNIT_KEYS:
-        val = clean_txt(raw_ev.get(k))
-        if val and val.lower() not in ("none", "null", "--", "nan"):
+        val = normalize_unit(raw_ev.get(k))
+        if val:
+            return val
+    return ""
+
+
+def pick_multiplier(raw_ev: dict) -> str:
+    for k in MULTIPLIER_KEYS:
+        val = normalize_multiplier(raw_ev.get(k))
+        if val:
             return val
     return ""
 
@@ -259,7 +311,8 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             "actual": act_str,
             "forecast": fc_str,
             "prior": pr_str,
-            "unit": pick_unit(raw_ev) or clean_txt(old_ev.get("unit")),
+            "unit": pick_unit(raw_ev) or normalize_unit(old_ev.get("unit")),
+            "multiplier": pick_multiplier(raw_ev) or normalize_multiplier(old_ev.get("multiplier")),
         }
 
     grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
@@ -277,6 +330,8 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         ev["region_group"] = reg
         ev["is_future"] = is_fut
         ev["actual"] = "--" if is_fut else fmt_val(ev.get("actual"))
+        ev["unit"] = normalize_unit(ev.get("unit"))
+        ev["multiplier"] = normalize_multiplier(ev.get("multiplier"))
         grouped[reg].append(ev)
 
     for grp in REGION_GROUPS:
