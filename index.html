@@ -462,8 +462,7 @@
     .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
     .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
 
-
-    /* Rates Table: Alternating Theme-Matched Group Colors & Wider Columns */
+    /* Rates Table: Alternating Theme-Matched Group Colors & Grey Borders */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
@@ -475,10 +474,10 @@
     th.grp-even {
       background: var(--panel-2);
       color: var(--text);
-      border-left: 2px solid var(--border);
+      border-left: 1px solid var(--border);
     }
     td.col-even:first-of-type, th.sub-even-start {
-      border-left: 2px solid var(--border);
+      border-left: 1px solid var(--border);
     }
 
     th.grp-odd, td.col-odd {
@@ -487,10 +486,10 @@
     th.grp-odd {
       background: var(--panel-alt);
       color: var(--text);
-      border-left: 2px solid var(--border);
+      border-left: 1px solid var(--border);
     }
     td.col-odd:first-of-type, th.sub-odd-start {
-      border-left: 2px solid var(--border);
+      border-left: 1px solid var(--border);
     }
     th.grp-gap, td.col-gap {
       background-color: var(--gap-bg);
@@ -498,16 +497,16 @@
     th.grp-gap {
       background: var(--gap-bg);
       color: var(--gap-fg);
-      border-left: 2px solid var(--accent);
-      border-right: 2px solid var(--accent);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
     }
     td.col-gap {
       background-color: rgba(244, 234, 220, 0.65);
-      border-left: 2px solid rgba(180, 83, 9, 0.45);
-      border-right: 2px solid rgba(180, 83, 9, 0.45);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
       font-weight: 600;
     }
-    
+
     /* Keep headers wrapping cleanly while keeping numeric cells on a single line */
     th {
       white-space: normal;
@@ -520,7 +519,7 @@
       white-space: normal;
       word-break: break-word;
     }
-    
+
     #tab-rates .scroll-table-wrap {
       position: relative;
       overflow-x: auto;
@@ -534,7 +533,7 @@
     #tab-rates .scroll-table-wrap th,
     #tab-rates .scroll-table-wrap td {
       border-right: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 6px 8px;
       min-width: 94px;
     }
     #tab-rates .scroll-table-wrap th.col-gap,
@@ -978,7 +977,7 @@
               </tr>
               <tr>
                 <th class="sticky-col-1">Economy</th>
-                <th class="sticky-col-2">S&P Rating</th>
+                <th class="sticky-col-2">S&amp;P Rating</th>
                 <th class="sub-even-start grp-even">Policy</th>
                 <th class="grp-even">1M</th>
                 <th class="grp-even">3M</th>
@@ -2238,8 +2237,6 @@
           }).join("")
         : `<div class="muted">No items match the selected filter.</div>`;
 
-      const storeMeta = (STATE.histCache.news && STATE.histCache.news.meta) || {};
-      const updatedTxt = storeMeta.last_updated_ist || (d && d.generated_at_ist) || "--";
       document.getElementById("newsFrozenFooterText").textContent =
         `Sources: Google News RSS + Gemini triage.`;
     }
@@ -2255,26 +2252,42 @@
       return { datePart: dPart, timePart: tPart };
     }
 
-    const UNIT_RULES = [
-      [/pmi|barometer|prices paid|\bism\b|index|sentiment|confidence|\bcpi\b$|^cpi$/i, ""],
-      [/m\/m|y\/y|q\/q|\byoy\b|\bmom\b|\bqoq\b|unemployment rate|interest rate|rate decision|growth rate|earnings|inflation/i, "%"],
-      [/jolts|job openings|home sales|housing starts|building permits|crude oil|gasoline|distillate|stocks change|inventories/i, "M"],
-      [/adp|nonfarm|payrolls|employment change|jobless claims|initial claims|continuing claims/i, "K"]
-    ];
-
-    function inferUnit(name) {
-      const n = String(name || "");
-      for (const [re, u] of UNIT_RULES) { if (re.test(n)) return u; }
-      return "";
+    function normalizeUiUnit(rawUnit) {
+      let u = String(rawUnit == null ? "" : rawUnit).trim();
+      if (!u || u === "--") return "";
+      u = u.replace(/\bpercent(?:age(?:\s+points?)?)?\b/gi, "%").replace(/\s*%\s*/g, "%").trim();
+      if (u === "%") return "%";
+      return u;
     }
 
-    function fmtCalVal(v, unit, isFuture = false) {
+    function normalizeUiMultiplier(rawMult) {
+      let m = String(rawMult == null ? "" : rawMult).trim();
+      if (!m || m === "--") return "";
+      const low = m.toLowerCase();
+      if (low === "k" || low === "thousand" || low === "thousands") return "K";
+      if (low === "m" || low === "million" || low === "millions") return "M";
+      if (low === "b" || low === "billion" || low === "billions") return "B";
+      if (low === "t" || low === "trillion" || low === "trillions") return "T";
+      return m;
+    }
+
+    function formatIndicatorWithUnit(indicator, unit) {
+      const ind = String(indicator || "").trim();
+      const u = normalizeUiUnit(unit);
+      if (!u) return ind;
+      return `${ind} (${u})`;
+    }
+
+    function fmtCalVal(v, multiplier, isFuture = false) {
       if (isFuture) return "--";
-      const s = String(v == null ? "" : v).trim();
+      let s = String(v == null ? "" : v).trim();
       if (!s || s === "--") return "--";
-      if (!unit) return s;
-      if (unit === "%") return `${s}%`;
-      return unit.length <= 2 ? `${s}${unit}` : `${s} ${unit}`;
+      s = s.replace(/\bpercent(?:age(?:\s+points?)?)?\b/gi, "%").replace(/\s*%\s*/g, "%").trim();
+      const m = normalizeUiMultiplier(multiplier);
+      if (!m) return s;
+      const reEnd = new RegExp(`${m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+      if (reEnd.test(s)) return s;
+      return `${s}${m}`;
     }
 
     function renderCalendar(d) {
@@ -2295,25 +2308,24 @@
         }
         for (const ev of list) {
           const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
-          const rawUnit = String(ev.unit || "").trim();
-          const unit = (rawUnit && rawUnit !== "--") ? rawUnit : inferUnit(ev.indicator);
+          const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
+          const mult = ev.multiplier;
           const isFut = Boolean(ev.is_future);
           rows.push(`
             <tr class="${isFut ? "cal-up" : ""}">
-              <td class="wrap-cell" title="${escapeHtml(ev.indicator)}">${escapeHtml(ev.indicator)}</td>
+              <td class="wrap-cell" title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
               <td>${escapeHtml(ev.country || "--")}</td>
               <td>${escapeHtml(datePart)}</td>
               <td>${escapeHtml(timePart)}</td>
-              <td>${escapeHtml(fmtCalVal(ev.actual, unit, isFut))}</td>
-              <td>${escapeHtml(fmtCalVal(ev.forecast, unit, false))}</td>
-              <td>${escapeHtml(fmtCalVal(ev.prior, unit, false))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.actual, mult, isFut))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.forecast, mult, false))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.prior, mult, false))}</td>
             </tr>
           `);
         }
       }
       body.innerHTML = rows.join("");
 
-      const bqUpd = ((STATE.histCache.bq && STATE.histCache.bq.meta) || {}).last_updated_ist || (d && d.generated_at_ist) || "--";
       setSectionFooter("footer-calendar", `Source: Biquote Calendar API (7 days actual + 7 days upcoming data). Future events are tinted.`);
     }
 
@@ -2531,9 +2543,9 @@
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-gap">${gap1y !== null ? fmtSigned(gap1y, 0, " bps") : "<span class='muted'>--</span>"}</td>
               <td class="col-odd">${fmtNum(item.yield_10y, 2, "%")}</td>
-              <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 1, " bps", true)}</td>
-              <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 1, " bps", true)}</td>
-              <td class="col-odd">${fmtSigned(item.y10_chg_1y_bps, 1, " bps", true)}</td>
+              <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
+              <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
+              <td class="col-odd">${fmtSigned(item.y10_chg_1y_bps, 0, " bps", true)}</td>
               <td class="col-even">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
               <td class="col-even">${fmtSigned(item.cds_chg_1m, 1, "%", true)}</td>
               <td class="col-even">${fmtSigned(item.cds_chg_6m, 1, "%", true)}</td>
