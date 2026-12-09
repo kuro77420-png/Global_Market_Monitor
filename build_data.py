@@ -282,6 +282,7 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
             "forecast": clean_txt(ev.get("forecast")) or "--",
             "prior": clean_txt(ev.get("prior")) or "--",
             "unit": clean_txt(ev.get("unit")),
+            "multiplier": clean_txt(ev.get("multiplier")),
         })
 
     for g in REGION_GROUPS:
