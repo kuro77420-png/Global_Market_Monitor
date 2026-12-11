@@ -6,8 +6,8 @@
     "from_utc": "2026-12-04T00:00:00Z",
     "to_utc": "2026-12-18T23:59:59Z",
     "created_at_ist": "05 Dec 2026, 12:29 AM IST",
-    "last_updated_ist": "11 Dec 2026, 08:44 AM IST",
-    "last_updated_utc": "2026-12-11T03:14:04.851807+00:00",
+    "last_updated_ist": "11 Dec 2026, 10:42 AM IST",
+    "last_updated_utc": "2026-12-11T05:12:59.983585+00:00",
     "diagnostics": {
       "gcc_raw_count": 8,
       "majors_high_raw_count": 34,
@@ -22,7 +22,7 @@
         "Other": 0
       },
       "errors": [],
-      "elapsed_sec": 1.1
+      "elapsed_sec": 0.9
     }
   },
   "previous_fallback": {
@@ -409,24 +409,6 @@
           "multiplier": ""
         },
         {
-          "event_id": "a:999020003",
-          "ts_epoch": 1797465600,
-          "time_utc": "2026-12-17T00:00:00+00:00",
-          "date_ist": "17 Dec 2026",
-          "is_future": true,
-          "country": "EU",
-          "currency": "EUR",
-          "region_group": "Europe",
-          "indicator": "EU Leaders Summit",
-          "type": "event",
-          "importance": "high",
-          "actual": "--",
-          "forecast": "--",
-          "prior": "--",
-          "unit": "",
-          "multiplier": ""
-        },
-        {
           "event_id": "a:999030013",
           "ts_epoch": 1797501600,
           "time_utc": "2026-12-17T10:00:00+00:00",
@@ -490,6 +472,24 @@
           "currency": "EUR",
           "region_group": "Europe",
           "indicator": "ECB Monetary Policy Press Conference",
+          "type": "event",
+          "importance": "high",
+          "actual": "--",
+          "forecast": "--",
+          "prior": "--",
+          "unit": "",
+          "multiplier": ""
+        },
+        {
+          "event_id": "a:999020003",
+          "ts_epoch": 1797552000,
+          "time_utc": "2026-12-18T00:00:00+00:00",
+          "date_ist": "18 Dec 2026",
+          "is_future": true,
+          "country": "EU",
+          "currency": "EUR",
+          "region_group": "Europe",
+          "indicator": "EU Leaders Summit",
           "type": "event",
           "importance": "high",
           "actual": "--",
@@ -603,7 +603,7 @@
           "type": "indicator",
           "importance": "low",
           "actual": "--",
-          "forecast": "--",
+          "forecast": "0.2",
           "prior": "0.1",
           "unit": "%",
           "multiplier": ""
@@ -715,6 +715,24 @@
           "actual": "3",
           "forecast": "--",
           "prior": "2.75",
+          "unit": "%",
+          "multiplier": ""
+        },
+        {
+          "event_id": "a:392060022",
+          "ts_epoch": 1797561000,
+          "time_utc": "2026-12-18T02:30:00+00:00",
+          "date_ist": "18 Dec 2026",
+          "is_future": true,
+          "country": "JP",
+          "currency": "JPY",
+          "region_group": "APAC",
+          "indicator": "BoJ Interest Rate Decision",
+          "type": "indicator",
+          "importance": "high",
+          "actual": "--",
+          "forecast": "--",
+          "prior": "1.25",
           "unit": "%",
           "multiplier": ""
         }
@@ -1102,24 +1120,6 @@
         "multiplier": ""
       },
       {
-        "event_id": "a:999020003",
-        "ts_epoch": 1797465600,
-        "time_utc": "2026-12-17T00:00:00+00:00",
-        "date_ist": "17 Dec 2026",
-        "is_future": true,
-        "country": "EU",
-        "currency": "EUR",
-        "region_group": "Europe",
-        "indicator": "EU Leaders Summit",
-        "type": "event",
-        "importance": "high",
-        "actual": "--",
-        "forecast": "--",
-        "prior": "--",
-        "unit": "",
-        "multiplier": ""
-      },
-      {
         "event_id": "a:999030013",
         "ts_epoch": 1797501600,
         "time_utc": "2026-12-17T10:00:00+00:00",
@@ -1183,6 +1183,24 @@
         "currency": "EUR",
         "region_group": "Europe",
         "indicator": "ECB Monetary Policy Press Conference",
+        "type": "event",
+        "importance": "high",
+        "actual": "--",
+        "forecast": "--",
+        "prior": "--",
+        "unit": "",
+        "multiplier": ""
+      },
+      {
+        "event_id": "a:999020003",
+        "ts_epoch": 1797552000,
+        "time_utc": "2026-12-18T00:00:00+00:00",
+        "date_ist": "18 Dec 2026",
+        "is_future": true,
+        "country": "EU",
+        "currency": "EUR",
+        "region_group": "Europe",
+        "indicator": "EU Leaders Summit",
         "type": "event",
         "importance": "high",
         "actual": "--",
@@ -1294,7 +1312,7 @@
         "type": "indicator",
         "importance": "low",
         "actual": "--",
-        "forecast": "--",
+        "forecast": "0.2",
         "prior": "0.1",
         "unit": "%",
         "multiplier": ""
@@ -1406,9 +1424,27 @@
         "prior": "2.75",
         "unit": "%",
         "multiplier": ""
+      },
+      {
+        "event_id": "a:392060022",
+        "ts_epoch": 1797561000,
+        "time_utc": "2026-12-18T02:30:00+00:00",
+        "date_ist": "18 Dec 2026",
+        "is_future": true,
+        "country": "JP",
+        "currency": "JPY",
+        "region_group": "APAC",
+        "indicator": "BoJ Interest Rate Decision",
+        "type": "indicator",
+        "importance": "high",
+        "actual": "--",
+        "forecast": "--",
+        "prior": "1.25",
+        "unit": "%",
+        "multiplier": ""
       }
     ],
-    "last_updated_ist": "10 Dec 2026, 11:32 PM IST"
+    "last_updated_ist": "11 Dec 2026, 08:44 AM IST"
   },
   "groups": {
     "North America": [
