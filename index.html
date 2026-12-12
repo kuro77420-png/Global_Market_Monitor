@@ -630,25 +630,20 @@
       font-weight: 600;
     }
     tr.avg-row td,
-    .tbl-scroll tr.avg-row td:first-child,
-    tr.regime-row td,
-    .tbl-scroll tr.regime-row td:first-child {
+    .tbl-scroll tr.avg-row td:first-child {
       background: #fef9e7;
-    }
-    
-    tr.avg-row td {
-      background: transparent;
       font-weight: 400;
       border-top: 1px solid var(--border);
     }
-    tr.regime-row td {
+    tr.regime-row td,
+    .tbl-scroll tr.regime-row td:first-child {
       white-space: normal;
       overflow: visible;
       vertical-align: middle;
       text-align: center;
       font-size: calc(13px * var(--tab-scale));
       line-height: 1.35;
-      background: #f3f5f8;
+      background: #fef9e7;
       color: var(--text);
       font-weight: 400;
       padding: 8px 6px;
@@ -656,8 +651,6 @@
     tr.regime-row td:first-child,
     .tbl-scroll tr.regime-row td:first-child {
       text-align: left;
-      font-weight: 400;
-      background: #f3f5f8;
     }
     .pos { color: var(--pos); font-weight: 400; }
     .neg { color: var(--neg); font-weight: 400; }
