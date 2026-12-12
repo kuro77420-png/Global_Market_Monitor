@@ -513,8 +513,11 @@
     }
     tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
 
-    .tbl-scroll tr.cal-up td {background: var(--panel-alt);}
-    .tbl-scroll tr.cal-up td:first-child {background: var(--panel);}
+    .tbl-scroll tr.cal-act td { background: var(--panel-alt); }
+    .tbl-scroll tr.cal-act td:first-child { background: var(--panel); }
+    .tbl-scroll tr.cal-up td { background: var(--panel-alt); }
+    .tbl-scroll tr.cal-up td:first-child { background: var(--panel); }
+    
     tr.hy-ig-row td,
     .tbl-scroll tr.hy-ig-row td:first-child,
     tr.avg-row td,
@@ -2316,7 +2319,7 @@
           const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
           const isFut = Boolean(ev.is_future);
           rows.push(`
-            <tr class="${isFut ? "cal-up" : ""}">
+            <tr class="${isFut ? "cal-up" : "cal-act"}">
               <td class="wrap-cell" title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
               <td>${escapeHtml(ev.country || "--")}</td>
               <td>${escapeHtml(datePart)}</td>
