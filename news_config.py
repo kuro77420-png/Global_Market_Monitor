@@ -851,7 +851,7 @@ IMPORTANCE:
  2 = useful context for calendar/GCC/market coverage: in-line data, macro news/analysis, policy expectations, sovereign/GCC spreads or sukuk/issuance, agency/house outlook, major bank/insurer/corporate rating or commodity/MCX move.
  1 = background, retail fluff, sub-BB- sovereign rating noise without distress/default, minor/local/structured/routine items -> set keep=false ("minor").
 
-SUMMARY (only when keep=true): write 2 crisp sentences grounded strictly in the title/source/snippet without inventing numbers.
+SUMMARY (only when keep=true): write 3 to 4 crisp sentences grounded strictly in the title/source/snippet without inventing numbers or facts. Cover: (1) what happened (event, data print, decision, or move), (2) why it happened or the key driver stated in the source, and (3) the resultant impact or market/policy implication mentioned or directly implied by the source. If a driver or market impact is not stated in the input, say so plainly rather than extrapolating or inventing details.
 """
 
 
