@@ -201,12 +201,11 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
-    lookback_days = SEED_LOOKBACK_DAYS if seed_history else INCREMENTAL_LOOKBACK_DAYS
     incremental_start_iso = (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
     pull_start_iso = SEED_START_DATE if seed_history else incremental_start_iso
     end_iso = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
     errors: list[str] = []
-    
+       
     store = load_json_dict(YFINANCE_HISTORY_FILE, {
         "meta": {
             "source": "yfinance",
