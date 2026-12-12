@@ -1,15 +1,24 @@
 name: Fetch WGB & BIS
+
 on:
   workflow_dispatch:
     inputs:
-      mode:
-        description: "Run mode (standard or previous-fallback check)"
+      seed_history:
+        description: "Seed historical rates window instead of standard fetch"
         required: false
-        default: "standard"
+        default: "false"
         type: choice
         options:
-          - "standard"
-          - "fallback-check"
+          - "false"
+          - "true"
+      fallback_check:
+        description: "Run previous-fallback check"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -37,8 +46,9 @@ jobs:
 
       - name: Run WGB + BIS sovereign rates fetcher
         env:
-          WGB_RUN_MODE: ${{ inputs.mode }}
-        run: python wgb_rates_fetch.py
+          SEED_HISTORY: ${{ inputs.seed_history }}
+          FALLBACK_CHECK: ${{ inputs.fallback_check }}
+        run: python wgb_fetch.py
 
       - name: Commit updated wgb_history.json if changed
         run: |
@@ -46,7 +56,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add wgb_history.json
           if ! git diff --staged --quiet; then
-            git commit -m "Update WGB & BIS sovereign rates history [skip ci]"
+            git commit -m "chore: update wgb_history.json [skip ci]"
             git pull --rebase origin main || true
             git push
           else
