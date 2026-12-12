@@ -16,7 +16,7 @@ SCRIPT_BUDGET_SEC = 180.0
 
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
 
-SEED_LOOKBACK_DAYS = 730
+SEED_START_DATE = "2024-01-01"
 INCREMENTAL_LOOKBACK_DAYS = 45
 YF_SLEEP_SEC = 0.15
 
@@ -202,9 +202,9 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
     lookback_days = SEED_LOOKBACK_DAYS if seed_history else INCREMENTAL_LOOKBACK_DAYS
-    pull_start_iso = (now_utc.date() - datetime.timedelta(days=lookback_days)).isoformat()
+    incremental_start_iso = (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
+    pull_start_iso = SEED_START_DATE if seed_history else incremental_start_iso
     end_iso = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
-    errors: list[str] = []
 
     store = load_json_dict(YFINANCE_HISTORY_FILE, {
         "meta": {
@@ -255,11 +255,11 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             prices = t_entry.setdefault("prices", {})
 
             sym_pull_start = (
-                (now_utc.date() - datetime.timedelta(days=SEED_LOOKBACK_DAYS)).isoformat()
+                SEED_START_DATE
                 if (seed_history or not prices)
                 else pull_start_iso
             )
-
+            
             daily_dates_seen: set[str] = set()
             try:
                 df = yf.download(
