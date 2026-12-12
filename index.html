@@ -516,8 +516,13 @@
     .tbl-scroll tr.cal-act td { background: var(--panel-alt); }
     .tbl-scroll tr.cal-act td:first-child { background: var(--panel); }
 
-    .tbl-scroll tr.cal-up td,
-    .tbl-scroll tr.cal-up td:first-child,
+    .tbl-scroll tr.cal-up td {
+      background: color-mix(in srgb, var(--accent) 12%, var(--panel-alt));
+    }
+    .tbl-scroll tr.cal-up td:first-child {
+      background: var(--accent-soft);
+    }
+
     tr.hy-ig-row td,
     .tbl-scroll tr.hy-ig-row td:first-child,
     tr.avg-row td,
@@ -526,19 +531,30 @@
     .tbl-scroll tr.regime-row td:first-child {
       background: var(--tint-soft);
     }
-    
+
     tr.hy-ig-row td,
     .tbl-scroll tr.hy-ig-row td:first-child { font-weight: 600; }
     tr.avg-row td,
-    .tbl-scroll tr.avg-row td:first-child { border-top: 1px solid var(--border); }
+    .tbl-scroll tr.avg-row td:first-child {
+      font-weight: 400;
+      border-top: 1px solid var(--border);
+    }
     tr.regime-row td,
     .tbl-scroll tr.regime-row td:first-child {
       white-space: normal;
+      overflow: visible;
       vertical-align: middle;
+      text-align: center;
       font-size: calc(13px * var(--tab-scale));
+      line-height: 1.35;
+      color: var(--text);
+      font-weight: 400;
       padding: 8px 6px;
     }
-
+    tr.regime-row td:first-child,
+    .tbl-scroll tr.regime-row td:first-child {
+      text-align: left;
+    }
     /* Rates Table: Alternating Group Tints & Dual Sticky Columns */
     th.group-hdr {
       text-align: center;
