@@ -504,7 +504,7 @@
     .tbl-scroll tr.cal-up td { background: #f3f5f8; }
     .tbl-scroll tr.cal-up td:first-child { background: #e2e7f0; }
 
-    /* Rates Table: Grey / White / Grey */
+    /* Rates Table: Alternating Group Tints (Policy Rate & Policy Gap share grp-even / col-even) */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
@@ -600,7 +600,7 @@
       padding-left: 12px;
     }
     tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
-    
+
     /* Calendar future vs actual tinting */
     .tbl-scroll tr.cal-up td { background: #fef9e7; }
     .tbl-scroll tr.cal-up td:first-child { background: #f7ecc4; }
@@ -978,7 +978,7 @@
                 <th class="sticky-col-1" style="text-align:left; border-right:none;">Sovereign</th>
                 <th class="sticky-col-2"></th>
                 <th colspan="5" class="group-hdr grp-even">Policy Rate (BIS)</th>
-                <th colspan="4" class="group-hdr grp-odd">&Delta; Policy Gap (bps)</th>
+                <th colspan="4" class="group-hdr grp-even">&Delta; Policy Gap (bps)</th>
                 <th colspan="4" class="group-hdr grp-odd">&Delta; Sovereign 10Y Yield (WGB)</th>
                 <th colspan="4" class="group-hdr grp-even">&Delta; 5Y CDS &amp; PD (WGB)</th>
               </tr>
@@ -990,10 +990,10 @@
                 <th class="grp-even">&Delta; 3M</th>
                 <th class="grp-even">&Delta; 6M</th>
                 <th class="grp-even">&Delta; 1Y</th>
-                <th class="sub-odd-start grp-odd">&Delta; 1M</th>
-                <th class="grp-odd">&Delta; 3M</th>
-                <th class="grp-odd">&Delta; 6M</th>
-                <th class="grp-odd">&Delta; 1Y</th>
+                <th class="sub-even-start grp-even">&Delta; 1M</th>
+                <th class="grp-even">&Delta; 3M</th>
+                <th class="grp-even">&Delta; 6M</th>
+                <th class="grp-even">&Delta; 1Y</th>
                 <th class="sub-odd-start grp-odd">10Y</th>
                 <th class="grp-odd">&Delta; 1M</th>
                 <th class="grp-odd">&Delta; 6M</th>
@@ -1861,11 +1861,6 @@
     }
 
     function periodRegimeLabel(curveMap, horizonKey) {
-      const dirCls = avg < -0.5 ? "pos" : (avg > 0.5 ? "neg" : "");
-      const shapeCls = Math.abs(diff) >= 2.0 ? (diff > 0 ? "pos" : "neg") : "";
-      const dirSpan = dirCls ? `<span class="${dirCls}">${escapeHtml(dir)}</span>` : escapeHtml(dir);
-      const shapeSpan = shapeCls ? `<span class="${shapeCls}">${escapeHtml(shape)}</span>` : escapeHtml(shape);
-      return `${dirSpan} ${shapeSpan}`;
       const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
       const getBps = t => {
         const v = safeMap[t] && safeMap[t][horizonKey];
@@ -2067,7 +2062,6 @@
       }).join("");
       renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
 
-      
       const ratiosObj = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
       const ratioRows = ["gold_silver", "gold_brent", "ndx_spx"]
         .filter(k => ratiosObj[k] && typeof ratiosObj[k] === "object")
@@ -2614,17 +2608,18 @@
           const g1y = noGap ? null : item.policy_gap_1y_bps;
 
           htmlRows.push(`
-            <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
+            <tr>
+              <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
               <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
               <td class="col-even">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g1m !== null && g1m !== undefined ? fmtBpsInt(g1m, true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g3m !== null && g3m !== undefined ? fmtBpsInt(g3m, true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g6m !== null && g6m !== undefined ? fmtBpsInt(g6m, true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g1y !== null && g1y !== undefined ? fmtBpsInt(g1y, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${g1m !== null && g1m !== undefined ? fmtBpsInt(g1m, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${g3m !== null && g3m !== undefined ? fmtBpsInt(g3m, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${g6m !== null && g6m !== undefined ? fmtBpsInt(g6m, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${g1y !== null && g1y !== undefined ? fmtBpsInt(g1y, true) : "<span class='muted'>--</span>"}</td>
               <td class="col-odd">${fmtNum(item.yield_10y, 2, "%")}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
