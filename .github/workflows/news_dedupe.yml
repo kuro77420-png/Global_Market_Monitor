@@ -3,26 +3,30 @@ name: Deduplicate & Summarize News History
 on:
   workflow_dispatch:
     inputs:
-      max_batches:
-        description: "Max Gemini batches (15 items per batch) to run in this pass"
+      run_dedupe:
+        description: "Run news deduplication & summarization"
         required: false
-        default: "10"
+        default: "false"
         type: choice
         options:
-          - "0"
-          - "3"
-          - "5"
-          - "10"
-          - "15"
-          - "20"
+          - "false"
+          - "true"
+      seed_history:
+        description: "Seed/backfill news history if supported by news_dedupe.py"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
       rebuild_data_json:
         description: "Also rebuild data.json after updating news_history.json"
         required: false
-        default: "true"
+        default: "false"
         type: choice
         options:
-          - "true"
           - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -46,10 +50,12 @@ jobs:
         run: pip install requests
 
       - name: Deduplicate & summarize news_history.json (newest first)
+        if: ${{ inputs.run_dedupe == 'true' || inputs.seed_history == 'true' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MAX_BATCHES: ${{ inputs.max_batches }}
-        run: python dedupe_summarize_news.py
+          RUN_DEDUPE: ${{ inputs.run_dedupe }}
+          SEED_HISTORY: ${{ inputs.seed_history }}
+        run: python news_dedupe.py
 
       - name: Rebuild data.json (optional)
         if: ${{ inputs.rebuild_data_json == 'true' }}
