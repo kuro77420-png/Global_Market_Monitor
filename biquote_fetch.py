@@ -53,7 +53,6 @@ NON_US_EXCLUDED_INDICATOR_RE = re.compile(
     r"\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|import|commodity|corporate\s+goods|fgv\s+igp-?di|fipe)\b",
     re.I,
 )
-
 INTEREST_RATE_DECISION_RE = re.compile(r"\binterest\s+rate\s+decision\b", re.I)
 PMI_RE = re.compile(r"\bpmi\b", re.I)
 PERCENT_WORD_RE = re.compile(r"\bpercent(?:age(?:\s+points?)?)?\b", re.I)
