@@ -118,13 +118,14 @@ def normalize_date_map(by_date: dict, max_iso: str) -> dict:
             continue
     return dict(sorted(cleaned.items()))
 
+SEED_START_DATE = "2024-01-01"  # Add near your top constants
 
 def compute_window_start_iso(now_date: datetime.date, seed_history: bool) -> str:
-    """Seed mode fetches last two calendar years (prior year + current year); normal mode fetches current year."""
-    start_year = now_date.year - 1 if seed_history else now_date.year
-    return datetime.date(start_year, 1, 1).isoformat()
-
-
+    """Seed mode fetches from 2024-01-01; normal mode fetches current calendar year."""
+    if seed_history:
+        return SEED_START_DATE
+    return datetime.date(now_date.year, 1, 1).isoformat()
+    
 def _parse_ust_xml_text(xml_text: str, max_iso: str) -> dict[str, dict[str, float]]:
     by_tenor: dict[str, dict[str, float]] = {t: {} for t, _ in UST_TENOR_FIELDS}
     if not xml_text or "<html" in xml_text[:200].lower():
