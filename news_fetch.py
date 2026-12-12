@@ -581,10 +581,26 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
     window_items = [it for it in items if int(it.get("ts_epoch") or 0) >= start_ts]
     fallback_items = [it for it in items if int(it.get("ts_epoch") or 0) >= now_ts - 72 * 3600]
 
-    tk = store.setdefault("takeaways", {})
-    sections = tk.setdefault("sections", {})
-    policy = tk.setdefault("policy", {})
-    sigs = store.setdefault("takeaway_sigs", {})
+    tk = store.get("takeaways")
+    if not isinstance(tk, dict):
+        tk = {}
+        store["takeaways"] = tk
+
+    sections = tk.get("sections")
+    if not isinstance(sections, dict):
+        sections = {}
+        tk["sections"] = sections
+
+    policy = tk.get("policy")
+    if not isinstance(policy, dict):
+        policy = {}
+        tk["policy"] = policy
+
+    sigs = store.get("takeaway_sigs")
+    if not isinstance(sigs, dict):
+        sigs = {}
+        store["takeaway_sigs"] = sigs
+      
     tk["window_date"] = day.isoformat()
     tk["window_start_ist"] = datetime.datetime.fromtimestamp(start_ts, tz=IST).strftime("%d %b %Y, %I:%M %p IST")
     tk["updated_ist"] = ist_str
