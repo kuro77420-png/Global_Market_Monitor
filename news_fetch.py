@@ -1,854 +1,757 @@
+"""news_fetch.py - scheduled news pipeline.
+
+Flow (one run):
+  1. Load news_history.json, delete items older than WINDOW_RETENTION_DAYS (45), re-apply current noise/scope rules.
+  2. Upsert deterministic MACRO / policy-rate items from biquote_history.json (no Gemini tokens).
+  3. Pull Google News RSS (core queries including macro news, CDS, GCC spreads, MCX, credit, rates, FX, equities,
+     outlook, and geopolitics; tier-3 country queries alternate between runs).
+  4. Cheap pre-filter: skip seen / near-duplicate / previously-rejected headlines, fold same-story repeats into
+     'also reported by'.
+  5. Gemini triage (keep/drop, country, topic, tags, importance, 2-sentence summary) with rule-based fallback.
+  6. Deduplicate + cap same-day repeats of market-move stories (never below the best story of the day).
+  7. Regenerate takeaways (Market Consolidation first + 7 sections + per-country policy) ONLY when inputs change,
+     anchored to the latest effective trading/market session so backdated market items stay contextualized.
+"""
 import datetime
-import email.utils
-import html
-import json
 import os
-import random
 import re
 import time
-from urllib.parse import parse_qs, quote_plus, urlencode, urlparse, urlunparse
-from zoneinfo import ZoneInfo
+from calendar import timegm
+from urllib.parse import quote
 
 import feedparser
 import requests
 
-IST = ZoneInfo("Asia/Kolkata")
-START_TS = time.monotonic()
-SCRIPT_BUDGET_SEC = 210.0
+from news_config import (
+    CB_BY_CODE,
+    COUNTRY_BY_CODE,
+    EURO_MEMBER_CODES,
+    FEED_TOPICS,
+    GEO_RE,
+    IST,
+    MACRO_FINANCE_RE,
+    POLICY_TAKEAWAY_CODES,
+    SCHEMA_VERSION,
+    WINDOW_RETENTION_DAYS,
+    CAL_COUNTRY_MAP,
+    CALENDAR_OR_GCC_CODES,
+    clean_txt,
+    detect_country,
+    domain_of,
+    gemini_json,
+    is_blocked_source,
+    is_noise_title,
+    is_structured_rating_noise,
+    item_id,
+    load_json_dict,
+    normalize_link,
+    passes_rating_scope,
+    prefilter_new,
+    prune_store,
+    region_of,
+    rule_tags,
+    rule_topic,
+    save_json_dict,
+    sig_of,
+    source_tier,
+    taxonomy_meta,
+    triage_and_dedupe,
+)
 
 NEWS_HISTORY_FILE = "news_history.json"
+BIQUOTE_HISTORY_FILE = "biquote_history.json"
 
-WINDOW_RETENTION_DAYS = 60
-DEDUP_LOOKBACK_DAYS = 7
-NEWS_LOOKBACK_DAYS = 3
-SEED_LOOKBACK_DAYS = 7
-MAX_ITEMS_PER_QUERY = 25
-RSS_SLEEP_RANGE = (1.3, 2.3)
+START_TS = time.monotonic()
+BUDGET_SEC = float(os.environ.get("NEWS_BUDGET_SEC", os.environ.get("MAINT_BUDGET_SEC", "480")))
+DEFAULT_MAX_BATCHES = 8
+SEED_MAX_BATCHES = 20
+RSS_SLEEP_SEC = 0.35
+MAX_ENTRIES_PER_QUERY = 50
+CAL_LOOKBACK_DAYS = 10
+TAKEAWAY_MIN_ITEMS_FOR_DAY = 5
+TAKEAWAY_ITEMS_PER_SECTION = 12
+POLICY_LOOKBACK_DAYS = 14
+POLICY_CHUNK = 12
 
-GEMINI_MODEL = "gemini-3.5-flash-lite"
-GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-GEMINI_BATCH_SIZE = 15
-GEMINI_MAX_BATCHES_PER_RUN = 12
-GEMINI_MAX_BATCHES_SEED = 14
-GEMINI_BATCH_SLEEP_SEC = 3.5
-
-TAKEAWAY_THEMES = [
-    "Market Consolidation",
-    "UST",
-    "UST Expectations",
-    "Spreads",
-    "Equity",
-    "Commodities",
-    "Currencies",
-    "Policy Rates",
-]
-
-NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
-NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
-
-NEWS_QUERIES = [
-    ("N.AM", "FICC", '(Treasury OR Fed OR FOMC) (yields OR curve OR auction OR "rate cut" OR "rate hike" OR FedWatch) when:3d'),
-    ("N.AM", "MACRO", '(US OR "U.S.") (CPI OR PCE OR payrolls OR GDP OR PMI OR ISM OR jobless OR JOLTS) when:3d'),
-    ("N.AM", "FICC", '("investment grade" OR "high yield" OR "private credit" OR "credit spreads" OR sukuk OR bond OR default) (US OR bank OR corporate) when:3d'),
-    ("EURO", "FICC", '(ECB OR BoE OR SNB OR Eurozone OR gilt OR Bund OR BTP OR OAT) (yields OR rate OR inflation OR spreads OR euro OR pound) when:3d'),
-    ("APAC", "FICC", '(RBI OR "G-Sec" OR "10-year bond" OR rupee OR repo OR "bond yield" OR MCX) India when:3d'),
-    ("APAC", "FICC", '(BoJ OR JGB OR PBoC OR yuan OR yen OR KOSPI OR Nikkei OR India) (yields OR rate OR inflation OR bond OR stocks) when:3d'),
-    ("MENA", "FICC", '(Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain OR GCC) (sukuk OR "bond sale" OR "debt issuance" OR spreads OR yields) when:3d'),
-    ("L.AM", "MACRO", '(Brazil OR Mexico OR Chile OR Colombia OR Argentina OR Banxico OR BCB) (rate OR inflation OR bond OR real OR peso) when:3d'),
-    ("OTH", "FICC", '(Brent OR WTI OR OPEC OR gold OR silver OR copper OR XAU OR XAG OR MCX) (price OR rally OR slump OR output OR Hormuz) when:3d'),
-    ("OTH", "RATC", '("credit rating" OR "sovereign rating" OR "Moody\'s" OR Fitch OR "S&P Global Ratings" OR DBRS) (downgrade OR upgrade OR outlook OR affirmed OR watchlist OR research OR commentary) when:3d'),
-    ("OTH", "EQTY", '(stocks OR equities OR "S&P 500" OR Nasdaq OR Nifty OR Sensex OR KOSPI) (selloff OR rally OR record OR earnings) when:3d'),
-    ("OTH", "OTLK", '("global outlook" OR "macro outlook" OR "fixed income outlook" OR "credit outlook" OR "rate outlook" OR "2027 outlook" OR "research report") (bonds OR yields OR economy OR Fed OR RBI) when:3d'),
-]
-
-SOURCE_TIERS = [
-    (1, [
-        "reuters", "bloomberg", "financial times", "ft.com", "wall street journal", "wsj", "cnbc",
-        "federal reserve", "european central bank", "reserve bank of india", "bank of england",
-        "bank of japan", "u.s. treasury", "moody", "fitch", "s&p global", "dbrs",
-        "associated press", "marketwatch", "barron", "economist",
-    ]),
-    (2, [
-        "economic times", "business standard", "mint", "livemint", "moneycontrol", "hindu businessline",
-        "financial express", "ndtv profit", "arab news", "zawya", "the national", "gulf news",
-        "argaam", "al arabiya", "asharq", "nikkei", "south china morning post", "scmp",
-        "the guardian", "investing.com", "fxstreet", "yahoo finance", "forbes", "axios",
-        "politico", "fortune", "morningstar", "kitco", "oilprice", "mining.com",
-        "business insider", "the hindu", "korea times", "channel newsasia",
-    ]),
-]
-
-SOURCE_BLOCK = [
-    "tmgm", "pocketoption", "exness", "fxpro", "iforex", "xm.com", "stockhouse",
-    "benzinga", "motley fool", "seeking alpha", "zerohedge", "tipranks", "marketbeat",
-    "stocktwits", "pinterest", "youtube", "reddit", "medium.com",
-]
-
-EXCLUDE_TITLE_RE = re.compile(
-    r"\b(horoscope|astrology|celebrity|bollywood|hollywood|cricket|ipl|football|soccer|"
-    r"recipe|weight loss|lottery|coupon code|promo code|best stocks to buy|meme coin|airdrop|"
-    r"penny stocks?|price prediction|technical analysis|elliott wave|top gainers|top losers|"
-    r"gold medal|gold coast)\b",
-    re.I,
-)
-
-MACRO_FINANCE_RE = re.compile(
-    r"\b(fed|fomc|powell|treasur(?:y|ies)|yields?|bonds?|spreads?|oas|cds|credit|ratings?|"
-    r"downgrades?|upgrades?|moody'?s|fitch|s&p|dbrs|sukuk|sovereign|inflation|cpi|pce|gdp|pmi|"
-    r"ism|unemployment|payrolls?|rates?|rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|opec\+?|"
-    r"brent|wti|crude|oil|gold|silver|copper|xau|xag|mcx|rupee|inr|dollar|euro|yen|nifty|sensex|"
-    r"kospi|s&p 500|nasdaq|stocks|equities|banks?|liquidity|repo|g-sec|bund|gilts?|jgbs?|"
-    r"default|issuance|private credit|fedwatch)\b",
-    re.I,
-)
-
-ALLOWED_RATING_AGENCY_RE = re.compile(
-    r"(?<![A-Za-z0-9])(?:S&P Global Ratings|S&P Ratings|S&P|Moody'?s(?! Analytics)|Fitch(?: Ratings)?|DBRS(?: Morningstar)?)(?![A-Za-z0-9])",
-    re.I,
-)
-RATING_ACTION_WORDS_RE = re.compile(
-    r"\b(?:downgrad\w*|upgrad\w*|affirm\w*|rating(?:s| action| watch| report)?|"
-    r"outlook\s+(?:to\s+)?(?:negative|positive|stable)|(?:negative|positive|stable)\s+outlook|"
-    r"credit\s+(?:watch|research|opinion|profile|metrics)|sector\s+outlook|commentary|"
-    r"special\s+report|sovereign|issuer|junk|investment[- ]grade|sukuk|bonds?|issuance|default)\b",
-    re.I,
-)
-ANALYST_NOISE_RE = re.compile(
-    r"\b(?:price targets?|buy rating|sell rating|hold rating|overweight|underweight|outperform|stock upgrade|stock downgrade)\b",
-    re.I,
-)
-OUTLOOK_REPORT_RE = re.compile(
-    r"\b(?:global|macro|fixed[- ]income|credit|rate|market|economic|annual|mid-year)\s+outlook|"
-    r"20\d\d\s+outlook|research\s+(?:report|note)|house\s+view|strategists\s+(?:see|expect|forecast)\b",
-    re.I,
-)
-
-UST_RE = re.compile(r"\b(?:treasur(?:y|ies)|ust|10-year|2-year|30-year|yields?|curve|auction)\b", re.I)
-UST_EXP_RE = re.compile(r"\b(?:fed|fomc|powell|warsh|fedwatch|rate hike|rate cut|policy path|payrolls?|nfp|jobless|unemployment|cpi|pce|inflation)\b", re.I)
-SPREADS_RE = re.compile(r"\b(?:spreads?|oas|cds|credit|rating|downgrad\w*|upgrad\w*|outlook|default|sukuk|bond issuance|private credit|investment[- ]grade|high yield)\b", re.I)
-EQUITY_RE = re.compile(r"\b(?:stocks?|equities|s&p 500|nasdaq|dow|nifty|sensex|kospi|nikkei|ftse|dax|etfs?|selloff|rally|earnings)\b", re.I)
-COMMODITIES_RE = re.compile(r"\b(?:brent|wti|crude|oil|opec\+?|gold|xau|silver|xag|copper|mcx|bullion|commodity|commodities)\b", re.I)
-CURRENCIES_RE = re.compile(r"\b(?:dollar|usd|euro|eur|yen|jpy|pound|gbp|rupee|inr|peso|mxn|krona|sek|cad|fx|currency|currencies|exchange rate)\b", re.I)
-NON_US_POLICY_RE = re.compile(r"\b(?:rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|norges|banxico|bcb|pboc|repo rate|policy rate|mpc)\b", re.I)
-
-BANK_KEYS = {
-    "ECB": re.compile(r"\b(?:ECB|Lagarde)\b", re.I),
-    "BoE": re.compile(r"\b(?:Bank of England|BoE)\b", re.I),
-    "BoJ": re.compile(r"\b(?:Bank of Japan|BoJ|Ueda)\b", re.I),
-    "SNB": re.compile(r"\b(?:SNB|Swiss National Bank)\b", re.I),
-    "BoC": re.compile(r"\b(?:Bank of Canada|BoC|Macklem)\b", re.I),
-    "RBA": re.compile(r"\b(?:RBA|Reserve Bank of Australia)\b", re.I),
-    "RBNZ": re.compile(r"\bRBNZ\b", re.I),
-    "Riksbank": re.compile(r"\bRiksbank\b", re.I),
-    "Norges": re.compile(r"\bNorges Bank\b", re.I),
-    "RBI": re.compile(r"\b(?:RBI|Reserve Bank of India)\b", re.I),
-}
-
-COMMODITY_KEYS = {
-    "Oil": re.compile(r"\b(?:Brent|WTI|crude|oil prices?|OPEC\+?)\b", re.I),
-    "Gold": re.compile(r"\b(?:gold|XAU|bullion)\b", re.I),
-    "Silver": re.compile(r"\b(?:silver|XAG)\b", re.I),
-    "Copper": re.compile(r"\bcopper\b", re.I),
-    "Nat Gas": re.compile(r"\bnatural gas\b", re.I),
-}
-
-HTTP_HEADERS = {
+HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/128.0.0.0 Safari/537.36"
     ),
-    "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, application/json;q=0.8, */*;q=0.7",
-    "Accept-Language": "en-US,en;q=0.9",
+    "Accept": "application/rss+xml, application/xml, text/xml, */*",
 }
-
-
-def sanitize_err(msg: str, api_key: str = "") -> str:
-    txt = str(msg or "")
-    if api_key:
-        txt = txt.replace(api_key, "[redacted]")
-    txt = re.sub(r"https?://\S+", "[redacted-url]", txt)
-    txt = re.sub(r"(?:api_key|key)=[^&\s]+", "key=[redacted]", txt, flags=re.I)
-    txt = re.sub(r"AIza[0-9A-Za-z\-_]{10,}", "[redacted]", txt)
-    return txt[:240]
+EDITIONS = {"US": ("en-US", "US", "US:en"), "IN": ("en-IN", "IN", "IN:en")}
 
 
 def time_left() -> float:
-    return SCRIPT_BUDGET_SEC - (time.monotonic() - START_TS)
+    return BUDGET_SEC - (time.monotonic() - START_TS)
 
 
-def load_json_dict(path: str, fallback: dict) -> dict:
-    if not os.path.exists(path):
-        return json.loads(json.dumps(fallback))
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return data if isinstance(data, dict) else json.loads(json.dumps(fallback))
-    except Exception:
-        return json.loads(json.dumps(fallback))
+# ======================================================================================
+# RSS queries.  {W} is replaced by when:1d (normal) or when:7d (seed).
+# ======================================================================================
+_AGENCIES = "(Moody's OR Fitch OR \"S&P Global Ratings\" OR DBRS)"
+_GCC = [
+    ("SA", "Saudi Arabia"), ("AE", "UAE OR \"United Arab Emirates\" OR Dubai OR \"Abu Dhabi\""),
+    ("QA", "Qatar"), ("KW", "Kuwait"), ("OM", "Oman"), ("BH", "Bahrain"),
+]
+_GCC_TERMS = (
+    "(economy OR \"central bank\" OR bonds OR sukuk OR yields OR rating OR inflation OR GDP OR budget OR PMI "
+    "OR CDS OR \"credit default\" OR spreads OR outlook)"
+)
+
+# (label, query, edition)
+CORE_QUERIES: list[tuple[str, str, str]] = [
+    ("us_rates", "Fed OR FOMC OR \"Treasury yields\" OR Treasuries OR FedWatch OR \"rate cut\" OR \"rate hike\" {W}", "US"),
+    ("cb_global", "\"central bank\" OR \"policy rate\" OR \"rate decision\" OR ECB OR \"Bank of England\" OR \"Bank of Japan\" OR RBI {W}", "US"),
+    ("eu_uk_yields", "Bund OR Gilt OR gilts OR \"euro zone\" OR eurozone OR \"UK inflation\" OR \"BoE\" yields {W}", "US"),
+    ("india_macro", "RBI OR \"G-sec\" OR \"India bond yield\" OR rupee OR \"India inflation\" OR \"India GDP\" OR Sensex OR Nifty {W}", "IN"),
+    ("mcx", "MCX gold OR MCX silver OR \"gold futures\" OR \"silver futures\" India {W}", "IN"),
+    ("ratings_sov", "sovereign rating OR \"sovereign outlook\" OR downgrade OR upgrade " + _AGENCIES + " {W}", "US"),
+    ("ratings_agency", _AGENCIES + " (outlook OR report OR \"credit research\" OR banks OR insurers OR sukuk OR \"sector outlook\") {W}", "US"),
+    ("credit_events", "default OR restructuring OR \"credit event\" OR \"bank rescue\" OR \"debt distress\" OR bankruptcy sovereign OR bank {W}", "US"),
+    ("cds_spreads", "CDS OR \"credit default swaps\" OR \"credit spreads\" OR \"sovereign spreads\" OR \"bond spreads\" OR \"high yield spreads\" {W}", "US"),
+    ("gcc_credit", "Gulf OR GCC sukuk OR bonds OR spreads OR CDS OR \"credit rating\" {W}", "US"),
+    ("gcc_equity", "Tadawul OR \"Saudi stocks\" OR \"Dubai index\" OR \"Abu Dhabi index\" OR \"Qatar index\" OR \"Gulf stocks\" OR \"Gulf bourses\" {W}", "US"),
+    ("oil", "oil prices OR Brent OR WTI OR OPEC+ {W}", "US"),
+    ("metals_gas", "gold OR silver OR copper OR \"natural gas\" prices {W}", "US"),
+    ("fx", "dollar OR DXY OR yen OR euro OR sterling OR rupee OR yuan currency forex {W}", "US"),
+    ("equities", "stocks OR equities Wall Street OR Nasdaq OR Nikkei OR Kospi OR DAX OR FTSE OR \"Euro Stoxx\" {W}", "US"),
+    ("macro_data", "CPI OR inflation OR GDP OR payrolls OR PMI OR \"retail sales\" OR \"trade balance\" data {W}", "US"),
+    ("macro_news", "\"economic growth\" OR slowdown OR recession OR \"fiscal policy\" OR budget OR \"consumer spending\" OR \"wage growth\" economists {W}", "US"),
+    ("outlook", "\"global outlook\" OR \"economic outlook\" OR IMF OR OECD OR \"World Bank\" OR \"house view\" OR strategists forecast {W}", "US"),
+    ("geopolitics", "war OR ceasefire OR sanctions OR tariffs OR \"Strait of Hormuz\" OR \"Red Sea\" OR election markets {W}", "US"),
+] + [
+    (f"gcc_{code.lower()}", f"{names} {_GCC_TERMS} {{W}}", "US") for code, names in _GCC
+]
+
+# Tier-3 calendar countries alternate between runs (group A on even rotations, group B on odd).
+ROTATING_QUERIES: dict[str, list[tuple[str, str, str]]] = {
+    "A": [
+        ("t3_cn", "China (PBoC OR yuan OR \"China economy\" OR \"China GDP\" OR \"China property\" OR \"China inflation\") {W}", "US"),
+        ("t3_jp", "Japan (BoJ OR JGB OR yen OR Nikkei OR \"Japan inflation\") {W}", "US"),
+        ("t3_kr", "(\"South Korea\" OR \"Bank of Korea\" OR KOSPI OR won) economy OR rates OR stocks {W}", "US"),
+        ("t3_aunz", "(RBA OR RBNZ OR \"Australian dollar\" OR \"New Zealand dollar\" OR ASX) rates OR inflation OR economy {W}", "US"),
+    ],
+    "B": [
+        ("t3_ca", "(\"Bank of Canada\" OR \"Canadian dollar\" OR TSX OR \"Canada inflation\") {W}", "US"),
+        ("t3_chnose", "(SNB OR \"Swiss franc\" OR \"Norges Bank\" OR Riksbank OR krona OR krone) rates OR inflation {W}", "US"),
+        ("t3_ezmembers", "(Germany OR France OR Italy OR Spain) (economy OR Bund OR BTP OR OAT OR \"bond spread\" OR inflation OR budget) {W}", "US"),
+        ("t3_ltam", "(Brazil OR Mexico) (Selic OR Banxico OR \"central bank\" OR real OR peso OR inflation OR rating) {W}", "US"),
+        ("t3_egtr", "(Egypt OR Turkey) (\"central bank\" OR lira OR \"Egyptian pound\" OR inflation OR rating OR IMF) {W}", "US"),
+    ],
+}
 
 
-def save_json_dict(path: str, payload: dict) -> None:
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2, ensure_ascii=False)
+def rss_url(query: str, edition: str) -> str:
+    hl, gl, ceid = EDITIONS.get(edition, EDITIONS["US"])
+    return f"https://news.google.com/rss/search?q={quote(query)}&hl={hl}&gl={gl}&ceid={ceid}"
 
 
-def clean_html_text(raw: str) -> str:
-    if not raw:
-        return ""
-    txt = html.unescape(str(raw))
-    txt = re.sub(r"<[^>]+>", " ", txt)
-    txt = re.sub(r"\s+", " ", txt).strip()
-    return txt
-
-
-def normalize_link(url: str) -> str:
-    u = (url or "").strip()
-    if not u:
-        return ""
-    try:
-        p = urlparse(u)
-        qs = parse_qs(p.query)
-        clean_qs = {k: v for k, v in qs.items() if not k.lower().startswith("utm_") and k.lower() not in ("oc", "ved", "usg")}
-        return urlunparse((p.scheme, p.netloc.lower(), p.path.rstrip("/"), "", urlencode(clean_qs, doseq=True), ""))
-    except Exception:
-        return u
-
-
-def title_tokens(title: str) -> set[str]:
-    stop = {
-        "the", "a", "an", "in", "on", "at", "to", "for", "of", "and", "or", "as",
-        "by", "with", "from", "is", "are", "after", "amid", "over", "says", "report",
-        "news", "today", "update", "updates", "market", "markets",
+def parse_entry(e, now_ts: int, min_ts: int) -> dict | None:
+    title = clean_txt(e.get("title"))
+    link = clean_txt(e.get("link"))
+    if not title or not link:
+        return None
+    src = e.get("source") or {}
+    source = clean_txt(src.get("title")) if hasattr(src, "get") else ""
+    href = clean_txt(src.get("href")) if hasattr(src, "get") else ""
+    if source and title.endswith(f" - {source}"):
+        title = title[: -(len(source) + 3)].strip()
+    elif not source and " - " in title:
+        title, source = [x.strip() for x in title.rsplit(" - ", 1)]
+    parsed = e.get("published_parsed") or e.get("updated_parsed")
+    if not parsed:
+        return None
+    ts = timegm(parsed)
+    # Allow backdated market items (min_ts up to 45d retention) and minor clock skew (+3600s)
+    if ts < min_ts or ts > now_ts + 3600:
+        return None
+    snippet = clean_txt(e.get("summary"))
+    for chunk in (title, source):
+        if chunk:
+            snippet = snippet.replace(chunk, " ")
+    snippet = re.sub(r"\s+", " ", snippet).strip(" -|\u2013\u2014")
+    if len(snippet) < 25:
+        snippet = ""
+    domain = domain_of(href)
+    country = detect_country(title, snippet) or ""
+    topic = rule_topic(title, snippet)
+    return {
+        "id": item_id(link, title),
+        "origin": "rss",
+        "title": title,
+        "snippet": snippet[:400],
+        "link": normalize_link(link) or link,
+        "source": source or "News",
+        "domain": domain,
+        "tier": source_tier(source, domain),
+        "ts_epoch": ts,
+        "published_ist": datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).astimezone(IST).strftime("%d %b %Y, %I:%M %p IST"),
+        "country": country,
+        "topic": topic,
+        "region": region_of(country, "OTH") if country else "OTH",
     }
-    words = re.findall(r"[a-z0-9]{3,}", (title or "").lower())
-    return {w for w in words if w not in stop}
 
 
-def token_similarity(toks_a: set[str], toks_b: set[str]) -> float:
-    if not toks_a or not toks_b:
-        return 0.0
-    return len(toks_a & toks_b) / max(1, min(len(toks_a), len(toks_b)))
-
-
-def source_tier(name: str | None) -> int:
-    n = (name or "").lower()
-    for tier, names in SOURCE_TIERS:
-        if any(s in n for s in names):
-            return tier
-    return 3
-
-
-def is_blocked_source(source: str, link: str) -> bool:
-    hay = f"{source or ''} {link or ''}".lower()
-    return any(b in hay for b in SOURCE_BLOCK)
-
-
-def parse_entry_dt(entry) -> datetime.datetime | None:
-    for field in ("published_parsed", "updated_parsed"):
-        parsed = getattr(entry, field, None)
-        if parsed:
-            try:
-                return datetime.datetime(*parsed[:6], tzinfo=datetime.timezone.utc)
-            except Exception:
-                pass
-    for field in ("published", "updated"):
-        raw = getattr(entry, field, None)
-        if raw:
-            try:
-                dt = email.utils.parsedate_to_datetime(raw)
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=datetime.timezone.utc)
-                return dt.astimezone(datetime.timezone.utc)
-            except Exception:
-                pass
-    return None
-
-
-def split_title_and_source(raw_title: str, entry) -> tuple[str, str]:
-    t = clean_html_text(raw_title)
-    src = ""
-    if hasattr(entry, "source") and isinstance(entry.source, dict):
-        src = clean_html_text(entry.source.get("title", ""))
-    if not src and " - " in t:
-        parts = t.rsplit(" - ", 1)
-        if 2 <= len(parts[1]) <= 45:
-            t, src = parts[0].strip(), parts[1].strip()
-    return t, (src or "News")
-
-
-def extract_real_snippet(title: str, source: str, entry) -> str:
-    raw_desc = getattr(entry, "summary", "") or getattr(entry, "description", "")
-    snip = clean_html_text(raw_desc)
-    if not snip:
-        return ""
-    low_s = snip.lower()
-    low_t = title.lower().strip()
-    low_src = source.lower().strip()
-    if low_s == low_t or low_s == low_src:
-        return ""
-    if len(low_t) >= 25 and low_s.startswith(low_t[:30]):
-        rem = snip[min(len(snip), len(title)):].lstrip(" -–—:|")
-        if len(rem) < 20 or rem.lower() == low_src:
-            return ""
-        snip = rem.strip()
-    return snip[:340]
-
-
-def is_strict_rating_story(title: str, snippet: str) -> bool:
-    if ANALYST_NOISE_RE.search(title):
+def is_candidate(it: dict) -> bool:
+    """Cheap rules before anything reaches Gemini: blocked publisher, clickbait, structured-finance noise,
+    sub-BB- sovereign noise, and 'is there any finance/geo vocabulary in the headline at all'."""
+    title = it["title"]
+    if is_blocked_source(it["source"], it["link"], it["domain"]) or is_noise_title(title):
         return False
-    combined = f"{title} {snippet}"
-    return bool(ALLOWED_RATING_AGENCY_RE.search(combined) and RATING_ACTION_WORDS_RE.search(combined))
+    if is_structured_rating_noise(title):
+        return False
+    if not (MACRO_FINANCE_RE.search(title) or GEO_RE.search(title)):
+        return False
+    return passes_rating_scope(it.get("country") or "", title, it.get("snippet", ""))
 
 
-def infer_region(hay: str, fallback: str) -> str:
-    h = hay.lower()
-    if re.search(r"\b(saudi|aramco|uae|dubai|abu dhabi|qatar|kuwait|oman|bahrain|gcc|tadawul)\b", h):
-        return "MENA"
-    if re.search(r"\b(india|indian|rbi|rupee|nifty|sensex|mumbai|g-sec|mcx|indonesia|jakarta|boj|japan|jgb|yen|china|pboc|yuan|korea|kospi|hang seng|taiwan|asia)\b", h):
-        return "APAC"
-    if re.search(r"\b(ecb|lagarde|boe|bank of england|eurozone|euro area|germany|german|bund|france|french|oat|italy|italian|btp|spain|uk|u\.k\.|britain|gilt|ftse|dax|snb|swiss|poland)\b", h):
-        return "EURO"
-    if re.search(r"\b(brazil|bovespa|mexico|banxico|argentina|chile|colombia|peru|latin america|latam)\b", h):
-        return "L.AM"
-    if re.search(r"\b(fed|fomc|powell|warsh|treasury|wall street|s&p 500|nasdaq|dow jones|u\.s\.|united states|canada|boc)\b", h):
-        return "N.AM"
-    return fallback if fallback in NEWS_REGIONS else "OTH"
-
-
-def detect_topic(title: str, snippet: str, fallback: str) -> str:
-    if is_strict_rating_story(title, snippet):
-        return "RATC"
-    if OUTLOOK_REPORT_RE.search(title):
-        return "OTLK"
-    hay = f"{title} {snippet}".lower()
-    if re.search(r"\b(yield|treasury|fomc|fedwatch|rate cut|rate hike|repo|bund|gilt|jgb|g-sec|curve|central bank|spread|oas|cds|default|restructuring|sukuk|high yield|investment[- ]grade|private credit|issuance|bond|fixed income|currency|dollar|dxy|yen|rupee|euro|sterling|fx|oil|brent|wti|opec|gold|silver|copper|xau|xag|mcx|bullion)\b", hay):
-        return "FICC"
-    if re.search(r"\b(stocks|equities|nifty|sensex|nasdaq|s&p 500|kospi|nikkei|ftse|dax|shares|index)\b", hay):
-        return "EQTY"
-    if re.search(r"\b(cpi|pce|inflation|gdp|pmi|ism|unemployment|payrolls|jobs|budget|fiscal)\b", hay):
-        return "MACRO"
-    return fallback if fallback in NEWS_TOPICS else "OTH"
-
-
-def fetch_rss_3d(
-    region_hint: str,
-    topic_hint: str,
-    query: str,
-    cutoff_utc: datetime.datetime,
-    now_utc: datetime.datetime,
-) -> tuple[int, list[dict]]:
-    rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
-    resp = None
-    for attempt in range(2):
-        resp = requests.get(rss_url, headers=HTTP_HEADERS, timeout=(6, 15))
-        if resp.status_code == 429 and attempt == 0:
-            time.sleep(5.0)
-            continue
-        resp.raise_for_status()
-        break
-
-    feed = feedparser.parse(resp.text)
-    entries = getattr(feed, "entries", []) or []
-    candidates = []
-
-    for entry in entries:
-        dt = parse_entry_dt(entry)
-        if not dt or dt < cutoff_utc or dt > (now_utc + datetime.timedelta(hours=2)):
-            continue
-        title, source = split_title_and_source(getattr(entry, "title", ""), entry)
-        if len(title) < 18 or EXCLUDE_TITLE_RE.search(title):
-            continue
-
-        link = normalize_link(getattr(entry, "link", ""))
-        if is_blocked_source(source, link):
-            continue
-
-        snippet = extract_real_snippet(title, source, entry)
-        hay = f"{title} {snippet}"
-        matches = len(MACRO_FINANCE_RE.findall(hay))
-        if matches == 0:
-            continue
-
-        clean_title = re.sub(r"\s+", " ", title.lower().strip())
-        uid = link or f"{clean_title}|{int(dt.timestamp())}"
-        top = detect_topic(title, snippet, topic_hint)
-        reg = infer_region(hay, region_hint)
-        bank = next((k for k, rx in BANK_KEYS.items() if rx.search(hay)), None)
-        cmdty = next((k for k, rx in COMMODITY_KEYS.items() if rx.search(title)), None)
-        tier_bonus = 4 - source_tier(source)
-
-        candidates.append({
-            "score": matches + tier_bonus,
-            "id": uid,
-            "region": reg,
-            "topic": top,
-            "bank": bank,
-            "commodity": cmdty,
-            "title": title,
-            "snippet": snippet,
-            "summary": "",
-            "summarized": False,
-            "source": source,
-            "published_ist": dt.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST"),
-            "ts_epoch": int(dt.timestamp()),
-            "link": link,
-            "related_sources": [],
-        })
-
-    with_snip = [c for c in candidates if bool(c.get("snippet"))]
-    chosen = with_snip if with_snip else candidates
-    chosen.sort(key=lambda x: (-x["score"], -x["ts_epoch"]))
-    return len(entries), chosen
-
-
-def _post_gemini_with_retry(body: dict, api_key: str, max_tokens: int) -> tuple[dict | None, str | None]:
-    payload = {**body, "generationConfig": {**(body.get("generationConfig") or {}), "maxOutputTokens": max_tokens}}
-    attempts = 3
-    for attempt in range(attempts):
+def fetch_rss(queries: list[tuple[str, str, str]], when: str, now_ts: int, max_age_days: int, errors: list[str]):
+    out: dict[str, dict] = {}
+    per_query: dict[str, int] = {}
+    raw_total = 0
+    min_ts = now_ts - max_age_days * 86400
+    for label, qtpl, edition in queries:
+        if time_left() < 200:
+            errors.append(f"RSS paused at '{label}': time budget (rest runs next time)")
+            break
+        url = rss_url(qtpl.replace("{W}", when), edition)
         try:
-            resp = requests.post(
-                GEMINI_URL,
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                json=payload,
-                timeout=(6, 25),
-            )
-            if resp.status_code in (429, 503, 502, 504) and attempt < attempts - 1:
-                time.sleep(min(12.0, (2.0 ** attempt) + random.uniform(0.3, 1.2)))
-                continue
+            resp = requests.get(url, headers=HEADERS, timeout=(6, 15))
             resp.raise_for_status()
-            return resp.json(), None
+            feed = feedparser.parse(resp.content)
         except Exception as exc:
-            if attempt < attempts - 1 and time_left() >= 20:
-                time.sleep(min(12.0, (2.0 ** attempt) + random.uniform(0.3, 1.2)))
-                continue
-            return None, sanitize_err(exc, api_key=api_key)
-    return None, "Gemini retry exhausted"
+            errors.append(f"RSS {label}: {str(exc)[:120]}")
+            continue
+        n = 0
+        for e in feed.entries[:MAX_ENTRIES_PER_QUERY]:
+            raw_total += 1
+            it = parse_entry(e, now_ts, min_ts)
+            if it and is_candidate(it) and it["id"] not in out:
+                out[it["id"]] = it
+                n += 1
+        per_query[label] = n
+        time.sleep(RSS_SLEEP_SEC)
+    return list(out.values()), per_query, raw_total
 
 
-def gemini_filter_and_summarize(batch: list[dict], api_key: str) -> tuple[dict[int, dict], str | None]:
-    payload_items = [
-        {
-            "idx": i,
-            "region_hint": item["region"],
-            "topic_hint": item["topic"],
-            "source": item["source"],
-            "published_ist": item["published_ist"],
-            "title": item["title"],
-            "snippet": item["snippet"],
-        }
-        for i, item in enumerate(batch)
-    ]
-
-    prompt = (
-        "You are an institutional fixed-income, sovereign credit, and macro research editor.\n"
-        "Note on FX/Commodity tickers: XAU/USD is Gold and XAG/USD is Silver.\n"
-        "Review the items below and return ONLY valid JSON (no markdown fences) as a JSON array.\n"
-        "For each item:\n"
-        "- idx: exact integer index from input\n"
-        "- keep: boolean (true ONLY if relevant to central banks, sovereign/corporate bonds, yields, credit spreads, ratings, sukuk, macro prints, FX, commodities, equities, or outlook/research reports; false for retail stock picks or fluff)\n"
-        "- region: one of [\"N.AM\", \"MENA\", \"EURO\", \"APAC\", \"L.AM\", \"OTH\"]\n"
-        "- topic: strictly classify using this priority order into one of [\"OTLK\", \"RATC\", \"FICC\", \"EQTY\", \"MACRO\", \"OTH\"]\n"
-        "  1. OTLK = Global/macro/fixed-income/credit outlook articles, 2026/2027 house views, and broader research reports not focused on S&P/Moody's/Fitch/DBRS credit ratings or credit research\n"
-        "  2. RATC = Credit ratings, rating actions, and credit research/sector commentary involving S&P, Moody's, Fitch, or DBRS\n"
-        "  3. FICC = Fixed Income, Treasury/sovereign yields, central bank rate expectations/decisions, credit spreads/bank credit/sukuk, FX, and Commodities\n"
-        "  4. EQTY = Equity indices and stock market moves\n"
-        "  5. MACRO = Core economic data prints only (CPI, PCE, GDP, payrolls/jobs, unemployment, PMI, fiscal budgets)\n"
-        "  6. OTH = Market-relevant geopolitics, sanctions, defense/trade policy\n"
-        "- importance: integer 1 to 3\n"
-        "- summary: if keep is true, write 2 crisp sentences grounded strictly in the provided title, source, and snippet (when snippet is empty, rely ONLY on the title/source without inventing numbers). If keep is false, return \"\".\n\n"
-        f"Items:\n{json.dumps(payload_items, ensure_ascii=False)}"
-    )
-
-    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"}}
-    data, err = _post_gemini_with_retry(body, api_key, max_tokens=2400)
-    if err or not data:
-        return {}, err or "Empty Gemini response"
-
+# ======================================================================================
+# Deterministic calendar items (Biquote) - macro prints + policy-rate decisions
+# ======================================================================================
+def _num(v) -> float | None:
     try:
-        text = (
-            data.get("candidates", [{}])[0]
-            .get("content", {})
-            .get("parts", [{}])[0]
-            .get("text", "")
-            .strip()
-        )
-        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
-        parsed = json.loads(text)
-        if not isinstance(parsed, list):
-            return {}, "Gemini returned non-list JSON"
-        return {row["idx"]: row for row in parsed if isinstance(row, dict) and isinstance(row.get("idx"), int)}, None
-    except Exception as exc:
-        return {}, sanitize_err(exc, api_key=api_key)
+        return float(str(v).replace("%", "").replace(",", "").strip())
+    except Exception:
+        return None
 
 
-def _collate_related_source(primary_item: dict, secondary_item: dict) -> None:
-    rel = primary_item.setdefault("related_sources", [])
-    s_name = (secondary_item.get("source") or "News").strip()
-    s_link = (secondary_item.get("link") or "").strip()
-    if not any(r.get("source") == s_name and r.get("link") == s_link for r in rel):
-        rel.append({"source": s_name, "link": s_link})
-        primary_item["related_sources"] = rel[:5]
-    if not primary_item.get("summary") and secondary_item.get("summary"):
-        primary_item["summary"] = secondary_item["summary"]
+def _fmt_val(v, unit: str, mult: str) -> str:
+    s = clean_txt(v)
+    if not s or s == "--":
+        return "--"
+    if unit == "%":
+        return s if s.endswith("%") else f"{s}%"
+    if unit == "$":
+        return f"${s}{mult}"
+    out = f"{s}{mult}"
+    if unit and unit not in ("currency", "position"):
+        out += f" {unit}"
+    return out
 
 
-def resolve_last_working_day_ist(now_utc: datetime.datetime) -> datetime.date:
-    d_ist = now_utc.astimezone(IST).date()
-    while d_ist.weekday() >= 5:
-        d_ist -= datetime.timedelta(days=1)
-    return d_ist
+def _surprise(a: float | None, f: float | None, unit: str) -> tuple[str, bool]:
+    if a is None or f is None:
+        return "", False
+    diff = a - f
+    if unit == "%":
+        big = abs(diff) >= 0.3
+        flat = abs(diff) < 0.05
+    else:
+        big = f != 0 and abs(diff) / abs(f) >= 0.05
+        flat = f != 0 and abs(diff) / abs(f) < 0.01
+    return ("in line with" if flat else ("above" if diff > 0 else "below")), big
 
 
-def _filter_1d_working_items(items: list[dict], target_date_ist: datetime.date) -> list[dict]:
-    day_items = []
-    for it in items:
-        if not isinstance(it, dict):
+def build_calendar_items(now_ts: int, errors: list[str]) -> list[dict]:
+    store = load_json_dict(BIQUOTE_HISTORY_FILE, {})
+    events = store.get("events") if isinstance(store.get("events"), list) else []
+    if not events:
+        errors.append("biquote_history.json missing/empty: no calendar items this run")
+        return []
+    since = now_ts - CAL_LOOKBACK_DAYS * 86400
+    out: list[dict] = []
+    for ev in events:
+        if not isinstance(ev, dict):
             continue
-        ts = int(it.get("ts_epoch") or 0)
-        if ts <= 0:
+        ts = int(ev.get("ts_epoch") or 0)
+        actual = clean_txt(ev.get("actual"))
+        if ts < since or ts > now_ts or ev.get("is_future") or actual in ("", "--"):
             continue
-        dt_ist = datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).astimezone(IST).date()
-        if dt_ist == target_date_ist:
-            day_items.append(it)
-    day_items.sort(key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)))
-    return day_items
-
-
-def _match_theme_items(day_items: list[dict], theme: str) -> list[dict]:
-    if theme == "Market Consolidation":
-        return day_items[:8]
-    matched = []
-    for it in day_items:
-        title = str(it.get("title") or "")
-        summ = str(it.get("summary") or it.get("snippet") or "")
-        hay = f"{title} {summ}"
-        reg = str(it.get("region") or "").upper()
-        top = str(it.get("topic") or "").upper()
-        bank = it.get("bank")
-        cmdty = it.get("commodity")
-
-        hit = False
-        if theme == "UST":
-            hit = (reg == "N.AM" and bool(UST_RE.search(hay))) or bool(
-                re.search(r"\b(?:u\.s\. treasury|us treasury|10-year treasury|2-year treasury|treasury yields?)\b", hay, re.I)
-            )
-        elif theme == "UST Expectations":
-            hit = (reg == "N.AM" and bool(UST_EXP_RE.search(hay)) and not bool(NON_US_POLICY_RE.search(title)))
-        elif theme == "Spreads":
-            hit = top == "RATC" or bool(SPREADS_RE.search(hay))
-        elif theme == "Equity":
-            hit = top == "EQTY" or bool(EQUITY_RE.search(hay))
-        elif theme == "Commodities":
-            hit = bool(cmdty) or bool(COMMODITIES_RE.search(hay))
-        elif theme == "Currencies":
-            hit = bool(CURRENCIES_RE.search(hay))
-        elif theme == "Policy Rates":
-            hit = bool(bank) or bool(NON_US_POLICY_RE.search(hay))
-
-        if hit:
-            matched.append(it)
-    return matched[:5]
-
-
-def _concise_fallback_text(matched: list[dict], theme: str, window_label: str, is_consolidated: bool) -> str:
-    if not matched:
-        return f"No material {theme.lower()} headlines recorded for {window_label}."
-    limit = 3 if is_consolidated else 2
-    max_chars = 460 if is_consolidated else 240
-    parts = []
-    for it in matched[:limit]:
-        txt = re.sub(r"\s+", " ", str(it.get("summary") or it.get("title") or "").strip())
-        if not txt:
+        raw_cc = clean_txt(ev.get("country")).upper()
+        code = CAL_COUNTRY_MAP.get(raw_cc, raw_cc)
+        country = COUNTRY_BY_CODE.get(code)
+        if not country or code not in CALENDAR_OR_GCC_CODES:
             continue
-        if not txt.endswith((".", "!", "?")):
-            txt += "."
-        parts.append(txt)
-    if not parts:
-        return f"Key {theme.lower()} headlines recorded for {window_label}."
-    combined = " ".join(parts).strip()
-    if len(combined) > max_chars:
-        cut = combined[:max_chars]
-        return cut.rsplit(" ", 1)[0].rstrip(".,;:") + "."
-    return combined
+        tier = int(ev.get("tier") or 3)
+        tag = clean_txt(ev.get("tag")).lower()
+        unit, mult = clean_txt(ev.get("unit")), clean_txt(ev.get("multiplier"))
+        fc, pr = clean_txt(ev.get("forecast")), clean_txt(ev.get("prior"))
+        a_n, f_n, p_n = _num(actual), _num(fc), _num(pr)
+        rel, big = _surprise(a_n, f_n, unit)
+        indicator = clean_txt(ev.get("indicator"))
 
+        if tag == "rates":
+            base = 3 if tier <= 2 else 2
+        elif tag in ("inflation", "gdp"):
+            base = 3 if tier == 1 else 2
+        elif tag == "pmi":
+            base = 2 if tier <= 2 else 1
+        else:
+            base = 2 if tier == 1 else 1
+        if big and base < 3:
+            base += 1
+        if base < 2:
+            continue
 
-def build_section_takeaways(
-    kept_items: list[dict],
-    now_utc: datetime.datetime,
-    api_key: str,
-) -> tuple[list[dict], str]:
-    target_day = resolve_last_working_day_ist(now_utc)
-    window_label = target_day.strftime("%d %b %Y (%a, IST)")
-    day_items = _filter_1d_working_items(kept_items, target_day)
+        a_s, f_s, p_s = _fmt_val(actual, unit, mult), _fmt_val(fc, unit, mult), _fmt_val(pr, unit, mult)
+        parts = [f"{country.name}: {indicator} {a_s}"]
+        extra = []
+        if f_s != "--":
+            extra.append(f"forecast {f_s}")
+        if p_s != "--":
+            extra.append(f"prior {p_s}")
+        title = parts[0] + (f" ({', '.join(extra)})" if extra else "")
 
-    buckets: dict[str, list[dict]] = {th: _match_theme_items(day_items, th) for th in TAKEAWAY_THEMES}
-    gemini_map: dict[str, str] = {}
+        if tag == "rates" and a_n is not None:
+            if p_n is None:
+                move = f"set its policy rate at {a_s}"
+            elif abs(a_n - p_n) < 1e-9:
+                move = f"held its policy rate at {a_s}"
+            else:
+                bp = f" by {abs(round((a_n - p_n) * 100))} bp" if unit == "%" else ""
+                move = f"{'cut' if a_n < p_n else 'raised'} its policy rate{bp} to {a_s}"
+            summary = f"{country.cb} {move}"
+            if f_s != "--":
+                summary += f" (forecast {f_s}, prior {p_s})"
+            summary += "."
+        else:
+            summary = f"{indicator} for {country.name} printed {a_s}"
+            if rel and f_s != "--":
+                summary += f", {rel} the {f_s} forecast"
+            if p_s != "--":
+                summary += f" (prior {p_s})"
+            summary += "."
 
-    if api_key and time_left() >= 15 and any(buckets.values()):
-        compact_input = {
-            th: [
-                {
-                    "title": it.get("title", ""),
-                    "summary": it.get("summary") or it.get("snippet", ""),
-                    "source": it.get("source", ""),
-                }
-                for it in buckets[th][:5]
-            ]
-            for th in TAKEAWAY_THEMES
-        }
-        prompt = (
-            f"You are writing fixed-income market takeaways for {window_label} from filtered news.\n"
-            "- For 'Market Consolidation': write ONE consolidated 5-to-6 sentence paragraph (~95-120 words) connecting rates, policy expectations, credit/spreads, and cross-asset moves.\n"
-            "- For all other section keys ('UST', 'UST Expectations', 'Spreads', 'Equity', 'Commodities', 'Currencies', 'Policy Rates'): write a concise 2-to-3 sentence summary (~35-55 words). If a section has no items, write a 1-sentence note that no material headlines were recorded for that session.\n"
-            "Ground all statements strictly in the provided items. Return ONLY valid JSON mapping each exact key to its text.\n\n"
-            f"Sections:\n{json.dumps(compact_input, ensure_ascii=False)}"
-        )
-        body = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.15, "responseMimeType": "application/json"},
-        }
-        data, err = _post_gemini_with_retry(body, api_key, max_tokens=2000)
-        if not err and data:
-            try:
-                raw_txt = (
-                    data.get("candidates", [{}])[0]
-                    .get("content", {})
-                    .get("parts", [{}])[0]
-                    .get("text", "")
-                    .strip()
-                )
-                raw_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt).strip()
-                parsed = json.loads(raw_txt)
-                if isinstance(parsed, dict):
-                    for k, v in parsed.items():
-                        if isinstance(k, str) and isinstance(v, str) and v.strip():
-                            gemini_map[k.strip()] = re.sub(r"\s+", " ", v.strip())
-            except Exception:
-                pass
-
-    out_takeaways: list[dict] = []
-    for th in TAKEAWAY_THEMES:
-        matched = buckets[th]
-        is_cons = th == "Market Consolidation"
-        text_out = gemini_map.get(th) or _concise_fallback_text(matched, th, window_label, is_cons)
-        links = []
-        seen_src = set()
-        link_cap = 6 if is_cons else 3
-        for it in matched:
-            src_name = str(it.get("source") or "").strip()
-            src_link = str(it.get("link") or "").strip()
-            if src_name and src_link and (src_name, src_link) not in seen_src:
-                seen_src.add((src_name, src_link))
-                links.append({"source": src_name, "link": src_link})
-            if len(links) >= link_cap:
-                break
-        out_takeaways.append({
-            "theme": th,
-            "window_ist": window_label,
-            "story_count": len(matched),
-            "text": text_out,
-            "links": links,
+        tags = {"inflation": ["Inflation"], "gdp": ["Growth"], "rates": ["Policy Rate"], "pmi": ["PMI"]}.get(tag) or rule_tags(indicator)
+        out.append({
+            "id": f"cal:{clean_txt(ev.get('event_id'))}",
+            "origin": "calendar",
+            "title": title,
+            "snippet": "",
+            "summary": summary,
+            "summarized": True,
+            "rule_only": False,
+            "link": "",
+            "source": "Biquote Calendar",
+            "domain": "biquote.io",
+            "tier": 1,
+            "ts_epoch": ts,
+            "published_ist": clean_txt(ev.get("date_ist")),
+            "country": code,
+            "region": region_of(code, "OTH"),
+            "topic": "FICC" if tag == "rates" else "MACRO",
+            "tags": tags[:3],
+            "importance_base": base,
+            "importance": base,
+            "related_sources": [],
+            "corr": 0,
+            "bank": country.cb if tag == "rates" else None,
+            "commodity": None,
+            "calendar": {"indicator": indicator, "actual": actual, "forecast": fc, "prior": pr, "unit": unit, "multiplier": mult, "tag": tag},
+            "v": SCHEMA_VERSION,
         })
+    return out
 
-    return out_takeaways, now_utc.isoformat()
+
+FOLLOWUP_MAX_QUERIES = 8
+FOLLOWUP_HOURS = 36
+_CAL_TAG_TO_NEWS_TAG = {"rates": "Policy Rate", "inflation": "Inflation", "gdp": "Growth", "pmi": "PMI"}
 
 
-def run_news_fetch(seed_history: bool = False) -> dict:
+def followup_queries(cal_items: list[dict], now_ts: int) -> list[tuple[str, str, str]]:
+    """Targeted searches for the REASON behind a fresh print/decision (one per country+type, most important first)."""
+    recent = [
+        c for c in cal_items
+        if now_ts - int(c["ts_epoch"]) <= FOLLOWUP_HOURS * 3600
+        and (int(c["importance"]) >= 3 or (int(c["importance"]) >= 2 and (c.get("calendar") or {}).get("tag") in _CAL_TAG_TO_NEWS_TAG))
+    ]
+    recent.sort(key=lambda c: (-int(c["importance"]), -int(c["ts_epoch"])))
+    out, seen = [], set()
+    for c in recent:
+        tag = (c.get("calendar") or {}).get("tag", "")
+        code = c["country"]
+        if (code, tag) in seen:
+            continue
+        seen.add((code, tag))
+        co = COUNTRY_BY_CODE[code]
+        name = {"US": "U.S.", "EA": "euro zone"}.get(code, co.name)
+        ind = (c.get("calendar") or {}).get("indicator", "")
+        if tag == "rates":
+            q = f'{co.cb} OR "{name}" ("rate decision" OR "policy rate" OR guidance OR "rate path") {{W}}'
+        elif tag == "inflation":
+            q = f'{name} inflation OR CPI OR PCE report economists central bank {{W}}'
+        elif tag == "gdp":
+            q = f'{name} GDP growth report economists {{W}}'
+        elif tag == "pmi":
+            q = f'{name} PMI manufacturing OR services survey {{W}}'
+        else:
+            q = f'{name} "{ind}" economists markets {{W}}'
+        out.append((f"cal_{code.lower()}_{tag or 'ev'}", q, "IN" if code == "IN" else "US"))
+        if len(out) >= FOLLOWUP_MAX_QUERIES:
+            break
+    return out
+
+
+def link_drivers(store: dict, now_ts: int) -> int:
+    """Attach explanatory news to the print: calendar item gets drivers=[...], each news item gets explains=<cal id>."""
+    items = store.get("items") or []
+    linked = 0
+    news = [it for it in items if it.get("origin") != "calendar"]
+    for cal in (it for it in items if it.get("origin") == "calendar"):
+        if now_ts - int(cal.get("ts_epoch") or 0) > 72 * 3600:
+            continue
+        ntag = _CAL_TAG_TO_NEWS_TAG.get((cal.get("calendar") or {}).get("tag", ""))
+        if not ntag:
+            continue
+        ts = int(cal["ts_epoch"])
+        cands = [
+            n for n in news
+            if n.get("country") == cal["country"]
+            and ntag in (n.get("tags") or [])
+            and ts - 3600 <= int(n.get("ts_epoch") or 0) <= ts + 48 * 3600
+        ]
+        cands.sort(key=lambda n: (-int(n.get("importance") or 2), source_tier(n.get("source"), n.get("domain", "")), int(n["ts_epoch"])))
+        cal["drivers"] = [{"id": n["id"], "title": n["title"], "source": n.get("source"), "link": n.get("link")} for n in cands[:3]]
+        for n in cands[:3]:
+            n["explains"] = cal["id"]
+        linked += len(cal["drivers"])
+    return linked
+
+
+def upsert_calendar(store: dict, cal_items: list[dict]) -> dict:
+    items = store.setdefault("items", [])
+    idx = {it.get("id"): i for i, it in enumerate(items) if it.get("origin") == "calendar"}
+    added = updated = 0
+    for ci in cal_items:
+        i = idx.get(ci["id"])
+        if i is None:
+            items.append(ci)
+            added += 1
+        elif items[i].get("title") != ci["title"] or items[i].get("summary") != ci["summary"]:
+            items[i] = ci
+            updated += 1
+    return {"added": added, "updated": updated}
+
+
+# ======================================================================================
+# Takeaways (Consolidated summary first + 7 theme sections + per-country policy)
+# ======================================================================================
+def _tags(it: dict) -> set[str]:
+    return set(it.get("tags") or [])
+
+
+SECTION_DEFS = [
+    ("consolidation", "Market Consolidation",
+     "cross-asset wrap: how policy expectations, rates/curve, spreads/CDS, FX, commodities and equities fit together, "
+     "plus the most material macro, ratings/credit and geopolitical items"),
+    ("ust", "UST", "US Treasury yields, curve shape and auction/flow drivers"),
+    ("ust_expectations", "UST Expectations", "Fed policy path, rate-cut/hike pricing and US data shaping it"),
+    ("spreads", "Spreads", "credit spreads, CDS, GCC/sovereign spreads, sukuk/bond issuance, ratings actions and credit events"),
+    ("equity", "Equity", "equity index moves and what drove them"),
+    ("commodities", "Commodities", "oil, gas, gold, silver, copper and India MCX gold/silver"),
+    ("currencies", "Currencies", "DXY, majors, INR, and GCC/EM currency moves"),
+    ("policy_rates", "Policy Rates", "non-US central-bank decisions, guidance and rate expectations"),
+]
+
+SELECTORS = {
+    "ust": lambda it: it.get("country") == "US" and it.get("origin") != "calendar" and bool(_tags(it) & {"Yields", "Curve"}),
+    "ust_expectations": lambda it: it.get("country") == "US" and (
+        "Policy Rate" in _tags(it) or it.get("bank") == "Fed"
+        or (it.get("origin") == "calendar" and bool(_tags(it) & {"Inflation", "Labour", "Growth"}))
+    ),
+    "spreads": lambda it: bool(_tags(it) & {"Spreads", "CDS", "Sukuk/Issuance", "Default/Distress"}) or it.get("topic") == "CRED",
+    "equity": lambda it: it.get("topic") == "EQTY",
+    "commodities": lambda it: bool(it.get("commodity")) or bool(_tags(it) & {"Oil", "Gas", "Gold", "Silver", "Copper", "MCX"}),
+    "currencies": lambda it: "FX" in _tags(it),
+    "policy_rates": lambda it: "Policy Rate" in _tags(it) and it.get("country") != "US",
+}
+
+
+def resolve_last_working_day_ist(items: list[dict], now_utc: datetime.datetime) -> datetime.date:
+    """Most recent weekday (IST) that already has >= TAKEAWAY_MIN_ITEMS_FOR_DAY news items. On a weekend or
+    early Monday morning this rolls back to Friday so backdated market sessions stay properly contextualized."""
+    day = now_utc.astimezone(IST).date()
+    first_weekday = None
+    for _ in range(10):
+        if day.weekday() < 5:
+            first_weekday = first_weekday or day
+            start = datetime.datetime.combine(day, datetime.time.min, tzinfo=IST).timestamp()
+            n = sum(1 for it in items if it.get("origin") != "calendar" and start <= int(it.get("ts_epoch") or 0) < start + 86400)
+            if n >= TAKEAWAY_MIN_ITEMS_FOR_DAY:
+                return day
+        day -= datetime.timedelta(days=1)
+    return first_weekday or now_utc.astimezone(IST).date()
+
+
+def _brief(it: dict) -> dict:
+    return {
+        "headline": it.get("title", "")[:180],
+        "summary": clean_txt(it.get("summary") or it.get("snippet"))[:260],
+        "country": it.get("country"),
+        "src": it.get("source"),
+        "when": it.get("published_ist"),
+        "importance": it.get("importance"),
+    }
+
+
+def _rank(items: list[dict], n: int) -> list[dict]:
+    return sorted(items, key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)))[:n]
+
+
+def select_section_items(key: str, window_items: list[dict], fallback_items: list[dict] | None = None) -> list[dict]:
+    pool = window_items if window_items else (fallback_items or [])
+    if key == "consolidation":
+        picked: dict[str, dict] = {}
+        for topic in FEED_TOPICS:
+            for it in _rank([x for x in pool if x.get("topic") == topic and int(x.get("importance") or 2) >= 2], 5):
+                picked[it["id"]] = it
+        return _rank(list(picked.values()), 26)
+    return _rank([x for x in pool if SELECTORS[key](x)], TAKEAWAY_ITEMS_PER_SECTION)
+
+
+def gen_sections(todo: dict[str, list[dict]], api_key: str):
+    briefs = {k: [_brief(it) for it in v] for k, v in todo.items()}
+    guide = {key: desc for key, _, desc in SECTION_DEFS if key in todo}
+    prompt = (
+        "You are a senior cross-asset strategist writing desk takeaways for fixed-income and credit analysts.\n"
+        "Use ONLY the headlines/summaries provided per section. Never invent levels, dates or numbers. "
+        "If drivers conflict, say so. Be specific (country, instrument, direction, magnitude when given).\n"
+        "Return ONLY a JSON object whose keys are exactly the section keys below and whose values are plain-text strings.\n"
+        "- 'consolidation': 4-5 sentences linking policy expectations -> rates/curve -> spreads/CDS/credit -> FX and "
+        "commodities -> equities, then the most material macro/ratings/geopolitical items.\n"
+        "- every other section: 2-3 sentences.\n\n"
+        f"Section guide: {guide}\n\nInput:\n{briefs}"
+    )
+    parsed, err = gemini_json(prompt, api_key, max_tokens=3200, read_timeout=60, time_left=time_left)
+    if err:
+        return {}, err
+    if not isinstance(parsed, dict):
+        return {}, "Gemini returned non-object JSON for sections"
+    return {k: clean_txt(v) for k, v in parsed.items() if k in todo and clean_txt(v)}, None
+
+
+def gen_policy(todo: dict[str, dict], api_key: str):
+    payload = {
+        code: {"central_bank": spec["cb"], "items": [_brief(it) for it in spec["items"]]}
+        for code, spec in todo.items()
+    }
+    prompt = (
+        "You are a central-bank watcher. For each code write 1-2 sentences: the latest decision/guidance and the "
+        "near-term rate expectation, using ONLY the items provided (never invent numbers).\n"
+        "Return ONLY a JSON object mapping each code to a plain-text string.\n\n"
+        f"Input:\n{payload}"
+    )
+    parsed, err = gemini_json(prompt, api_key, max_tokens=3000, read_timeout=60, time_left=time_left)
+    if err:
+        return {}, err
+    if not isinstance(parsed, dict):
+        return {}, "Gemini returned non-object JSON for policy"
+    return {k: clean_txt(v) for k, v in parsed.items() if k in todo and clean_txt(v)}, None
+
+
+def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_str: str) -> dict:
+    """Regenerate only what changed (signature = item ids + importance + window day)."""
+    diag = {"sections_regenerated": 0, "policy_regenerated": 0, "errors": []}
+    items = store.get("items") or []
+    now_ts = int(now_utc.timestamp())
+    day = resolve_last_working_day_ist(items, now_utc)
+    start_ts = int(datetime.datetime.combine(day, datetime.time.min, tzinfo=IST).timestamp())
+    # Include items from the resolved working day forward, plus a 72h backdated session fallback pool
+    window_items = [it for it in items if int(it.get("ts_epoch") or 0) >= start_ts]
+    fallback_items = [it for it in items if int(it.get("ts_epoch") or 0) >= now_ts - 72 * 3600]
+
+    tk = store.setdefault("takeaways", {})
+    sections = tk.setdefault("sections", {})
+    policy = tk.setdefault("policy", {})
+    sigs = store.setdefault("takeaway_sigs", {})
+    tk["window_date"] = day.isoformat()
+    tk["window_start_ist"] = datetime.datetime.fromtimestamp(start_ts, tz=IST).strftime("%d %b %Y, %I:%M %p IST")
+    tk["updated_ist"] = ist_str
+    tk["order"] = [k for k, _, _ in SECTION_DEFS]
+    titles = {k: t for k, t, _ in SECTION_DEFS}
+
+    todo: dict[str, list[dict]] = {}
+    for key, title, _ in SECTION_DEFS:
+        sel = select_section_items(key, window_items, fallback_items=fallback_items)
+        sig = sig_of([f"{it['id']}:{it.get('importance')}" for it in sel] + [day.isoformat()]) if sel else "empty:" + day.isoformat()
+        if sigs.get(f"sec:{key}") == sig and key in sections:
+            continue
+        if not sel:
+            sections[key] = {"title": title, "text": "No significant updates in the latest working-day window.", "n_items": 0, "updated_ist": ist_str}
+            sigs[f"sec:{key}"] = sig
+            continue
+        todo[key] = sel
+        sigs[f"sec:{key}"] = "pending:" + sig
+        sections.setdefault(key, {"title": title, "text": "", "n_items": 0, "updated_ist": ""})
+
+    if todo and api_key and time_left() > 60:
+        texts, err = gen_sections(todo, api_key)
+        if err:
+            diag["errors"].append(f"takeaway sections: {err}")
+        for key, sel in todo.items():
+            if key in texts:
+                sections[key] = {"title": titles[key], "text": texts[key], "n_items": len(sel), "updated_ist": ist_str}
+                sigs[f"sec:{key}"] = sigs[f"sec:{key}"].replace("pending:", "", 1)
+                diag["sections_regenerated"] += 1
+            else:
+                sigs.pop(f"sec:{key}", None)
+    elif todo:
+        diag["errors"].append("takeaway sections skipped (no API key or time budget)")
+        for key in todo:
+            sigs.pop(f"sec:{key}", None)
+
+    # ---- per-country policy takeaways (one Gemini call per 12 countries; euro members share the ECB text) ----
+    pol_cut = now_ts - POLICY_LOOKBACK_DAYS * 86400
+    groups: dict[str, dict] = {}
+    for code in POLICY_TAKEAWAY_CODES:
+        g = "EA" if code in EURO_MEMBER_CODES else code
+        if g in groups:
+            continue
+        cb = CB_BY_CODE.get(g) or CB_BY_CODE.get(code, "")
+        sel = _rank([
+            it for it in items
+            if it.get("country") == g and int(it.get("ts_epoch") or 0) >= pol_cut
+            and ("Policy Rate" in _tags(it) or (cb and it.get("bank") == cb))
+        ], 6)
+        groups[g] = {"cb": cb, "items": sel}
+    pol_todo: dict[str, dict] = {}
+    for g, spec in groups.items():
+        sel = spec["items"]
+        sig = sig_of([f"{it['id']}:{it.get('importance')}" for it in sel]) if sel else "empty"
+        if sigs.get(f"pol:{g}") == sig and g in policy:
+            continue
+        if sel:
+            pol_todo[g] = spec
+            sigs[f"pol:{g}"] = "pending:" + sig
+    if pol_todo and api_key:
+        codes = list(pol_todo)
+        for i in range(0, len(codes), POLICY_CHUNK):
+            chunk = {c: pol_todo[c] for c in codes[i:i + POLICY_CHUNK]}
+            if time_left() < 45:
+                diag["errors"].append("policy takeaways paused: time budget")
+                for c in chunk:
+                    sigs.pop(f"pol:{c}", None)
+                continue
+            texts, err = gen_policy(chunk, api_key)
+            if err:
+                diag["errors"].append(f"policy takeaways: {err}")
+            for c, spec in chunk.items():
+                if c in texts:
+                    policy[c] = {"cb": spec["cb"], "text": texts[c], "n_items": len(spec["items"]), "updated_ist": ist_str}
+                    sigs[f"pol:{c}"] = sigs[f"pol:{c}"].replace("pending:", "", 1)
+                    diag["policy_regenerated"] += 1
+                else:
+                    sigs.pop(f"pol:{c}", None)
+    elif pol_todo:
+        for c in pol_todo:
+            sigs.pop(f"pol:{c}", None)
+    for code in POLICY_TAKEAWAY_CODES:
+        if code in EURO_MEMBER_CODES and "EA" in policy:
+            policy[code] = dict(policy["EA"], note="ECB (euro-area policy)")
+    for k in [k for k, v in sigs.items() if isinstance(v, str) and v.startswith("pending:")]:
+        sigs.pop(k, None)
+    return diag
+
+
+# ======================================================================================
+# main
+# ======================================================================================
+def run() -> dict:
+    seed = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
     now_utc = datetime.datetime.now(datetime.timezone.utc)
+    now_ts = int(now_utc.timestamp())
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
-    retention_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
-    dedup_cutoff_ts = int((now_utc - datetime.timedelta(days=DEDUP_LOOKBACK_DAYS)).timestamp())
-    lookback_days = SEED_LOOKBACK_DAYS if seed_history else NEWS_LOOKBACK_DAYS
-    rss_cutoff_utc = now_utc - datetime.timedelta(days=lookback_days)
-    max_batches = GEMINI_MAX_BATCHES_SEED if seed_history else GEMINI_MAX_BATCHES_PER_RUN
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     errors: list[str] = []
 
-    store = load_json_dict(NEWS_HISTORY_FILE, {
-        "meta": {
-            "source": "news",
-            "created_at_ist": ist_str,
-            "last_updated_ist": ist_str,
-            "retention_days": WINDOW_RETENTION_DAYS,
-            "diagnostics": {},
-        },
-        "items": [],
-        "takeaways": [],
-        "takeaways_updated_utc": "",
-    })
+    store = load_json_dict(NEWS_HISTORY_FILE, {})
     store.setdefault("meta", {})
-    store["meta"].setdefault("created_at_ist", ist_str)
-    store["meta"]["retention_days"] = WINDOW_RETENTION_DAYS
+    store.setdefault("items", [])
+    store.setdefault("pending", [])
+    meta = store["meta"]
+    rotation = int(meta.get("rotation") or 0) + 1
+    meta["rotation"] = rotation
 
-    stored_items = [
-        it for it in (store.get("items") or [])
-        if isinstance(it, dict)
-        and int(it.get("ts_epoch") or 0) >= retention_ts
-        and not is_blocked_source(it.get("source", ""), it.get("link", ""))
-    ]
+    prune = prune_store(store, now_ts)
+    cal_items = build_calendar_items(now_ts, errors)
+    cal_stats = upsert_calendar(store, cal_items)
 
-    if seed_history:
-        retag_cutoff_ts = int((now_utc - datetime.timedelta(days=SEED_LOOKBACK_DAYS)).timestamp())
-        for it in stored_items:
-            if int(it.get("ts_epoch") or 0) >= retag_cutoff_ts:
-                snip = it.get("snippet") or it.get("summary") or ""
-                it["topic"] = detect_topic(it.get("title", ""), snip, it.get("topic") or "OTH")
-                it["region"] = infer_region(f"{it.get('title', '')} {snip}", it.get("region") or "OTH")
-                it["summarized"] = False
-
-    recent_7d_items = [it for it in stored_items if int(it.get("ts_epoch") or 0) >= dedup_cutoff_ts]
-    known_ids = {str(it.get("id") or normalize_link(it.get("link", ""))).strip() for it in recent_7d_items}
-    known_links = {normalize_link(it.get("link", "")) for it in recent_7d_items if it.get("link")}
-    token_to_item: list[tuple[set[str], dict]] = [(title_tokens(it.get("title", "")), it) for it in recent_7d_items]
-
-    raw_total = 0
-    new_unseen = []
-    collated_count = 0
-
-    for q_idx, (reg_hint, top_hint, query) in enumerate(NEWS_QUERIES):
-        if time_left() < 35:
-            errors.append("RSS paused: script time budget")
-            break
-        if q_idx > 0:
-            time.sleep(random.uniform(*RSS_SLEEP_RANGE))
-        try:
-            raw_cnt, candidates = fetch_rss_3d(reg_hint, top_hint, query, rss_cutoff_utc, now_utc)
-            raw_total += raw_cnt
-            added = 0
-            for cand in candidates:
-                if added >= MAX_ITEMS_PER_QUERY:
-                    break
-                if cand["id"] in known_ids or (cand["link"] and cand["link"] in known_links):
-                    continue
-                cand_toks = title_tokens(cand["title"])
-                matched_parent = None
-                for prev_toks, parent_it in token_to_item:
-                    if token_similarity(cand_toks, prev_toks) >= 0.58:
-                        matched_parent = parent_it
-                        break
-                if matched_parent is not None:
-                    if source_tier(cand.get("source")) < source_tier(matched_parent.get("source")):
-                        _collate_related_source(cand, matched_parent)
-                        matched_parent["_superseded"] = True
-                    else:
-                        _collate_related_source(matched_parent, cand)
-                        collated_count += 1
-                        continue
-                known_ids.add(cand["id"])
-                if cand["link"]:
-                    known_links.add(cand["link"])
-                token_to_item.append((cand_toks, cand))
-                cand.pop("score", None)
-                new_unseen.append(cand)
-                added += 1
-        except Exception as exc:
-            errors.append(f"RSS {reg_hint}/{top_hint}: {sanitize_err(exc)}")
-            if "429" in str(exc):
-                time.sleep(4.0)
-
-    stored_items = [it for it in stored_items if not it.get("_superseded")]
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-
-    latest_unseen = sorted(new_unseen, key=lambda x: -int(x.get("ts_epoch") or 0))
-    older_unsummarized = sorted(
-        [
-            it for it in stored_items
-            if not it.get("summarized") and int(it.get("ts_epoch") or 0) >= dedup_cutoff_ts
-        ],
-        key=lambda x: -int(x.get("ts_epoch") or 0),
-    )
-    pending = latest_unseen + older_unsummarized
-    kept_list = [it for it in stored_items if it.get("summarized")]
-    kept_new = 0
-    dropped_new = 0
-    batches_used = 0
-
-    if pending and gemini_key:
-        for b_start in range(0, len(pending), GEMINI_BATCH_SIZE):
-            if batches_used >= max_batches or time_left() < 25:
-                errors.append("Gemini batch cap or time budget reached; remaining items kept with snippet")
-                for rem in pending[b_start:]:
-                    rem["summary"] = rem.get("summary") or rem.get("snippet", "")
-                    kept_list.append(rem)
-                break
-            if b_start > 0:
-                time.sleep(GEMINI_BATCH_SLEEP_SEC)
-            batch = pending[b_start : b_start + GEMINI_BATCH_SIZE]
-            batches_used += 1
-            decisions, err = gemini_filter_and_summarize(batch, gemini_key)
-            if err:
-                errors.append(f"Gemini batch {batches_used}: {err}")
-                for item in batch:
-                    item["summary"] = item.get("summary") or item.get("snippet", "")
-                    kept_list.append(item)
-            else:
-                for idx, item in enumerate(batch):
-                    dec = decisions.get(idx)
-                    if not dec:
-                        item["summary"] = item.get("summary") or item.get("snippet", "")
-                        kept_list.append(item)
-                        continue
-                    if dec.get("keep") is False:
-                        dropped_new += 1
-                        continue
-                    reg = str(dec.get("region") or "").upper()
-                    top = str(dec.get("topic") or "").upper()
-                    if reg in NEWS_REGIONS:
-                        item["region"] = reg
-                    if top in NEWS_TOPICS:
-                        item["topic"] = top
-                    if item.get("topic") == "RATC" and not is_strict_rating_story(
-                        item.get("title", ""), item.get("summary") or item.get("snippet", "")
-                    ):
-                        item["topic"] = "FICC"
-                    if isinstance(dec.get("importance"), int):
-                        item["importance"] = dec["importance"]
-                    summ = clean_html_text(dec.get("summary", ""))
-                    item["summary"] = summ if summ else item.get("snippet", "")
-                    item["summarized"] = bool(summ)
-                    kept_list.append(item)
-                    kept_new += 1
+    when, max_age = ("when:7d", 8) if seed else ("when:1d", 2)
+    queries = list(CORE_QUERIES)
+    if seed:
+        queries += ROTATING_QUERIES["A"] + ROTATING_QUERIES["B"]
     else:
-        if pending and not gemini_key:
-            errors.append("Gemini skipped: GEMINI_API_KEY not configured")
-        for item in pending:
-            item["summary"] = item.get("summary") or item.get("snippet", "")
-            kept_list.append(item)
+        queries += ROTATING_QUERIES["A" if rotation % 2 == 0 else "B"]
+    queries = followup_queries(cal_items, now_ts) + queries
+    cands, per_query, raw_total = fetch_rss(queries, when, now_ts, max_age, errors)
+    accepted, pre = prefilter_new(cands, store, now_ts)
+    for c in accepted:
+        c["queued_ts"] = now_ts
+        store["pending"].append(c)
 
-    kept_list.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
-    takeaways_list, takeaways_utc = build_section_takeaways(kept_list, now_utc, gemini_key)
+    max_batches = int(os.environ.get("MAX_BATCHES", "0") or 0) or (SEED_MAX_BATCHES if seed else DEFAULT_MAX_BATCHES)
+    tri = triage_and_dedupe(
+        store, api_key, max_batches, now_ts, time_left=time_left,
+        retag_days=14 if seed else 0,
+    )
+    errors.extend(tri.pop("errors"))
+    cal_stats["drivers_linked"] = link_drivers(store, now_ts)
+    tk = update_takeaways(store, api_key, now_utc, ist_str)
+    errors.extend(tk.pop("errors"))
 
-    store["items"] = kept_list
-    store["takeaways"] = takeaways_list
-    store["takeaways_updated_utc"] = takeaways_utc
-    store["meta"]["last_updated_ist"] = ist_str
-    store["meta"]["last_updated_utc"] = now_utc.isoformat()
-    store["meta"]["total_items"] = len(kept_list)
-    store["meta"]["diagnostics"] = {
-        "raw_entries": raw_total,
-        "new_unseen": len(new_unseen),
-        "collated_dupes": collated_count,
-        "gemini_batches": batches_used,
-        "gemini_kept": kept_new,
-        "gemini_dropped": dropped_new,
-        "stored_60d": len(kept_list),
-        "takeaways_count": len(takeaways_list),
-        "seed_history": seed_history,
-        "errors": errors,
-        "elapsed_sec": round(time.monotonic() - START_TS, 1),
-    }
+    items = store["items"]
+    meta.update({
+        "last_updated_ist": ist_str,
+        "last_updated_utc": now_utc.isoformat(),
+        "total_items": len(items),
+        "pending_items": len(store["pending"]),
+        "schema_version": SCHEMA_VERSION,
+        "retention_days": WINDOW_RETENTION_DAYS,
+        "taxonomy": taxonomy_meta(),
+        "diagnostics": {
+            "seed_history": seed,
+            "queries_run": len(per_query),
+            "rss_raw_entries": raw_total,
+            "rss_candidates": len(cands),
+            "per_query_candidates": per_query,
+            "prune": prune,
+            "calendar": cal_stats,
+            "prefilter": pre,
+            "triage": tri,
+            "takeaways": tk,
+            "errors": errors,
+            "elapsed_sec": round(time.monotonic() - START_TS, 1),
+        },
+    })
     save_json_dict(NEWS_HISTORY_FILE, store)
     print(
-        f"Wrote {NEWS_HISTORY_FILE} ({len(kept_list)} items, {len(takeaways_list)} takeaways), "
-        f"errors={len(errors)}"
+        f"Wrote {NEWS_HISTORY_FILE}: items={len(items)} pending={len(store['pending'])} "
+        f"rss={len(cands)} new={pre['accepted']} merged={pre['merged']} kept={tri['kept_from_pending']} "
+        f"rejected={tri['rejected']} calendar+{cal_stats['added']} errors={len(errors)}"
     )
     return store
 
 
-def main() -> None:
-    seed_mode = os.environ.get("SEED_HISTORY", "").strip().lower() in ("1", "true", "yes")
-    run_news_fetch(seed_history=seed_mode)
-
-
 if __name__ == "__main__":
-    main()
+    run()
