@@ -538,9 +538,9 @@ def gen_sections(todo: dict[str, list[dict]], api_key: str):
         "Use ONLY the headlines/summaries provided per section. Never invent levels, dates or numbers. "
         "If drivers conflict, say so. Be specific (country, instrument, direction, magnitude when given).\n"
         "Return ONLY a JSON object whose keys are exactly the section keys below and whose values are plain-text strings.\n"
-        "- 'consolidation': 4-5 sentences linking policy expectations -> rates/curve -> spreads/CDS/credit -> FX and "
+        "- 'consolidation': 3-4 crisp sentences stating cause-and-effect directly across policy expectations -> rates/curve -> spreads/CDS/credit -> FX and "
         "commodities -> equities, then the most material macro/ratings/geopolitical items.\n"
-        "- every other section: 2-3 sentences.\n\n"
+        "- every other section: 2-3 crisp sentences stating what moved, why/driver, and the direct market or rate impact.\n\n"
         f"Section guide: {guide}\n\nInput:\n{briefs}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3200, read_timeout=60, time_left=time_left)
@@ -558,8 +558,9 @@ def gen_policy(todo: dict[str, dict], api_key: str):
     }
     prompt = (
         "You are a fixed-income and central-bank strategist. For each country/code, write 2-3 crisp sentences "
-        "covering the last 15 days of news to frame (1) recent policy rate actions or guidance, (2) market/central-bank "
-        "rate expectations, and (3) inflation trends or pressures, using ONLY the items provided (never invent numbers).\n"
+        "covering the last 15 days to frame policy rate decisions/guidance, rate expectations, and inflation/growth "
+        "drivers for THAT country, with clear cause-and-effect using ONLY the provided items (never invent numbers).\n"
+        "If data is not available, return - No Data Available\n"
         "Return ONLY a JSON object mapping each code to a plain-text string.\n\n"
         f"Input:\n{payload}"
     )
