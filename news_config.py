@@ -80,7 +80,6 @@ TAGS = [
     "Index", "War", "Election", "Sanctions/Trade", "Outlook",
 ]
 
-
 @dataclass(frozen=True)
 class Country:
     code: str
@@ -90,15 +89,13 @@ class Country:
     cb: str
     rx: re.Pattern
     rx_cs: re.Pattern | None = None
-    extra_topics: frozenset = field(default_factory=frozenset)
 
 
-def _c(code: str, name: str, region: str, tier: str, cb: str, pattern: str, cs: str | None = None, extra: tuple = ()) -> Country:
+def _c(code, name, region, tier, cb, pattern, cs=None):
     return Country(
         code, name, region, tier, cb,
         re.compile(r"\b(?:" + pattern + r")\b", re.I),
         re.compile(cs) if cs else None,
-        frozenset(extra),
     )
 
 
