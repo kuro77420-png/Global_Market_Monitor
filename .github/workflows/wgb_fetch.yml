@@ -11,14 +11,6 @@ on:
         options:
           - "false"
           - "true"
-      fallback_check:
-        description: "Run previous-fallback check"
-        required: false
-        default: "false"
-        type: choice
-        options:
-          - "false"
-          - "true"
 
 permissions:
   contents: write
@@ -47,7 +39,6 @@ jobs:
       - name: Run WGB + BIS sovereign rates fetcher
         env:
           SEED_HISTORY: ${{ inputs.seed_history }}
-          FALLBACK_CHECK: ${{ inputs.fallback_check }}
         run: python wgb_fetch.py
 
       - name: Commit updated wgb_history.json if changed
