@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=760" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#232730" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,9 +13,9 @@
       --chrome: #232730;
       --panel: #e9ecf1;
       --panel-2: #dde2ea;
-      --panel-alt: #e3e7ee;
-      --gap-bg: #f4eadc;
-      --gap-fg: #8c3f06;
+      --panel-alt: #f3f5f8;
+      --gap-bg: #e2e7f0;
+      --gap-fg: #1f242d;
       --border: #b8c0ce;
       --text: #1f242d;
       --muted: #5a6475;
@@ -28,17 +28,27 @@
     html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
-      padding: 8px 10px 56px;
+      padding: 8px 12px 56px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 15px;
       line-height: 1.46;
-      min-width: 760px;
     }
     .container {
-      width: 744px;
+      width: 100%;
+      max-width: none;
       margin: 0 auto;
+    }
+    @media (max-width: 768px) {
+      body {
+        padding: 8px 10px 56px;
+        min-width: 760px;
+      }
+      .container {
+        width: 744px;
+        max-width: 744px;
+      }
     }
 
     /* Sticky Top Chrome */
@@ -143,7 +153,7 @@
       border-color: var(--accent);
     }
 
-    /* Markets Sub-bar: Section Jump Chips (left) + As Of Controls (right) */
+    /* Markets Sub-bar */
     .markets-subbar {
       display: none;
       align-items: center;
@@ -208,8 +218,8 @@
 
     /* Buttons, Chips & Selects */
     .chip, .slicer-select {
-      min-height: 29px;
-      padding: 4px 11px;
+      min-height: 28px;
+      padding: 3px 10px;
       font-size: 12.5px;
       border-radius: 999px;
       background: var(--panel-2);
@@ -234,13 +244,13 @@
       color: #ffffff;
     }
     .action-btn {
-      min-height: 30px;
-      padding: 4px 11px;
+      min-height: 28px;
+      padding: 3px 10px;
       border-radius: 7px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: #ffffff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -267,8 +277,16 @@
       margin-bottom: 12px;
       scroll-margin-top: 148px;
     }
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
     .card h2 {
-      margin: 0 0 4px 0;
+      margin: 0;
       font-size: calc(16px * var(--tab-scale));
       font-weight: 700;
       color: var(--text);
@@ -285,21 +303,24 @@
       font-weight: 600;
       margin-right: 2px;
     }
-
-    /* Regime & Consolidated Summary Strip */
-    .regime-strip {
-      display: flex;
+    .cal-region-group {
+      display: inline-flex;
       flex-wrap: wrap;
-      gap: 6px 12px;
-      background: var(--panel-2);
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 10px;
-      margin-bottom: 10px;
-      font-size: calc(12.5px * var(--tab-scale));
-      color: var(--text);
     }
-    .regime-strip span strong { color: var(--accent); }
+    .cal-reg-label {
+      font-size: calc(11.5px * var(--tab-scale));
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      margin-right: 2px;
+    }
+    .cal-reg-label.active { color: var(--accent); }
 
     .lead-synthesis-box {
       background: #f3f5f8;
@@ -320,24 +341,6 @@
       line-height: 1.5;
       color: var(--text);
     }
-
-    /* Ratios Strip */
-    .ratios-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 9px;
-    }
-    .ratio-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: calc(12.5px * var(--tab-scale));
-    }
-    .ratio-card-title { font-weight: 700; color: var(--text); }
-    .ratio-card-val { font-weight: 700; color: var(--accent); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .ratio-card-moves { color: var(--muted); font-size: calc(11.8px * var(--tab-scale)); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     /* Frozen News Header + Region & Topic Filters */
     .news-sticky-head {
@@ -396,11 +399,18 @@
     }
     .news-frozen-footer.active { display: block; }
     .news-frozen-footer-inner {
-      width: 744px;
+      width: 100%;
+      max-width: none;
       margin: 0 auto;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    @media (max-width: 768px) {
+      .news-frozen-footer-inner {
+        width: 744px;
+        max-width: 744px;
+      }
     }
 
     /* Section Footers on Non-News Tabs */
@@ -493,17 +503,17 @@
     .tbl-scroll tr.grp-row td:first-child { background: var(--panel-2); }
     .tbl-scroll tr.sub-grp-row td:first-child { background: #e2e7f0; }
     .tbl-scroll tr.regime-row td:first-child { background: #f3f5f8; }
-    .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
-    .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
+    .tbl-scroll tr.cal-up td { background: #f3f5f8; }
+    .tbl-scroll tr.cal-up td:first-child { background: #e2e7f0; }
 
-    /* Rates Table */
+    /* Rates Table: Grey / White / Grey */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
       border-bottom: 1px solid var(--border);
     }
     th.grp-even, td.col-even {
-      background-color: rgba(221, 226, 234, 0.45);
+      background-color: var(--panel);
     }
     th.grp-even {
       background: var(--panel-2);
@@ -514,10 +524,10 @@
       border-left: 1px solid var(--border);
     }
     th.grp-odd, td.col-odd {
-      background-color: rgba(243, 245, 248, 0.72);
+      background-color: var(--panel-alt);
     }
     th.grp-odd {
-      background: var(--panel-alt);
+      background: var(--panel-2);
       color: var(--text);
       border-left: 1px solid var(--border);
     }
@@ -534,7 +544,7 @@
       border-right: 1px solid var(--border);
     }
     td.col-gap {
-      background-color: rgba(244, 234, 220, 0.65);
+      background-color: var(--gap-bg);
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
       font-weight: 600;
@@ -610,7 +620,7 @@
     tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
     tr.hy-ig-row td,
     .tbl-scroll tr.hy-ig-row td:first-child {
-      background: #f6efe6;
+      background: #e2e7f0;
       font-weight: 600;
     }
     tr.avg-row td {
@@ -842,7 +852,6 @@
 
     <!-- TAB 1: MARKETS -->
     <section id="tab-markets" class="tab-panel active">
-      <div class="regime-strip" id="marketsRegimeStrip"></div>
       <div class="lead-synthesis-box" id="marketsLeadSynthesis"></div>
 
       <div class="card" id="sec-curve">
@@ -851,11 +860,11 @@
           <button type="button" class="chip multi-toggle" id="ustMultiBtn" aria-pressed="false">Multi-select: OFF</button>
           <div class="filter-row" id="ustCurveButtons">
             <span class="filter-label">Compare to</span>
-            <button type="button" class="chip active" data-horizon="chg_1d">1D</button>
-            <button type="button" class="chip" data-horizon="chg_1w">1W</button>
-            <button type="button" class="chip" data-horizon="chg_1m">1M</button>
-            <button type="button" class="chip" data-horizon="chg_3m">3M</button>
-            <button type="button" class="chip" data-horizon="chg_1y">1Y</button>
+            <button type="button" class="chip active" data-horizon="chg_1d">&Delta; 1D</button>
+            <button type="button" class="chip" data-horizon="chg_1w">&Delta; 1W</button>
+            <button type="button" class="chip" data-horizon="chg_1m">&Delta; 1M</button>
+            <button type="button" class="chip" data-horizon="chg_3m">&Delta; 3M</button>
+            <button type="button" class="chip" data-horizon="chg_1y">&Delta; 1Y</button>
           </div>
         </div>
         <div class="legend" id="curveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
@@ -874,11 +883,11 @@
             <tr>
               <th style="width: 24%;">UST</th>
               <th style="width: 12.66%;">Close</th>
-              <th style="width: 12.66%;">1D</th>
-              <th style="width: 12.66%;">1W</th>
-              <th style="width: 12.66%;">1M</th>
-              <th style="width: 12.66%;">3M</th>
-              <th style="width: 12.68%;">1Y</th>
+              <th style="width: 12.66%;">&Delta; 1D</th>
+              <th style="width: 12.66%;">&Delta; 1W</th>
+              <th style="width: 12.66%;">&Delta; 1M</th>
+              <th style="width: 12.66%;">&Delta; 3M</th>
+              <th style="width: 12.68%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="ustUnifiedBody"></tbody>
@@ -896,11 +905,11 @@
             <tr>
               <th style="width: 31%;">OAS</th>
               <th style="width: 11.5%;">Close</th>
-              <th style="width: 11.5%;">1D</th>
-              <th style="width: 11.5%;">1W</th>
-              <th style="width: 11.5%;">1M</th>
-              <th style="width: 11.5%;">3M</th>
-              <th style="width: 11.5%;">1Y</th>
+              <th style="width: 11.5%;">&Delta; 1D</th>
+              <th style="width: 11.5%;">&Delta; 1W</th>
+              <th style="width: 11.5%;">&Delta; 1M</th>
+              <th style="width: 11.5%;">&Delta; 3M</th>
+              <th style="width: 11.5%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="oasBody"></tbody>
@@ -916,11 +925,11 @@
             <tr>
               <th style="width: 32%;">Equity</th>
               <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">1D</th>
-              <th style="width: 10.88%;">1W</th>
-              <th style="width: 10.88%;">1M</th>
-              <th style="width: 10.88%;">3M</th>
-              <th style="width: 10.88%;">1Y</th>
+              <th style="width: 10.88%;">&Delta; 1D</th>
+              <th style="width: 10.88%;">&Delta; 1W</th>
+              <th style="width: 10.88%;">&Delta; 1M</th>
+              <th style="width: 10.88%;">&Delta; 3M</th>
+              <th style="width: 10.88%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="eqBody"></tbody>
@@ -936,11 +945,11 @@
             <tr>
               <th style="width: 32%;">FX</th>
               <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">1D</th>
-              <th style="width: 10.88%;">1W</th>
-              <th style="width: 10.88%;">1M</th>
-              <th style="width: 10.88%;">3M</th>
-              <th style="width: 10.88%;">1Y</th>
+              <th style="width: 10.88%;">&Delta; 1D</th>
+              <th style="width: 10.88%;">&Delta; 1W</th>
+              <th style="width: 10.88%;">&Delta; 1M</th>
+              <th style="width: 10.88%;">&Delta; 3M</th>
+              <th style="width: 10.88%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="fxBody"></tbody>
@@ -956,16 +965,15 @@
             <tr>
               <th style="width: 32%;">Commodity</th>
               <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">1D</th>
-              <th style="width: 10.88%;">1W</th>
-              <th style="width: 10.88%;">1M</th>
-              <th style="width: 10.88%;">3M</th>
-              <th style="width: 10.88%;">1Y</th>
+              <th style="width: 10.88%;">&Delta; 1D</th>
+              <th style="width: 10.88%;">&Delta; 1W</th>
+              <th style="width: 10.88%;">&Delta; 1M</th>
+              <th style="width: 10.88%;">&Delta; 3M</th>
+              <th style="width: 10.88%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="commBody"></tbody>
         </table></div>
-        <div class="ratios-grid" id="ratiosGrid"></div>
         <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
         <div class="sec-footer" id="footer-comm"></div>
       </div>
@@ -982,29 +990,29 @@
                 <th class="sticky-col-1" style="text-align:left; border-right:none;">Sovereign</th>
                 <th class="sticky-col-2"></th>
                 <th colspan="5" class="group-hdr grp-even">Policy Rate (BIS)</th>
-                <th colspan="4" class="group-hdr grp-gap">Policy Gap (bps)</th>
-                <th colspan="4" class="group-hdr grp-odd">Sovereign 10Y Yield (WGB)</th>
-                <th colspan="4" class="group-hdr grp-even">5Y CDS &amp; PD (WGB)</th>
+                <th colspan="4" class="group-hdr grp-gap">&Delta; Policy Gap (bps)</th>
+                <th colspan="4" class="group-hdr grp-odd">&Delta; Sovereign 10Y Yield (WGB)</th>
+                <th colspan="4" class="group-hdr grp-even">&Delta; 5Y CDS &amp; PD (WGB)</th>
               </tr>
               <tr>
                 <th class="sticky-col-1">Economy</th>
                 <th class="sticky-col-2">Rating</th>
                 <th class="sub-even-start grp-even">Policy</th>
-                <th class="grp-even">1M</th>
-                <th class="grp-even">3M</th>
-                <th class="grp-even">6M</th>
-                <th class="grp-even">1Y</th>
-                <th class="grp-gap">1M</th>
-                <th class="grp-gap">3M</th>
-                <th class="grp-gap">6M</th>
-                <th class="grp-gap">1Y</th>
+                <th class="grp-even">&Delta; 1M</th>
+                <th class="grp-even">&Delta; 3M</th>
+                <th class="grp-even">&Delta; 6M</th>
+                <th class="grp-even">&Delta; 1Y</th>
+                <th class="grp-gap">&Delta; 1M</th>
+                <th class="grp-gap">&Delta; 3M</th>
+                <th class="grp-gap">&Delta; 6M</th>
+                <th class="grp-gap">&Delta; 1Y</th>
                 <th class="sub-odd-start grp-odd">10Y</th>
-                <th class="grp-odd">1M</th>
-                <th class="grp-odd">6M</th>
-                <th class="grp-odd">1Y</th>
+                <th class="grp-odd">&Delta; 1M</th>
+                <th class="grp-odd">&Delta; 6M</th>
+                <th class="grp-odd">&Delta; 1Y</th>
                 <th class="sub-even-start grp-even">5Y CDS</th>
-                <th class="grp-even">1M</th>
-                <th class="grp-even">6M</th>
+                <th class="grp-even">&Delta; 1M</th>
+                <th class="grp-even">&Delta; 6M</th>
                 <th class="grp-even">PD</th>
               </tr>
             </thead>
@@ -1026,9 +1034,9 @@
           <button type="button" class="chip multi-toggle" id="sovMultiBtn" aria-pressed="false">Multi-select: OFF</button>
           <div class="filter-row" id="sovCurveButtons">
             <span class="filter-label">Compare to</span>
-            <button type="button" class="chip active" data-shorizon="chg_1m_bp">1M</button>
-            <button type="button" class="chip" data-shorizon="chg_6m_bp">6M</button>
-            <button type="button" class="chip" data-shorizon="chg_12m_bp">1Y</button>
+            <button type="button" class="chip active" data-shorizon="chg_1m_bp">&Delta; 1M</button>
+            <button type="button" class="chip" data-shorizon="chg_6m_bp">&Delta; 6M</button>
+            <button type="button" class="chip" data-shorizon="chg_12m_bp">&Delta; 1Y</button>
           </div>
         </div>
         <div class="legend" id="sovCurveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
@@ -1042,28 +1050,15 @@
     <!-- TAB 3: CALENDAR -->
     <section id="tab-calendar" class="tab-panel">
       <div class="card">
-        <h2>Economic Calendar</h2>
-        <div class="sec-desc" id="calWindowDesc">Window: last 7d to next 14d</div>
-        <div class="filter-row" id="calRegionFilters">
-          <span class="filter-label">Region:</span>
-          <button type="button" class="chip active" data-calreg="ALL">ALL</button>
-          <button type="button" class="chip" data-calreg="North America">N. America</button>
-          <button type="button" class="chip" data-calreg="Europe">Europe</button>
-          <button type="button" class="chip" data-calreg="MENA">MENA</button>
-          <button type="button" class="chip" data-calreg="APAC">APAC</button>
-          <button type="button" class="chip" data-calreg="Latin America">Latin America</button>
-          <button type="button" class="chip" data-calreg="Other">Other</button>
+        <div class="card-title-row">
+          <h2>Economic Calendar</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="sec-desc" id="calWindowDesc" style="margin:0;">2w past · 2w ahead</span>
+            <button type="button" class="action-btn" id="calOlderWeekBtn">Load older week</button>
+            <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
+          </div>
         </div>
-        <div class="filter-row" id="calCountryFiltersWrap">
-          <span class="filter-label">Countries:</span>
-          <button type="button" class="chip secondary" id="calCountryModeBtn">Mode: Hide selected</button>
-          <button type="button" class="chip" id="calCountryClearBtn">Reset countries</button>
-          <span id="calCountryChips"></span>
-        </div>
-        <div class="filter-row">
-          <button type="button" class="action-btn" id="calOlderWeekBtn">Load older week (+7d)</button>
-          <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset window</button>
-        </div>
+        <div class="filter-row" id="calRegionCountryFilters"></div>
         <div class="tbl-scroll">
           <table>
             <thead>
@@ -1203,10 +1198,9 @@
       ustHorizons: ["chg_1d"],
       ustMulti: false,
       sovMulti: false,
-      calRegion: "ALL",
-      calSelectedCountries: new Set(),
-      calCountryExcludeMode: true,
-      calLookbackWeeks: 1,
+      calActiveRegion: null,
+      calUnselectedCountries: new Set(),
+      calExtraPastWeeks: 0,
       inspectedTenor: null,
       sovCountry: null,
       sovHorizons: ["chg_1m_bp"],
@@ -1667,38 +1661,6 @@
         `${conciseSents ? `<div class="takeaway-body">${escapeHtml(conciseSents)}${inlineLinksHtml}</div>` : ""}`;
     }
 
-    function renderRatios(d) {
-      const grid = document.getElementById("ratiosGrid");
-      if (!grid) return;
-      const ratios = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
-      const order = [
-        ["gold_silver", "Gold / Silver"],
-        ["brent_gold", "Brent / Gold"],
-        ["ndx_spx", "NDX / SPX"]
-      ];
-      const cards = order
-        .filter(([k]) => ratios[k] && typeof ratios[k] === "object")
-        .map(([k, fallbackTitle]) => {
-          const r = ratios[k];
-          const title = r.label || fallbackTitle;
-          const valStr = fmtNum(r.current, 2);
-          const asOfStr = r.as_of ? ` · ${r.as_of}` : "";
-          const moves = [
-            `1D ${formatPctText(r.pct_1d)}`,
-            `1W ${formatPctText(r.pct_1w)}`,
-            `1M ${formatPctText(r.pct_1m)}`
-          ].join(" · ");
-          return `
-            <div class="ratio-card">
-              <div class="ratio-card-title">${escapeHtml(title)}</div>
-              <div class="ratio-card-val">${escapeHtml(valStr)}<span class="muted">${escapeHtml(asOfStr)}</span></div>
-              <div class="ratio-card-moves">${moves}</div>
-            </div>
-          `;
-        });
-      grid.innerHTML = cards.join("");
-    }
-
     function setSectionFooter(id, htmlText) {
       const el = document.getElementById(id);
       if (el) el.innerHTML = htmlText;
@@ -1950,8 +1912,6 @@
       const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
       const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
       const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
-      const curveRegimes = (d && d.curve_regimes && typeof d.curve_regimes === "object") ? d.curve_regimes : {};
-      const sessionObj = (d && d.market_session && typeof d.market_session === "object") ? d.market_session : {};
       const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
       const ustAsOf = (isBackdated && STATE.activeAsOf)
         ? STATE.activeAsOf
@@ -1964,20 +1924,6 @@
       const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
       const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
       const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
-
-      const y10Close = curve["10Y"] && typeof curve["10Y"].close === "number" ? `${curve["10Y"].close.toFixed(2)}%` : "--";
-      const s2s10s = spreads["2s10s_bps"] && typeof spreads["2s10s_bps"].close === "number" ? `${Math.round(spreads["2s10s_bps"].close * 100)} bps` : "--";
-      const igBps = oas.us_ig_oas && typeof oas.us_ig_oas.close === "number" ? `${Math.round(oas.us_ig_oas.close * 100)} bps` : "--";
-      const hyBps = oas.us_hy_oas && typeof oas.us_hy_oas.close === "number" ? `${Math.round(oas.us_hy_oas.close * 100)} bps` : "--";
-      const regimeLbl = curveRegimes.regime || curveMove.regime || "--";
-      const sessDate = sessionObj.effective_session_date_ist || "--";
-
-      document.getElementById("marketsRegimeStrip").innerHTML =
-        `<span><strong>Session:</strong> ${escapeHtml(sessDate)}</span>` +
-        `<span><strong>Curve Regime:</strong> ${escapeHtml(regimeLbl)}</span>` +
-        `<span><strong>UST 10Y:</strong> ${escapeHtml(y10Close)} (${escapeHtml(ustAsOf)})</span>` +
-        `<span><strong>2s10s:</strong> ${escapeHtml(s2s10s)}</span>` +
-        `<span><strong>US IG / HY OAS:</strong> ${escapeHtml(igBps)} / ${escapeHtml(hyBps)} (${escapeHtml(oasAsOf)})</span>`;
 
       renderLeadSynthesis(d);
 
@@ -2128,23 +2074,49 @@
       }).join("");
       renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
 
-      document.getElementById("commBody").innerHTML = commRows.length
-        ? commRows.map(r => {
-            const lbl = formatStaleLabel(r.name, r.as_of, commAsOf);
-            return `
-              <tr>
-                <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-                <td>${fmtComma(r.current, 2)}</td>
-                <td>${formatPctText(r.pct_1d)}</td>
-                <td>${formatPctText(r.pct_1w)}</td>
-                <td>${formatPctText(r.pct_1m)}</td>
-                <td>${formatPctText(r.pct_3m)}</td>
-                <td>${formatPctText(r.pct_1y)}</td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`;
-      renderRatios(d);
+      const ratiosObj = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
+      const ratioRows = ["gold_silver", "brent_gold", "ndx_spx"]
+        .filter(k => ratiosObj[k] && typeof ratiosObj[k] === "object")
+        .map(k => {
+          const r = ratiosObj[k];
+          const lbl = formatStaleLabel(r.label || k, r.as_of, commAsOf);
+          return `
+            <tr class="sub-row">
+              <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</td>
+              <td>${fmtComma(r.current, 2)}</td>
+              <td>${formatPctText(r.pct_1d)}</td>
+              <td>${formatPctText(r.pct_1w)}</td>
+              <td>${formatPctText(r.pct_1m)}</td>
+              <td>${formatPctText(r.pct_3m)}</td>
+              <td>${formatPctText(r.pct_1y)}</td>
+            </tr>
+          `;
+        });
+
+      const commHtml = [];
+      if (commRows.length) {
+        commRows.forEach(r => {
+          const lbl = formatStaleLabel(r.name, r.as_of, commAsOf);
+          commHtml.push(`
+            <tr>
+              <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
+              <td>${fmtComma(r.current, 2)}</td>
+              <td>${formatPctText(r.pct_1d)}</td>
+              <td>${formatPctText(r.pct_1w)}</td>
+              <td>${formatPctText(r.pct_1m)}</td>
+              <td>${formatPctText(r.pct_3m)}</td>
+              <td>${formatPctText(r.pct_1y)}</td>
+            </tr>
+          `);
+        });
+      } else {
+        commHtml.push(`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`);
+      }
+      if (ratioRows.length) {
+        commHtml.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`);
+        commHtml.push(...ratioRows);
+      }
+      document.getElementById("commBody").innerHTML = commHtml.join("");
       renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
 
       document.getElementById("fxBody").innerHTML = fxRows.length
@@ -2335,32 +2307,54 @@
       return reEnd.test(s) ? s : `${s}${m}`;
     }
 
-    function renderCalendarCountryChips(allEvents) {
-      const wrap = document.getElementById("calCountryChips");
-      const modeBtn = document.getElementById("calCountryModeBtn");
+    function renderCalendarGroupedFilters(groups) {
+      const wrap = document.getElementById("calRegionCountryFilters");
       if (!wrap) return;
-      if (modeBtn) {
-        modeBtn.textContent = STATE.calCountryExcludeMode ? "Mode: Hide selected" : "Mode: Show only selected";
-      }
-      const codes = [...new Set(
-        (allEvents || [])
-          .map(ev => String((ev && ev.country) || "").trim().toUpperCase())
-          .filter(c => c && c !== "--")
-      )].sort();
 
-      wrap.innerHTML = codes.map(c => {
-        const active = STATE.calSelectedCountries.has(c);
-        return `<button type="button" class="chip cal-ctry-chip ${active ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+      const byRegCountries = {};
+      REGION_GROUPS.forEach(reg => {
+        const list = Array.isArray(groups[reg]) ? groups[reg].filter(Boolean) : [];
+        const codes = [...new Set(
+          list.map(ev => String((ev && ev.country) || "").trim().toUpperCase()).filter(c => c && c !== "--")
+        )].sort();
+        byRegCountries[reg] = codes;
+      });
+
+      const regionsToRender = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
+      const html = regionsToRender.map(reg => {
+        const codes = byRegCountries[reg] || [];
+        if (!codes.length && STATE.calActiveRegion !== reg) return "";
+        const regActive = STATE.calActiveRegion === reg;
+        const chipsHtml = codes.map(c => {
+          const isSelected = !STATE.calUnselectedCountries.has(c);
+          return `<button type="button" class="chip cal-ctry-chip ${isSelected ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+        }).join("");
+        return `
+          <div class="cal-region-group">
+            <span class="cal-reg-label ${regActive ? "active" : ""}" data-calreg="${escapeHtml(reg)}" title="Click to toggle region filter">${escapeHtml(reg)}</span>
+            ${chipsHtml}
+          </div>
+        `;
       }).join("");
+
+      wrap.innerHTML = html;
+
+      wrap.querySelectorAll(".cal-reg-label").forEach(lbl => {
+        lbl.addEventListener("click", () => {
+          const r = lbl.getAttribute("data-calreg");
+          STATE.calActiveRegion = (STATE.calActiveRegion === r) ? null : r;
+          if (STATE.viewData) renderCalendar(STATE.viewData);
+        });
+      });
 
       wrap.querySelectorAll(".cal-ctry-chip").forEach(btn => {
         btn.addEventListener("click", () => {
           const c = btn.getAttribute("data-calctry");
           if (!c) return;
-          if (STATE.calSelectedCountries.has(c)) {
-            STATE.calSelectedCountries.delete(c);
+          if (STATE.calUnselectedCountries.has(c)) {
+            STATE.calUnselectedCountries.delete(c);
           } else {
-            STATE.calSelectedCountries.add(c);
+            STATE.calUnselectedCountries.add(c);
           }
           if (STATE.viewData) renderCalendar(STATE.viewData);
         });
@@ -2373,17 +2367,17 @@
         groups = STATE.histCache.bq.groups;
       }
 
-      const rawAll = REGION_GROUPS.flatMap(g => Array.isArray(groups[g]) ? groups[g].filter(Boolean) : []);
-      renderCalendarCountryChips(rawAll);
+      renderCalendarGroupedFilters(groups);
 
       const nowSec = Math.floor(Date.now() / 1000);
-      const lookbackSec = (STATE.calLookbackWeeks || 1) * 7 * 86400;
-      const minTs = nowSec - lookbackSec;
+      const pastDays = 14 + (STATE.calExtraPastWeeks || 0) * 7;
+      const futureDays = 14;
+      const minTs = nowSec - pastDays * 86400;
+      const maxTs = nowSec + futureDays * 86400;
 
-      document.getElementById("calWindowDesc").textContent =
-        `Lookback: ${STATE.calLookbackWeeks} week${STATE.calLookbackWeeks > 1 ? "s" : ""} (${STATE.calLookbackWeeks * 7}d) from biquote history`;
+      document.getElementById("calWindowDesc").textContent = `${pastDays}d past · ${futureDays}d ahead`;
 
-      const shown = STATE.calRegion === "ALL" ? REGION_GROUPS : [STATE.calRegion];
+      const shown = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
       const body = document.getElementById("calendarBody");
       const rows = [];
 
@@ -2391,19 +2385,15 @@
         const baseList = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
         const list = baseList.filter(ev => {
           const ts = Number(ev.ts_epoch || 0);
-          if (ts > 0 && ts < minTs) return false;
+          if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
           const cc = String(ev.country || "").trim().toUpperCase();
-          if (STATE.calSelectedCountries.size > 0) {
-            const isSel = STATE.calSelectedCountries.has(cc);
-            if (STATE.calCountryExcludeMode && isSel) return false;
-            if (!STATE.calCountryExcludeMode && !isSel) return false;
-          }
+          if (cc && cc !== "--" && STATE.calUnselectedCountries.has(cc)) return false;
           return true;
         });
 
         rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
-          rows.push(`<tr><td colspan="7" class="muted">No events in current window/filter</td></tr>`);
+          rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
           continue;
         }
         for (const ev of list) {
@@ -2426,7 +2416,7 @@
       }
       body.innerHTML = rows.join("");
 
-      setSectionFooter("footer-calendar", `Source: Biquote Calendar API & biquote_history.json. Step backward week by week up to stored history.`);
+      setSectionFooter("footer-calendar", `Source: Biquote Calendar API & biquote_history.json (2w past, 2w ahead; step back week by week).`);
     }
 
     async function loadOlderCalendarWeek() {
@@ -2437,12 +2427,14 @@
           toast(`Could not load biquote_history.json: ${err.message}`);
         }
       }
-      STATE.calLookbackWeeks += 1;
+      STATE.calExtraPastWeeks += 1;
       if (STATE.viewData) renderCalendar(STATE.viewData);
     }
 
     function resetCalendarWindow() {
-      STATE.calLookbackWeeks = 1;
+      STATE.calActiveRegion = null;
+      STATE.calUnselectedCountries.clear();
+      STATE.calExtraPastWeeks = 0;
       if (STATE.viewData) renderCalendar(STATE.viewData);
     }
 
@@ -2459,7 +2451,7 @@
           return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> <span class="muted">No recent news signal</span></div>`;
         }
         const stance = entry.stance ? `[${String(entry.stance).toUpperCase()}] ` : "";
-        const txt = entry.latest_headline || entry.latest_summary || "No recent news signal";
+        const txt = entry.latest_summary || entry.latest_headline || "No recent news signal";
         return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> ${escapeHtml(stance + txt)}</div>`;
       });
       panel.innerHTML =
@@ -2777,24 +2769,6 @@
     bindHorizonChips("#sovCurveButtons .chip", "sovHorizons", "sovMulti", "data-shorizon", "sovMultiBtn", () =>
       renderSovereignCurveChart(STATE.viewData)
     );
-
-    document.querySelectorAll("#calRegionFilters .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        STATE.calRegion = btn.getAttribute("data-calreg");
-        document.querySelectorAll("#calRegionFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
-        if (STATE.viewData) renderCalendar(STATE.viewData);
-      });
-    });
-
-    document.getElementById("calCountryModeBtn").addEventListener("click", () => {
-      STATE.calCountryExcludeMode = !STATE.calCountryExcludeMode;
-      if (STATE.viewData) renderCalendar(STATE.viewData);
-    });
-
-    document.getElementById("calCountryClearBtn").addEventListener("click", () => {
-      STATE.calSelectedCountries.clear();
-      if (STATE.viewData) renderCalendar(STATE.viewData);
-    });
 
     document.getElementById("calOlderWeekBtn").addEventListener("click", loadOlderCalendarWeek);
     document.getElementById("calResetWindowBtn").addEventListener("click", resetCalendarWindow);
