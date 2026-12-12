@@ -16,7 +16,7 @@ SCRIPT_BUDGET_SEC = 180.0
 
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
 
-MARKET_RETENTION_DAYS = 730
+SEED_LOOKBACK_DAYS = 730
 INCREMENTAL_LOOKBACK_DAYS = 45
 YF_SLEEP_SEC = 0.15
 
@@ -121,10 +121,11 @@ def save_json_dict(path: str, payload: dict) -> None:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
 
-def prune_date_map(by_date: dict, cutoff_iso: str, max_iso: str) -> dict:
+def normalize_date_map(by_date: dict, max_iso: str) -> dict:
+    """Keep all valid observations up to max_iso; never delete older historical dates."""
     cleaned = {}
     for dt_str, val in (by_date or {}).items():
-        if not isinstance(dt_str, str) or dt_str < cutoff_iso or dt_str > max_iso:
+        if not isinstance(dt_str, str) or dt_str > max_iso:
             continue
         try:
             datetime.date.fromisoformat(dt_str)
@@ -200,12 +201,8 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
-    retention_cutoff_iso = (now_utc.date() - datetime.timedelta(days=MARKET_RETENTION_DAYS)).isoformat()
-    pull_start_iso = (
-        retention_cutoff_iso
-        if seed_history
-        else (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
-    )
+    lookback_days = SEED_LOOKBACK_DAYS if seed_history else INCREMENTAL_LOOKBACK_DAYS
+    pull_start_iso = (now_utc.date() - datetime.timedelta(days=lookback_days)).isoformat()
     end_iso = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
     errors: list[str] = []
 
@@ -214,7 +211,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             "source": "yfinance",
             "created_at_ist": ist_str,
             "last_updated_ist": ist_str,
-            "retention_days": MARKET_RETENTION_DAYS,
+            "retention_policy": "preserve_all_historical_years",
         },
         "tickers": {},
     })
@@ -224,7 +221,8 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
 
     store.setdefault("meta", {})
     store["meta"].setdefault("created_at_ist", ist_str)
-    store["meta"]["retention_days"] = MARKET_RETENTION_DAYS
+    store["meta"].pop("retention_days", None)
+    store["meta"]["retention_policy"] = "preserve_all_historical_years"
     tickers_store = store.setdefault("tickers", {})
 
     active_symbols = {
@@ -256,11 +254,17 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             t_entry["detail"] = detail
             prices = t_entry.setdefault("prices", {})
 
+            sym_pull_start = (
+                (now_utc.date() - datetime.timedelta(days=SEED_LOOKBACK_DAYS)).isoformat()
+                if (seed_history or not prices)
+                else pull_start_iso
+            )
+
             daily_dates_seen: set[str] = set()
             try:
                 df = yf.download(
                     sym,
-                    start=pull_start_iso,
+                    start=sym_pull_start,
                     end=end_iso,
                     interval="1d",
                     auto_adjust=True,
@@ -288,7 +292,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                     prices[sess_dt_iso] = float(sess_px)
                     live_ok += 1
 
-            t_entry["prices"] = prune_date_map(prices, retention_cutoff_iso, max_local_iso)
+            t_entry["prices"] = normalize_date_map(prices, max_local_iso)
             time.sleep(YF_SLEEP_SEC)
 
     aligned_sections: dict[str, object] = {}
@@ -358,7 +362,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
 
 
 def main() -> None:
-    seed_mode = os.environ.get("SEED_HISTORY", "").strip().lower() in ("1", "true", "yes")
+    seed_mode = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
     run_yfinance_fetch(seed_history=seed_mode)
 
 
