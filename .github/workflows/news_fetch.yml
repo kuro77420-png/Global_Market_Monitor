@@ -1,18 +1,32 @@
-name: Fetch Google RSS News
+name: Deduplicate & Summarize News History
 
 on:
   workflow_dispatch:
     inputs:
-      seed_history:
-        description: "Seed recent news history (false = incremental, true = seed)"
+      run_dedupe:
+        description: "Run 45-day prune, deduplication & summarization"
         required: false
         default: "false"
         type: choice
         options:
           - "false"
           - "true"
-  # schedule:
-  #   - cron: "10 */2 * * *"
+      seed_history:
+        description: "Seed/backfill pass if supported by news_dedupe.py"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      rebuild_data_json:
+        description: "Also rebuild data.json after updating news_history.json"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -22,9 +36,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  fetch-news:
+  dedupe-summarize-news:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -37,24 +51,33 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install requests feedparser
+        run: pip install requests
 
-      - name: Run News fetcher
+      - name: Prune (45 days), deduplicate & summarize news_history.json
+        if: ${{ inputs.run_dedupe == 'true' || inputs.seed_history == 'true' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RUN_DEDUPE: ${{ inputs.run_dedupe }}
           SEED_HISTORY: ${{ inputs.seed_history }}
-          NEWS_BUDGET_SEC: "540"
-        run: python news_fetch.py
+          MAINT_BUDGET_SEC: "480"
+        run: python news_dedupe.py
 
-      - name: Commit updated news_history.json
+      - name: Rebuild data.json (optional)
+        if: ${{ inputs.rebuild_data_json == 'true' }}
+        run: python build_data.py
+
+      - name: Commit updated news_history.json and data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add news_history.json
+          if [ "${{ inputs.rebuild_data_json }}" = "true" ]; then
+            git add data.json
+          fi
           if git diff --staged --quiet; then
-            echo "No news_history.json changes to commit"
+            echo "No changes to commit"
           else
-            git commit -m "chore: update news_history.json [skip ci]"
+            git commit -m "chore: dedupe & summarize news_history.json [skip ci]"
             git pull --rebase origin main || true
             git push
           fi
