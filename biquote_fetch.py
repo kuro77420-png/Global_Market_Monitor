@@ -37,7 +37,7 @@ CAL_SLICES = [
     ("TIER_3_C", "KR,BR,MX,EG,TR"),
 ]
 
-REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America"]
+REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "LATAM"]
 MENA_CODES = {"SA", "AE", "TR", "EG"}
 NA_CODES = {"US", "CA"}
 APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
@@ -220,7 +220,7 @@ def classify_region(country_code: str) -> str:
     if c in APAC_CODES:
         return "APAC"
     if c in LATAM_CODES:
-        return "Latin America"
+        return "LATAM"
     if c in EUROPE_CODES:
         return "Europe"
     return "Other"
