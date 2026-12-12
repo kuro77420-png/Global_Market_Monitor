@@ -2319,8 +2319,9 @@
           const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
           const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
           const isFut = Boolean(ev.is_future);
+          const rowClass = isFut ? "cal-up" : "cal-act";
           rows.push(`
-            <tr class="${isFut ? "cal-up" : "cal-act"}">
+            <tr class="${rowClass}">
               <td class="wrap-cell" title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
               <td>${escapeHtml(ev.country || "--")}</td>
               <td>${escapeHtml(datePart)}</td>
