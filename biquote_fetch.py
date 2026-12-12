@@ -50,7 +50,7 @@ ISM_US_PMI_RE = re.compile(
     re.I,
 )
 NON_US_EXCLUDED_INDICATOR_RE = re.compile(
-    r"\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|import|commodity|corporate\s+goods|fgv\s+igp-?di|fipe)\b",
+    r"\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|tokyo|import|commodity|corporate|median|tobacco|trade|fgv\s+igp-?di|fipe)\b",
     re.I,
 )
 INTEREST_RATE_DECISION_RE = re.compile(r"\binterest\s+rate\s+decision\b", re.I)
