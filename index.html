@@ -1132,7 +1132,7 @@
 
   <script>
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
-    const REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
+    const REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America"];
     const SOV_REGIONS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
@@ -2395,14 +2395,27 @@
 
       for (const grp of shown) {
         const baseList = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
-        const list = baseList.filter(ev => {
-          const ts = Number(ev.ts_epoch || 0);
-          if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
-          const cc = String(ev.country || "").trim().toUpperCase();
-          if (cc && cc !== "--" && STATE.calUnselectedCountries.has(cc)) return false;
-          return true;
-        });
-
+        const list = baseList
+          .filter(ev => {
+            const ts = Number(ev.ts_epoch || 0);
+            if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
+            const cc = String(ev.country || "").trim().toUpperCase();
+            if (cc && cc !== "--" && STATE.calUnselectedCountries.has(cc)) return false;
+            const ind = String(ev.indicator || "");
+            const sec = String(ev.sector || "").toLowerCase();
+            const unit = String(ev.unit || "").trim();
+            if (/\bn\.?\s*s\.?\s*a\.?\b/i.test(ind)) return false;
+            if (sec === "prices" && unit !== "%") return false;
+            if (cc !== "US" && /\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|import|commodity|corporate\s+goods|fgv\s+igp-?di|fipe)\b/i.test(ind)) return false;
+            if (cc === "US" && /\bpmi\b/i.test(ind) && !/\bism\b.*\bpmi\b.*\b(?:manufacturing|non-?manufacturing|services)\b|\b(?:manufacturing|non-?manufacturing|services)\b.*\bism\b.*\bpmi\b/i.test(ind)) return false;
+            return true;
+          })
+          .sort((a, b) => {
+            const ca = String(a.country || "");
+            const cb = String(b.country || "");
+            if (ca !== cb) return ca.localeCompare(cb);
+            return Number(a.ts_epoch || 0) - Number(b.ts_epoch || 0);
+          });
         rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
           rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
