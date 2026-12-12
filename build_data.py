@@ -458,19 +458,6 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
     }
     return cleaned[:180], country_bucket, market_session
 
-def _is_calendar_event_excluded(cc: str, indicator: str, ev: dict) -> bool:
-    if NSA_NAME_RE.search(indicator):
-        return True
-    sec_low = clean_txt(ev.get("sector")).lower()
-    unit_norm = clean_txt(ev.get("unit"))
-    if sec_low == "prices" and unit_norm != "%":
-        return True
-    if cc != "US" and NON_US_EXCLUDED_INDICATOR_RE.search(indicator):
-        return True
-    if cc == "US" and PMI_RE.search(indicator) and not ISM_US_PMI_RE.search(indicator):
-        return True
-    return False
-    
 def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[str, list[dict]]:
     grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
     raw_events = bq_store.get("events")
