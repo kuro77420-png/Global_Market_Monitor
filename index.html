@@ -14,6 +14,7 @@
       --panel: #e9ecf1;
       --panel-2: #dde2ea;
       --panel-alt: #f3f5f8;
+      --tint-soft: #fef9e7;
       --border: #b8c0ce;
       --text: #1f242d;
       --muted: #5a6475;
@@ -35,7 +36,6 @@
     }
     .container {
       width: 100%;
-      max-width: none;
       margin: 0 auto;
     }
     @media (max-width: 768px) {
@@ -43,7 +43,8 @@
         padding: 8px 10px 56px;
         min-width: 760px;
       }
-      .container {
+      .container,
+      .news-frozen-footer-inner {
         width: 744px;
         max-width: 744px;
       }
@@ -60,13 +61,14 @@
     }
     .topbar {
       background: var(--chrome);
-      color: #e9ecf1;
+      color: var(--panel);
       border: 1px solid #3c4352;
       border-radius: 10px;
       padding: 9px 12px;
       margin-bottom: 6px;
     }
-    .topbar-row-1 {
+    .topbar-row-1,
+    .topbar-row-2 {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -76,7 +78,7 @@
       margin: 0;
       font-size: 22px;
       font-weight: 700;
-      color: #f3f5f8;
+      color: var(--panel-alt);
       letter-spacing: 0.01em;
       white-space: nowrap;
     }
@@ -96,25 +98,20 @@
       border-radius: 5px;
       border: 1px solid #475063;
       background: #323847;
-      color: #f3f5f8;
+      color: var(--panel-alt);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
+    .zoom-btn:active { filter: brightness(1.15); }
     .zoom-lbl {
       min-width: 40px;
       text-align: center;
       font-size: 12.5px;
-      color: #e9ecf1;
+      color: var(--panel);
       font-variant-numeric: tabular-nums;
     }
-    .zoom-btn:active { filter: brightness(1.15); }
-
     .topbar-row-2 {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       margin-top: 5px;
       padding-top: 5px;
       border-top: 1px solid #343b49;
@@ -171,7 +168,7 @@
     .jump-chips .chip {
       flex: 0 0 auto;
       background: var(--chrome);
-      color: #e9ecf1;
+      color: var(--panel);
       border-color: #475063;
       font-size: 13.5px;
       padding: 4px 10px;
@@ -181,7 +178,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      color: #e9ecf1;
+      color: var(--panel);
       font-size: 13px;
       flex-shrink: 0;
     }
@@ -206,7 +203,7 @@
       border-radius: 7px;
       border: 1px solid #475063;
       background: #323847;
-      color: #f3f5f8;
+      color: var(--panel-alt);
       padding: 4px 9px;
       font-size: 13px;
       font-weight: 600;
@@ -320,27 +317,37 @@
     }
     .cal-reg-label.active { color: var(--accent); }
 
-    .lead-synthesis-box {
-      background: #f3f5f8;
+    .lead-synthesis-box,
+    .expectations-panel {
+      background: var(--panel-alt);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
       border-radius: 9px;
       padding: 10px 12px;
       margin-bottom: 12px;
     }
-    .lead-synthesis-title {
+    .lead-synthesis-box {
+      border-left: 4px solid var(--accent);
+    }
+    .expectations-panel {
+      margin-top: 12px;
+      margin-bottom: 0;
+      border-radius: 8px;
+    }
+    .lead-synthesis-title,
+    .expectations-panel-title {
       font-weight: 700;
       font-size: calc(13.5px * var(--tab-scale));
       color: var(--accent);
       margin-bottom: 4px;
     }
+    .expectations-panel-title { margin-bottom: 6px; }
     .lead-synthesis-body {
       font-size: calc(14px * var(--tab-scale));
       line-height: 1.5;
       color: var(--text);
     }
 
-    /* Frozen News Header + Region & Topic Filters */
+    /* Frozen News Header + Footer */
     .news-sticky-head {
       position: sticky;
       top: 112px;
@@ -380,7 +387,6 @@
     }
     .load-more-side-btn:active { filter: brightness(1.12); }
 
-    /* Frozen Footer for News Tab */
     .news-frozen-footer {
       display: none;
       position: fixed;
@@ -398,20 +404,12 @@
     .news-frozen-footer.active { display: block; }
     .news-frozen-footer-inner {
       width: 100%;
-      max-width: none;
       margin: 0 auto;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    @media (max-width: 768px) {
-      .news-frozen-footer-inner {
-        width: 744px;
-        max-width: 744px;
-      }
-    }
 
-    /* Section Footers on Non-News Tabs */
     .sec-footer {
       margin-top: 9px;
       padding-top: 7px;
@@ -421,20 +419,6 @@
       line-height: 1.4;
     }
 
-    /* Below-Table Expectations Panel on Rates Tab */
-    .expectations-panel {
-      margin-top: 12px;
-      background: #f3f5f8;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .expectations-panel-title {
-      font-weight: 700;
-      font-size: calc(13.5px * var(--tab-scale));
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
     .expectations-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -451,7 +435,8 @@
     .exp-item strong { color: var(--text); }
 
     /* Tables */
-    .tbl-scroll, .scroll-table-wrap {
+    .tbl-scroll,
+    #tab-rates .scroll-table-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -464,27 +449,36 @@
       table-layout: fixed;
       font-size: calc(13.5px * var(--tab-scale));
     }
-    .tbl-scroll table { min-width: 580px; table-layout: fixed; }
+    .tbl-scroll table { min-width: 580px; }
     #tab-calendar .tbl-scroll table { min-width: 720px; }
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 7px 6px;
-      white-space: nowrap;
-      overflow: visible;
       text-align: center;
       font-size: calc(13.5px * var(--tab-scale));
       line-height: 1.35;
     }
-    th { color: var(--muted); font-weight: 700; background: var(--panel-2); }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--panel-2);
+      white-space: normal;
+      word-break: break-word;
+    }
+    td {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
     th:first-child, td:first-child { text-align: left; }
-    td { font-variant-numeric: tabular-nums; }
     td.wrap-cell {
       white-space: normal;
-      overflow: visible;
       word-break: break-word;
       line-height: 1.36;
     }
-    .tbl-scroll th:first-child, .tbl-scroll td:first-child {
+
+    /* Sticky First Column for Standard Scroll Tables */
+    .tbl-scroll th:first-child,
+    .tbl-scroll td:first-child {
       position: sticky;
       left: 0;
       z-index: 2;
@@ -493,54 +487,70 @@
       min-width: 156px;
       box-shadow: 1px 0 0 var(--border);
     }
-    #tab-calendar .tbl-scroll th:first-child, #tab-calendar .tbl-scroll td:first-child {
+    #tab-calendar .tbl-scroll th:first-child,
+    #tab-calendar .tbl-scroll td:first-child {
       width: 196px;
       min-width: 196px;
     }
     .tbl-scroll th:first-child { background: var(--panel-2); z-index: 3; }
-    .tbl-scroll tr.grp-row td:first-child { background: var(--panel-2); }
-    .tbl-scroll tr.sub-grp-row td:first-child { background: #e2e7f0; }
-    .tbl-scroll tr.regime-row td:first-child { background: #f3f5f8; }
-    .tbl-scroll tr.cal-up td { background: var(--panel-alt); }
-    .tbl-scroll tr.cal-up td:first-child { background: var(--panel); }
 
-    /* Rates Table: Alternating Group Tints (Policy Rate & Policy Gap share grp-even / col-even) */
+    /* Shared Row Tints */
+    tr.grp-row td,
+    .tbl-scroll tr.grp-row td:first-child {
+      background: var(--panel-2);
+      font-weight: 700;
+      text-align: left;
+    }
+    tr.sub-grp-row td,
+    .tbl-scroll tr.sub-grp-row td:first-child {
+      background: #e2e7f0;
+      color: var(--text);
+      font-weight: 700;
+      font-size: calc(13px * var(--tab-scale));
+      text-align: left;
+      padding-left: 12px;
+    }
+    tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
+
+    .tbl-scroll tr.cal-up td,
+    .tbl-scroll tr.cal-up td:first-child,
+    tr.hy-ig-row td,
+    .tbl-scroll tr.hy-ig-row td:first-child,
+    tr.avg-row td,
+    .tbl-scroll tr.avg-row td:first-child,
+    tr.regime-row td,
+    .tbl-scroll tr.regime-row td:first-child {
+      background: var(--tint-soft);
+    }
+    tr.hy-ig-row td,
+    .tbl-scroll tr.hy-ig-row td:first-child { font-weight: 600; }
+    tr.avg-row td,
+    .tbl-scroll tr.avg-row td:first-child { border-top: 1px solid var(--border); }
+    tr.regime-row td,
+    .tbl-scroll tr.regime-row td:first-child {
+      white-space: normal;
+      vertical-align: middle;
+      font-size: calc(13px * var(--tab-scale));
+      padding: 8px 6px;
+    }
+
+    /* Rates Table: Alternating Group Tints & Dual Sticky Columns */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
-      border-bottom: 1px solid var(--border);
-    }
-    th.grp-even, td.col-even {
-      background-color: var(--panel);
-    }
-    th.grp-even {
       background: var(--panel-2);
       color: var(--text);
       border-left: 1px solid var(--border);
     }
-    td.col-even:first-of-type, th.sub-even-start {
+    td.col-even { background-color: var(--panel); }
+    td.col-odd { background-color: var(--panel-alt); }
+    td.col-even:first-of-type,
+    td.col-odd:first-of-type,
+    th.sub-even-start,
+    th.sub-odd-start {
       border-left: 1px solid var(--border);
     }
-    th.grp-odd, td.col-odd {
-      background-color: var(--panel-alt);
-    }
-    th.grp-odd {
-      background: var(--panel-2);
-      color: var(--text);
-      border-left: 1px solid var(--border);
-    }
-    td.col-odd:first-of-type, th.sub-odd-start {
-      border-left: 1px solid var(--border);
-    }
-    th { white-space: normal; word-break: break-word; }
-    td { white-space: nowrap; }
-    td.wrap-cell { white-space: normal; word-break: break-word; }
 
-    #tab-rates .scroll-table-wrap {
-      position: relative;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
     #tab-rates .scroll-table-wrap table {
       min-width: 1540px;
       border-collapse: separate;
@@ -562,10 +572,6 @@
       max-width: 205px;
       background: var(--panel);
     }
-    #tab-rates .scroll-table-wrap th.sticky-col-1 {
-      background: var(--panel-2);
-      z-index: 4;
-    }
     #tab-rates .scroll-table-wrap th.sticky-col-2,
     #tab-rates .scroll-table-wrap td.sticky-col-2 {
       position: sticky;
@@ -577,65 +583,17 @@
       background: var(--panel);
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
+    #tab-rates .scroll-table-wrap th.sticky-col-1,
     #tab-rates .scroll-table-wrap th.sticky-col-2 {
       background: var(--panel-2);
       z-index: 4;
     }
-    #tab-rates .scroll-table-wrap tr.grp-row td.sticky-col-1,
-    #tab-rates .scroll-table-wrap tr.grp-row td:not(.sticky-col-1) {
+    #tab-rates .scroll-table-wrap tr.grp-row td {
       background: var(--panel-2);
     }
 
-    tr.grp-row td {
-      background: var(--panel-2);
-      font-weight: 700;
-      text-align: left;
-    }
-    tr.sub-grp-row td {
-      background: #e2e7f0;
-      color: var(--text);
-      font-weight: 700;
-      font-size: calc(13px * var(--tab-scale));
-      text-align: left;
-      padding-left: 12px;
-    }
-    tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
-
-    /* Calendar future vs actual tinting */
-    .tbl-scroll tr.cal-up td { background: #fef9e7; }
-    .tbl-scroll tr.cal-up td:first-child { background: #f7ecc4; }
-
-    /* HY-IG & Curve Summary yellow tint */
-    tr.hy-ig-row td,
-    .tbl-scroll tr.hy-ig-row td:first-child {
-      background: #fef9e7;
-      font-weight: 600;
-    }
-    tr.avg-row td,
-    .tbl-scroll tr.avg-row td:first-child {
-      background: #fef9e7;
-      font-weight: 400;
-      border-top: 1px solid var(--border);
-    }
-    tr.regime-row td,
-    .tbl-scroll tr.regime-row td:first-child {
-      white-space: normal;
-      overflow: visible;
-      vertical-align: middle;
-      text-align: center;
-      font-size: calc(13px * var(--tab-scale));
-      line-height: 1.35;
-      background: #fef9e7;
-      color: var(--text);
-      font-weight: 400;
-      padding: 8px 6px;
-    }
-    tr.regime-row td:first-child,
-    .tbl-scroll tr.regime-row td:first-child {
-      text-align: left;
-    }
-    .pos { color: var(--pos); font-weight: 400; }
-    .neg { color: var(--neg); font-weight: 400; }
+    .pos { color: var(--pos); }
+    .neg { color: var(--neg); }
     .muted { color: var(--muted); }
 
     /* Takeaways */
@@ -705,7 +663,7 @@
     .inspect-bar {
       font-size: calc(13.5px * var(--tab-scale));
       color: var(--text);
-      background: #f3f5f8;
+      background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
@@ -755,7 +713,7 @@
     }
     .news-rel a { color: var(--accent); text-decoration: none; padding: 2px 0; }
 
-    /* Side Tab Buttons */
+    /* Side Tab Buttons & Toast */
     .side-nav {
       position: fixed;
       top: 50%;
@@ -1206,18 +1164,6 @@
       return `${Number(v).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
     }
 
-    function formatPctText(v, invertColor = false) {
-      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
-      const n = Number(v);
-      if (Math.abs(n) < 1e-9) return "--";
-      const absN = Math.abs(n);
-      const decimals = (absN >= 0.01 && absN < 0.1) ? 2 : 1;
-      const sign = n > 0 ? "+" : "";
-      const isGood = invertColor ? n < 0 : n > 0;
-      const cls = isGood ? "pos" : "neg";
-      return `<span class="${cls}">${sign}${n.toFixed(decimals)}%</span>`;
-    }
-
     let toastTimer = null;
     function toast(msg) {
       const t = document.getElementById("toast");
@@ -1228,17 +1174,18 @@
       toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
     }
 
-    function fmtSigned(v, decimals = 1, suffix = "", invertColor = false) {
+    function fmtSigned(v, decimals = 1, suffix = "", invertColor = false, skipZeroPct = false) {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
       const n = Number(v);
-      if (suffix === "%" && Math.abs(n) < 1e-9) return "--";
+      if ((suffix === "%" || skipZeroPct) && Math.abs(n) < 1e-9) return "--";
+      const dec = (suffix === "%") ? ((Math.abs(n) >= 0.01 && Math.abs(n) < 0.1) ? 2 : 1) : decimals;
       const sign = n > 0 ? "+" : "";
       let cls = "";
       if (n !== 0) {
         const isGood = invertColor ? n < 0 : n > 0;
         cls = isGood ? "pos" : "neg";
       }
-      return `<span class="${cls}">${sign}${n.toFixed(decimals)}${suffix}</span>`;
+      return `<span class="${cls}">${sign}${n.toFixed(dec)}${suffix}</span>`;
     }
 
     function fmtBpsInt(v, invertColor = true) {
@@ -1337,10 +1284,7 @@
       const [anchorDate, anchorVal] = anchor;
       const anchorMs = Date.parse(`${anchorDate}T00:00:00Z`);
 
-      const prevHit = valueOnOrBefore(
-        obsMap,
-        new Date(anchorMs - 86400000).toISOString().slice(0, 10)
-      );
+      const prevHit = valueOnOrBefore(obsMap, new Date(anchorMs - 86400000).toISOString().slice(0, 10));
       const prior1d = prevHit ? prevHit[1] : null;
 
       const backVal = days => {
@@ -1509,8 +1453,7 @@
             }
           });
           if (catDates.length) {
-            const latestCatDt = catDates.sort().slice(-1)[0];
-            clone.as_of[cat] = latestCatDt;
+            clone.as_of[cat] = catDates.sort().slice(-1)[0];
           }
         });
       }
@@ -1896,6 +1839,23 @@
       return "Global";
     }
 
+    function renderPctRowCells(r, asOf, isCurrency = false) {
+      const lbl = formatStaleLabel(r.name, r.as_of, asOf);
+      const valStr = isCurrency ? fmtNum(r.current, 2) : fmtComma(r.current, 0);
+      const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
+      return `
+        <tr>
+          <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${detailHtml}</td>
+          <td>${valStr}</td>
+          <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
+          <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
+          <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
+          <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
+          <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
+        </tr>
+      `;
+    }
+
     function renderMarkets(d, isBackdated) {
       const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
       const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
@@ -1926,46 +1886,35 @@
       updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
       renderTakeawayBox("ustExpectationsTakeawayBox", d, ["ust expectations"]);
 
-      const ustHtml = [];
-      ustHtml.push(`<tr class="grp-row"><td colspan="7">Yield</td></tr>`);
+      const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
+      const wholeMove = v => (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Math.round(Number(v)) : null;
+      const horizons = ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"];
+
+      const ustHtml = [`<tr class="grp-row"><td colspan="7">Yield</td></tr>`];
       TABLE_TENORS.forEach(t => {
         const c = curve[t] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
         ustHtml.push(`
           <tr>
             <td class="wrap-cell">UST ${t}</td>
             <td>${fmtNum(c.close, 2, "%")}</td>
-            <td>${fmtSigned(toBps(c.chg_1d), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1w), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_3m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(c.chg_1y), 0, " bps", true)}</td>
+            ${horizons.map(hk => `<td>${fmtSigned(toBps(c[hk]), 0, " bps", true)}</td>`).join("")}
           </tr>
         `);
       });
 
       ustHtml.push(`<tr class="grp-row"><td colspan="7">Curve Summary</td></tr>`);
-      const wholeMove = v => (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Math.round(Number(v)) : null;
       ustHtml.push(`
         <tr class="avg-row">
           <td class="wrap-cell">Average Yield Change</td>
           <td class="muted">--</td>
-          <td>${fmtSigned(wholeMove(curveMove.chg_1d), 0, " bps", true)}</td>
-          <td>${fmtSigned(wholeMove(curveMove.chg_1w), 0, " bps", true)}</td>
-          <td>${fmtSigned(wholeMove(curveMove.chg_1m), 0, " bps", true)}</td>
-          <td>${fmtSigned(wholeMove(curveMove.chg_3m), 0, " bps", true)}</td>
-          <td>${fmtSigned(wholeMove(curveMove.chg_1y), 0, " bps", true)}</td>
+          ${horizons.map(hk => `<td>${fmtSigned(wholeMove(curveMove[hk]), 0, " bps", true)}</td>`).join("")}
         </tr>
       `);
       ustHtml.push(`
         <tr class="regime-row">
           <td>Curve Movement</td>
           <td class="muted">--</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1d"))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1w"))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1m"))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_3m"))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1y"))}</td>
+          ${horizons.map(hk => `<td>${escapeHtml(periodRegimeLabel(curve, hk))}</td>`).join("")}
         </tr>
       `);
 
@@ -1978,11 +1927,7 @@
           <tr>
             <td class="wrap-cell">${lbl}</td>
             <td>${spCloseBps !== null ? `${spCloseBps} bps` : "--"}</td>
-            <td>${fmtSigned(wholeMove(s.chg_1d), 0, " bps")}</td>
-            <td>${fmtSigned(wholeMove(s.chg_1w), 0, " bps")}</td>
-            <td>${fmtSigned(wholeMove(s.chg_1m), 0, " bps")}</td>
-            <td>${fmtSigned(wholeMove(s.chg_3m), 0, " bps")}</td>
-            <td>${fmtSigned(wholeMove(s.chg_1y), 0, " bps")}</td>
+            ${horizons.map(hk => `<td>${fmtSigned(wholeMove(s[hk]), 0, " bps")}</td>`).join("")}
           </tr>
         `);
       });
@@ -1992,16 +1937,11 @@
       ustHtml.push(`<tr class="grp-row"><td colspan="7">Funding &amp; Breakevens</td></tr>`);
       diagOrder.forEach(k => {
         const it = rDiag[k] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
         ustHtml.push(`
           <tr>
             <td class="wrap-cell">${escapeHtml(it.label || k)}</td>
             <td>${fmtNum(it.close, 2, "%")}</td>
-            <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
+            ${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}
           </tr>
         `);
       });
@@ -2037,14 +1977,9 @@
       ];
 
       document.getElementById("oasBody").innerHTML = oasRowsSpec.map(spec => {
-        if (spec.type === "grp") {
-          return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
-        }
-        if (spec.type === "subgrp") {
-          return `<tr class="sub-grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
-        }
+        if (spec.type === "grp") return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
+        if (spec.type === "subgrp") return `<tr class="sub-grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
         const it = oas[spec.key] || {};
-        const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
         const rowCls = spec.key === "us_hy_ig_spread"
           ? "sub-row hy-ig-row"
           : (spec.indented ? "sub-row" : "");
@@ -2052,11 +1987,7 @@
           <tr class="${rowCls}">
             <td class="wrap-cell">${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
             <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
-            <td>${fmtSigned(toBps(it.chg_1d), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1w), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_3m), 0, " bps", true)}</td>
-            <td>${fmtSigned(toBps(it.chg_1y), 0, " bps", true)}</td>
+            ${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}
           </tr>
         `;
       }).join("");
@@ -2072,56 +2003,26 @@
             <tr class="sub-row">
               <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</td>
               <td>${fmtComma(r.current, 2)}</td>
-              <td>${formatPctText(r.pct_1d)}</td>
-              <td>${formatPctText(r.pct_1w)}</td>
-              <td>${formatPctText(r.pct_1m)}</td>
-              <td>${formatPctText(r.pct_3m)}</td>
-              <td>${formatPctText(r.pct_1y)}</td>
+              <td>${fmtSigned(r.pct_1d, 1, "%", false, true)}</td>
+              <td>${fmtSigned(r.pct_1w, 1, "%", false, true)}</td>
+              <td>${fmtSigned(r.pct_1m, 1, "%", false, true)}</td>
+              <td>${fmtSigned(r.pct_3m, 1, "%", false, true)}</td>
+              <td>${fmtSigned(r.pct_1y, 1, "%", false, true)}</td>
             </tr>
           `;
         });
 
-      const commHtml = [];
-      if (commRows.length) {
-        commRows.forEach(r => {
-          const lbl = formatStaleLabel(r.name, r.as_of, commAsOf);
-          commHtml.push(`
-            <tr>
-              <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-              <td>${fmtComma(r.current, 2)}</td>
-              <td>${formatPctText(r.pct_1d)}</td>
-              <td>${formatPctText(r.pct_1w)}</td>
-              <td>${formatPctText(r.pct_1m)}</td>
-              <td>${formatPctText(r.pct_3m)}</td>
-              <td>${formatPctText(r.pct_1y)}</td>
-            </tr>
-          `);
-        });
-      } else {
-        commHtml.push(`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`);
-      }
+      const commHtml = commRows.length
+        ? commRows.map(r => renderPctRowCells(r, commAsOf, false))
+        : [`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`];
       if (ratioRows.length) {
-        commHtml.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`);
-        commHtml.push(...ratioRows);
+        commHtml.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`, ...ratioRows);
       }
       document.getElementById("commBody").innerHTML = commHtml.join("");
       renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
 
       document.getElementById("fxBody").innerHTML = fxRows.length
-        ? fxRows.map(r => {
-            const lbl = formatStaleLabel(r.name, r.as_of, fxAsOf);
-            return `
-              <tr>
-                <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</td>
-                <td>${fmtNum(r.current, 2)}</td>
-                <td>${formatPctText(r.pct_1d)}</td>
-                <td>${formatPctText(r.pct_1w)}</td>
-                <td>${formatPctText(r.pct_1m)}</td>
-                <td>${formatPctText(r.pct_3m)}</td>
-                <td>${formatPctText(r.pct_1y)}</td>
-              </tr>
-            `;
-          }).join("")
+        ? fxRows.map(r => renderPctRowCells(r, fxAsOf, true)).join("")
         : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
       renderTakeawayBox("fxTakeawayBox", d, ["currencies", "fx"]);
 
@@ -2130,29 +2031,13 @@
       } else {
         const groupedEq = {};
         EQ_GROUP_ORDER.forEach(g => { groupedEq[g] = []; });
-        eqRows.forEach(r => {
-          const grp = classifyEquityGroup(r);
-          groupedEq[grp].push(r);
-        });
+        eqRows.forEach(r => groupedEq[classifyEquityGroup(r)].push(r));
         const eqHtml = [];
         EQ_GROUP_ORDER.forEach(grp => {
           const list = groupedEq[grp];
           if (!list.length) return;
           eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
-          list.forEach(r => {
-            const eqLabel = formatStaleLabel(r.name, r.as_of, eqAsOf);
-            eqHtml.push(`
-              <tr>
-                <td class="wrap-cell" title="${escapeHtml(eqLabel)}">${escapeHtml(eqLabel)}</td>
-                <td>${fmtComma(r.current, 0)}</td>
-                <td>${formatPctText(r.pct_1d)}</td>
-                <td>${formatPctText(r.pct_1w)}</td>
-                <td>${formatPctText(r.pct_1m)}</td>
-                <td>${formatPctText(r.pct_3m)}</td>
-                <td>${formatPctText(r.pct_1y)}</td>
-              </tr>
-            `);
-          });
+          list.forEach(r => eqHtml.push(renderPctRowCells(r, eqAsOf, false)));
         });
         document.getElementById("eqBody").innerHTML = eqHtml.join("");
       }
@@ -2176,9 +2061,7 @@
           const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
           const key = `${r}|${t}`;
           buckets[key] = buckets[key] || [];
-          if (buckets[key].length < perCombo) {
-            buckets[key].push(it);
-          }
+          if (buckets[key].length < perCombo) buckets[key].push(it);
         }
         const picked = [];
         const seen = new Set();
@@ -2195,11 +2078,10 @@
         return { visible: picked, totalMatching: sorted.length, subLabel: "" };
       }
 
-      const filtered = sorted.filter(item => {
-        const rOk = region === "ALL" || item.region === region;
-        const tOk = topic === "ALL" || item.topic === topic;
-        return rOk && tOk;
-      });
+      const filtered = sorted.filter(item =>
+        (region === "ALL" || item.region === region) &&
+        (topic === "ALL" || item.topic === topic)
+      );
       const limit = 15 * step;
       return {
         visible: filtered.slice(0, limit),
@@ -2217,9 +2099,7 @@
           (STATE.topic === "ALL" || it.topic === STATE.topic)
         );
         if (quickMatch.length < 15 * STATE.newsStep) {
-          try {
-            await ensureStore("news", "news_history.json");
-          } catch {}
+          try { await ensureStore("news", "news_history.json"); } catch {}
         }
       }
       renderNews(d);
@@ -2302,14 +2182,13 @@
       const byRegCountries = {};
       REGION_GROUPS.forEach(reg => {
         const list = Array.isArray(groups[reg]) ? groups[reg].filter(Boolean) : [];
-        const codes = [...new Set(
+        byRegCountries[reg] = [...new Set(
           list.map(ev => String((ev && ev.country) || "").trim().toUpperCase()).filter(c => c && c !== "--")
         )].sort();
-        byRegCountries[reg] = codes;
       });
 
       const regionsToRender = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
-      const html = regionsToRender.map(reg => {
+      wrap.innerHTML = regionsToRender.map(reg => {
         const codes = byRegCountries[reg] || [];
         if (!codes.length && STATE.calActiveRegion !== reg) return "";
         const regActive = STATE.calActiveRegion === reg;
@@ -2325,8 +2204,6 @@
         `;
       }).join("");
 
-      wrap.innerHTML = html;
-
       wrap.querySelectorAll(".cal-reg-label").forEach(lbl => {
         lbl.addEventListener("click", () => {
           const r = lbl.getAttribute("data-calreg");
@@ -2339,11 +2216,8 @@
         btn.addEventListener("click", () => {
           const c = btn.getAttribute("data-calctry");
           if (!c) return;
-          if (STATE.calUnselectedCountries.has(c)) {
-            STATE.calUnselectedCountries.delete(c);
-          } else {
-            STATE.calUnselectedCountries.add(c);
-          }
+          if (STATE.calUnselectedCountries.has(c)) STATE.calUnselectedCountries.delete(c);
+          else STATE.calUnselectedCountries.add(c);
           if (STATE.viewData) renderCalendar(STATE.viewData);
         });
       });
@@ -2366,7 +2240,6 @@
       document.getElementById("calWindowDesc").textContent = `${pastDays}d past · ${futureDays}d ahead`;
 
       const shown = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
-      const body = document.getElementById("calendarBody");
       const rows = [];
 
       for (const grp of shown) {
@@ -2400,7 +2273,6 @@
         for (const ev of list) {
           const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
           const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
-          const mult = ev.multiplier;
           const isFut = Boolean(ev.is_future);
           rows.push(`
             <tr class="${isFut ? "cal-up" : ""}">
@@ -2408,25 +2280,21 @@
               <td>${escapeHtml(ev.country || "--")}</td>
               <td>${escapeHtml(datePart)}</td>
               <td>${escapeHtml(timePart)}</td>
-              <td>${escapeHtml(fmtCalVal(ev.actual, mult, isFut))}</td>
-              <td>${escapeHtml(fmtCalVal(ev.forecast, mult, false))}</td>
-              <td>${escapeHtml(fmtCalVal(ev.prior, mult, false))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, isFut))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td>
+              <td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td>
             </tr>
           `);
         }
       }
-      body.innerHTML = rows.join("");
-
+      document.getElementById("calendarBody").innerHTML = rows.join("");
       setSectionFooter("footer-calendar", `Source: Biquote Calendar API & biquote_history.json (2w past, 2w ahead; step back week by week).`);
     }
 
     async function loadOlderCalendarWeek() {
       if (!STATE.histCache.bq) {
-        try {
-          await ensureStore("bq", "biquote_history.json");
-        } catch (err) {
-          toast(`Could not load biquote_history.json: ${err.message}`);
-        }
+        try { await ensureStore("bq", "biquote_history.json"); }
+        catch (err) { toast(`Could not load biquote_history.json: ${err.message}`); }
       }
       STATE.calExtraPastWeeks += 1;
       if (STATE.viewData) renderCalendar(STATE.viewData);
@@ -2602,10 +2470,9 @@
           const econLabel = formatStaleLabel(baseName, item.as_of, ratesAsOf);
 
           const noGap = NO_POLICY_GAP_CODES.has(codeU);
-          const g1m = noGap ? null : item.policy_gap_1m_bps;
-          const g3m = noGap ? null : item.policy_gap_3m_bps;
-          const g6m = noGap ? null : item.policy_gap_6m_bps;
-          const g1y = noGap ? null : item.policy_gap_1y_bps;
+          const gapCols = [item.policy_gap_1m_bps, item.policy_gap_3m_bps, item.policy_gap_6m_bps, item.policy_gap_1y_bps]
+            .map(g => (!noGap && g !== null && g !== undefined) ? fmtBpsInt(g, true) : "<span class='muted'>--</span>")
+            .join("</td><td class='col-even'>");
 
           htmlRows.push(`
             <tr>
@@ -2616,17 +2483,14 @@
               <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${g1m !== null && g1m !== undefined ? fmtBpsInt(g1m, true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${g3m !== null && g3m !== undefined ? fmtBpsInt(g3m, true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${g6m !== null && g6m !== undefined ? fmtBpsInt(g6m, true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${g1y !== null && g1y !== undefined ? fmtBpsInt(g1y, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-even">${gapCols}</td>
               <td class="col-odd">${fmtNum(item.yield_10y, 2, "%")}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_1y_bps, 0, " bps", true)}</td>
               <td class="col-even">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
-              <td class="col-even">${formatPctText(item.cds_chg_1m, true)}</td>
-              <td class="col-even">${formatPctText(item.cds_chg_6m, true)}</td>
+              <td class="col-even">${fmtSigned(item.cds_chg_1m, 1, "%", true, true)}</td>
+              <td class="col-even">${fmtSigned(item.cds_chg_6m, 1, "%", true, true)}</td>
               <td class="col-even">${fmtNum(item.cds_pd_pct, 1, "%")}</td>
             </tr>
           `);
@@ -2694,9 +2558,8 @@
 
       const failed = [];
       for (const [label, fn] of steps) {
-        try {
-          fn();
-        } catch (err) {
+        try { fn(); }
+        catch (err) {
           console.error(`Render error (${label}):`, err);
           failed.push(`${label}: ${err.message}`);
         }
