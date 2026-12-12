@@ -2611,11 +2611,11 @@
             <tr>
               <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
               <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
-              <td class="col-even">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-odd">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>--</span>"}</td>
+              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${g1m !== null && g1m !== undefined ? fmtBpsInt(g1m, true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${g3m !== null && g3m !== undefined ? fmtBpsInt(g3m, true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${g6m !== null && g6m !== undefined ? fmtBpsInt(g6m, true) : "<span class='muted'>--</span>"}</td>
