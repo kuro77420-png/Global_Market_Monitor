@@ -480,9 +480,9 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
             continue
 
         cc = clean_txt(ev.get("country")).upper()
-        if _is_calendar_event_excluded(cc, indicator, ev):
-            continue
         reg = classify_region_group(cc, ev.get("region_group"))
+        if reg not in grouped:
+            continue
 
         eid = clean_txt(ev.get("event_id")) or f"{reg}|{ts}|{indicator}"
         if eid in seen:
