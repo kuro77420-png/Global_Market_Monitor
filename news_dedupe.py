@@ -1,87 +1,94 @@
-name: Deduplicate & Summarize News History
+"""news_dedupe.py - standalone maintenance pass (no RSS calls).
 
-on:
-  workflow_dispatch:
-    inputs:
-      max_batches:
-        description: "Max Gemini batches (15 items per batch) for this pass"
-        required: false
-        default: "10"
-        type: choice
-        options:
-          - "0"
-          - "3"
-          - "5"
-          - "10"
-          - "15"
-          - "20"
-      retag_days:
-        description: "Re-triage legacy (old-schema) items from the last N days (0 = off)"
-        required: false
-        default: "0"
-        type: choice
-        options:
-          - "0"
-          - "7"
-          - "14"
-          - "30"
-      rebuild_data_json:
-        description: "Also rebuild data.json after updating news_history.json"
-        required: false
-        default: "true"
-        type: choice
-        options:
-          - "true"
-          - "false"
+1. Prunes items older than WINDOW_RETENTION_DAYS (45) and re-applies current noise /
+   ratings-scope / tier rules (shrinks news_history.json; no API calls).
+2. Triages pending items, rule-only items still lacking a Gemini summary, and - optionally -
+   legacy items from an older schema (RETAG_DAYS > 0), newest first, in batches of 15.
+3. Deduplicates (exact link/id -> title-token similarity -> same-day theme cap) and updates
+   importance via corroboration using news_config.py.
+"""
+import datetime
+import os
+import time
 
-permissions:
-  contents: write
+from news_config import (
+    IST,
+    WINDOW_RETENTION_DAYS,
+    clean_txt,
+    load_json_dict,
+    prune_store,
+    save_json_dict,
+    triage_and_dedupe,
+)
 
-concurrency:
-  group: news-history
-  cancel-in-progress: false
+NEWS_HISTORY_FILE = "news_history.json"
+DEFAULT_MAX_BATCHES = 10
+START_TS = time.monotonic()
+BUDGET_SEC = float(os.environ.get("MAINT_BUDGET_SEC", os.environ.get("NEWS_BUDGET_SEC", "420")))
 
-jobs:
-  dedupe-summarize-news:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+def time_left() -> float:
+    return BUDGET_SEC - (time.monotonic() - START_TS)
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
 
-      - name: Install dependencies
-        run: pip install requests
+def run_dedupe_and_summarize(max_batches: int = DEFAULT_MAX_BATCHES, retag_days: int = 0) -> dict:
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    now_ts = int(now_utc.timestamp())
+    ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
-      - name: Prune (45 days), deduplicate & triage news_history.json
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MAX_BATCHES: ${{ inputs.max_batches }}
-          RETAG_DAYS: ${{ inputs.retag_days }}
-          MAINT_BUDGET_SEC: "480"
-        run: python dedupe_summarize_news.py
+    if not os.path.exists(NEWS_HISTORY_FILE):
+        raise FileNotFoundError(f"{NEWS_HISTORY_FILE} not found")
+    store = load_json_dict(NEWS_HISTORY_FILE, {})
+    if not store:
+        raise ValueError(f"{NEWS_HISTORY_FILE} is empty or not a JSON object")
+    store.setdefault("meta", {})
+    store.setdefault("items", [])
+    store.setdefault("pending", [])
+    before = len(store.get("items") or [])
 
-      - name: Rebuild data.json (optional)
-        if: ${{ inputs.rebuild_data_json == 'true' }}
-        run: python build_data.py
+    prune = prune_store(store, now_ts)
+    res = triage_and_dedupe(store, api_key, max_batches, now_ts, time_left=time_left, retag_days=retag_days)
 
-      - name: Commit updated news_history.json and data.json
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news_history.json
-          if [ "${{ inputs.rebuild_data_json }}" = "true" ]; then
-            git add data.json
-          fi
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "chore: dedupe & triage news_history.json [skip ci]"
-            git pull --rebase origin main || true
-            git push
-          fi
+    items = store["items"]
+    items.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
+    unsummarized = sum(1 for it in items if it.get("origin") != "calendar" and not clean_txt(it.get("summary")))
+    errors = res.pop("errors")
+
+    meta = store["meta"]
+    meta["last_updated_ist"] = ist_str
+    meta["last_updated_utc"] = now_utc.isoformat()
+    meta["total_items"] = len(items)
+    meta["pending_items"] = len(store["pending"])
+    meta["retention_days"] = WINDOW_RETENTION_DAYS
+    meta["last_manual_maintenance"] = {
+        "ran_at_ist": ist_str,
+        "items_before": before,
+        "items_after": len(items),
+        "expired_older_than_days": WINDOW_RETENTION_DAYS,
+        "expired_removed": prune["expired"],
+        "rule_pruned": prune["pruned"],
+        **res,
+        "remaining_unsummarized": unsummarized,
+        "retag_days": retag_days,
+        "errors": errors,
+        "elapsed_sec": round(time.monotonic() - START_TS, 1),
+    }
+    save_json_dict(NEWS_HISTORY_FILE, store)
+    print(
+        f"Updated {NEWS_HISTORY_FILE}: {before} -> {len(items)} items | expired={prune['expired']} "
+        f"rule_pruned={prune['pruned']} dedupe_removed={res['dedupe_removed']} "
+        f"triage_batches={res['triaged_batches']} pending_left={res['pending_left']} errors={len(errors)}"
+    )
+    return store
+
+
+if __name__ == "__main__":
+    run_dedupe = os.environ.get("RUN_DEDUPE", "true").strip().lower() in ("1", "true", "yes", "")
+    seed = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
+    cap = int(os.environ.get("MAX_BATCHES", str(DEFAULT_MAX_BATCHES)) or DEFAULT_MAX_BATCHES)
+    retag = int(os.environ.get("RETAG_DAYS", "14" if seed else "0") or 0)
+    if not run_dedupe and not seed:
+        print("RUN_DEDUPE=false and SEED_HISTORY=false; skipping news_dedupe.py")
+    else:
+        run_dedupe_and_summarize(max_batches=max(0, cap), retag_days=max(0, retag))
