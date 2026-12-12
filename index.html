@@ -535,19 +535,19 @@
       border-left: 1px solid var(--border);
     }
     th.grp-gap, td.col-gap {
-      background-color: var(--gap-bg);
+      background-color: var(--panel);
     }
     th.grp-gap {
-      background: var(--gap-bg);
-      color: var(--gap-fg);
+      background: var(--panel-2);
+      color: var(--text);
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
     }
     td.col-gap {
-      background-color: var(--gap-bg);
+      background-color: var(--panel);
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
-      font-weight: 600;
+      font-weight: 400;
     }
 
     th { white-space: normal; word-break: break-word; }
@@ -1259,7 +1259,7 @@
       return `<span class="${cls}">${sign}${n.toFixed(decimals)}${suffix}</span>`;
     }
 
-    function fmtBpsInt(v, invertColor = false) {
+    function fmtBpsInt(v, invertColor = true) {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
       const n = Math.round(Number(v));
       const sign = n > 0 ? "+" : "";
@@ -2632,18 +2632,17 @@
           const g1y = noGap ? null : item.policy_gap_1y_bps;
 
           htmlRows.push(`
-            <tr>
-              <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
+            <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
               <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
               <td class="col-even">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g1m !== null && g1m !== undefined ? fmtBpsInt(g1m) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g3m !== null && g3m !== undefined ? fmtBpsInt(g3m) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g6m !== null && g6m !== undefined ? fmtBpsInt(g6m) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g1y !== null && g1y !== undefined ? fmtBpsInt(g1y) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g1m !== null && g1m !== undefined ? fmtBpsInt(g1m, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g3m !== null && g3m !== undefined ? fmtBpsInt(g3m, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g6m !== null && g6m !== undefined ? fmtBpsInt(g6m, true) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g1y !== null && g1y !== undefined ? fmtBpsInt(g1y, true) : "<span class='muted'>--</span>"}</td>
               <td class="col-odd">${fmtNum(item.yield_10y, 2, "%")}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
