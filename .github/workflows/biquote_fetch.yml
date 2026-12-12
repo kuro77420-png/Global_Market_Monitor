@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       seed_history:
-        description: "Seed 90-day calendar window instead of 7-day window"
+        description: "Seed -365d calendar history across all countries & priorities"
         required: false
         default: "false"
         type: choice
@@ -18,7 +18,7 @@ permissions:
 jobs:
   fetch-biquote:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -37,6 +37,13 @@ jobs:
         env:
           SEED_HISTORY: ${{ inputs.seed_history }}
         run: python biquote_fetch.py
+
+      - name: Upload all datapoints CSV artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: biquote-all-datapoints-csv
+          path: biquote_all_datapoints.csv
+          if-no-files-found: ignore
 
       - name: Commit updated biquote_history.json
         run: |
