@@ -865,7 +865,7 @@ def build_triage_prompt(batch: list[dict], recent_titles: list[str] | None = Non
             "country_hint": it.get("country") or "",
             "topic_hint": it.get("topic") or "",
             "title": it.get("title") or "",
-            "snippet": (it.get("snippet") or "")[:300],
+            "snippet": (it.get("snippet") or "")[:450],
         }
         for i, it in enumerate(batch)
     ]
