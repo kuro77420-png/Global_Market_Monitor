@@ -140,7 +140,7 @@ COUNTRIES: list[Country] = [
     _c("BR", "Brazil", "LTAM", "3", "BCB", r"brazil|brazilian|bcb|banco central do brasil|selic|bovespa|ibovespa|brasilia|brazilian real", r"\bBRL\b"),
     _c("MX", "Mexico", "LTAM", "3", "Banxico", r"mexico|mexican|banxico|mexican peso"),
     _c("EG", "Egypt", "MENA", "3", "CBE", r"egypt|egyptian|cairo|egyptian pound"),
-    _c("TR", "Turkey", "EURZ", "3", "CBRT", r"turkey|türkiye|turkiye|turkish|lira|cbrt|istanbul|ankara"),
+    _c("TR", "Turkey", "MENA", "3", "CBRT", r"turkey|türkiye|turkiye|turkish|lira|cbrt|istanbul|ankara"),
     # Geopolitics / global watch countries
     _c("IR", "Iran", "MENA", "G", "-", r"iran|iranian|tehran|hormuz|strait of hormuz|houthis?|red sea"),
     _c("RU", "Russia", "EURZ", "G", "CBR", r"russia|russian|kremlin|moscow|ruble"),
