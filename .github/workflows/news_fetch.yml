@@ -4,21 +4,27 @@ on:
   workflow_dispatch:
     inputs:
       seed_history:
-        description: "Re-tag and seed recent news window"
+        description: "Seed recent news history (false = incremental, true = seed)"
         required: false
         default: "false"
         type: choice
         options:
           - "false"
           - "true"
+  # schedule:
+  #   - cron: "10 */2 * * *"
 
 permissions:
   contents: write
 
+concurrency:
+  group: news-history
+  cancel-in-progress: false
+
 jobs:
   fetch-news:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
 
     steps:
       - name: Checkout repository
@@ -37,6 +43,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEED_HISTORY: ${{ inputs.seed_history }}
+          NEWS_BUDGET_SEC: "540"
         run: python news_fetch.py
 
       - name: Commit updated news_history.json
