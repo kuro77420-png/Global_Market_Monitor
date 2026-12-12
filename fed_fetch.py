@@ -24,7 +24,6 @@ UST_ARCHIVE_XML_TMPL = (
 FRED_API_OBS_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_CSV_FALLBACK_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
-SEED_START_ISO = "2024-01-01"
 HTTP_SLEEP_SEC = 0.2
 
 UST_TENOR_FIELDS = [
@@ -120,9 +119,9 @@ def normalize_date_map(by_date: dict, max_iso: str) -> dict:
     return dict(sorted(cleaned.items()))
 
 
-def compute_recent_start_iso(now_date: datetime.date) -> str:
-    """Current year start; includes prior year if currently in January."""
-    start_year = now_date.year - 1 if now_date.month == 1 else now_date.year
+def compute_window_start_iso(now_date: datetime.date, seed_history: bool) -> str:
+    """Seed mode fetches last two calendar years (prior year + current year); normal mode fetches current year."""
+    start_year = now_date.year - 1 if seed_history else now_date.year
     return datetime.date(start_year, 1, 1).isoformat()
 
 
@@ -174,6 +173,9 @@ def _parse_ust_xml_text(xml_text: str, max_iso: str) -> dict[str, dict[str, floa
 
 def fetch_ust_par_observations(years: list[int], max_iso: str, errors: list[str]) -> dict[str, dict[str, float]]:
     merged: dict[str, dict[str, float]] = {t: {} for t, _ in UST_TENOR_FIELDS}
+    current_yr = datetime.date.fromisoformat(max_iso).year
+    current_yr_ok = False
+
     for yr in years:
         if time_left() < 15:
             errors.append(f"UST XML paused at {yr}: time budget")
@@ -183,13 +185,17 @@ def fetch_ust_par_observations(years: list[int], max_iso: str, errors: list[str]
             resp = requests.get(url, headers=HTTP_HEADERS, timeout=(10, 25))
             resp.raise_for_status()
             parsed = _parse_ust_xml_text(resp.text or "", max_iso)
+            has_rows = any(bool(obs) for obs in parsed.values())
             for t, obs in parsed.items():
                 merged[t].update(obs)
+            if yr == current_yr and has_rows:
+                current_yr_ok = True
         except Exception as exc:
             errors.append(f"UST XML {yr}: {sanitize_err(exc)}")
         time.sleep(HTTP_SLEEP_SEC)
 
-    if time_left() >= 10:
+    # Skip current-month.xml when yearly archive succeeded to avoid redundant pull; use only as fallback
+    if not current_yr_ok and time_left() >= 10:
         try:
             resp = requests.get(UST_CURRENT_MONTH_XML_URL, headers=HTTP_HEADERS, timeout=(10, 25))
             resp.raise_for_status()
@@ -197,7 +203,7 @@ def fetch_ust_par_observations(years: list[int], max_iso: str, errors: list[str]
             for t, obs in parsed_cur.items():
                 merged[t].update(obs)
         except Exception as exc:
-            errors.append(f"UST current-month XML: {sanitize_err(exc)}")
+            errors.append(f"UST current-month XML fallback: {sanitize_err(exc)}")
 
     return merged
 
@@ -261,7 +267,8 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     max_iso = now_utc.date().isoformat()
-    recent_start_iso = compute_recent_start_iso(now_utc.date())
+    seed_start_iso = compute_window_start_iso(now_utc.date(), seed_history=True)
+    recent_start_iso = compute_window_start_iso(now_utc.date(), seed_history=False)
     fred_api_key = os.environ.get("FRED_API_KEY", "").strip()
     errors: list[str] = []
 
@@ -277,13 +284,14 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
     })
     store.setdefault("meta", {})
     store["meta"].setdefault("created_at_ist", ist_str)
+    store["meta"].pop("retention_days", None)
     store["meta"]["retention_policy"] = "preserve_all_historical_years"
 
     tenors_store = store.setdefault("ust_par", {}).setdefault("tenors", {})
     has_existing_ust = any(
         bool((tenors_store.get(t) or {}).get("observations")) for t, _ in UST_TENOR_FIELDS
     )
-    ust_start_iso = SEED_START_ISO if (seed_history or not has_existing_ust) else recent_start_iso
+    ust_start_iso = seed_start_iso if (seed_history or not has_existing_ust) else recent_start_iso
     start_yr = datetime.date.fromisoformat(ust_start_iso).year
     years = list(range(start_yr, now_utc.date().year + 1))
 
@@ -313,7 +321,7 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
         s_entry["label"] = label
         obs = s_entry.setdefault("observations", {})
 
-        pull_start = SEED_START_ISO if (seed_history or not obs) else recent_start_iso
+        pull_start = seed_start_iso if (seed_history or not obs) else recent_start_iso
         fetched_obs = fetch_fred_series_obs(sid, pull_start, max_iso, fred_api_key, errors)
         if fetched_obs:
             obs.update(fetched_obs)
@@ -330,7 +338,7 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
         "fred_series_ok": fred_ok,
         "seed_history": seed_history,
         "used_fred_api": bool(fred_api_key),
-        "recent_pull_start": recent_start_iso,
+        "pull_start": ust_start_iso,
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
@@ -344,7 +352,7 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
 
 
 def main() -> None:
-    seed_mode = os.environ.get("SEED_HISTORY", "").strip().lower() in ("1", "true", "yes")
+    seed_mode = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
     run_fed_fetch(seed_history=seed_mode)
 
 
