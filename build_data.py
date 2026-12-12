@@ -18,6 +18,7 @@ YFINANCE_HISTORY_FILE = "yfinance_history.json"
 OUT_DATA_FILE = "data.json"
 
 WINDOW_RETENTION_DAYS = 45
+POLICY_SUMMARY_DAYS = 15
 NO_POLICY_GAP_CODES = {"FR", "IT", "ES"}
 
 REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
@@ -301,11 +302,28 @@ def is_strict_rating_story(title: str, summary: str) -> bool:
     return bool(ALLOWED_RATING_AGENCY_RE.search(combined) and RATING_ACTION_WORDS_RE.search(combined))
 
 
+def _policy_map_from_store(news_store: dict) -> dict[str, str]:
+    tk = news_store.get("takeaways")
+    pol = tk.get("policy") if isinstance(tk, dict) else {}
+    if not isinstance(pol, dict):
+        return {}
+    out: dict[str, str] = {}
+    for k, v in pol.items():
+        if isinstance(v, dict) and clean_txt(v.get("text")):
+            out[str(k).upper()] = clean_txt(v.get("text"))
+        elif isinstance(v, str) and clean_txt(v):
+            out[str(k).upper()] = clean_txt(v)
+    return out
+
+
 def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, dict], dict]:
     cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
+    cutoff_15d_ts = int((now_utc - datetime.timedelta(days=POLICY_SUMMARY_DAYS)).timestamp())
     raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
-    cleaned: list[dict] = []
+    policy_texts = _policy_map_from_store(news_store)
 
+    cleaned: list[dict] = []
+    country_items_15d: dict[str, list[dict]] = {}
     country_bucket: dict[str, dict] = {}
     session_counts_by_date: dict[str, int] = {}
     topic_counts: dict[str, int] = {}
@@ -331,7 +349,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             if isinstance(r, dict) and clean_txt(r.get("source"))
         ]
 
-        cleaned.append({
+        item_dict = {
             "id": clean_txt(it.get("id")) or f"{ts}-{abs(hash(title))}",
             "region": reg,
             "topic": top,
@@ -347,7 +365,8 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             "link": clean_txt(it.get("link")),
             "importance": imp,
             "related_sources": rel_out[:5],
-        })
+        }
+        cleaned.append(item_dict)
 
         region_counts[reg] = region_counts.get(reg, 0) + 1
         topic_counts[top] = topic_counts.get(top, 0) + 1
@@ -356,6 +375,9 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             session_counts_by_date[day_key] = session_counts_by_date.get(day_key, 0) + 1
 
         if cc not in ("GLOBAL", "OTHER", ""):
+            if not ts or ts >= cutoff_15d_ts:
+                country_items_15d.setdefault(cc, []).append(item_dict)
+
             entry = country_bucket.setdefault(
                 cc,
                 {
@@ -367,6 +389,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
                     "outlook_mentions": 0,
                     "latest_headline": title,
                     "latest_summary": summ,
+                    "policy_summary": "",
                     "latest_ts_epoch": ts,
                     "stance": "neutral",
                 },
@@ -392,6 +415,23 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
                 entry["stance"] = "hawkish"
             elif dovish_hits > hawkish_hits:
                 entry["stance"] = "dovish"
+
+    for cc, entry in country_bucket.items():
+        if cc in policy_texts:
+            entry["policy_summary"] = policy_texts[cc]
+        else:
+            recent_c = sorted(
+                country_items_15d.get(cc) or [],
+                key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)),
+            )
+            sents: list[str] = []
+            for r_it in recent_c[:3]:
+                cand = clean_txt(r_it.get("summary") or r_it.get("title"))
+                if cand and cand not in sents:
+                    sents.append(cand)
+                if len(sents) >= 2:
+                    break
+            entry["policy_summary"] = " ".join(sents[:3])
 
     cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
     active_session_date = (
@@ -977,7 +1017,7 @@ def main() -> None:
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     prev_data = load_json_dict(OUT_DATA_FILE, {})
 
-    news_store = load_json_dict(NEWS_HISTORY_FILE, {"items": [], "takeaways": [], "meta": {}})
+    news_store = load_json_dict(NEWS_HISTORY_FILE, {"items": [], "takeaways": {}, "meta": {}})
     bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
     wgb_store = load_json_dict(WGB_HISTORY_FILE, {"latest_fallback": {"countries": {}, "by_region": {}, "latest_10y": {}, "latest_cds": {}}, "bis_merged": {}, "meta": {}})
@@ -1010,11 +1050,7 @@ def main() -> None:
     )
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
 
-    takeaways = (
-        news_store.get("takeaways")
-        if isinstance(news_store.get("takeaways"), list) and news_store.get("takeaways")
-        else (prev_data.get("takeaways") if isinstance(prev_data.get("takeaways"), list) else [])
-    )
+    takeaways = news_store.get("takeaways") if news_store.get("takeaways") else (prev_data.get("takeaways") or [])
     takeaways_updated_utc = news_store.get("takeaways_updated_utc") or prev_data.get("takeaways_updated_utc") or ""
 
     payload = {
