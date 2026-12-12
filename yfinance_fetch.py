@@ -205,7 +205,8 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     incremental_start_iso = (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
     pull_start_iso = SEED_START_DATE if seed_history else incremental_start_iso
     end_iso = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
-
+    errors: list[str] = []
+    
     store = load_json_dict(YFINANCE_HISTORY_FILE, {
         "meta": {
             "source": "yfinance",
