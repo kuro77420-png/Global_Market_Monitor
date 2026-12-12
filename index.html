@@ -450,6 +450,7 @@
       font-size: calc(13.5px * var(--tab-scale));
     }
     .tbl-scroll table { min-width: 580px; }
+    
     #tab-calendar .tbl-scroll table { min-width: 720px; }
     th, td {
       border-bottom: 1px solid var(--border);
@@ -512,8 +513,8 @@
     }
     tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
 
-    .tbl-scroll tr.cal-up td,
-    .tbl-scroll tr.cal-up td:first-child,
+    .tbl-scroll tr.cal-up td {background: var(--panel-alt);}
+    .tbl-scroll tr.cal-up td:first-child {background: var(--panel);}
     tr.hy-ig-row td,
     .tbl-scroll tr.hy-ig-row td:first-child,
     tr.avg-row td,
@@ -1515,36 +1516,75 @@
       }
     }
 
+    function getNormalizedTakeaways(d) {
+      if (!d || typeof d !== "object") return [];
+      const raw = d.takeaways !== undefined ? d.takeaways : d.takeaway;
+
+      if (Array.isArray(raw)) {
+        return raw.filter(item => item && typeof item === "object");
+      }
+
+      if (raw && typeof raw === "object") {
+        const sections = (raw.sections && typeof raw.sections === "object") ? raw.sections : raw;
+        return Object.entries(sections)
+          .filter(([, val]) => val && typeof val === "object" && typeof val.text === "string")
+          .map(([key, val]) => ({
+            key,
+            theme: val.title || key.replace(/_/g, " "),
+            text: val.text,
+            links: Array.isArray(val.links) ? val.links : []
+          }));
+      }
+      return [];
+    }
+
     function renderLeadSynthesis(d) {
       const box = document.getElementById("marketsLeadSynthesis");
       if (!box) return;
-      const list = (d && Array.isArray(d.takeaways)) ? d.takeaways : [];
+      const list = getNormalizedTakeaways(d);
       if (!list.length) {
         box.innerHTML = "";
         return;
       }
 
-      const priorityThemes = ["UST Expectations", "UST", "Spreads", "Equity", "Commodities", "Currencies"];
-      const ordered = priorityThemes
-        .map(th => list.find(t => t && String(t.theme || "").trim().toLowerCase() === th.toLowerCase()))
-        .filter(Boolean);
+      const cons = list.find(t =>
+        ["consolidation", "market consolidation"].includes(String(t.key || t.theme || "").trim().toLowerCase())
+      );
 
-      const sents = [];
+      let sents = [];
       const seenLinks = new Set();
       const links = [];
 
-      ordered.forEach(item => {
-        const parts = splitSentencesSafe(item.text || "");
-        if (parts[0] && sents.length < 5) {
-          sents.push(parts[0]);
-        }
-        (Array.isArray(item.links) ? item.links : []).forEach(l => {
+      if (cons && cons.text) {
+        sents = splitSentencesSafe(cons.text).slice(0, 6);
+        (Array.isArray(cons.links) ? cons.links : []).forEach(l => {
           const u = l && (l.link || l.url);
           if (!u || seenLinks.has(u) || links.length >= 5) return;
           seenLinks.add(u);
           links.push(l);
         });
-      });
+      } else {
+        const priority = ["ust_expectations", "ust expectations", "ust", "spreads", "equity", "commodities", "currencies"];
+        const ordered = priority
+          .map(p => list.find(t => [String(t.key || "").toLowerCase(), String(t.theme || "").toLowerCase()].includes(p)))
+          .filter(Boolean);
+
+        ordered.forEach(item => {
+          const parts = splitSentencesSafe(item.text || "");
+          if (parts[0] && sents.length < 5) sents.push(parts[0]);
+          (Array.isArray(item.links) ? item.links : []).forEach(l => {
+            const u = l && (l.link || l.url);
+            if (!u || seenLinks.has(u) || links.length >= 5) return;
+            seenLinks.add(u);
+            links.push(l);
+          });
+        });
+      }
+
+      if (!sents.length) {
+        box.innerHTML = "";
+        return;
+      }
 
       const linksHtml = links.length
         ? " " + links.map(l =>
@@ -1553,25 +1593,26 @@
         : "";
 
       box.innerHTML =
-        `<div class="lead-synthesis-title">Consolidated Cross-Asset Synthesis</div>` +
+        `<div class="lead-synthesis-title">${escapeHtml((cons && cons.theme) || "Consolidated Cross-Asset Synthesis")}</div>` +
         `<div class="lead-synthesis-body">${escapeHtml(sents.join(" "))}${linksHtml}</div>`;
     }
 
     function renderTakeawayBox(boxElId, d, keys) {
       const el = document.getElementById(boxElId);
       if (!el) return;
-      const list = (d && Array.isArray(d.takeaways)) ? d.takeaways : [];
+      const list = getNormalizedTakeaways(d);
       const lowered = (keys || []).map(k => String(k || "").trim().toLowerCase());
       const found = list.find(t =>
-        t && typeof t === "object" && lowered.includes(String(t.theme || t.key || t.title || "").trim().toLowerCase())
+        lowered.includes(String(t.key || "").trim().toLowerCase()) ||
+        lowered.includes(String(t.theme || t.title || "").trim().toLowerCase())
       );
-      if (!found) {
+      if (!found || !found.text) {
         el.innerHTML = "";
         return;
       }
 
       const title = String(found.theme || found.title || "").trim();
-      const conciseSents = splitSentencesSafe(found.text || found.detail || "").slice(0, 3).join(" ");
+      const conciseSents = splitSentencesSafe(found.text).slice(0, 3).join(" ");
       const rawLinks = Array.isArray(found.links) ? found.links : [];
       const seenLinks = new Set();
       const links = rawLinks.filter(l => {
@@ -1589,7 +1630,7 @@
 
       el.innerHTML =
         `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}` +
-        `${conciseSents ? `<div class="takeaway-body">${escapeHtml(conciseSents)}${inlineLinksHtml}</div>` : ""}`;
+        `<div class="takeaway-body">${escapeHtml(conciseSents)}${inlineLinksHtml}</div>`;
     }
 
     function setSectionFooter(id, htmlText) {
@@ -2414,6 +2455,20 @@
       updateInspectBar(mapByTenor, tenor, STATE.sovCountry || "", "sovCurveInspectBar");
     }
 
+    function formatShortDayMonth(rawDate) {
+      if (!rawDate || rawDate === "--") return "--";
+      const s = String(rawDate).trim();
+      const dt = /^\d{4}-\d{2}-\d{2}$/.test(s)
+        ? new Date(`${s}T00:00:00Z`)
+        : new Date(`${s} 2026 UTC`);
+      if (Number.isNaN(dt.getTime())) return s;
+      return dt.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        timeZone: "UTC"
+      });
+    }
+
     function renderPolicyYields(d) {
       const rowsList = (d && Array.isArray(d.sovereign_rates))
         ? d.sovereign_rates.filter(it => {
@@ -2423,9 +2478,17 @@
             return codeU !== "SA" && codeU !== "XM" && !/saudi arabia/i.test(cName) && !/^euro area$/i.test(cName.trim());
           })
         : [];
+
+      const rowDates = rowsList
+        .map(it => formatShortDayMonth(it.as_of))
+        .filter(dt => dt && dt !== "--");
+
       const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const ratesAsOf = asOfObj.wgb_rates || asOfObj.bis || "--";
-      document.getElementById("policyTableTitle").textContent = `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${ratesAsOf}`;
+      const fallbackDate = formatShortDayMonth(asOfObj.wgb_rates || asOfObj.bis || "--");
+      const ratesAsOf = rowDates.length ? rowDates.sort().slice(-1)[0] : fallbackDate;
+
+      document.getElementById("policyTableTitle").textContent =
+        `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${ratesAsOf}`;
 
       const body = document.getElementById("policyYieldBody");
       if (!rowsList.length) {
@@ -2467,7 +2530,11 @@
           const showPolicyHere = !isEuroMember || codeU === "DE";
           const cleanCb = String(item.central_bank || "").replace(/\s*\(XM\)/gi, "").trim();
           const baseName = cleanCb ? `${item.country} (${cleanCb})` : item.country;
-          const econLabel = formatStaleLabel(baseName, item.as_of, ratesAsOf);
+
+          const itemShortDate = formatShortDayMonth(item.as_of);
+          const econLabel = (itemShortDate !== "--" && itemShortDate !== ratesAsOf)
+            ? `${baseName} (${itemShortDate})`
+            : baseName;
 
           const noGap = NO_POLICY_GAP_CODES.has(codeU);
           const gapCols = [item.policy_gap_1m_bps, item.policy_gap_3m_bps, item.policy_gap_6m_bps, item.policy_gap_1y_bps]
