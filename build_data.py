@@ -1,6 +1,7 @@
 import datetime
 import html
 import json
+import math
 import os
 import re
 import time
@@ -16,11 +17,45 @@ WGB_HISTORY_FILE = "wgb_history.json"
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
 OUT_DATA_FILE = "data.json"
 
-REGION_GROUPS = ["North America", "Europe", "GCC", "APAC", "Latin America", "Other"]
-SOV_REGION_ORDER = ["North America", "Europe", "APAC", "Latin America", "Other"]
-CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
-NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"]
-NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"]
+WINDOW_RETENTION_DAYS = 45
+NO_POLICY_GAP_CODES = {"FR", "IT", "ES"}
+
+REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
+SOV_REGION_ORDER = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
+SHORT_TENORS = ["1M", "3M", "6M", "1Y"]
+CURVE_TENORS = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
+NEWS_REGIONS = ["NTAM", "LTAM", "MENA", "EURZ", "APAC", "OTH"]
+NEWS_TOPICS = ["ALL", "MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"]
+
+LEGACY_REGION_MAP = {
+    "N.AM": "NTAM",
+    "NAM": "NTAM",
+    "NA": "NTAM",
+    "L.AM": "LTAM",
+    "LAM": "LTAM",
+    "LATAM": "LTAM",
+    "EURO": "EURZ",
+    "EU": "EURZ",
+    "EA": "EURZ",
+    "EMEA": "EURZ",
+    "GCC": "MENA",
+    "OTHER": "OTH",
+}
+
+LEGACY_TOPIC_MAP = {
+    "RATC": "CRED",
+    "CREDIT": "CRED",
+    "RATES": "FICC",
+    "FX": "FICC",
+    "CMD": "FICC",
+    "COMMODITIES": "FICC",
+    "EQUITY": "EQTY",
+    "EQUITIES": "EQTY",
+    "OUTLOOK": "OTLK",
+    "OTHER": "OTH",
+}
+
+MENA_COUNTRY_CODES = {"SA", "AE", "QA", "KW", "OM", "BH", "EG", "TR"}
 
 SOV_IMPORTANCE_RANK = {
     "US": 1,
@@ -41,6 +76,8 @@ SOV_IMPORTANCE_RANK = {
     "IN": 16,
     "MX": 17,
     "BR": 18,
+    "TR": 19,
+    "EG": 20,
 }
 
 CODE_TO_CANONICAL_COUNTRY = {
@@ -62,6 +99,8 @@ CODE_TO_CANONICAL_COUNTRY = {
     "KR": "South Korea",
     "BR": "Brazil",
     "MX": "Mexico",
+    "TR": "Turkey",
+    "EG": "Egypt",
 }
 
 NAME_TO_CODE = {
@@ -86,6 +125,10 @@ NAME_TO_CODE = {
     "korea": "KR",
     "brazil": "BR",
     "mexico": "MX",
+    "turkey": "TR",
+    "türkiye": "TR",
+    "turkiye": "TR",
+    "egypt": "EG",
 }
 
 BIS_DEFAULT_REGION = {
@@ -107,6 +150,8 @@ BIS_DEFAULT_REGION = {
     "KR": "APAC",
     "BR": "Latin America",
     "MX": "Latin America",
+    "TR": "MENA",
+    "EG": "MENA",
 }
 
 SPEECH_SUMMIT_RE = re.compile(
@@ -127,6 +172,7 @@ ANALYST_NOISE_RE = re.compile(
     r"\b(?:price targets?|buy rating|sell rating|hold rating|overweight|underweight|outperform|stock upgrade|stock downgrade)\b",
     re.I,
 )
+ECB_ARROW_RE = re.compile(r"\bECB\s*(?:→|->|=>)\s*[A-Z]{2}\b", re.I)
 
 
 def clean_txt(val: object) -> str:
@@ -134,8 +180,50 @@ def clean_txt(val: object) -> str:
         return ""
     txt = html.unescape(str(val))
     txt = re.sub(r"<[^>]+>", " ", txt)
-    txt = re.sub(r"\s+", " ", txt).strip()
-    return txt
+    return re.sub(r"\s+", " ", txt).strip()
+
+
+def _clean_cb_name(raw_cb: object) -> str:
+    s = clean_txt(raw_cb)
+    if not s or s == "--":
+        return ""
+    if ECB_ARROW_RE.search(s) or "→" in s or "->" in s or "=>" in s:
+        return ""
+    return re.sub(r"\s*\(XM\)", "", s, flags=re.I).strip()
+
+
+def _non_zero_or_none(val: object) -> float | int | None:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        f = float(val)
+    except (ValueError, TypeError):
+        return None
+    if not math.isfinite(f) or abs(f) < 1e-9:
+        return None
+    if isinstance(val, int):
+        return val
+    return round(f, 2) if abs(f - round(f, 2)) < 1e-7 else round(f, 4)
+
+
+def _gap_bps_or_none(code: str, tenor: str, raw_gap: object, yield_pct: object, policy_rate: object) -> int | None:
+    if code in NO_POLICY_GAP_CODES or tenor not in SHORT_TENORS:
+        return None
+    if raw_gap is not None and not isinstance(raw_gap, bool):
+        try:
+            g = float(raw_gap)
+            if math.isfinite(g):
+                return int(round(g))
+        except (ValueError, TypeError):
+            pass
+    if (
+        isinstance(yield_pct, (int, float))
+        and not isinstance(yield_pct, bool)
+        and isinstance(policy_rate, (int, float))
+        and not isinstance(policy_rate, bool)
+    ):
+        return int(round((float(yield_pct) - float(policy_rate)) * 100.0))
+    return None
 
 
 def resolve_country_code(raw_code: object, raw_name: object) -> str:
@@ -152,13 +240,51 @@ def resolve_country_code(raw_code: object, raw_name: object) -> str:
     return c or clean_txt(raw_name).upper()
 
 
+def classify_region_group(country_code: str, raw_region: object = "") -> str:
+    cc = clean_txt(country_code).upper()
+    if cc in MENA_COUNTRY_CODES:
+        return "MENA"
+    if cc in {"US", "CA"}:
+        return "North America"
+    if cc in {"IN", "JP", "AU", "NZ", "CN", "KR", "SG", "HK", "TW", "TH", "MY", "ID", "PH"}:
+        return "APAC"
+    if cc in {"BR", "MX", "CL", "CO", "AR", "PE"}:
+        return "Latin America"
+    if cc in {"EU", "XM", "DE", "FR", "IT", "ES", "GB", "UK", "CH", "SE", "NO"}:
+        return "Europe"
+    reg = clean_txt(raw_region)
+    if reg == "GCC":
+        return "MENA"
+    if reg in REGION_GROUPS:
+        return reg
+    return "Other"
+
+
+def normalize_region_code(val: object, country_code: str = "") -> str:
+    cc = clean_txt(country_code).upper()
+    if cc in MENA_COUNTRY_CODES:
+        return "MENA"
+    reg = clean_txt(val).upper()
+    if reg in NEWS_REGIONS:
+        return reg
+    return LEGACY_REGION_MAP.get(reg, "OTH")
+
+
+def normalize_topic_code(val: object, title: str = "", summary: str = "") -> str:
+    top = clean_txt(val).upper()
+    mapped = top if top in NEWS_TOPICS else LEGACY_TOPIC_MAP.get(top, "OTH")
+    if mapped == "CRED" and not is_strict_rating_story(title, summary):
+        return "FICC"
+    return mapped
+
+
 def load_json_dict(path: str, fallback: dict) -> dict:
     if not os.path.exists(path):
         return json.loads(json.dumps(fallback))
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, dict) else json.loads(json.dumps(fallback))
+        return data if isinstance(data, dict) else json.loads(json.dumps(fallback))
     except Exception:
         return json.loads(json.dumps(fallback))
 
@@ -175,55 +301,122 @@ def is_strict_rating_story(title: str, summary: str) -> bool:
     return bool(ALLOWED_RATING_AGENCY_RE.search(combined) and RATING_ACTION_WORDS_RE.search(combined))
 
 
-def build_news_section(news_store: dict, now_utc: datetime.datetime) -> list[dict]:
-    cutoff_30d = int((now_utc - datetime.timedelta(days=30)).timestamp())
+def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, dict], dict]:
+    cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
     raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
     cleaned: list[dict] = []
 
+    country_bucket: dict[str, dict] = {}
+    session_counts_by_date: dict[str, int] = {}
+    topic_counts: dict[str, int] = {}
+    region_counts: dict[str, int] = {}
+
     for it in raw_items:
         ts = int(it.get("ts_epoch") or 0)
-        if ts < cutoff_30d:
+        if ts and ts < cutoff_ts:
             continue
         title = clean_txt(it.get("title"))
         if not title:
             continue
-        reg = str(it.get("region") or "OTH").upper()
-        if reg not in NEWS_REGIONS:
-            reg = "OTH"
-        top = str(it.get("topic") or "OTH").upper()
-        if top not in NEWS_TOPICS:
-            top = "OTH"
         summ = clean_txt(it.get("summary") or it.get("snippet"))
+        cc = clean_txt(it.get("country")).upper() or "GLOBAL"
+        reg = normalize_region_code(it.get("region"), country_code=cc)
+        top = normalize_topic_code(it.get("topic"), title, summ)
+        tags = [clean_txt(t) for t in (it.get("tags") or []) if clean_txt(t)]
+        imp = int(it.get("importance") or 2)
 
-        if top == "RATC" and not is_strict_rating_story(title, summ):
-            top = "FICC"
-
-        rel_out: list[dict] = []
-        for r in (it.get("related_sources") or []):
-            if isinstance(r, dict):
-                rn = clean_txt(r.get("source"))
-                rl = clean_txt(r.get("link"))
-                if rn:
-                    rel_out.append({"source": rn, "link": rl})
+        rel_out = [
+            {"source": clean_txt(r.get("source")), "link": clean_txt(r.get("link"))}
+            for r in (it.get("related_sources") or [])
+            if isinstance(r, dict) and clean_txt(r.get("source"))
+        ]
 
         cleaned.append({
             "id": clean_txt(it.get("id")) or f"{ts}-{abs(hash(title))}",
             "region": reg,
             "topic": top,
-            "bank": it.get("bank"),
+            "country": cc,
+            "bank": _clean_cb_name(it.get("bank")) or None,
             "commodity": it.get("commodity"),
             "title": title,
             "summary": summ,
+            "tags": tags,
             "source": clean_txt(it.get("source")) or "News",
             "published_ist": clean_txt(it.get("published_ist")) or "--",
             "ts_epoch": ts,
             "link": clean_txt(it.get("link")),
-            "importance": int(it.get("importance") or 2),
+            "importance": imp,
             "related_sources": rel_out[:5],
         })
 
+        region_counts[reg] = region_counts.get(reg, 0) + 1
+        topic_counts[top] = topic_counts.get(top, 0) + 1
+        if ts > 0:
+            day_key = datetime.datetime.fromtimestamp(ts, tz=IST).strftime("%Y-%m-%d")
+            session_counts_by_date[day_key] = session_counts_by_date.get(day_key, 0) + 1
+
+        if cc not in ("GLOBAL", "OTHER", ""):
+            entry = country_bucket.setdefault(
+                cc,
+                {
+                    "country": cc,
+                    "region": reg,
+                    "item_count": 0,
+                    "policy_rate_mentions": 0,
+                    "inflation_mentions": 0,
+                    "outlook_mentions": 0,
+                    "latest_headline": title,
+                    "latest_summary": summ,
+                    "latest_ts_epoch": ts,
+                    "stance": "neutral",
+                },
+            )
+            entry["item_count"] += 1
+            if ts >= entry["latest_ts_epoch"]:
+                entry["latest_ts_epoch"] = ts
+                entry["latest_headline"] = title
+                entry["latest_summary"] = summ
+
+            tag_set = {t.lower() for t in tags}
+            text_l = f"{title} {summ}".lower()
+            if "policy rate" in tag_set or top == "FICC" or "rate" in text_l or "central bank" in text_l:
+                entry["policy_rate_mentions"] += 1
+            if "inflation" in tag_set or "cpi" in text_l or "inflation" in text_l:
+                entry["inflation_mentions"] += 1
+            if "outlook" in tag_set or top == "OTLK" or "2027" in text_l:
+                entry["outlook_mentions"] += 1
+
+            hawkish_hits = len(re.findall(r"\b(hike\w*|hawkish|tighten\w*|higher|surges?|jumps?|sticky|accelerat\w*)\b", text_l))
+            dovish_hits = len(re.findall(r"\b(cut\w*|dovish|eas\w*|lower|cools?|dips?|falls?|slides?)\b", text_l))
+            if hawkish_hits > dovish_hits:
+                entry["stance"] = "hawkish"
+            elif dovish_hits > hawkish_hits:
+                entry["stance"] = "dovish"
+
     cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
-    return cleaned[:180]
+    active_session_date = (
+        max(session_counts_by_date.keys())
+        if session_counts_by_date
+        else now_utc.astimezone(IST).strftime("%Y-%m-%d")
+    )
+    market_session = {
+        "effective_session_date_ist": active_session_date,
+        "retention_days": WINDOW_RETENTION_DAYS,
+        "items_in_window": len(cleaned),
+        "by_region": region_counts,
+        "by_topic": topic_counts,
+        "top_headlines": [
+            {
+                "title": x["title"],
+                "country": x["country"],
+                "region": x["region"],
+                "topic": x["topic"],
+                "published_ist": x["published_ist"],
+            }
+            for x in cleaned[:8]
+        ],
+    }
+    return cleaned[:180], country_bucket, market_session
 
 
 def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[str, list[dict]]:
@@ -231,7 +424,7 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
     raw_events = bq_store.get("events")
     if not isinstance(raw_events, list) or not raw_events:
         grp_src = bq_store.get("groups") or {}
-        raw_events = [ev for g in REGION_GROUPS for ev in (grp_src.get(g) or [])]
+        raw_events = [ev for g in grp_src.values() for ev in (g or [])]
 
     now_epoch = int(now_utc.timestamp())
     seen: set[str] = set()
@@ -243,25 +436,12 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
         if not indicator:
             continue
         ts = int(ev.get("ts_epoch") or 0)
-        is_future = bool(ev.get("is_future")) or (ts > now_epoch)
+        is_future = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
         if SPEECH_SUMMIT_RE.search(indicator) and not is_future:
             continue
 
-        reg = clean_txt(ev.get("region_group"))
-        if reg not in REGION_GROUPS:
-            cc = clean_txt(ev.get("country")).upper()
-            if cc in {"SA", "AE", "QA", "KW", "OM", "BH"}:
-                reg = "GCC"
-            elif cc in {"US", "CA"}:
-                reg = "North America"
-            elif cc in {"IN", "JP", "AU", "NZ", "CN", "KR", "SG", "HK", "TW", "TH", "MY", "ID", "PH"}:
-                reg = "APAC"
-            elif cc in {"BR", "MX", "CL", "CO", "AR", "PE"}:
-                reg = "Latin America"
-            elif cc in {"EU", "XM", "DE", "FR", "IT", "ES", "GB", "UK", "CH", "SE", "NO"}:
-                reg = "Europe"
-            else:
-                reg = "Other"
+        cc = clean_txt(ev.get("country")).upper()
+        reg = classify_region_group(cc, ev.get("region_group"))
 
         eid = clean_txt(ev.get("event_id")) or f"{reg}|{ts}|{indicator}"
         if eid in seen:
@@ -273,7 +453,7 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
             "ts_epoch": ts,
             "date_ist": clean_txt(ev.get("date_ist")) or "--",
             "is_future": is_future,
-            "country": clean_txt(ev.get("country")) or "--",
+            "country": cc or "--",
             "currency": clean_txt(ev.get("currency")) or "--",
             "region_group": reg,
             "indicator": indicator,
@@ -349,7 +529,24 @@ def _snap_stats(snap_item: dict, fallback_as_of: str | None = None, whole_bps: b
     }
 
 
-def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, str | None, str | None]:
+def _classify_curve_regime(spread_2s10s_bps: int | float | None, movement_1m_bps: int | float | None) -> str:
+    if not isinstance(spread_2s10s_bps, (int, float)):
+        return "Unclassified"
+    s210 = float(spread_2s10s_bps)
+    slope_state = "Inverted" if s210 < 0 else ("Flat" if s210 < 25 else "Normal")
+    if not isinstance(movement_1m_bps, (int, float)):
+        return slope_state
+    m1m = float(movement_1m_bps)
+    if m1m >= 15:
+        pace = "Bearish / Rising"
+    elif m1m <= -15:
+        pace = "Bullish / Falling"
+    else:
+        pace = "Range-Bound"
+    return f"{slope_state} ({pace})"
+
+
+def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, dict, str | None, str | None]:
     ust_tenors_store = (fed_store.get("ust_par") or {}).get("tenors") or {}
     fred_series_store = (fed_store.get("fred") or {}).get("series") or {}
     latest_snap = fed_store.get("latest_snapshot") or {}
@@ -398,6 +595,14 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, s
             if isinstance((ust_curve.get(t) or {}).get(field_key), (int, float))
         ]
         curve_movement[field_key] = int(round(sum(vals) / len(vals))) if vals else None
+
+    spread_2s10s = (yield_spreads.get("2s10s_bps") or {}).get("close")
+    curve_regimes = {
+        "regime": _classify_curve_regime(spread_2s10s, curve_movement.get("chg_1m")),
+        "regime_1w": _classify_curve_regime(spread_2s10s, curve_movement.get("chg_1w")),
+        "regime_3m": _classify_curve_regime(spread_2s10s, curve_movement.get("chg_3m")),
+    }
+    curve_movement["regime"] = curve_regimes["regime"]
 
     credit_oas = {}
     oas_as_of_dates = []
@@ -459,53 +664,22 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, s
         funding_and_breakevens[diag_key] = st
 
     oas_as_of = max(oas_as_of_dates) if oas_as_of_dates else None
-    return ust_curve, yield_spreads, curve_movement, credit_oas, funding_and_breakevens, ust_as_of, oas_as_of
-
-
-def _extract_1y_and_proxy_gap(
-    code: str,
-    policy_val: object,
-    w_curve: list,
-    ust_curve: dict,
-) -> tuple[float | None, str | None, float | None]:
-    if not isinstance(policy_val, (int, float)):
-        return None, None, None
-
-    pol_f = float(policy_val)
-    y1_val: float | None = None
-
-    if isinstance(w_curve, list):
-        for pt in w_curve:
-            if isinstance(pt, dict) and str(pt.get("tenor") or "").upper() == "1Y":
-                if isinstance(pt.get("yield_pct"), (int, float)):
-                    y1_val = float(pt["yield_pct"])
-                    break
-
-    if y1_val is None and code == "US" and isinstance(ust_curve.get("1Y"), dict):
-        if isinstance(ust_curve["1Y"].get("close"), (int, float)):
-            y1_val = float(ust_curve["1Y"]["close"])
-
-    gap_1y_bps = round((y1_val - pol_f) * 100.0, 1) if y1_val is not None else None
-
-    proxy_tenor: str | None = None
-    proxy_gap_bps: float | None = None
-    if gap_1y_bps is None and isinstance(w_curve, list):
-        for candidate_t in ("6M", "3M", "3Y", "5Y"):
-            for pt in w_curve:
-                if isinstance(pt, dict) and str(pt.get("tenor") or "").upper() == candidate_t:
-                    if isinstance(pt.get("yield_pct"), (int, float)):
-                        proxy_tenor = candidate_t
-                        proxy_gap_bps = round((float(pt["yield_pct"]) - pol_f) * 100.0, 1)
-                        break
-            if proxy_tenor:
-                break
-
-    return gap_1y_bps, proxy_tenor, proxy_gap_bps
+    return (
+        ust_curve,
+        yield_spreads,
+        curve_movement,
+        curve_regimes,
+        credit_oas,
+        funding_and_breakevens,
+        ust_as_of,
+        oas_as_of,
+    )
 
 
 def build_merged_rates_and_wgb_sections(
     wgb_store: dict,
     ust_curve: dict,
+    header_date_hint: str | None = None,
 ) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, list], dict]:
     wgb_root = (
         wgb_store.get("latest_fallback")
@@ -515,6 +689,7 @@ def build_merged_rates_and_wgb_sections(
     bis_merged = wgb_store.get("bis_merged") if isinstance(wgb_store.get("bis_merged"), dict) else {}
     bis_snap_list = bis_merged.get("latest_snapshot") if isinstance(bis_merged.get("latest_snapshot"), list) else []
     euro_aliases = bis_merged.get("euro_area_member_policy") if isinstance(bis_merged.get("euro_area_member_policy"), dict) else {}
+    policy_gaps_src = wgb_root.get("policy_gaps") if isinstance(wgb_root.get("policy_gaps"), dict) else {}
 
     bis_by_code: dict[str, dict] = {}
     xm_row_raw: dict = {}
@@ -558,7 +733,16 @@ def build_merged_rates_and_wgb_sections(
         if isinstance(c_obj, dict):
             code = resolve_country_code(c_obj.get("code") or k, c_obj.get("country"))
             if code:
-                latest_cds[code] = {**c_obj, "code": code}
+                c_1m = _non_zero_or_none(c_obj.get("chg_1m") if c_obj.get("chg_1m") is not None else c_obj.get("var_1m_pct"))
+                c_6m = _non_zero_or_none(c_obj.get("chg_6m") if c_obj.get("chg_6m") is not None else c_obj.get("var_6m_pct"))
+                latest_cds[code] = {
+                    **c_obj,
+                    "code": code,
+                    "chg_1m": c_1m,
+                    "chg_6m": c_6m,
+                    "var_1m_pct": c_1m,
+                    "var_6m_pct": c_6m,
+                }
 
     all_codes: list[str] = []
     for c in list(bis_by_code.keys()) + list(wgb_by_code.keys()) + list(latest_10y.keys()) + list(latest_cds.keys()):
@@ -578,17 +762,20 @@ def build_merged_rates_and_wgb_sections(
             code,
             clean_txt(w_row.get("country") or y_row.get("country") or b_row.get("country") or code),
         )
-        cb_name = re.sub(r"\s*\(XM\)", "", clean_txt(b_row.get("central_bank")), flags=re.I).strip()
-        raw_reg = clean_txt(
+        g_row = policy_gaps_src.get(country_name) if isinstance(policy_gaps_src.get(country_name), dict) else {}
+        cb_name = _clean_cb_name(b_row.get("central_bank") or g_row.get("central_bank"))
+
+        raw_reg = (
             w_row.get("region")
             or y_row.get("region")
             or c_row.get("region")
             or BIS_DEFAULT_REGION.get(code)
             or "Other"
         )
-        region = raw_reg if raw_reg in SOV_REGION_ORDER else "Other"
+        region_grp = classify_region_group(code, raw_reg)
+        region = region_grp if region_grp in SOV_REGION_ORDER else "Other"
 
-        policy_val = b_row.get("current")
+        policy_val = b_row.get("current") if b_row.get("current") is not None else g_row.get("policy_rate_pct")
         p_1m = b_row.get("chg_1m_bps")
         p_3m = b_row.get("chg_3m_bps")
         p_6m = b_row.get("chg_6m_bps")
@@ -602,11 +789,7 @@ def build_merged_rates_and_wgb_sections(
             y_1y = round(float(u10["chg_1y"]) * 100.0, 1) if isinstance(u10.get("chg_1y"), (int, float)) else None
             y_as_of = u10.get("as_of") or "--"
         else:
-            y10_val = (
-                y_row.get("current")
-                if y_row.get("current") is not None
-                else w_row.get("yield_10y_pct")
-            )
+            y10_val = y_row.get("current") if y_row.get("current") is not None else w_row.get("yield_10y_pct")
             y_1m = (
                 y_row.get("chg_1m_bps")
                 if y_row.get("chg_1m_bps") is not None
@@ -625,16 +808,18 @@ def build_merged_rates_and_wgb_sections(
             y_as_of = y_row.get("as_of") or w_row.get("as_of_wgb") or w_row.get("last_update_wgb") or "--"
 
         cds_val = c_row.get("cds_5y_bp") if c_row.get("cds_5y_bp") is not None else w_row.get("cds_5y_bp")
-        cds_1m = (
+        raw_cds_1m = (
             c_row.get("chg_1m")
             if c_row.get("chg_1m") is not None
             else (c_row.get("var_1m_pct") if c_row.get("var_1m_pct") is not None else w_row.get("cds_var_1m_pct"))
         )
-        cds_6m = (
+        raw_cds_6m = (
             c_row.get("chg_6m")
             if c_row.get("chg_6m") is not None
             else (c_row.get("var_6m_pct") if c_row.get("var_6m_pct") is not None else w_row.get("cds_var_6m_pct"))
         )
+        cds_1m = _non_zero_or_none(raw_cds_1m)
+        cds_6m = _non_zero_or_none(raw_cds_6m)
         cds_pd = c_row.get("cds_pd_pct") if c_row.get("cds_pd_pct") is not None else w_row.get("cds_pd_pct")
         sp_rating = clean_txt(
             w_row.get("sp_rating")
@@ -649,10 +834,47 @@ def build_merged_rates_and_wgb_sections(
             for pt in raw_curve
             if isinstance(pt, dict) and str(pt.get("tenor") or "").upper() in CURVE_TENORS
         }
-        ordered_curve = [by_t[t] for t in CURVE_TENORS if t in by_t]
 
-        gap_1y_bps, proxy_tenor, proxy_gap_bps = _extract_1y_and_proxy_gap(
-            code, policy_val, ordered_curve, ust_curve
+        short_yields: dict[str, float | None] = {}
+        for t_lbl in SHORT_TENORS:
+            y_key = f"yield_{t_lbl.lower()}_pct"
+            val = w_row.get(y_key)
+            if val is None and g_row.get(y_key) is not None:
+                val = g_row.get(y_key)
+            if val is None and t_lbl in by_t and by_t[t_lbl].get("yield_pct") is not None:
+                val = by_t[t_lbl]["yield_pct"]
+            if val is None and code == "US" and isinstance(ust_curve.get(t_lbl), dict) and ust_curve[t_lbl].get("close") is not None:
+                val = ust_curve[t_lbl]["close"]
+            short_yields[t_lbl] = float(val) if isinstance(val, (int, float)) and not isinstance(val, bool) else None
+
+        gap_1m = _gap_bps_or_none(
+            code, "1M",
+            w_row.get("policy_gap_1m_bps") if w_row.get("policy_gap_1m_bps") is not None else g_row.get("policy_gap_1m_bps"),
+            short_yields["1M"], policy_val,
+        )
+        gap_3m = _gap_bps_or_none(
+            code, "3M",
+            w_row.get("policy_gap_3m_bps") if w_row.get("policy_gap_3m_bps") is not None else g_row.get("policy_gap_3m_bps"),
+            short_yields["3M"], policy_val,
+        )
+        gap_6m = _gap_bps_or_none(
+            code, "6M",
+            w_row.get("policy_gap_6m_bps") if w_row.get("policy_gap_6m_bps") is not None else g_row.get("policy_gap_6m_bps"),
+            short_yields["6M"], policy_val,
+        )
+        gap_1y = _gap_bps_or_none(
+            code, "1Y",
+            w_row.get("policy_gap_1y_bps") if w_row.get("policy_gap_1y_bps") is not None else g_row.get("policy_gap_1y_bps"),
+            short_yields["1Y"], policy_val,
+        )
+
+        ordered_curve = [by_t[t] for t in CURVE_TENORS if t in by_t]
+        ticker_as_of = str(y_as_of or "--")
+        date_mismatch = bool(
+            header_date_hint
+            and ticker_as_of
+            and ticker_as_of != "--"
+            and ticker_as_of != str(header_date_hint)
         )
 
         merged_rows.append({
@@ -667,20 +889,33 @@ def build_merged_rates_and_wgb_sections(
             "policy_chg_3m_bps": p_3m,
             "policy_chg_6m_bps": p_6m,
             "policy_chg_1y_bps": p_1y,
+            "yield_1m_pct": short_yields["1M"],
+            "yield_3m_pct": short_yields["3M"],
+            "yield_6m_pct": short_yields["6M"],
+            "yield_1y_pct": short_yields["1Y"],
             "yield_10y": y10_val,
             "y10_chg_1m_bps": y_1m,
             "y10_chg_3m_bps": None,
             "y10_chg_6m_bps": y_6m,
             "y10_chg_1y_bps": y_1y,
-            "y1_minus_policy_bps": gap_1y_bps,
-            "short_tenor_proxy": proxy_tenor,
-            "short_minus_policy_bps": proxy_gap_bps,
+            "policy_gap_1m_bps": gap_1m,
+            "policy_gap_3m_bps": gap_3m,
+            "policy_gap_6m_bps": gap_6m,
+            "policy_gap_1y_bps": gap_1y,
+            "policy_gaps": {
+                "1M": gap_1m,
+                "3M": gap_3m,
+                "6M": gap_6m,
+                "1Y": gap_1y,
+            },
             "available_tenors": [pt.get("tenor") for pt in ordered_curve if pt.get("tenor")],
             "cds_5y_bp": cds_val,
             "cds_chg_1m": cds_1m,
             "cds_chg_6m": cds_6m,
             "cds_pd_pct": cds_pd,
-            "as_of": y_as_of,
+            "as_of": ticker_as_of,
+            "header_date": header_date_hint,
+            "date_mismatch": date_mismatch,
         })
 
         if ordered_curve:
@@ -692,7 +927,8 @@ def build_merged_rates_and_wgb_sections(
         r.get("country") or "",
     ))
 
-    return merged_rows, latest_10y, latest_cds, sovereign_curves, bis_merged
+    compact_bis_merged = {k: v for k, v in bis_merged.items() if k != "series"}
+    return merged_rows, latest_10y, latest_cds, sovereign_curves, compact_bis_merged
 
 
 def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
@@ -703,20 +939,25 @@ def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
 
     for cat in ("equities", "commodities", "fx"):
         rows = snap.get(cat) if isinstance(snap.get(cat), list) else []
+        cat_header_date = meta_as_of.get(cat)
+        row_dates = [str(r.get("as_of")) for r in rows if isinstance(r, dict) and r.get("as_of")]
+        if not cat_header_date and row_dates:
+            cat_header_date = max(row_dates)
+
         cleaned_rows = []
-        row_dates = []
         for r in rows:
             if not isinstance(r, dict):
                 continue
-            d_as = r.get("as_of")
-            if d_as:
-                row_dates.append(str(d_as))
+            d_as = str(r.get("as_of") or cat_header_date or "") or None
+            date_mismatch = bool(cat_header_date and d_as and d_as != str(cat_header_date))
             cleaned_rows.append({
                 "symbol": clean_txt(r.get("symbol")),
                 "name": clean_txt(r.get("name")),
                 "detail": clean_txt(r.get("detail")),
                 "current": r.get("current"),
-                "as_of": d_as or meta_as_of.get(cat),
+                "as_of": d_as,
+                "header_date": cat_header_date,
+                "date_mismatch": date_mismatch,
                 "pct_1d": r.get("pct_1d"),
                 "pct_1w": r.get("pct_1w"),
                 "pct_1m": r.get("pct_1m"),
@@ -724,9 +965,10 @@ def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
                 "pct_1y": r.get("pct_1y"),
             })
         sections[cat] = cleaned_rows
-        common_as_of[cat] = meta_as_of.get(cat) or (max(row_dates) if row_dates else None)
+        common_as_of[cat] = cat_header_date
 
-    sections["ratios"] = snap.get("ratios") if isinstance(snap.get("ratios"), dict) else {}
+    ratios = snap.get("ratios") if isinstance(snap.get("ratios"), dict) else {}
+    sections["ratios"] = ratios
     return sections, common_as_of
 
 
@@ -747,11 +989,24 @@ def main() -> None:
         else wgb_store
     )
 
-    news_feed = build_news_section(news_store, now_utc)
+    bis_merged_pre = wgb_store.get("bis_merged") if isinstance(wgb_store.get("bis_merged"), dict) else {}
+    bis_common_as_of = bis_merged_pre.get("common_as_of") or (wgb_store.get("meta") or {}).get("common_as_of")
+    rates_as_of = (wgb_store.get("meta") or {}).get("last_updated_ist") or bis_common_as_of
+
+    news_feed, country_expectations, market_session = build_news_section(news_store, now_utc)
     calendar_groups = build_calendar_section(bq_store, now_utc)
-    ust_curve, yield_spreads, curve_movement, credit_oas, funding_and_breakevens, ust_as_of, oas_as_of = build_fed_sections(fed_store)
+    (
+        ust_curve,
+        yield_spreads,
+        curve_movement,
+        curve_regimes,
+        credit_oas,
+        funding_and_breakevens,
+        ust_as_of,
+        oas_as_of,
+    ) = build_fed_sections(fed_store)
     sovereign_rates, sovereign_10y, sovereign_cds, sovereign_curves, bis_merged = build_merged_rates_and_wgb_sections(
-        wgb_store, ust_curve
+        wgb_store, ust_curve, header_date_hint=rates_as_of
     )
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
 
@@ -761,19 +1016,6 @@ def main() -> None:
         else (prev_data.get("takeaways") if isinstance(prev_data.get("takeaways"), list) else [])
     )
     takeaways_updated_utc = news_store.get("takeaways_updated_utc") or prev_data.get("takeaways_updated_utc") or ""
-
-    bis_common_as_of = (bis_merged.get("common_as_of") or (wgb_store.get("meta") or {}).get("common_as_of"))
-    rates_as_of = (wgb_store.get("meta") or {}).get("last_updated_ist") or bis_common_as_of
-
-    previous_fallback = {
-        "generated_at_ist": prev_data.get("generated_at_ist"),
-        "as_of": prev_data.get("as_of"),
-        "sovereign_rates": prev_data.get("sovereign_rates"),
-        "sovereign_10y": prev_data.get("sovereign_10y"),
-        "sovereign_cds": prev_data.get("sovereign_cds"),
-        "sovereign_curves": prev_data.get("sovereign_curves"),
-        "calendar_groups": prev_data.get("calendar_groups"),
-    } if prev_data else {}
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
@@ -790,6 +1032,8 @@ def main() -> None:
         },
         "news": news_feed,
         "takeaways": takeaways,
+        "country_policy_expectations": country_expectations,
+        "market_session": market_session,
         "calendar_groups": calendar_groups,
         "sovereign_rates": sovereign_rates,
         "sovereign_10y": sovereign_10y,
@@ -799,13 +1043,13 @@ def main() -> None:
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,
         "curve_movement": curve_movement,
+        "curve_regimes": curve_regimes,
         "credit_oas": credit_oas,
         "funding_and_breakevens": funding_and_breakevens,
         "equities": yf_sections.get("equities") or [],
         "commodities": yf_sections.get("commodities") or [],
         "fx": yf_sections.get("fx") or [],
         "ratios": yf_sections.get("ratios") or {},
-        "previous_fallback": previous_fallback,
         "diagnostics": {
             "news": (news_store.get("meta") or {}).get("diagnostics") or {},
             "biquote": (bq_store.get("meta") or {}).get("diagnostics") or {},
