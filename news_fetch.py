@@ -569,7 +569,7 @@ def gen_policy(todo: dict[str, dict], api_key: str):
     if not isinstance(parsed, dict):
         return {}, "Gemini returned non-object JSON for policy"
     return {k: clean_txt(v) for k, v in parsed.items() if k in todo and clean_txt(v)}, None
-  
+   
 def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_str: str) -> dict:
     """Regenerate only what changed (signature = item ids + importance + window day)."""
     diag = {"sections_regenerated": 0, "policy_regenerated": 0, "errors": []}
