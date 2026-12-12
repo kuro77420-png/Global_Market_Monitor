@@ -326,7 +326,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     ratios = {}
     for r_key, num_sym, den_sym, r_label in [
         ("gold_silver", "GC=F", "SI=F", "Gold / Silver"),
-        ("brent_gold", "BZ=F", "GC=F", "Brent / Gold"),
+        ("gold_brent", "GC=F", "BZ=F", "Gold / Brent"),
         ("ndx_spx", "^NDX", "^GSPC", "Nasdaq 100 / S&P 500"),
     ]:
         p_num = (tickers_store.get(num_sym) or {}).get("prices") or {}
@@ -336,7 +336,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
         st["label"] = r_label
         ratios[r_key] = st
     aligned_sections["ratios"] = ratios
-
+    
     if prev_snapshot:
         store["previous_fallback"] = {
             "last_updated_ist": prev_updated_ist,
