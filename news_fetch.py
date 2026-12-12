@@ -70,7 +70,7 @@ MAX_ENTRIES_PER_QUERY = 50
 CAL_LOOKBACK_DAYS = 10
 TAKEAWAY_MIN_ITEMS_FOR_DAY = 5
 TAKEAWAY_ITEMS_PER_SECTION = 12
-POLICY_LOOKBACK_DAYS = 14
+POLICY_LOOKBACK_DAYS = 15
 POLICY_CHUNK = 12
 
 HEADERS = {
@@ -557,19 +557,19 @@ def gen_policy(todo: dict[str, dict], api_key: str):
         for code, spec in todo.items()
     }
     prompt = (
-        "You are a central-bank watcher. For each code write 1-2 sentences: the latest decision/guidance and the "
-        "near-term rate expectation, using ONLY the items provided (never invent numbers).\n"
+        "You are a fixed-income and central-bank strategist. For each country/code, write 2-3 crisp sentences "
+        "covering the last 15 days of news to frame (1) recent policy rate actions or guidance, (2) market/central-bank "
+        "rate expectations, and (3) inflation trends or pressures, using ONLY the items provided (never invent numbers).\n"
         "Return ONLY a JSON object mapping each code to a plain-text string.\n\n"
         f"Input:\n{payload}"
     )
-    parsed, err = gemini_json(prompt, api_key, max_tokens=3000, read_timeout=60, time_left=time_left)
+    parsed, err = gemini_json(prompt, api_key, max_tokens=3600, read_timeout=60, time_left=time_left)
     if err:
         return {}, err
     if not isinstance(parsed, dict):
         return {}, "Gemini returned non-object JSON for policy"
     return {k: clean_txt(v) for k, v in parsed.items() if k in todo and clean_txt(v)}, None
-
-
+  
 def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_str: str) -> dict:
     """Regenerate only what changed (signature = item ids + importance + window day)."""
     diag = {"sections_regenerated": 0, "policy_regenerated": 0, "errors": []}
@@ -648,9 +648,13 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
         sel = _rank([
             it for it in items
             if it.get("country") == g and int(it.get("ts_epoch") or 0) >= pol_cut
-            and ("Policy Rate" in _tags(it) or (cb and it.get("bank") == cb))
+            and (
+                bool(_tags(it) & {"Policy Rate", "Inflation", "Outlook"})
+                or (cb and it.get("bank") == cb)
+            )
         ], 6)
         groups[g] = {"cb": cb, "items": sel}
+      
     pol_todo: dict[str, dict] = {}
     for g, spec in groups.items():
         sel = spec["items"]
