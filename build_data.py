@@ -250,7 +250,7 @@ def classify_region_group(country_code: str, raw_region: object = "") -> str:
     if cc in {"IN", "JP", "AU", "NZ", "CN", "KR", "SG", "HK", "TW", "TH", "MY", "ID", "PH"}:
         return "APAC"
     if cc in {"BR", "MX", "CL", "CO", "AR", "PE"}:
-        return "Latin America"
+        return "LATAM"
     if cc in {"EU", "XM", "DE", "FR", "IT", "ES", "GB", "UK", "CH", "SE", "NO"}:
         return "Europe"
     reg = clean_txt(raw_region)
