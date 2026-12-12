@@ -536,7 +536,7 @@
     td { white-space: nowrap; }
     td.wrap-cell { white-space: normal; word-break: break-word; }
 
-    #tab-rates .scroll-table-wrap {
+#tab-rates .scroll-table-wrap {
       position: relative;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -586,6 +586,15 @@
       background: var(--panel-2);
     }
 
+    /* Outer left/right borders on each column group (header & body) */
+    #tab-rates .scroll-table-wrap th.grp-start,
+    #tab-rates .scroll-table-wrap td.grp-start {
+      border-left: 2px solid var(--muted);
+    }
+    #tab-rates .scroll-table-wrap th.grp-end,
+    #tab-rates .scroll-table-wrap td.grp-end {
+      border-right: 2px solid var(--muted);
+    }
     tr.grp-row td {
       background: var(--panel-2);
       font-weight: 700;
@@ -985,23 +994,23 @@
               <tr>
                 <th class="sticky-col-1">Economy</th>
                 <th class="sticky-col-2">Rating</th>
-                <th class="sub-even-start grp-even">Policy</th>
+                <th class="sub-even-start grp-even grp-start">Policy</th>
                 <th class="grp-even">&Delta; 1M</th>
                 <th class="grp-even">&Delta; 3M</th>
                 <th class="grp-even">&Delta; 6M</th>
-                <th class="grp-even">&Delta; 1Y</th>
-                <th class="sub-odd-start grp-odd">&Delta; 1M</th>
+                <th class="grp-even grp-end">&Delta; 1Y</th>
+                <th class="sub-odd-start grp-odd grp-start">&Delta; 1M</th>
                 <th class="grp-odd">&Delta; 3M</th>
                 <th class="grp-odd">&Delta; 6M</th>
-                <th class="grp-odd">&Delta; 1Y</th>
-                <th class="sub-even-start grp-even">10Y</th>
+                <th class="grp-odd grp-end">&Delta; 1Y</th>
+                <th class="sub-even-start grp-even grp-start">10Y</th>
                 <th class="grp-even">&Delta; 1M</th>
                 <th class="grp-even">&Delta; 6M</th>
-                <th class="grp-even">&Delta; 1Y</th>
-                <th class="sub-odd-start grp-odd">5Y CDS</th>
+                <th class="grp-even grp-end">&Delta; 1Y</th>
+                <th class="sub-odd-start grp-odd grp-start">5Y CDS</th>
                 <th class="grp-odd">&Delta; 1M</th>
                 <th class="grp-odd">&Delta; 6M</th>
-                <th class="grp-odd">PD</th>
+                <th class="grp-odd grp-end">PD</th>
               </tr>
             </thead>
             <tbody id="policyYieldBody"></tbody>
