@@ -21,7 +21,7 @@ WINDOW_RETENTION_DAYS = 45
 POLICY_SUMMARY_DAYS = 15
 NO_POLICY_GAP_CODES = {"FR", "IT", "ES"}
 
-REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America"]
+REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "LATAM"]
 SOV_REGION_ORDER = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
 SHORT_TENORS = ["1M", "3M", "6M", "1Y"]
 CURVE_TENORS = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
@@ -149,8 +149,8 @@ BIS_DEFAULT_REGION = {
     "IN": "APAC",
     "CN": "APAC",
     "KR": "APAC",
-    "BR": "Latin America",
-    "MX": "Latin America",
+    "BR": "LATAM",
+    "MX": "LATAM",
     "TR": "MENA",
     "EG": "MENA",
 }
