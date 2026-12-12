@@ -16,7 +16,6 @@
       --panel-alt: #e3e7ee;
       --gap-bg: #f4eadc;
       --gap-fg: #8c3f06;
-      --tint-yellow-bg: #f6efe6;
       --border: #b8c0ce;
       --text: #1f242d;
       --muted: #5a6475;
@@ -40,14 +39,6 @@
     .container {
       width: 744px;
       margin: 0 auto;
-      transition: width 0.2s ease;
-    }
-    body.web-mode {
-      min-width: 960px;
-    }
-    body.web-mode .container,
-    body.web-mode .news-frozen-footer-inner {
-      width: min(1440px, calc(100vw - 24px));
     }
 
     /* Sticky Top Chrome */
@@ -80,28 +71,6 @@
       color: #f3f5f8;
       letter-spacing: 0.01em;
       white-space: nowrap;
-    }
-    .header-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .view-mode-btn {
-      min-height: 30px;
-      padding: 3px 10px;
-      border-radius: 7px;
-      border: 1px solid #475063;
-      background: #323847;
-      color: #f3f5f8;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .view-mode-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
     }
     .zoom-group {
       display: inline-flex;
@@ -153,7 +122,7 @@
     /* Main Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin: 0 0 6px;
     }
@@ -264,6 +233,24 @@
       border-color: var(--chrome);
       color: #ffffff;
     }
+    .action-btn {
+      min-height: 30px;
+      padding: 4px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .action-btn:active { filter: brightness(1.1); }
 
     /* Panels & Cards */
     .tab-panel {
@@ -297,88 +284,6 @@
       font-size: calc(12.5px * var(--tab-scale));
       font-weight: 600;
       margin-right: 2px;
-    }
-
-    /* Web View Layout */
-    .web-grid-2col {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      align-items: start;
-    }
-    .web-stack-col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-    @media (max-width: 920px) {
-      .web-grid-2col { grid-template-columns: 1fr; }
-    }
-
-    /* Policy Summary 6-Card Row on Rates Tab */
-    .policy-summary-wrap {
-      margin-top: 12px;
-      background: #f3f5f8;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .policy-summary-title {
-      font-weight: 700;
-      font-size: calc(13.5px * var(--tab-scale));
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .policy-summary-row {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 900px) {
-      .policy-summary-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .policy-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 9px;
-      min-width: 0;
-    }
-    .policy-card-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px;
-      margin-bottom: 3px;
-    }
-    .policy-card-ctry {
-      font-weight: 700;
-      font-size: calc(13px * var(--tab-scale));
-      color: var(--text);
-    }
-    .policy-card-rate {
-      font-weight: 700;
-      font-size: calc(13.5px * var(--tab-scale));
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-    .policy-card-moves {
-      font-size: calc(11.5px * var(--tab-scale));
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-    .policy-card-txt {
-      font-size: calc(12px * var(--tab-scale));
-      line-height: 1.35;
-      color: var(--text);
-    }
-    .policy-card-txt a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      margin-left: 3px;
     }
 
     /* Regime & Consolidated Summary Strip */
@@ -415,6 +320,24 @@
       line-height: 1.5;
       color: var(--text);
     }
+
+    /* Ratios Strip */
+    .ratios-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .ratio-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: calc(12.5px * var(--tab-scale));
+    }
+    .ratio-card-title { font-weight: 700; color: var(--text); }
+    .ratio-card-val { font-weight: 700; color: var(--accent); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .ratio-card-moves { color: var(--muted); font-size: calc(11.8px * var(--tab-scale)); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     /* Frozen News Header + Region & Topic Filters */
     .news-sticky-head {
@@ -518,8 +441,6 @@
       border-radius: 6px;
     }
     .exp-item strong { color: var(--text); }
-    .exp-item a { color: var(--accent); text-decoration: none; font-weight: 600; margin-left: 4px; }
-    .exp-item a:hover { text-decoration: underline; }
 
     /* Tables */
     .tbl-scroll, .scroll-table-wrap {
@@ -575,7 +496,7 @@
     .tbl-scroll tr.cal-up td { background: rgba(180, 83, 9, 0.07); }
     .tbl-scroll tr.cal-up td:first-child { background: #efe3d3; }
 
-    /* Rates Table: Alternating Theme-Matched Group Colors & Grey Borders */
+    /* Rates Table */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
@@ -592,7 +513,6 @@
     td.col-even:first-of-type, th.sub-even-start {
       border-left: 1px solid var(--border);
     }
-
     th.grp-odd, td.col-odd {
       background-color: rgba(243, 245, 248, 0.72);
     }
@@ -620,72 +540,57 @@
       font-weight: 600;
     }
 
-    th {
-      white-space: normal;
-      word-break: break-word;
-    }
-    td {
-      white-space: nowrap;
-    }
-    td.wrap-cell {
-      white-space: normal;
-      word-break: break-word;
-    }
+    th { white-space: normal; word-break: break-word; }
+    td { white-space: nowrap; }
+    td.wrap-cell { white-space: normal; word-break: break-word; }
 
-    .rates-scroll-wrap {
+    #tab-rates .scroll-table-wrap {
       position: relative;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    .rates-scroll-wrap table {
-      min-width: 1680px;
+    #tab-rates .scroll-table-wrap table {
+      min-width: 1540px;
       border-collapse: separate;
       border-spacing: 0;
     }
-    .rates-scroll-wrap th,
-    .rates-scroll-wrap td {
+    #tab-rates .scroll-table-wrap th,
+    #tab-rates .scroll-table-wrap td {
       border-right: 1px solid var(--border);
       padding: 6px 8px;
-      min-width: 92px;
+      min-width: 88px;
     }
-    .rates-scroll-wrap th.col-gap,
-    .rates-scroll-wrap td.col-gap {
-      min-width: 84px;
-    }
-    .rates-scroll-wrap th.sticky-col-1,
-    .rates-scroll-wrap td.sticky-col-1 {
+    #tab-rates .scroll-table-wrap th.sticky-col-1,
+    #tab-rates .scroll-table-wrap td.sticky-col-1 {
       position: sticky;
       left: 0;
       z-index: 3;
-      width: 210px;
-      min-width: 210px;
-      max-width: 210px;
+      width: 205px;
+      min-width: 205px;
+      max-width: 205px;
       background: var(--panel);
     }
-    .rates-scroll-wrap th.sticky-col-1 {
+    #tab-rates .scroll-table-wrap th.sticky-col-1 {
       background: var(--panel-2);
       z-index: 4;
     }
-    .rates-scroll-wrap th.sticky-col-2,
-    .rates-scroll-wrap td.sticky-col-2 {
+    #tab-rates .scroll-table-wrap th.sticky-col-2,
+    #tab-rates .scroll-table-wrap td.sticky-col-2 {
       position: sticky;
-      left: 210px;
+      left: 205px;
       z-index: 3;
-      width: 94px;
-      min-width: 94px;
-      max-width: 94px;
+      width: 90px;
+      min-width: 90px;
+      max-width: 90px;
       background: var(--panel);
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
-    .rates-scroll-wrap th.sticky-col-2 {
+    #tab-rates .scroll-table-wrap th.sticky-col-2 {
       background: var(--panel-2);
       z-index: 4;
     }
-    .rates-scroll-wrap tr.grp-row td.sticky-col-1 {
-      background: var(--panel-2);
-      z-index: 3;
-    }
-    .rates-scroll-wrap tr.grp-row td:not(.sticky-col-1) {
+    #tab-rates .scroll-table-wrap tr.grp-row td.sticky-col-1,
+    #tab-rates .scroll-table-wrap tr.grp-row td:not(.sticky-col-1) {
       background: var(--panel-2);
     }
 
@@ -704,14 +609,12 @@
     }
     tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
     tr.hy-ig-row td,
-    .tbl-scroll tr.hy-ig-row td:first-child,
-    tr.ratio-tint-row td,
-    .tbl-scroll tr.ratio-tint-row td:first-child {
-      background: var(--tint-yellow-bg);
+    .tbl-scroll tr.hy-ig-row td:first-child {
+      background: #f6efe6;
       font-weight: 600;
     }
     tr.avg-row td {
-      background: #f3f5f8;
+      background: transparent;
       font-weight: 400;
       border-top: 1px solid var(--border);
     }
@@ -720,12 +623,12 @@
       overflow: visible;
       vertical-align: middle;
       text-align: center;
-      font-size: calc(13.5px * var(--tab-scale));
+      font-size: calc(13px * var(--tab-scale));
       line-height: 1.35;
       background: #f3f5f8;
       color: var(--text);
       font-weight: 400;
-      padding: 7px 6px;
+      padding: 8px 6px;
     }
     tr.regime-row td:first-child,
     .tbl-scroll tr.regime-row td:first-child {
@@ -737,7 +640,7 @@
     .neg { color: var(--neg); font-weight: 400; }
     .muted { color: var(--muted); }
 
-    /* Concise 2-3 Sentence Takeaways */
+    /* Takeaways */
     .takeaway-box {
       background: var(--panel-2);
       border-left: 3px solid var(--accent);
@@ -854,19 +757,6 @@
     }
     .news-rel a { color: var(--accent); text-decoration: none; padding: 2px 0; }
 
-    .load-more-bottom-btn {
-      margin-top: 10px;
-      min-height: 34px;
-      padding: 6px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: calc(13px * var(--tab-scale));
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     /* Side Tab Buttons */
     .side-nav {
       position: fixed;
@@ -885,14 +775,8 @@
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
     }
-    .side-nav.prev {
-      right: 48px;
-      border-radius: 10px 0 0 10px;
-    }
-    .side-nav.next {
-      right: 4px;
-      border-radius: 0 10px 10px 0;
-    }
+    .side-nav.prev { right: 48px; border-radius: 10px 0 0 10px; }
+    .side-nav.next { right: 4px; border-radius: 0 10px 10px 0; }
     .side-nav:active { background: var(--accent); }
 
     .toast {
@@ -920,13 +804,10 @@
       <header class="topbar">
         <div class="topbar-row-1">
           <h1>Global Monitor</h1>
-          <div class="header-actions">
-            <button type="button" class="view-mode-btn" id="webViewBtn" aria-pressed="false">Web View</button>
-            <div class="zoom-group" aria-label="Font size zoom">
-              <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Decrease font size">A&minus;</button>
-              <span class="zoom-lbl" id="zoomLbl">100%</span>
-              <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Increase font size">A+</button>
-            </div>
+          <div class="zoom-group" aria-label="Font size zoom">
+            <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Decrease font size">A&minus;</button>
+            <span class="zoom-lbl" id="zoomLbl">100%</span>
+            <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Increase font size">A+</button>
           </div>
         </div>
         <div class="topbar-row-2">
@@ -939,7 +820,6 @@
         <button type="button" class="tab-btn" data-tab="rates">Rates</button>
         <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
         <button type="button" class="tab-btn" data-tab="news">News</button>
-        <button type="button" class="tab-btn" data-tab="web">Web</button>
       </nav>
 
       <div class="markets-subbar active" id="marketsSubbar">
@@ -992,7 +872,7 @@
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
-              <th style="width: 24%;">Metric / Tenor</th>
+              <th style="width: 24%;">UST</th>
               <th style="width: 12.66%;">Close</th>
               <th style="width: 12.66%;">1D</th>
               <th style="width: 12.66%;">1W</th>
@@ -1014,7 +894,7 @@
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
-              <th style="width: 31%;">Credit Index / Tier</th>
+              <th style="width: 31%;">OAS</th>
               <th style="width: 11.5%;">Close</th>
               <th style="width: 11.5%;">1D</th>
               <th style="width: 11.5%;">1W</th>
@@ -1034,7 +914,7 @@
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
-              <th style="width: 32%;">Index</th>
+              <th style="width: 32%;">Equity</th>
               <th style="width: 13.6%;">Close</th>
               <th style="width: 10.88%;">1D</th>
               <th style="width: 10.88%;">1W</th>
@@ -1054,7 +934,7 @@
         <div class="tbl-scroll"><table>
           <thead>
             <tr>
-              <th style="width: 32%;">Pair</th>
+              <th style="width: 32%;">FX</th>
               <th style="width: 13.6%;">Close</th>
               <th style="width: 10.88%;">1D</th>
               <th style="width: 10.88%;">1W</th>
@@ -1085,6 +965,7 @@
           </thead>
           <tbody id="commBody"></tbody>
         </table></div>
+        <div class="ratios-grid" id="ratiosGrid"></div>
         <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
         <div class="sec-footer" id="footer-comm"></div>
       </div>
@@ -1094,8 +975,7 @@
     <section id="tab-rates" class="tab-panel">
       <div class="card" id="sec-policy">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
-        <div class="sec-desc">ECB policy rate is shown only on Germany (DE). Policy gaps are shown in integer bps for 1M, 3M, 6M, and 1Y (where available; "--" for FR, IT, ES).</div>
-        <div class="rates-scroll-wrap">
+        <div class="scroll-table-wrap">
           <table>
             <thead>
               <tr>
@@ -1108,7 +988,7 @@
               </tr>
               <tr>
                 <th class="sticky-col-1">Economy</th>
-                <th class="sticky-col-2">S&amp;P Rating</th>
+                <th class="sticky-col-2">Rating</th>
                 <th class="sub-even-start grp-even">Policy</th>
                 <th class="grp-even">1M</th>
                 <th class="grp-even">3M</th>
@@ -1132,7 +1012,6 @@
           </table>
         </div>
         <div class="takeaway-box" id="ratesTakeawayBox"></div>
-        <div class="policy-summary-wrap" id="ratesPolicySummaryRow"></div>
         <div class="expectations-panel" id="ratesExpectationsPanel"></div>
         <div class="sec-footer" id="footer-rates-table"></div>
       </div>
@@ -1164,21 +1043,26 @@
     <section id="tab-calendar" class="tab-panel">
       <div class="card">
         <h2>Economic Calendar</h2>
+        <div class="sec-desc" id="calWindowDesc">Window: last 7d to next 14d</div>
         <div class="filter-row" id="calRegionFilters">
-          <span class="filter-label">Region</span>
+          <span class="filter-label">Region:</span>
           <button type="button" class="chip active" data-calreg="ALL">ALL</button>
           <button type="button" class="chip" data-calreg="North America">N. America</button>
           <button type="button" class="chip" data-calreg="Europe">Europe</button>
           <button type="button" class="chip" data-calreg="MENA">MENA</button>
           <button type="button" class="chip" data-calreg="APAC">APAC</button>
+          <button type="button" class="chip" data-calreg="Latin America">Latin America</button>
+          <button type="button" class="chip" data-calreg="Other">Other</button>
         </div>
-        <div class="filter-row" id="calCountryFilters">
-          <span class="filter-label">Country (ephemeral):</span>
-          <select id="calCountrySelect" class="slicer-select">
-            <option value="">All Countries</option>
-          </select>
-          <button type="button" class="chip" id="calCountryClearBtn">Clear</button>
-          <span class="muted" id="calCountryHint" style="font-size:12px;">Optional country filter (not saved).</span>
+        <div class="filter-row" id="calCountryFiltersWrap">
+          <span class="filter-label">Countries:</span>
+          <button type="button" class="chip secondary" id="calCountryModeBtn">Mode: Hide selected</button>
+          <button type="button" class="chip" id="calCountryClearBtn">Reset countries</button>
+          <span id="calCountryChips"></span>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="action-btn" id="calOlderWeekBtn">Load older week (+7d)</button>
+          <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset window</button>
         </div>
         <div class="tbl-scroll">
           <table>
@@ -1196,7 +1080,6 @@
             <tbody id="calendarBody"></tbody>
           </table>
         </div>
-        <button type="button" class="load-more-bottom-btn" id="calLoadMoreBtn" style="display:none;">Load more calendar rows</button>
         <div class="sec-footer" id="footer-calendar"></div>
       </div>
     </section>
@@ -1212,11 +1095,11 @@
               <div class="filter-row" id="regionFilters">
                 <span class="filter-label">Region:</span>
                 <button type="button" class="chip active" data-region="ALL">ALL</button>
-                <button type="button" class="chip" data-region="N.AM">N.AM</button>
+                <button type="button" class="chip" data-region="NTAM">NTAM</button>
                 <button type="button" class="chip" data-region="MENA">MENA</button>
-                <button type="button" class="chip" data-region="EURO">EURO</button>
+                <button type="button" class="chip" data-region="EURZ">EURZ</button>
                 <button type="button" class="chip" data-region="APAC">APAC</button>
-                <button type="button" class="chip" data-region="L.AM">L.AM</button>
+                <button type="button" class="chip" data-region="LTAM">LTAM</button>
                 <button type="button" class="chip" data-region="OTH">OTH</button>
               </div>
               <div class="filter-row" id="topicFilters">
@@ -1224,7 +1107,7 @@
                 <button type="button" class="chip active" data-topic="ALL">ALL</button>
                 <button type="button" class="chip" data-topic="MACRO">MACRO</button>
                 <button type="button" class="chip" data-topic="FICC">FICC</button>
-                <button type="button" class="chip" data-topic="RATC">RATC</button>
+                <button type="button" class="chip" data-topic="CRED">CRED</button>
                 <button type="button" class="chip" data-topic="EQTY">EQTY</button>
                 <button type="button" class="chip" data-topic="OTLK">OTLK</button>
                 <button type="button" class="chip" data-topic="OTH">OTH</button>
@@ -1234,116 +1117,6 @@
           </div>
         </div>
         <div id="newsList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: SEPARATE WEB VIEW -->
-    <section id="tab-web" class="tab-panel">
-      <div class="card" id="web-news-card">
-        <h2>Consolidated News</h2>
-        <div id="webLeadSynthesis"></div>
-        <div id="webNewsList"></div>
-      </div>
-
-      <div class="card" id="web-curve-card">
-        <h2 id="webCurveTitle">Curve</h2>
-        <div class="chart-scroll"><svg id="webCurveSvg"></svg></div>
-      </div>
-
-      <div class="web-grid-2col" id="web-tables-split">
-        <div class="card" id="web-ust-card">
-          <h2 id="webUstTitle">UST</h2>
-          <div class="tbl-scroll"><table>
-            <thead>
-              <tr>
-                <th style="width: 28%;">Metric / Tenor</th>
-                <th style="width: 12%;">Close</th>
-                <th style="width: 12%;">1D</th>
-                <th style="width: 12%;">1W</th>
-                <th style="width: 12%;">1M</th>
-                <th style="width: 12%;">3M</th>
-                <th style="width: 12%;">1Y</th>
-              </tr>
-            </thead>
-            <tbody id="webUstBody"></tbody>
-          </table></div>
-        </div>
-
-        <div class="card" id="web-oas-card">
-          <h2 id="webOasTitle">OAS</h2>
-          <div class="tbl-scroll"><table>
-            <thead>
-              <tr>
-                <th style="width: 31%;">Credit Index / Tier</th>
-                <th style="width: 11.5%;">Close</th>
-                <th style="width: 11.5%;">1D</th>
-                <th style="width: 11.5%;">1W</th>
-                <th style="width: 11.5%;">1M</th>
-                <th style="width: 11.5%;">3M</th>
-                <th style="width: 11.5%;">1Y</th>
-              </tr>
-            </thead>
-            <tbody id="webOasBody"></tbody>
-          </table></div>
-        </div>
-      </div>
-
-      <div class="web-grid-2col" id="web-assets-split">
-        <div class="card" id="web-eq-card">
-          <h2 id="webEqTitle">Equity</h2>
-          <div class="tbl-scroll"><table>
-            <thead>
-              <tr>
-                <th style="width: 32%;">Index</th>
-                <th style="width: 13.6%;">Close</th>
-                <th style="width: 10.88%;">1D</th>
-                <th style="width: 10.88%;">1W</th>
-                <th style="width: 10.88%;">1M</th>
-                <th style="width: 10.88%;">3M</th>
-                <th style="width: 10.88%;">1Y</th>
-              </tr>
-            </thead>
-            <tbody id="webEqBody"></tbody>
-          </table></div>
-        </div>
-
-        <div class="web-stack-col">
-          <div class="card" id="web-fx-card" style="margin-bottom:0;">
-            <h2 id="webFxTitle">FX</h2>
-            <div class="tbl-scroll"><table>
-              <thead>
-                <tr>
-                  <th style="width: 32%;">Pair</th>
-                  <th style="width: 13.6%;">Close</th>
-                  <th style="width: 10.88%;">1D</th>
-                  <th style="width: 10.88%;">1W</th>
-                  <th style="width: 10.88%;">1M</th>
-                  <th style="width: 10.88%;">3M</th>
-                  <th style="width: 10.88%;">1Y</th>
-                </tr>
-              </thead>
-              <tbody id="webFxBody"></tbody>
-            </table></div>
-          </div>
-
-          <div class="card" id="web-comm-card" style="margin-bottom:0;">
-            <h2 id="webCommTitle">Commodity</h2>
-            <div class="tbl-scroll"><table>
-              <thead>
-                <tr>
-                  <th style="width: 32%;">Commodity</th>
-                  <th style="width: 13.6%;">Close</th>
-                  <th style="width: 10.88%;">1D</th>
-                  <th style="width: 10.88%;">1W</th>
-                  <th style="width: 10.88%;">1M</th>
-                  <th style="width: 10.88%;">3M</th>
-                  <th style="width: 10.88%;">1Y</th>
-                </tr>
-              </thead>
-              <tbody id="webCommBody"></tbody>
-            </table></div>
-          </div>
-        </div>
       </div>
     </section>
   </div>
@@ -1357,16 +1130,16 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script>
-    const TAB_ORDER = ["markets", "rates", "calendar", "news", "web"];
-    const REGION_GROUPS = ["North America", "Europe", "MENA", "APAC"];
+    const TAB_ORDER = ["markets", "rates", "calendar", "news"];
+    const REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
     const SOV_REGIONS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
+    const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
-    const NEWS_REGIONS = ["N.AM", "MENA", "EURO", "APAC", "L.AM", "OTH"];
-    const NEWS_TOPICS = ["MACRO", "FICC", "RATC", "EQTY", "OTLK", "OTH"];
+    const NEWS_REGIONS = ["NTAM", "MENA", "EURZ", "APAC", "LTAM", "OTH"];
+    const NEWS_TOPICS = ["MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"];
     const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
     const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
     const SOV_CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"];
-    const EURO_NO_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const HORIZON_COLORS = {
       "chg_1d": "#475569",
       "chg_1w": "#0f766e",
@@ -1376,29 +1149,6 @@
       "chg_1m_bp": "#7c3aed",
       "chg_6m_bp": "#0369a1",
       "chg_12m_bp": "#be123c"
-    };
-
-    const COUNTRY_NEWS_KEYWORDS = {
-      "United States": /\b(?:u\.s\.|us|fed|fomc|powell|warsh|treasury|ust|payrolls|cpi|pce)\b/i,
-      "Canada": /\b(?:canada|canadian|boc|macklem|loonie)\b/i,
-      "Germany": /\b(?:germany|german|bund|ecb|lagarde|eurozone|euro area)\b/i,
-      "France": /\b(?:france|french|oat|ecb|lagarde)\b/i,
-      "Italy": /\b(?:italy|italian|btp|ecb|lagarde)\b/i,
-      "Spain": /\b(?:spain|spanish|ibex|ecb|lagarde)\b/i,
-      "United Kingdom": /\b(?:u\.k\.|uk|britain|british|boe|gilt|sterling|ftse)\b/i,
-      "Norway": /\b(?:norway|norwegian|norges|krone)\b/i,
-      "Sweden": /\b(?:sweden|swedish|riksbank|krona)\b/i,
-      "Switzerland": /\b(?:switzerland|swiss|snb|franc)\b/i,
-      "Australia": /\b(?:australia|australian|rba|aussie)\b/i,
-      "New Zealand": /\b(?:new zealand|rbnz|kiwi)\b/i,
-      "South Korea": /\b(?:south korea|korea|bok|kospi|won)\b/i,
-      "Japan": /\b(?:japan|japanese|boj|ueda|jgb|yen|nikkei)\b/i,
-      "China": /\b(?:china|chinese|pboc|yuan|rmb|shanghai|hang seng)\b/i,
-      "India": /\b(?:india|indian|rbi|g-sec|rupee|nifty|sensex|repo)\b/i,
-      "Mexico": /\b(?:mexico|mexican|banxico|peso)\b/i,
-      "Brazil": /\b(?:brazil|brazilian|bcb|real|bovespa)\b/i,
-      "Turkey": /\b(?:turkey|turkish|tcmb|cbrt|lira)\b/i,
-      "Egypt": /\b(?:egypt|egyptian|cbe|pound|sukuk)\b/i,
     };
 
     const CREDIT_SID_TO_KEY = {
@@ -1442,27 +1192,21 @@
       "latam_em_corp_oas": "Latin America"
     };
 
-    const RATIO_META = {
-      "gold_silver": { label: "Gold / Silver Ratio", decimals: 2 },
-      "brent_gold": { label: "Brent / Gold Ratio", decimals: 4 },
-      "ndx_spx": { label: "NDX / SPX Ratio", decimals: 2 }
-    };
-
     let STATE = {
       data: null,
       viewData: null,
       activeAsOf: null,
       tab: "markets",
-      webMode: false,
       region: "ALL",
       topic: "ALL",
       newsStep: 1,
-      calLimit: 80,
-      calCountry: "",
       ustHorizons: ["chg_1d"],
       ustMulti: false,
       sovMulti: false,
       calRegion: "ALL",
+      calSelectedCountries: new Set(),
+      calCountryExcludeMode: true,
+      calLookbackWeeks: 1,
       inspectedTenor: null,
       sovCountry: null,
       sovHorizons: ["chg_1m_bp"],
@@ -1480,10 +1224,16 @@
       return `${Number(v).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
     }
 
-    function pctDecimalsFor(v) {
-      const absVal = Math.abs(Number(v));
-      if (!Number.isNaN(absVal) && absVal >= 0.01 && absVal < 0.1) return 2;
-      return 1;
+    function formatPctText(v, invertColor = false) {
+      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
+      const n = Number(v);
+      if (Math.abs(n) < 1e-9) return "--";
+      const absN = Math.abs(n);
+      const decimals = (absN >= 0.01 && absN < 0.1) ? 2 : 1;
+      const sign = n > 0 ? "+" : "";
+      const isGood = invertColor ? n < 0 : n > 0;
+      const cls = isGood ? "pos" : "neg";
+      return `<span class="${cls}">${sign}${n.toFixed(decimals)}%</span>`;
     }
 
     let toastTimer = null;
@@ -1496,18 +1246,29 @@
       toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
     }
 
-    function fmtSigned(v, decimals = 1, suffix = "", invertColor = false, allowZero = true) {
+    function fmtSigned(v, decimals = 1, suffix = "", invertColor = false) {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
       const n = Number(v);
-      if (!allowZero && n === 0) return "--";
-      const dec = suffix === "%" ? pctDecimalsFor(n) : decimals;
+      if (suffix === "%" && Math.abs(n) < 1e-9) return "--";
       const sign = n > 0 ? "+" : "";
       let cls = "";
       if (n !== 0) {
         const isGood = invertColor ? n < 0 : n > 0;
         cls = isGood ? "pos" : "neg";
       }
-      return `<span class="${cls}">${sign}${n.toFixed(dec)}${suffix}</span>`;
+      return `<span class="${cls}">${sign}${n.toFixed(decimals)}${suffix}</span>`;
+    }
+
+    function fmtBpsInt(v, invertColor = false) {
+      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
+      const n = Math.round(Number(v));
+      const sign = n > 0 ? "+" : "";
+      let cls = "";
+      if (n !== 0) {
+        const isGood = invertColor ? n < 0 : n > 0;
+        cls = isGood ? "pos" : "neg";
+      }
+      return `<span class="${cls}">${sign}${n} bps</span>`;
     }
 
     function escapeHtml(s) {
@@ -1539,53 +1300,20 @@
         .filter(Boolean);
     }
 
-    function formatOlderDateSuffix(rowDate, headerAsOf) {
-      if (!rowDate || !headerAsOf || headerAsOf === "--" || rowDate >= headerAsOf) return "";
-      const dt = new Date(`${rowDate}T00:00:00Z`);
-      if (Number.isNaN(dt.getTime())) return "";
-      const tag = dt.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        timeZone: "UTC",
-      });
-      return ` (${tag})`;
-    }
-
-    function formatAssetNameWithDate(row, headerAsOf, fallbackDecimals = 0) {
-      if (!row) return "";
-      const base = String(row.name || "");
-      return `${base}${formatOlderDateSuffix(row.as_of, headerAsOf)}`;
-    }
-
-    function setWebMode(enabled) {
-      STATE.webMode = Boolean(enabled);
-      document.body.classList.toggle("web-mode", STATE.webMode);
-      const btn = document.getElementById("webViewBtn");
-      if (btn) {
-        btn.classList.toggle("active", STATE.webMode);
-        btn.setAttribute("aria-pressed", STATE.webMode ? "true" : "false");
+    function formatStaleLabel(labelText, itemAsOf, headerAsOf) {
+      if (!itemAsOf || itemAsOf === "--" || !headerAsOf || headerAsOf === "--" || String(itemAsOf) === String(headerAsOf)) {
+        return labelText;
       }
-      if (STATE.webMode && STATE.tab !== "web") {
-        activateTab("web");
-      } else if (!STATE.webMode && STATE.tab === "web") {
-        activateTab("markets");
-      } else if (STATE.viewData) {
-        try { redrawCharts(); } catch (e) {}
-      }
+      const dt = new Date(`${itemAsOf}T00:00:00Z`);
+      const tag = !Number.isNaN(dt.getTime())
+        ? dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" })
+        : String(itemAsOf);
+      return `${labelText} (${tag})`;
     }
 
     function activateTab(target) {
       if (!TAB_ORDER.includes(target)) return;
       STATE.tab = target;
-      if (target !== "web" && STATE.webMode) {
-        STATE.webMode = false;
-        document.body.classList.remove("web-mode");
-        const wBtn = document.getElementById("webViewBtn");
-        if (wBtn) {
-          wBtn.classList.remove("active");
-          wBtn.setAttribute("aria-pressed", "false");
-        }
-      }
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === target));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
       document.getElementById("marketsSubbar").classList.toggle("active", target === "markets");
@@ -1597,7 +1325,6 @@
     function redrawCharts() {
       if (STATE.tab === "markets") renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons);
       if (STATE.tab === "rates") renderSovereignCurveChart(STATE.viewData);
-      if (STATE.tab === "web") renderWebView(STATE.viewData);
     }
 
     function stepTab(delta) {
@@ -1802,9 +1529,6 @@
           if (catDates.length) {
             const latestCatDt = catDates.sort().slice(-1)[0];
             clone.as_of[cat] = latestCatDt;
-            if (cat !== "equities") {
-              (clone[cat] || []).forEach(r => { if (r) r.as_of = latestCatDt; });
-            }
           }
         });
       }
@@ -1831,20 +1555,6 @@
           row.policy_chg_3m_bps = backDiffBps(91);
           row.policy_chg_6m_bps = backDiffBps(182);
           row.policy_chg_1y_bps = backDiffBps(365);
-          if (row.code === "US" && clone.ust_curve && clone.ust_curve["10Y"] && typeof clone.ust_curve["10Y"].close === "number") {
-            row.yield_10y = clone.ust_curve["10Y"].close;
-          }
-          if (!EURO_NO_GAP_CODES.has(String(row.code || "").toUpperCase()) && typeof row.policy_rate === "number") {
-            [["1M", "yield_1m_pct", "policy_gap_1m_bps"], ["3M", "yield_3m_pct", "policy_gap_3m_bps"], ["6M", "yield_6m_pct", "policy_gap_6m_bps"], ["1Y", "yield_1y_pct", "policy_gap_1y_bps"]].forEach(([tLbl, yKey, gKey]) => {
-              let yv = typeof row[yKey] === "number" ? row[yKey] : null;
-              if (yv === null) {
-                const cList = (clone.sovereign_curves && clone.sovereign_curves[row.country]) || [];
-                const cRow = cList.find(x => x && String(x.tenor || "").toUpperCase() === tLbl && typeof x.yield_pct === "number");
-                if (cRow) yv = cRow.yield_pct;
-              }
-              row[gKey] = yv !== null ? Math.round((yv - row.policy_rate) * 100) : null;
-            });
-          }
         });
       }
 
@@ -1880,19 +1590,10 @@
       }
     }
 
-    function getTakeawayList(d) {
-      if (!d) return [];
-      if (Array.isArray(d.takeaways)) return d.takeaways;
-      if (d.takeaways && typeof d.takeaways === "object" && d.takeaways.sections && typeof d.takeaways.sections === "object") {
-        return Object.entries(d.takeaways.sections).map(([k, v]) => Object.assign({ theme: (v && v.title) || k }, v || {}));
-      }
-      return [];
-    }
-
     function renderLeadSynthesis(d) {
       const box = document.getElementById("marketsLeadSynthesis");
       if (!box) return;
-      const list = getTakeawayList(d);
+      const list = (d && Array.isArray(d.takeaways)) ? d.takeaways : [];
       if (!list.length) {
         box.innerHTML = "";
         return;
@@ -1934,7 +1635,7 @@
     function renderTakeawayBox(boxElId, d, keys) {
       const el = document.getElementById(boxElId);
       if (!el) return;
-      const list = getTakeawayList(d);
+      const list = (d && Array.isArray(d.takeaways)) ? d.takeaways : [];
       const lowered = (keys || []).map(k => String(k || "").trim().toLowerCase());
       const found = list.find(t =>
         t && typeof t === "object" && lowered.includes(String(t.theme || t.key || t.title || "").trim().toLowerCase())
@@ -1964,6 +1665,38 @@
       el.innerHTML =
         `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}` +
         `${conciseSents ? `<div class="takeaway-body">${escapeHtml(conciseSents)}${inlineLinksHtml}</div>` : ""}`;
+    }
+
+    function renderRatios(d) {
+      const grid = document.getElementById("ratiosGrid");
+      if (!grid) return;
+      const ratios = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
+      const order = [
+        ["gold_silver", "Gold / Silver"],
+        ["brent_gold", "Brent / Gold"],
+        ["ndx_spx", "NDX / SPX"]
+      ];
+      const cards = order
+        .filter(([k]) => ratios[k] && typeof ratios[k] === "object")
+        .map(([k, fallbackTitle]) => {
+          const r = ratios[k];
+          const title = r.label || fallbackTitle;
+          const valStr = fmtNum(r.current, 2);
+          const asOfStr = r.as_of ? ` · ${r.as_of}` : "";
+          const moves = [
+            `1D ${formatPctText(r.pct_1d)}`,
+            `1W ${formatPctText(r.pct_1w)}`,
+            `1M ${formatPctText(r.pct_1m)}`
+          ].join(" · ");
+          return `
+            <div class="ratio-card">
+              <div class="ratio-card-title">${escapeHtml(title)}</div>
+              <div class="ratio-card-val">${escapeHtml(valStr)}<span class="muted">${escapeHtml(asOfStr)}</span></div>
+              <div class="ratio-card-moves">${moves}</div>
+            </div>
+          `;
+        });
+      grid.innerHTML = cards.join("");
     }
 
     function setSectionFooter(id, htmlText) {
@@ -2005,7 +1738,7 @@
       const { svgId, legendId, points, activeHorizons, horizonLabels, inspectedTenor, onSelectTenor, emptyMsg } = args;
       CHART_ARGS[svgId] = args;
       const horizons = (Array.isArray(activeHorizons) && activeHorizons.length) ? activeHorizons : [Object.keys(horizonLabels)[0]];
-      const legendEl = legendId ? document.getElementById(legendId) : null;
+      const legendEl = document.getElementById(legendId);
       if (legendEl) {
         legendEl.innerHTML =
           `<span><i style="background:#b45309;"></i>Latest</span>` +
@@ -2177,14 +1910,7 @@
       });
     }
 
-    function periodRegimeLabel(curveMap, horizonKey, precomputedRegimeMap = null) {
-      if (precomputedRegimeMap && typeof precomputedRegimeMap === "object") {
-        const mapByH = { chg_1w: "regime_1w", chg_1m: "regime", chg_3m: "regime_3m" };
-        const pk = mapByH[horizonKey];
-        if (pk && typeof precomputedRegimeMap[pk] === "string" && precomputedRegimeMap[pk]) {
-          return precomputedRegimeMap[pk];
-        }
-      }
+    function periodRegimeLabel(curveMap, horizonKey) {
       const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
       const getBps = t => {
         const v = safeMap[t] && safeMap[t][horizonKey];
@@ -2213,14 +1939,59 @@
       if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name)) {
         return "Global";
       }
-      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\b(?:gcc|mena)\b/i.test(name) || det === "GCC" || det === "MENA") {
+      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\b(gcc|mena)\b/i.test(name) || det === "GCC" || det === "MENA") {
         return "MENA";
       }
       if (EQ_GROUP_ORDER.includes(det)) return det;
       return "Global";
     }
 
-    function buildUstTableHtml(curve, spreads, curveMove, curveRegimes, rDiag) {
+    function renderMarkets(d, isBackdated) {
+      const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
+      const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
+      const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
+      const curveRegimes = (d && d.curve_regimes && typeof d.curve_regimes === "object") ? d.curve_regimes : {};
+      const sessionObj = (d && d.market_session && typeof d.market_session === "object") ? d.market_session : {};
+      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
+      const ustAsOf = (isBackdated && STATE.activeAsOf)
+        ? STATE.activeAsOf
+        : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
+      const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
+      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
+      const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
+      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
+      const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
+      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
+      const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
+      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
+
+      const y10Close = curve["10Y"] && typeof curve["10Y"].close === "number" ? `${curve["10Y"].close.toFixed(2)}%` : "--";
+      const s2s10s = spreads["2s10s_bps"] && typeof spreads["2s10s_bps"].close === "number" ? `${Math.round(spreads["2s10s_bps"].close * 100)} bps` : "--";
+      const igBps = oas.us_ig_oas && typeof oas.us_ig_oas.close === "number" ? `${Math.round(oas.us_ig_oas.close * 100)} bps` : "--";
+      const hyBps = oas.us_hy_oas && typeof oas.us_hy_oas.close === "number" ? `${Math.round(oas.us_hy_oas.close * 100)} bps` : "--";
+      const regimeLbl = curveRegimes.regime || curveMove.regime || "--";
+      const sessDate = sessionObj.effective_session_date_ist || "--";
+
+      document.getElementById("marketsRegimeStrip").innerHTML =
+        `<span><strong>Session:</strong> ${escapeHtml(sessDate)}</span>` +
+        `<span><strong>Curve Regime:</strong> ${escapeHtml(regimeLbl)}</span>` +
+        `<span><strong>UST 10Y:</strong> ${escapeHtml(y10Close)} (${escapeHtml(ustAsOf)})</span>` +
+        `<span><strong>2s10s:</strong> ${escapeHtml(s2s10s)}</span>` +
+        `<span><strong>US IG / HY OAS:</strong> ${escapeHtml(igBps)} / ${escapeHtml(hyBps)} (${escapeHtml(oasAsOf)})</span>`;
+
+      renderLeadSynthesis(d);
+
+      document.getElementById("ustCurveTitle").textContent = `Curve — As of ${ustAsOf}`;
+      document.getElementById("ustUnifiedTitle").textContent = `UST — As of ${ustAsOf}`;
+      document.getElementById("oasTitle").textContent = `OAS — As of ${oasAsOf}`;
+      document.getElementById("eqTitle").textContent = `Equity — As of ${eqAsOf}`;
+      document.getElementById("fxTitle").textContent = `FX — As of ${fxAsOf}`;
+      document.getElementById("commTitle").textContent = `Commodity — As of ${commAsOf}`;
+
+      renderUstCurveChart(curve, STATE.ustHorizons);
+      updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
+      renderTakeawayBox("ustExpectationsTakeawayBox", d, ["ust expectations"]);
+
       const ustHtml = [];
       ustHtml.push(`<tr class="grp-row"><td colspan="7">Yield</td></tr>`);
       TABLE_TENORS.forEach(t => {
@@ -2256,11 +2027,11 @@
         <tr class="regime-row">
           <td>Curve Movement</td>
           <td class="muted">--</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1d", curveRegimes))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1w", curveRegimes))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1m", curveRegimes))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_3m", curveRegimes))}</td>
-          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1y", curveRegimes))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1d"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1w"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1m"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_3m"))}</td>
+          <td>${escapeHtml(periodRegimeLabel(curve, "chg_1y"))}</td>
         </tr>
       `);
 
@@ -2282,6 +2053,7 @@
         `);
       });
 
+      const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
       const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
       ustHtml.push(`<tr class="grp-row"><td colspan="7">Funding &amp; Breakevens</td></tr>`);
       diagOrder.forEach(k => {
@@ -2300,10 +2072,10 @@
         `);
       });
 
-      return ustHtml.join("");
-    }
+      document.getElementById("ustUnifiedBody").innerHTML = ustHtml.join("");
+      renderTakeawayBox("ustTakeawayBox", d, ["ust"]);
+      renderTakeawayBox("spreadsTakeawayBox", d, ["spreads"]);
 
-    function buildOasTableHtml(oas) {
       const oasRowsSpec = [
         { type: "grp", label: "US Corporate Investment Grade" },
         { type: "row", key: "us_ig_oas", indented: false },
@@ -2330,7 +2102,7 @@
         { type: "row", key: "latam_em_corp_oas", indented: true },
       ];
 
-      return oasRowsSpec.map(spec => {
+      document.getElementById("oasBody").innerHTML = oasRowsSpec.map(spec => {
         if (spec.type === "grp") {
           return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
         }
@@ -2354,124 +2126,39 @@
           </tr>
         `;
       }).join("");
-    }
-
-    function buildCommoditiesAndRatiosHtml(commRows, commAsOf, ratiosObj) {
-      const htmlParts = [];
-      if (commRows.length) {
-        commRows.forEach(r => {
-          const labelWithDate = formatAssetNameWithDate(r, commAsOf);
-          htmlParts.push(`
-            <tr>
-              <td class="wrap-cell" title="${escapeHtml(labelWithDate)}">${escapeHtml(labelWithDate)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
-              <td>${fmtComma(r.current, 2)}</td>
-              <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
-              <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
-              <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
-              <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
-              <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
-            </tr>
-          `);
-        });
-      } else {
-        htmlParts.push(`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`);
-      }
-
-      const rMap = (ratiosObj && typeof ratiosObj === "object") ? ratiosObj : {};
-      const ratioKeys = Object.keys(RATIO_META);
-      const hasAnyRatio = ratioKeys.some(k => rMap[k] !== undefined && rMap[k] !== null);
-      if (hasAnyRatio) {
-        htmlParts.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`);
-        ratioKeys.forEach(rk => {
-          const rawEntry = rMap[rk];
-          if (rawEntry === undefined || rawEntry === null) return;
-          const meta = RATIO_META[rk];
-          const isObj = typeof rawEntry === "object";
-          const curVal = isObj ? rawEntry.current : rawEntry;
-          const rDate = isObj ? rawEntry.as_of : null;
-          const label = `${(isObj && rawEntry.label) || meta.label}${formatOlderDateSuffix(rDate, commAsOf)}`;
-          htmlParts.push(`
-            <tr class="ratio-tint-row">
-              <td class="wrap-cell" title="${escapeHtml(label)}">${escapeHtml(label)}</td>
-              <td>${isObj ? fmtNum(curVal, meta.decimals) : fmtNum(curVal, meta.decimals)}</td>
-              <td>${isObj ? fmtSigned(rawEntry.pct_1d, 1, "%") : "--"}</td>
-              <td>${isObj ? fmtSigned(rawEntry.pct_1w, 1, "%") : "--"}</td>
-              <td>${isObj ? fmtSigned(rawEntry.pct_1m, 1, "%") : "--"}</td>
-              <td>${isObj ? fmtSigned(rawEntry.pct_3m, 1, "%") : "--"}</td>
-              <td>${isObj ? fmtSigned(rawEntry.pct_1y, 1, "%") : "--"}</td>
-            </tr>
-          `);
-        });
-      }
-
-      return htmlParts.join("");
-    }
-
-    function renderMarkets(d, isBackdated) {
-      const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
-      const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
-      const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
-      const curveRegimes = (d && d.curve_regimes && typeof d.curve_regimes === "object") ? d.curve_regimes : null;
-      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const ustAsOf = (isBackdated && STATE.activeAsOf)
-        ? STATE.activeAsOf
-        : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
-      const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
-      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
-      const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
-      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
-      const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
-      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
-      const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
-      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
-      const ratiosObj = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
-      const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
-
-      const y10Close = curve["10Y"] && typeof curve["10Y"].close === "number" ? `${curve["10Y"].close.toFixed(2)}%` : "--";
-      const s2s10s = spreads["2s10s_bps"] && typeof spreads["2s10s_bps"].close === "number" ? `${Math.round(spreads["2s10s_bps"].close * 100)} bps` : "--";
-      const igBps = oas.us_ig_oas && typeof oas.us_ig_oas.close === "number" ? `${Math.round(oas.us_ig_oas.close * 100)} bps` : "--";
-      const hyBps = oas.us_hy_oas && typeof oas.us_hy_oas.close === "number" ? `${Math.round(oas.us_hy_oas.close * 100)} bps` : "--";
-      document.getElementById("marketsRegimeStrip").innerHTML =
-        `<span><strong>UST 10Y:</strong> ${escapeHtml(y10Close)} (${escapeHtml(ustAsOf)})</span>` +
-        `<span><strong>2s10s:</strong> ${escapeHtml(s2s10s)}</span>` +
-        `<span><strong>US IG / HY OAS:</strong> ${escapeHtml(igBps)} / ${escapeHtml(hyBps)} (${escapeHtml(oasAsOf)})</span>` +
-        `<span><strong>Equity / FX / Commodity:</strong> ${escapeHtml(eqAsOf)} · ${escapeHtml(fxAsOf)} · ${escapeHtml(commAsOf)}</span>`;
-
-      renderLeadSynthesis(d);
-
-      document.getElementById("ustCurveTitle").textContent = `Curve — As of ${ustAsOf}`;
-      document.getElementById("ustUnifiedTitle").textContent = `UST — As of ${ustAsOf}`;
-      document.getElementById("oasTitle").textContent = `OAS — As of ${oasAsOf}`;
-      document.getElementById("eqTitle").textContent = `Equity — As of ${eqAsOf}`;
-      document.getElementById("fxTitle").textContent = `FX — As of ${fxAsOf}`;
-      document.getElementById("commTitle").textContent = `Commodity — As of ${commAsOf}`;
-
-      renderUstCurveChart(curve, STATE.ustHorizons);
-      updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
-      renderTakeawayBox("ustExpectationsTakeawayBox", d, ["ust expectations"]);
-
-      document.getElementById("ustUnifiedBody").innerHTML = buildUstTableHtml(curve, spreads, curveMove, curveRegimes, rDiag);
-      renderTakeawayBox("ustTakeawayBox", d, ["ust"]);
-      renderTakeawayBox("spreadsTakeawayBox", d, ["spreads"]);
-
-      document.getElementById("oasBody").innerHTML = buildOasTableHtml(oas);
       renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
 
-      document.getElementById("commBody").innerHTML = buildCommoditiesAndRatiosHtml(commRows, commAsOf, ratiosObj);
+      document.getElementById("commBody").innerHTML = commRows.length
+        ? commRows.map(r => {
+            const lbl = formatStaleLabel(r.name, r.as_of, commAsOf);
+            return `
+              <tr>
+                <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : ""}</td>
+                <td>${fmtComma(r.current, 2)}</td>
+                <td>${formatPctText(r.pct_1d)}</td>
+                <td>${formatPctText(r.pct_1w)}</td>
+                <td>${formatPctText(r.pct_1m)}</td>
+                <td>${formatPctText(r.pct_3m)}</td>
+                <td>${formatPctText(r.pct_1y)}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`;
+      renderRatios(d);
       renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
 
       document.getElementById("fxBody").innerHTML = fxRows.length
         ? fxRows.map(r => {
-            const fxLabel = formatAssetNameWithDate(r, fxAsOf);
+            const lbl = formatStaleLabel(r.name, r.as_of, fxAsOf);
             return `
               <tr>
-                <td class="wrap-cell" title="${escapeHtml(fxLabel)}">${escapeHtml(fxLabel)}</td>
+                <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</td>
                 <td>${fmtNum(r.current, 2)}</td>
-                <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
+                <td>${formatPctText(r.pct_1d)}</td>
+                <td>${formatPctText(r.pct_1w)}</td>
+                <td>${formatPctText(r.pct_1m)}</td>
+                <td>${formatPctText(r.pct_3m)}</td>
+                <td>${formatPctText(r.pct_1y)}</td>
               </tr>
             `;
           }).join("")
@@ -2491,18 +2178,18 @@
         EQ_GROUP_ORDER.forEach(grp => {
           const list = groupedEq[grp];
           if (!list.length) return;
-          eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)}</td></tr>`);
+          eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
           list.forEach(r => {
-            const eqLabel = formatAssetNameWithDate(r, eqAsOf);
+            const eqLabel = formatStaleLabel(r.name, r.as_of, eqAsOf);
             eqHtml.push(`
               <tr>
                 <td class="wrap-cell" title="${escapeHtml(eqLabel)}">${escapeHtml(eqLabel)}</td>
                 <td>${fmtComma(r.current, 0)}</td>
-                <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
-                <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
+                <td>${formatPctText(r.pct_1d)}</td>
+                <td>${formatPctText(r.pct_1w)}</td>
+                <td>${formatPctText(r.pct_1m)}</td>
+                <td>${formatPctText(r.pct_3m)}</td>
+                <td>${formatPctText(r.pct_1y)}</td>
               </tr>
             `);
           });
@@ -2516,7 +2203,7 @@
       setSectionFooter("footer-credit", `${baseCaveat} EM Corporate plus Index covers USD & EUR denominated fixed coupon, non-sovereign bonds.`);
       setSectionFooter("footer-equity", `Source: Yahoo Finance. Shows changes based on latest day on which exchange was open or as of selected date.`);
       setSectionFooter("footer-fx", `Source: Yahoo Finance.`);
-      setSectionFooter("footer-comm", `Source: Yahoo Finance & computed cross-asset ratios.`);
+      setSectionFooter("footer-comm", `Source: Yahoo Finance (includes cross-asset ratios).`);
     }
 
     function selectNewsItems(allNews, region, topic, step) {
@@ -2631,63 +2318,53 @@
       return { datePart: dPart, timePart: tPart };
     }
 
-    function normalizeUiUnit(rawUnit) {
-      let u = String(rawUnit == null ? "" : rawUnit).trim();
-      if (!u || u === "--") return "";
-      u = u.replace(/\bpercent(?:age(?:\s+points?)?)?\b/gi, "%").replace(/\s*%\s*/g, "%").trim();
-      if (u === "%") return "%";
-      return u;
-    }
-
-    function normalizeUiMultiplier(rawMult) {
-      let m = String(rawMult == null ? "" : rawMult).trim();
-      if (!m || m === "--") return "";
-      const low = m.toLowerCase();
-      if (low === "k" || low === "thousand" || low === "thousands") return "K";
-      if (low === "m" || low === "million" || low === "millions") return "M";
-      if (low === "b" || low === "billion" || low === "billions") return "B";
-      if (low === "t" || low === "trillion" || low === "trillions") return "T";
-      return m;
-    }
-
     function formatIndicatorWithUnit(indicator, unit) {
       const ind = String(indicator || "").trim();
-      const u = normalizeUiUnit(unit);
-      if (!u) return ind;
+      const u = String(unit || "").trim();
+      if (!u || u === "--") return ind;
       return `${ind} (${u})`;
     }
 
     function fmtCalVal(v, multiplier, isFuture = false) {
       if (isFuture) return "--";
-      let s = String(v == null ? "" : v).trim();
+      const s = String(v == null ? "" : v).trim();
       if (!s || s === "--") return "--";
-      s = s.replace(/\bpercent(?:age(?:\s+points?)?)?\b/gi, "%").replace(/\s*%\s*/g, "%").trim();
-      const m = normalizeUiMultiplier(multiplier);
-      if (!m) return s;
+      const m = String(multiplier == null ? "" : multiplier).trim();
+      if (!m || m === "--") return s;
       const reEnd = new RegExp(`${m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
-      if (reEnd.test(s)) return s;
-      return `${s}${m}`;
+      return reEnd.test(s) ? s : `${s}${m}`;
     }
 
-    function populateCalendarCountryDropdown(groups) {
-      const sel = document.getElementById("calCountrySelect");
-      if (!sel) return;
-      const codes = new Set();
-      Object.values(groups || {}).forEach(list => {
-        if (!Array.isArray(list)) return;
-        list.forEach(ev => {
-          const cc = String((ev && ev.country) || "").trim().toUpperCase();
-          if (cc && cc !== "--") codes.add(cc);
+    function renderCalendarCountryChips(allEvents) {
+      const wrap = document.getElementById("calCountryChips");
+      const modeBtn = document.getElementById("calCountryModeBtn");
+      if (!wrap) return;
+      if (modeBtn) {
+        modeBtn.textContent = STATE.calCountryExcludeMode ? "Mode: Hide selected" : "Mode: Show only selected";
+      }
+      const codes = [...new Set(
+        (allEvents || [])
+          .map(ev => String((ev && ev.country) || "").trim().toUpperCase())
+          .filter(c => c && c !== "--")
+      )].sort();
+
+      wrap.innerHTML = codes.map(c => {
+        const active = STATE.calSelectedCountries.has(c);
+        return `<button type="button" class="chip cal-ctry-chip ${active ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".cal-ctry-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const c = btn.getAttribute("data-calctry");
+          if (!c) return;
+          if (STATE.calSelectedCountries.has(c)) {
+            STATE.calSelectedCountries.delete(c);
+          } else {
+            STATE.calSelectedCountries.add(c);
+          }
+          if (STATE.viewData) renderCalendar(STATE.viewData);
         });
       });
-      const sortedCodes = [...codes].sort();
-      if (STATE.calCountry && !sortedCodes.includes(STATE.calCountry)) {
-        STATE.calCountry = "";
-      }
-      sel.innerHTML =
-        `<option value="">All Countries</option>` +
-        sortedCodes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      sel.value = STATE.calCountry;
     }
 
     function renderCalendar(d) {
@@ -2695,35 +2372,41 @@
       if (STATE.histCache.bq && STATE.histCache.bq.groups) {
         groups = STATE.histCache.bq.groups;
       }
-      populateCalendarCountryDropdown(groups);
+
+      const rawAll = REGION_GROUPS.flatMap(g => Array.isArray(groups[g]) ? groups[g].filter(Boolean) : []);
+      renderCalendarCountryChips(rawAll);
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const lookbackSec = (STATE.calLookbackWeeks || 1) * 7 * 86400;
+      const minTs = nowSec - lookbackSec;
+
+      document.getElementById("calWindowDesc").textContent =
+        `Lookback: ${STATE.calLookbackWeeks} week${STATE.calLookbackWeeks > 1 ? "s" : ""} (${STATE.calLookbackWeeks * 7}d) from biquote history`;
 
       const shown = STATE.calRegion === "ALL" ? REGION_GROUPS : [STATE.calRegion];
-      const selectedCtry = String(STATE.calCountry || "").trim().toUpperCase();
-
       const body = document.getElementById("calendarBody");
       const rows = [];
-      let totalMatchedRows = 0;
-      let renderedEventRows = 0;
-      let hitCap = false;
 
       for (const grp of shown) {
-        const rawList = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
-        const list = selectedCtry
-          ? rawList.filter(ev => String(ev.country || "").trim().toUpperCase() === selectedCtry)
-          : rawList;
-        totalMatchedRows += list.length;
+        const baseList = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
+        const list = baseList.filter(ev => {
+          const ts = Number(ev.ts_epoch || 0);
+          if (ts > 0 && ts < minTs) return false;
+          const cc = String(ev.country || "").trim().toUpperCase();
+          if (STATE.calSelectedCountries.size > 0) {
+            const isSel = STATE.calSelectedCountries.has(cc);
+            if (STATE.calCountryExcludeMode && isSel) return false;
+            if (!STATE.calCountryExcludeMode && !isSel) return false;
+          }
+          return true;
+        });
 
         rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
-          rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
+          rows.push(`<tr><td colspan="7" class="muted">No events in current window/filter</td></tr>`);
           continue;
         }
         for (const ev of list) {
-          if (renderedEventRows >= STATE.calLimit) {
-            hitCap = true;
-            continue;
-          }
-          renderedEventRows += 1;
           const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
           const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
           const mult = ev.multiplier;
@@ -2743,119 +2426,45 @@
       }
       body.innerHTML = rows.join("");
 
-      const moreBtn = document.getElementById("calLoadMoreBtn");
-      if (moreBtn) {
-        moreBtn.style.display = hitCap ? "inline-block" : "none";
-        moreBtn.textContent = `Load more calendar rows (showing ${renderedEventRows} of ${totalMatchedRows})`;
-      }
-
-      setSectionFooter("footer-calendar", `Source: Biquote Calendar API. Future events are tinted.`);
+      setSectionFooter("footer-calendar", `Source: Biquote Calendar API & biquote_history.json. Step backward week by week up to stored history.`);
     }
 
-    function buildCountryExpectationsFromNews(d, countryName, countryCode = "") {
-      const preMap = (d && d.country_policy_expectations && typeof d.country_policy_expectations === "object")
-        ? d.country_policy_expectations
-        : null;
-      if (preMap && countryCode && preMap[countryCode]) {
-        const pe = preMap[countryCode];
-        const stanceTxt = pe.stance && pe.stance !== "neutral" ? `${pe.stance[0].toUpperCase()}${pe.stance.slice(1)} tone` : "Mixed / steady";
-        const hl = String(pe.latest_headline || "").split(" - ")[0].trim();
-        const clippedPre = hl.length > 74 ? `${hl.slice(0, 71).trim()}...` : hl;
-        return {
-          text: clippedPre ? `${stanceTxt} — ${clippedPre}` : stanceTxt,
-          link: ""
-        };
+    async function loadOlderCalendarWeek() {
+      if (!STATE.histCache.bq) {
+        try {
+          await ensureStore("bq", "biquote_history.json");
+        } catch (err) {
+          toast(`Could not load biquote_history.json: ${err.message}`);
+        }
       }
-
-      const newsList = (d && Array.isArray(d.news)) ? d.news : [];
-      const rx = COUNTRY_NEWS_KEYWORDS[countryName];
-      if (!rx || !newsList.length) {
-        return { text: "No recent news signal in stored feed", link: "" };
-      }
-      const hits = newsList.filter(it => it && rx.test(`${it.title || ""} ${it.summary || ""}`));
-      if (!hits.length) {
-        return { text: "No recent news signal in stored feed", link: "" };
-      }
-      const combinedTxt = hits.slice(0, 4).map(h => `${h.title || ""} ${h.summary || ""}`).join(" ");
-      let tone = "Data-dependent / mixed";
-      if (/\b(?:hike|hiking|tighten|hawkish|above target|inflation surge|breaches)\b/i.test(combinedTxt) && !/\b(?:cut|cutting|dovish|pause)\b/i.test(combinedTxt)) {
-        tone = "Hawkish / hike watch";
-      } else if (/\b(?:cut|cutting|dovish|ease|easing|slump|weak payrolls)\b/i.test(combinedTxt)) {
-        tone = "Easing / growth watch";
-      } else if (/\b(?:downgrade|upgrade|outlook|default|sukuk|issuance|auction)\b/i.test(combinedTxt)) {
-        tone = "Credit / supply watch";
-      }
-      const topHit = hits[0];
-      const shortTitle = String(topHit.title || "").split(" - ")[0].trim();
-      const clipped = shortTitle.length > 74 ? `${shortTitle.slice(0, 71).trim()}...` : shortTitle;
-      return {
-        text: `${tone} — ${clipped}`,
-        link: String(topHit.link || "")
-      };
+      STATE.calLookbackWeeks += 1;
+      if (STATE.viewData) renderCalendar(STATE.viewData);
     }
 
-    function renderSixPolicySummaryRow(d, rowsList) {
-      const wrap = document.getElementById("ratesPolicySummaryRow");
-      if (!wrap) return;
-      const featuredCodes = ["US", "DE", "GB", "JP", "IN", "BR"];
-      const byCode = {};
-      rowsList.forEach(r => {
-        const c = String((r && r.code) || "").toUpperCase();
-        if (c && !byCode[c]) byCode[c] = r;
-      });
-      const cards = featuredCodes.map(cc => {
-        const item = byCode[cc];
-        if (!item) return "";
-        const exp = buildCountryExpectationsFromNews(d, item.country, cc);
-        const linkHtml = exp.link ? `<a href="${escapeHtml(exp.link)}" target="_blank" rel="noopener">[Src]</a>` : "";
-        return `
-          <div class="policy-card">
-            <div class="policy-card-head">
-              <span class="policy-card-ctry">${escapeHtml(item.country)} (${escapeHtml(item.central_bank || cc)})</span>
-              <span class="policy-card-rate">${fmtNum(item.policy_rate, 2, "%")}</span>
-            </div>
-            <div class="policy-card-moves">1M ${fmtSigned(item.policy_chg_1m_bps, 0, "bp", true)} · 6M ${fmtSigned(item.policy_chg_6m_bps, 0, "bp", true)}</div>
-            <div class="policy-card-txt">${escapeHtml(exp.text)}${linkHtml}</div>
-          </div>
-        `;
-      }).filter(Boolean);
-
-      wrap.innerHTML =
-        `<div class="policy-summary-title">Policy Summary (Key Central Banks)</div>` +
-        `<div class="policy-summary-row">${cards.join("")}</div>`;
+    function resetCalendarWindow() {
+      STATE.calLookbackWeeks = 1;
+      if (STATE.viewData) renderCalendar(STATE.viewData);
     }
 
     function renderBelowTableExpectations(d, rowsList) {
       const panel = document.getElementById("ratesExpectationsPanel");
       if (!panel) return;
-      const cards = rowsList.map(r => {
-        const cName = r.country;
-        const cc = String(r.code || "").toUpperCase();
-        if (!cName) return "";
-        const exp = buildCountryExpectationsFromNews(d, cName, cc);
-        const linkHtml = exp.link
-          ? `<a href="${escapeHtml(exp.link)}" target="_blank" rel="noopener">[Source]</a>`
-          : "";
-        return `<div class="exp-item"><strong>${escapeHtml(cName)}:</strong> ${escapeHtml(exp.text)}${linkHtml}</div>`;
-      }).filter(Boolean);
+      const expMap = (d && d.country_policy_expectations && typeof d.country_policy_expectations === "object")
+        ? d.country_policy_expectations
+        : {};
+      const shownCountries = rowsList.map(r => ({ code: String(r.code || "").toUpperCase(), name: r.country })).filter(x => x.name);
+      const cards = shownCountries.map(({ code, name }) => {
+        const entry = expMap[code] || expMap[name];
+        if (!entry || typeof entry !== "object") {
+          return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> <span class="muted">No recent news signal</span></div>`;
+        }
+        const stance = entry.stance ? `[${String(entry.stance).toUpperCase()}] ` : "";
+        const txt = entry.latest_headline || entry.latest_summary || "No recent news signal";
+        return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> ${escapeHtml(stance + txt)}</div>`;
+      });
       panel.innerHTML =
-        `<div class="expectations-panel-title">Policy &amp; News Expectations (from Stored News Feed)</div>` +
+        `<div class="expectations-panel-title">Policy &amp; News Signals (from News Feed)</div>` +
         `<div class="expectations-grid">${cards.join("")}</div>`;
-    }
-
-    function getShortPolicyGapBps(item, tenorKey) {
-      if (!item) return null;
-      const codeU = String(item.code || "").toUpperCase();
-      if (EURO_NO_GAP_CODES.has(codeU)) return null;
-      const fieldMap = {
-        "1M": "policy_gap_1m_bps",
-        "3M": "policy_gap_3m_bps",
-        "6M": "policy_gap_6m_bps",
-        "1Y": "policy_gap_1y_bps"
-      };
-      const val = item[fieldMap[tenorKey]];
-      if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return null;
-      return Math.round(Number(val));
     }
 
     function renderSovereignCurveChart(d) {
@@ -2961,7 +2570,6 @@
       if (!rowsList.length) {
         body.innerHTML = `<tr><td colspan="19" class="muted">No sovereign rate / 10Y yield / CDS rows available yet.</td></tr>`;
         renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
-        renderSixPolicySummaryRow(d, []);
         renderBelowTableExpectations(d, []);
         setSectionFooter("footer-rates-table", "Sources: BIS WS_CBPOL & World Government Bonds.");
         renderSovereignCurveChart(d);
@@ -2996,13 +2604,15 @@
           const codeU = String(item.code || "").toUpperCase();
           const isEuroMember = ["DE", "FR", "IT", "ES"].includes(codeU);
           const showPolicyHere = !isEuroMember || codeU === "DE";
-          const cleanCb = String(item.central_bank || "").replace(/\s*\(XM\)/gi, "").replace(/ECB\s*(?:→|->|=>)\s*[A-Z]{2}/gi, "").trim();
-          const econLabel = cleanCb ? `${item.country} (${cleanCb})` : item.country;
+          const cleanCb = String(item.central_bank || "").replace(/\s*\(XM\)/gi, "").trim();
+          const baseName = cleanCb ? `${item.country} (${cleanCb})` : item.country;
+          const econLabel = formatStaleLabel(baseName, item.as_of, ratesAsOf);
 
-          const g1m = getShortPolicyGapBps(item, "1M");
-          const g3m = getShortPolicyGapBps(item, "3M");
-          const g6m = getShortPolicyGapBps(item, "6M");
-          const g1y = getShortPolicyGapBps(item, "1Y");
+          const noGap = NO_POLICY_GAP_CODES.has(codeU);
+          const g1m = noGap ? null : item.policy_gap_1m_bps;
+          const g3m = noGap ? null : item.policy_gap_3m_bps;
+          const g6m = noGap ? null : item.policy_gap_6m_bps;
+          const g1y = noGap ? null : item.policy_gap_1y_bps;
 
           htmlRows.push(`
             <tr>
@@ -3013,17 +2623,17 @@
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
               <td class="col-even">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g1m !== null ? fmtSigned(g1m, 0, " bps") : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g3m !== null ? fmtSigned(g3m, 0, " bps") : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g6m !== null ? fmtSigned(g6m, 0, " bps") : "<span class='muted'>--</span>"}</td>
-              <td class="col-gap">${g1y !== null ? fmtSigned(g1y, 0, " bps") : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g1m !== null && g1m !== undefined ? fmtBpsInt(g1m) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g3m !== null && g3m !== undefined ? fmtBpsInt(g3m) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g6m !== null && g6m !== undefined ? fmtBpsInt(g6m) : "<span class='muted'>--</span>"}</td>
+              <td class="col-gap">${g1y !== null && g1y !== undefined ? fmtBpsInt(g1y) : "<span class='muted'>--</span>"}</td>
               <td class="col-odd">${fmtNum(item.yield_10y, 2, "%")}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
               <td class="col-odd">${fmtSigned(item.y10_chg_1y_bps, 0, " bps", true)}</td>
               <td class="col-even">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
-              <td class="col-even">${fmtSigned(item.cds_chg_1m, 1, "%", true, false)}</td>
-              <td class="col-even">${fmtSigned(item.cds_chg_6m, 1, "%", true, false)}</td>
+              <td class="col-even">${formatPctText(item.cds_chg_1m, true)}</td>
+              <td class="col-even">${formatPctText(item.cds_chg_6m, true)}</td>
               <td class="col-even">${fmtNum(item.cds_pd_pct, 1, "%")}</td>
             </tr>
           `);
@@ -3032,92 +2642,12 @@
 
       body.innerHTML = htmlRows.join("");
       renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
-      renderSixPolicySummaryRow(d, orderedFlatRows);
       renderBelowTableExpectations(d, orderedFlatRows);
       setSectionFooter(
         "footer-rates-table",
-        "Sources: BIS WS_CBPOL (policy rates; ECB shown on Germany DE only) &amp; World Government Bonds. Policy gaps show tenor yield minus policy rate in integer bps (1M, 3M, 6M, 1Y; '--' for FR, IT, ES). Zero CDS moves show '--'."
+        "Sources: BIS WS_CBPOL &amp; World Government Bonds. Zero CDS moves display as '--'; policy gaps are '--' for FR, IT, and ES."
       );
       renderSovereignCurveChart(d);
-    }
-
-    function renderWebView(d) {
-      if (!d) return;
-      const curve = (d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
-      const spreads = (d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
-      const curveMove = (d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
-      const curveRegimes = (d.curve_regimes && typeof d.curve_regimes === "object") ? d.curve_regimes : null;
-      const oas = (d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
-      const rDiag = (d.funding_and_breakevens || d.rates_diagnostics) || {};
-      const asOfObj = (d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const eqRows = Array.isArray(d.equities) ? d.equities.filter(Boolean) : [];
-      const fxRows = Array.isArray(d.fx) ? d.fx.filter(Boolean) : [];
-      const commRows = Array.isArray(d.commodities) ? d.commodities.filter(Boolean) : [];
-      const ratiosObj = (d.ratios && typeof d.ratios === "object") ? d.ratios : {};
-      const eqAsOf = asOfObj.equities || "--";
-      const fxAsOf = asOfObj.fx || "--";
-      const commAsOf = asOfObj.commodities || "--";
-
-      // 1. Consolidated News at top
-      const tList = getTakeawayList(d);
-      const cons = tList.find(x => x && /consolidation/i.test(String(x.theme || ""))) || tList[0];
-      document.getElementById("webLeadSynthesis").innerHTML = cons
-        ? `<div class="lead-synthesis-box"><div class="lead-synthesis-title">${escapeHtml(cons.theme || "Consolidated News")}</div><div class="lead-synthesis-body">${escapeHtml(cons.text || "")}</div></div>`
-        : "";
-      const topNews = (Array.isArray(d.news) ? d.news : []).slice(0, 6);
-      document.getElementById("webNewsList").innerHTML = topNews.map(it => `
-        <div class="news-item">
-          <div class="news-head">
-            <span class="badge">${escapeHtml(it.region || "OTH")}</span>
-            <span class="badge">${escapeHtml(it.topic || "OTH")}</span>
-            <span class="muted">${escapeHtml(it.source || "News")} · ${escapeHtml(it.published_ist || "--")}</span>
-          </div>
-          ${it.link
-            ? `<a class="news-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.title || "")}</a>`
-            : `<div class="news-title">${escapeHtml(it.title || "")}</div>`}
-          ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}
-        </div>
-      `).join("");
-
-      // 2. Rate curve below news
-      const pts = CHART_TENORS
-        .map(t => {
-          const obj = curve[t] || {};
-          const closeVal = (obj.close !== null && obj.close !== undefined && !Number.isNaN(Number(obj.close))) ? Number(obj.close) : null;
-          return { tenor: t, val: closeVal, priors: {} };
-        })
-        .filter(p => p.val !== null);
-      renderCurveSvg({
-        svgId: "webCurveSvg",
-        legendId: null,
-        points: pts,
-        activeHorizons: [],
-        horizonLabels: {},
-        inspectedTenor: null,
-        emptyMsg: "Curve data pending",
-        onSelectTenor: () => {}
-      });
-
-      // 3. Yield & spread table side by side (UST left, OAS right)
-      document.getElementById("webUstBody").innerHTML = buildUstTableHtml(curve, spreads, curveMove, curveRegimes, rDiag);
-      document.getElementById("webOasBody").innerHTML = buildOasTableHtml(oas);
-
-      // 4. Equity on left, FX & Commodity on right
-      document.getElementById("webEqBody").innerHTML = eqRows.length
-        ? eqRows.map(r => {
-            const lbl = formatAssetNameWithDate(r, eqAsOf);
-            return `<tr><td class="wrap-cell">${escapeHtml(lbl)}</td><td>${fmtComma(r.current, 0)}</td><td>${fmtSigned(r.pct_1d, 1, "%")}</td><td>${fmtSigned(r.pct_1w, 1, "%")}</td><td>${fmtSigned(r.pct_1m, 1, "%")}</td><td>${fmtSigned(r.pct_3m, 1, "%")}</td><td>${fmtSigned(r.pct_1y, 1, "%")}</td></tr>`;
-          }).join("")
-        : `<tr><td colspan="7" class="muted">No Equity rows</td></tr>`;
-
-      document.getElementById("webFxBody").innerHTML = fxRows.length
-        ? fxRows.map(r => {
-            const lbl = formatAssetNameWithDate(r, fxAsOf);
-            return `<tr><td class="wrap-cell">${escapeHtml(lbl)}</td><td>${fmtNum(r.current, 2)}</td><td>${fmtSigned(r.pct_1d, 1, "%")}</td><td>${fmtSigned(r.pct_1w, 1, "%")}</td><td>${fmtSigned(r.pct_1m, 1, "%")}</td><td>${fmtSigned(r.pct_3m, 1, "%")}</td><td>${fmtSigned(r.pct_1y, 1, "%")}</td></tr>`;
-          }).join("")
-        : `<tr><td colspan="7" class="muted">No FX rows</td></tr>`;
-
-      document.getElementById("webCommBody").innerHTML = buildCommoditiesAndRatiosHtml(commRows, commAsOf, ratiosObj);
     }
 
     function bindHorizonChips(selector, stateKey, multiKey, attrName, multiBtnId, onToggle) {
@@ -3167,7 +2697,6 @@
         ["news", () => renderNewsWithHistoryFallback(d)],
         ["calendar", () => renderCalendar(d)],
         ["rates", () => renderPolicyYields(d)],
-        ["web", () => renderWebView(d)],
       ];
 
       const failed = [];
@@ -3207,10 +2736,6 @@
       STATE.newsStep += 1;
       if (STATE.viewData) renderNews(STATE.viewData);
     }
-
-    document.getElementById("webViewBtn").addEventListener("click", () => {
-      setWebMode(!STATE.webMode);
-    });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => activateTab(btn.getAttribute("data-tab")));
@@ -3256,30 +2781,23 @@
     document.querySelectorAll("#calRegionFilters .chip").forEach(btn => {
       btn.addEventListener("click", () => {
         STATE.calRegion = btn.getAttribute("data-calreg");
-        STATE.calLimit = 80;
         document.querySelectorAll("#calRegionFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
         if (STATE.viewData) renderCalendar(STATE.viewData);
       });
     });
 
-    document.getElementById("calCountrySelect").addEventListener("change", e => {
-      STATE.calCountry = e.target.value;
-      STATE.calLimit = 80;
+    document.getElementById("calCountryModeBtn").addEventListener("click", () => {
+      STATE.calCountryExcludeMode = !STATE.calCountryExcludeMode;
       if (STATE.viewData) renderCalendar(STATE.viewData);
     });
 
     document.getElementById("calCountryClearBtn").addEventListener("click", () => {
-      STATE.calCountry = "";
-      STATE.calLimit = 80;
-      const sel = document.getElementById("calCountrySelect");
-      if (sel) sel.value = "";
+      STATE.calSelectedCountries.clear();
       if (STATE.viewData) renderCalendar(STATE.viewData);
     });
 
-    document.getElementById("calLoadMoreBtn").addEventListener("click", () => {
-      STATE.calLimit += 80;
-      if (STATE.viewData) renderCalendar(STATE.viewData);
-    });
+    document.getElementById("calOlderWeekBtn").addEventListener("click", loadOlderCalendarWeek);
+    document.getElementById("calResetWindowBtn").addEventListener("click", resetCalendarWindow);
 
     document.querySelectorAll("#marketsJump .chip").forEach(btn => {
       btn.addEventListener("click", () => {
