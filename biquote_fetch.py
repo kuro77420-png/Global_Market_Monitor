@@ -37,12 +37,22 @@ CAL_SLICES = [
     ("TIER_3_C", "KR,BR,MX,EG,TR"),
 ]
 
-REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
+REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "Latin America"]
 MENA_CODES = {"SA", "AE", "TR", "EG"}
 NA_CODES = {"US", "CA"}
 APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
 LATAM_CODES = {"BR", "MX"}
 EUROPE_CODES = {"EU", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
+
+NSA_NAME_RE = re.compile(r"\bn\.?\s*s\.?\s*a\.?\b", re.I)
+ISM_US_PMI_RE = re.compile(
+    r"\bism\b.*\bpmi\b.*\b(?:manufacturing|non-?manufacturing|services)\b|\b(?:manufacturing|non-?manufacturing|services)\b.*\bism\b.*\bpmi\b",
+    re.I,
+)
+NON_US_EXCLUDED_INDICATOR_RE = re.compile(
+    r"\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|import|commodity|corporate\s+goods|fgv\s+igp-?di|fipe)\b",
+    re.I,
+)
 
 INTEREST_RATE_DECISION_RE = re.compile(r"\binterest\s+rate\s+decision\b", re.I)
 PMI_RE = re.compile(r"\bpmi\b", re.I)
@@ -233,15 +243,29 @@ def evaluate_event_rules(
     unit_norm: str,
     importance: str,
 ) -> tuple[bool, str | None]:
-    tier = get_country_tier(country)
+    c_up = clean_txt(country).upper()
+    tier = get_country_tier(c_up)
     if tier is None or unit_norm in ("currency", "position"):
         return False, None
 
+    if NSA_NAME_RE.search(indicator):
+        return False, None
+
     sec_low = clean_txt(sector).lower()
+    if sec_low == "prices" and unit_norm != "%":
+        return False, None
+
+    if c_up != "US" and NON_US_EXCLUDED_INDICATOR_RE.search(indicator):
+        return False, None
+
     imp_low = clean_txt(importance).lower()
 
     is_ird = bool(INTEREST_RATE_DECISION_RE.search(indicator))
-    is_pmi = bool(PMI_RE.search(indicator))
+    if PMI_RE.search(indicator):
+        is_pmi = bool(ISM_US_PMI_RE.search(indicator)) if c_up == "US" else True
+    else:
+        is_pmi = False
+
     is_inflation = sec_low == "prices" and unit_norm == "%"
     is_gdp_allowed = sec_low == "gdp" and tier in (1, 2)
     is_t1_high = tier == 1 and imp_low == "high"
@@ -444,13 +468,15 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         ts = int(ev.get("ts_epoch") or 0)
         is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
         reg = ev.get("region_group") if ev.get("region_group") in REGION_GROUPS else classify_region(ev.get("country") or "")
+        if reg not in REGION_GROUPS:
+            continue
         ev["region_group"] = reg
         ev["is_future"] = is_fut
         ev["actual"] = "--" if is_fut else restrict_decimals_str(ev.get("actual"), 2)
         grouped[reg].append(ev)
 
     for grp in REGION_GROUPS:
-        grouped[grp].sort(key=lambda r: (int(r.get("ts_epoch") or 0), r.get("indicator") or ""))
+        grouped[grp].sort(key=lambda r: (r.get("country") or "", int(r.get("ts_epoch") or 0), r.get("indicator") or ""))
 
     flat_sorted = [row for grp in REGION_GROUPS for row in grouped[grp]]
 
