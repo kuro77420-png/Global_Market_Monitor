@@ -1,4 +1,3 @@
-import csv
 import datetime
 import html
 import json
@@ -11,26 +10,32 @@ import requests
 
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
-SCRIPT_BUDGET_SEC = 300.0
+SCRIPT_BUDGET_SEC = 240.0
 
 BIQUOTE_HISTORY_FILE = "biquote_history.json"
-BIQUOTE_CSV_FILE = "biquote_all_datapoints.csv"
 BIQUOTE_CAL_URL = "https://biquote.io/api/calendar"
 
-INCREMENTAL_BACKWARD_DAYS = 7
-SEED_BACKWARD_DAYS = 365
-FORWARD_WINDOW_DAYS = 30
+INCREMENTAL_WINDOW_DAYS = 7
+SEED_WINDOW_DAYS = 90
+HISTORY_RETENTION_DAYS = 90
+FORWARD_WINDOW_DAYS = 14
 CHUNK_DAYS = 30
 HTTP_SLEEP_SEC = 0.15
 
+TIER_1_COUNTRIES = {"US"}
+TIER_2_COUNTRIES = {"EU", "GB", "IN", "AE", "SA"}
+TIER_3_COUNTRIES = {
+    "CA", "AU", "CN", "JP", "NZ", "CH", "DE", "ES", "FR", "IT",
+    "NO", "SE", "KR", "BR", "MX", "EG", "TR",
+}
+ALLOWED_COUNTRIES = TIER_1_COUNTRIES | TIER_2_COUNTRIES | TIER_3_COUNTRIES
+
 CAL_SLICES = [
-    ("GCC", "SA,AE,QA,KW,OM,BH"),
-    ("MAJORS_1", "US,IN,EU,DE,FR,ES,IT,CA,JP,AU,NZ"),
-    ("MAJORS_2", "GB,CH,SE,NO,KR,CN,MX,BR"),
-    ("TIERB_EUR", "PL,GR,PT,TR"),
-    ("TIERB_APAC", "ID,TW,HK,SG"),
-    ("TIERB_LATAM", "AR,CL,CO,PE"),
-    ("TIERB_MENA_ROW", "EG,IL,ZA"),
+    ("TIER_1", "US"),
+    ("TIER_2", "EU,GB,IN,AE,SA"),
+    ("TIER_3_A", "CA,AU,CN,JP,NZ,CH"),
+    ("TIER_3_B", "DE,ES,FR,IT,NO,SE"),
+    ("TIER_3_C", "KR,BR,MX,EG,TR"),
 ]
 
 REGION_GROUPS = ["North America", "Europe", "GCC", "APAC", "Latin America", "Other"]
@@ -43,6 +48,8 @@ EUROPE_CODES = {
     "NL", "BE", "AT", "PT", "IE", "FI", "GR", "PL", "CZ", "HU", "RO", "DK", "TR",
 }
 
+INTEREST_RATE_DECISION_RE = re.compile(r"\binterest\s+rate\s+decision\b", re.I)
+PMI_RE = re.compile(r"\bpmi\b", re.I)
 PERCENT_WORD_RE = re.compile(r"\bpercent(?:age(?:\s+points?)?)?\b", re.I)
 
 UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
@@ -54,27 +61,6 @@ MULTIPLIER_KEYS = (
     "magnitude",
     "factor",
 )
-
-BASE_CSV_FIELDS = [
-    "region_group",
-    "country",
-    "currency",
-    "indicator",
-    "type",
-    "importance",
-    "unit",
-    "multiplier",
-    "date_ist",
-    "time_utc",
-    "is_future",
-    "actual",
-    "forecast",
-    "prior",
-    "slice_tag",
-    "event_id",
-    "ts_epoch",
-    "raw_json",
-]
 
 HEADERS = {
     "User-Agent": (
@@ -104,14 +90,34 @@ def clean_txt(val: object) -> str:
     return txt
 
 
+def get_country_tier(country_code: str) -> int | None:
+    c = str(country_code or "").strip().upper()
+    if c in TIER_1_COUNTRIES:
+        return 1
+    if c in TIER_2_COUNTRIES:
+        return 2
+    if c in TIER_3_COUNTRIES:
+        return 3
+    return None
+
+
 def normalize_unit(val: object) -> str:
     s = clean_txt(val)
     if not s or s.lower() in ("none", "null", "--", "nan"):
         return ""
-    if PERCENT_WORD_RE.search(s) or s == "%":
-        s = PERCENT_WORD_RE.sub("%", s)
-        s = re.sub(r"\s*%\s*", "%", s)
-        return "%" if s == "%" else s
+    low = s.lower()
+    if low in ("currency", "position"):
+        return low
+    if PERCENT_WORD_RE.search(low) or low == "%":
+        return "%"
+    if low in ("usd", "$"):
+        return "$"
+    if low in ("barrel", "barrels", "bbl"):
+        return "bbl"
+    if low in ("cubic feet", "cubicfeet", "cubic_feet", "cft"):
+        return "cft"
+    if low in ("hour", "hours", "hr"):
+        return "hr"
     return s
 
 
@@ -120,34 +126,31 @@ def normalize_multiplier(val: object) -> str:
     if not s or s.lower() in ("none", "null", "--", "nan"):
         return ""
     low = s.lower()
-    if low in ("k", "thousand", "thousands"):
-        return "K"
-    if low in ("m", "million", "millions"):
-        return "M"
-    if low in ("b", "billion", "billions"):
-        return "B"
-    if low in ("t", "trillion", "trillions"):
+    if low in ("t", "trillion", "trillions") or "trillion" in low:
         return "T"
-    if "trillion" in low:
-        return "T"
-    if "billion" in low:
+    if low in ("b", "billion", "billions") or "billion" in low:
         return "B"
-    if "million" in low:
+    if low in ("m", "million", "millions") or "million" in low:
         return "M"
-    if "thousand" in low:
+    if low in ("k", "thousand", "thousands") or "thousand" in low:
         return "K"
     return s
 
 
-def fmt_val(val: object) -> str:
+def restrict_decimals_str(val: object, decimals: int = 2) -> str:
     if val is None:
         return "--"
     s = clean_txt(val)
-    if s in ("", "None", "null", "NaN"):
+    if not s or s.lower() in ("--", "none", "null", "nan"):
         return "--"
     s = PERCENT_WORD_RE.sub("%", s)
     s = re.sub(r"\s*%\s*", "%", s)
-    return s
+    try:
+        num = round(float(s), decimals)
+        formatted = f"{num:.{decimals}f}".rstrip("0").rstrip(".")
+        return formatted if formatted else "0"
+    except ValueError:
+        return s
 
 
 def load_json_dict(path: str, fallback: dict) -> dict:
@@ -225,6 +228,48 @@ def pick_multiplier(raw_ev: dict) -> str:
     return ""
 
 
+def evaluate_event_rules(
+    country: str,
+    indicator: str,
+    sector: str,
+    unit_norm: str,
+    importance: str,
+) -> tuple[bool, str | None]:
+    tier = get_country_tier(country)
+    if tier is None:
+        return False, None
+
+    if unit_norm in ("currency", "position"):
+        return False, None
+
+    sec_low = clean_txt(sector).lower()
+    imp_low = clean_txt(importance).lower()
+
+    is_ird = bool(INTEREST_RATE_DECISION_RE.search(indicator))
+    is_pmi = bool(PMI_RE.search(indicator))
+    is_inflation = (sec_low == "prices" and unit_norm == "%")
+    is_gdp_allowed = (sec_low == "gdp" and tier in (1, 2))
+    is_t1_high = (tier == 1 and imp_low == "high")
+
+    if not (is_ird or is_pmi or is_inflation or is_gdp_allowed or is_t1_high):
+        return False, None
+
+    if is_inflation:
+        tag = "inflation"
+    elif sec_low == "gdp":
+        tag = "gdp"
+    elif is_ird:
+        tag = "rates"
+    elif is_pmi:
+        tag = "pmi"
+    elif imp_low == "high":
+        tag = "high"
+    else:
+        tag = sec_low or "other"
+
+    return True, tag
+
+
 def iter_date_chunks(
     start_dt: datetime.datetime,
     end_dt: datetime.datetime,
@@ -260,51 +305,13 @@ def fetch_calendar_slice(tag: str, params: dict, errors: list[str]) -> list[dict
         return []
 
 
-def export_all_datapoints_csv(events: list[dict], path: str = BIQUOTE_CSV_FILE) -> None:
-    raw_extra_keys: list[str] = []
-    seen_extra: set[str] = set()
-    for ev in events:
-        if not isinstance(ev, dict):
-            continue
-        raw_obj = ev.get("raw")
-        if isinstance(raw_obj, dict):
-            for k in raw_obj.keys():
-                col = f"raw_{k}"
-                if col not in BASE_CSV_FIELDS and col not in seen_extra:
-                    seen_extra.add(col)
-                    raw_extra_keys.append(col)
-
-    fieldnames = BASE_CSV_FIELDS + raw_extra_keys
-    sorted_rows = sorted(
-        events,
-        key=lambda r: (
-            str(r.get("region_group") or ""),
-            str(r.get("country") or ""),
-            str(r.get("indicator") or ""),
-            int(r.get("ts_epoch") or 0),
-        ),
-    )
-
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
-        writer.writeheader()
-        for ev in sorted_rows:
-            raw_obj = ev.get("raw") if isinstance(ev.get("raw"), dict) else {}
-            row = {k: ev.get(k, "") for k in BASE_CSV_FIELDS if k != "raw_json"}
-            row["raw_json"] = json.dumps(raw_obj, ensure_ascii=False) if raw_obj else ""
-            for k, v in raw_obj.items():
-                col = f"raw_{k}"
-                if col in seen_extra:
-                    row[col] = json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v
-            writer.writerow(row)
-
-
 def run_biquote_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_epoch = int(now_utc.timestamp())
+    cutoff_90d_epoch = int((now_utc - datetime.timedelta(days=HISTORY_RETENTION_DAYS)).timestamp())
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
-    back_days = SEED_BACKWARD_DAYS if seed_history else INCREMENTAL_BACKWARD_DAYS
+    back_days = SEED_WINDOW_DAYS if seed_history else INCREMENTAL_WINDOW_DAYS
     from_dt = now_utc - datetime.timedelta(days=back_days)
     to_dt = now_utc + datetime.timedelta(days=FORWARD_WINDOW_DAYS)
     from_utc = from_dt.strftime("%Y-%m-%dT00:00:00Z")
@@ -319,17 +326,21 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         "last_updated_ist": (prev_store.get("meta") or {}).get("last_updated_ist"),
     }
 
-    # Preserve all prior events without deleting older history
+    # Keep older events within 90 days; drop anything older than 90 days
     merged_by_id: dict[str, dict] = {}
     for ev in prev_events:
-        if isinstance(ev, dict):
-            eid = clean_txt(ev.get("event_id"))
-            if eid:
-                merged_by_id[eid] = dict(ev)
+        if not isinstance(ev, dict):
+            continue
+        eid = clean_txt(ev.get("event_id"))
+        ts = int(ev.get("ts_epoch") or 0)
+        if not eid:
+            continue
+        if ts != 0 and ts < cutoff_90d_epoch:
+            continue
+        merged_by_id[eid] = dict(ev)
 
     chunks = iter_date_chunks(from_dt, to_dt, chunk_days=CHUNK_DAYS)
-    slice_counts: dict[str, int] = {tag: 0 for tag, _ in CAL_SLICES}
-    all_raw: list[tuple[str, dict]] = []
+    raw_fetched_count = 0
 
     for tag, countries in CAL_SLICES:
         for c_from, c_to in chunks:
@@ -341,76 +352,120 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
                 {"countries": countries, "from": c_from, "to": c_to, "limit": 1000},
                 errors,
             )
-            slice_counts[tag] += len(rows)
-            all_raw.extend((tag, ev) for ev in rows)
+            raw_fetched_count += len(rows)
+
+            for raw_ev in rows:
+                ev_id = clean_txt(raw_ev.get("eventId") or raw_ev.get("id"))
+                country = clean_txt(raw_ev.get("countryCode") or raw_ev.get("country")).upper()
+                name = clean_txt(raw_ev.get("name") or raw_ev.get("title") or raw_ev.get("indicator"))
+                if not name:
+                    continue
+
+                dt_utc = parse_event_dt(raw_ev.get("time") or raw_ev.get("date"))
+                ts_val = int(dt_utc.timestamp()) if dt_utc else 0
+                if ts_val != 0 and ts_val < cutoff_90d_epoch:
+                    continue
+
+                is_future = (dt_utc is not None) and (dt_utc > now_utc or ts_val > now_epoch)
+                sector_val = clean_txt(raw_ev.get("sector"))
+                importance_val = clean_txt(raw_ev.get("importance"))
+                unit_val = pick_unit(raw_ev)
+                mult_val = pick_multiplier(raw_ev)
+
+                keep, tag_val = evaluate_event_rules(
+                    country=country,
+                    indicator=name,
+                    sector=sector_val,
+                    unit_norm=unit_val,
+                    importance=importance_val,
+                )
+                if not keep:
+                    continue
+
+                dedup_key = ev_id or f"{country}|{name}|{dt_utc.isoformat() if dt_utc else ''}"
+                tier_num = get_country_tier(country)
+                region_grp = classify_region(country)
+                time_mode = clean_txt(raw_ev.get("timeMode") or "")
+                prior_raw = raw_ev.get("revisedPrevious") if raw_ev.get("revisedPrevious") is not None else raw_ev.get("previous")
+
+                old_ev = merged_by_id.get(dedup_key) or {}
+                if is_future:
+                    act_str = "--"
+                else:
+                    act_str = restrict_decimals_str(raw_ev.get("actual"), 2)
+                    if act_str == "--" and old_ev.get("actual") not in (None, "", "--"):
+                        act_str = restrict_decimals_str(old_ev.get("actual"), 2)
+
+                fc_str = restrict_decimals_str(raw_ev.get("forecast"), 2)
+                if fc_str == "--" and old_ev.get("forecast") not in (None, "", "--"):
+                    fc_str = restrict_decimals_str(old_ev.get("forecast"), 2)
+
+                pr_str = restrict_decimals_str(prior_raw, 2)
+                if pr_str == "--" and old_ev.get("prior") not in (None, "", "--"):
+                    pr_str = restrict_decimals_str(old_ev.get("prior"), 2)
+
+                merged_by_id[dedup_key] = {
+                    "event_id": dedup_key,
+                    "tier": tier_num,
+                    "tag": tag_val,
+                    "sector": sector_val or clean_txt(old_ev.get("sector")),
+                    "ts_epoch": ts_val if ts_val else int(old_ev.get("ts_epoch") or 0),
+                    "time_utc": dt_utc.isoformat() if dt_utc else clean_txt(old_ev.get("time_utc")),
+                    "date_ist": format_ist_display(dt_utc, time_mode) if dt_utc else (clean_txt(old_ev.get("date_ist")) or "--"),
+                    "is_future": is_future,
+                    "country": country or clean_txt(old_ev.get("country")) or "--",
+                    "currency": clean_txt(raw_ev.get("currency")) or clean_txt(old_ev.get("currency")) or "--",
+                    "region_group": region_grp,
+                    "indicator": name,
+                    "type": clean_txt(raw_ev.get("type")) or clean_txt(old_ev.get("type")) or "--",
+                    "importance": importance_val or clean_txt(old_ev.get("importance")) or "--",
+                    "actual": act_str,
+                    "forecast": fc_str,
+                    "prior": pr_str,
+                    "unit": unit_val or normalize_unit(old_ev.get("unit")),
+                    "multiplier": mult_val or normalize_multiplier(old_ev.get("multiplier")),
+                }
+
             time.sleep(HTTP_SLEEP_SEC)
         if time_left() < 10:
             break
 
-    for tag, raw_ev in all_raw:
-        ev_id = clean_txt(raw_ev.get("eventId") or raw_ev.get("id"))
-        country = clean_txt(raw_ev.get("countryCode") or raw_ev.get("country")).upper()
-        name = clean_txt(raw_ev.get("name") or raw_ev.get("title") or raw_ev.get("indicator"))
-        if not name:
-            continue
-
-        dt_utc = parse_event_dt(raw_ev.get("time") or raw_ev.get("date"))
-        ts_val = int(dt_utc.timestamp()) if dt_utc else 0
-        is_future = (dt_utc is not None) and (dt_utc > now_utc or ts_val > now_epoch)
-
-        dedup_key = ev_id or f"{country}|{name}|{dt_utc.isoformat() if dt_utc else ''}"
-        region_grp = classify_region(country)
-        time_mode = clean_txt(raw_ev.get("timeMode") or "")
-        prior_val = raw_ev.get("revisedPrevious") if raw_ev.get("revisedPrevious") is not None else raw_ev.get("previous")
-
-        old_ev = merged_by_id.get(dedup_key) or {}
-        if is_future:
-            act_str = "--"
-        else:
-            act_str = fmt_val(raw_ev.get("actual"))
-            if act_str == "--" and old_ev.get("actual") not in (None, "", "--"):
-                act_str = clean_txt(old_ev.get("actual"))
-
-        fc_str = fmt_val(raw_ev.get("forecast"))
-        if fc_str == "--" and old_ev.get("forecast") not in (None, "", "--"):
-            fc_str = clean_txt(old_ev.get("forecast"))
-
-        pr_str = fmt_val(prior_val)
-        if pr_str == "--" and old_ev.get("prior") not in (None, "", "--"):
-            pr_str = clean_txt(old_ev.get("prior"))
-
-        merged_by_id[dedup_key] = {
-            "event_id": dedup_key,
-            "slice_tag": tag,
-            "ts_epoch": ts_val if ts_val else int(old_ev.get("ts_epoch") or 0),
-            "time_utc": dt_utc.isoformat() if dt_utc else clean_txt(old_ev.get("time_utc")),
-            "date_ist": format_ist_display(dt_utc, time_mode) if dt_utc else (clean_txt(old_ev.get("date_ist")) or "--"),
-            "is_future": is_future,
-            "country": country or clean_txt(old_ev.get("country")) or "--",
-            "currency": clean_txt(raw_ev.get("currency")) or clean_txt(old_ev.get("currency")) or "--",
-            "region_group": region_grp,
-            "indicator": name,
-            "type": clean_txt(raw_ev.get("type")) or clean_txt(old_ev.get("type")) or "--",
-            "importance": clean_txt(raw_ev.get("importance")) or clean_txt(old_ev.get("importance")) or "--",
-            "actual": act_str,
-            "forecast": fc_str,
-            "prior": pr_str,
-            "unit": pick_unit(raw_ev) or normalize_unit(old_ev.get("unit")),
-            "multiplier": pick_multiplier(raw_ev) or normalize_multiplier(old_ev.get("multiplier")),
-            "raw": raw_ev,
-        }
-
     grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
     for ev in merged_by_id.values():
         ts = int(ev.get("ts_epoch") or 0)
+        if ts != 0 and ts < cutoff_90d_epoch:
+            continue
+        country = clean_txt(ev.get("country")).upper()
+        name = clean_txt(ev.get("indicator"))
+        unit_norm = normalize_unit(ev.get("unit"))
+        sector_val = clean_txt(ev.get("sector"))
+        importance_val = clean_txt(ev.get("importance"))
+
+        keep, tag_val = evaluate_event_rules(
+            country=country,
+            indicator=name,
+            sector=sector_val,
+            unit_norm=unit_norm,
+            importance=importance_val,
+        )
+        if not keep:
+            continue
+
         is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
         reg = clean_txt(ev.get("region_group"))
         if reg not in REGION_GROUPS:
-            reg = classify_region(ev.get("country") or "")
+            reg = classify_region(country)
+
+        ev["country"] = country
+        ev["tier"] = get_country_tier(country)
+        ev["tag"] = tag_val
+        ev["sector"] = sector_val
         ev["region_group"] = reg
         ev["is_future"] = is_fut
-        ev["actual"] = "--" if is_fut else fmt_val(ev.get("actual"))
-        ev["unit"] = normalize_unit(ev.get("unit"))
+        ev["actual"] = "--" if is_fut else restrict_decimals_str(ev.get("actual"), 2)
+        ev["forecast"] = restrict_decimals_str(ev.get("forecast"), 2)
+        ev["prior"] = restrict_decimals_str(ev.get("prior"), 2)
+        ev["unit"] = unit_norm
         ev["multiplier"] = normalize_multiplier(ev.get("multiplier"))
         grouped[reg].append(ev)
 
@@ -418,23 +473,21 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         grouped[grp].sort(key=lambda r: (int(r.get("ts_epoch") or 0), r.get("indicator") or ""))
 
     flat_sorted = [row for grp in REGION_GROUPS for row in grouped[grp]]
-    export_all_datapoints_csv(flat_sorted, BIQUOTE_CSV_FILE)
 
     store = {
         "meta": {
             "source": "biquote_calendar",
             "window": f"last_{back_days}d_to_next_{FORWARD_WINDOW_DAYS}d",
-            "retention_policy": "preserve_all_historical_events",
+            "retention_days": HISTORY_RETENTION_DAYS,
+            "retention_policy": "keep_up_to_90d_delete_older",
             "from_utc": from_utc,
             "to_utc": to_utc,
-            "csv_export_file": BIQUOTE_CSV_FILE,
             "created_at_ist": ((prev_store.get("meta") or {}).get("created_at_ist")) or ist_str,
             "last_updated_ist": ist_str,
             "last_updated_utc": now_utc.isoformat(),
             "diagnostics": {
                 "seed_history": seed_history,
-                "chunks_count": len(chunks),
-                "raw_count_by_slice": slice_counts,
+                "raw_fetched_count": raw_fetched_count,
                 "kept_total": len(flat_sorted),
                 "counts_by_group": {g: len(grouped[g]) for g in REGION_GROUPS},
                 "errors": errors,
@@ -447,7 +500,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
     }
     save_json_dict(BIQUOTE_HISTORY_FILE, store)
     print(
-        f"Wrote {BIQUOTE_HISTORY_FILE} and {BIQUOTE_CSV_FILE}: kept={len(flat_sorted)}, "
+        f"Wrote {BIQUOTE_HISTORY_FILE}: kept={len(flat_sorted)}, "
         f"errors={len(errors)}"
     )
     return store
