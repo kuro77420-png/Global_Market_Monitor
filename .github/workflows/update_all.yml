@@ -45,7 +45,7 @@ jobs:
           SEED_HISTORY: ${{ github.event.inputs.seed_history || 'false' }}
         run: |
           python fed_fetch.py
-          python wgb_rates_fetch.py
+          python wgb_fetch.py
           python yfinance_fetch.py
           python biquote_fetch.py
           python news_fetch.py
