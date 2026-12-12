@@ -14,8 +14,6 @@
       --panel: #e9ecf1;
       --panel-2: #dde2ea;
       --panel-alt: #f3f5f8;
-      --gap-bg: #e2e7f0;
-      --gap-fg: #1f242d;
       --border: #b8c0ce;
       --text: #1f242d;
       --muted: #5a6475;
@@ -534,22 +532,6 @@
     td.col-odd:first-of-type, th.sub-odd-start {
       border-left: 1px solid var(--border);
     }
-    th.grp-gap, td.col-gap {
-      background-color: var(--panel);
-    }
-    th.grp-gap {
-      background: var(--panel-2);
-      color: var(--text);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-    }
-    td.col-gap {
-      background-color: var(--panel);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      font-weight: 400;
-    }
-
     th { white-space: normal; word-break: break-word; }
     td { white-space: nowrap; }
     td.wrap-cell { white-space: normal; word-break: break-word; }
@@ -996,9 +978,9 @@
                 <th class="sticky-col-1" style="text-align:left; border-right:none;">Sovereign</th>
                 <th class="sticky-col-2"></th>
                 <th colspan="5" class="group-hdr grp-even">Policy Rate (BIS)</th>
-                <th colspan="4" class="group-hdr grp-gap">&Delta; Policy Gap (bps)</th>
-                <th colspan="4" class="group-hdr grp-odd">&Delta; Sovereign 10Y Yield (WGB)</th>
-                <th colspan="4" class="group-hdr grp-even">&Delta; 5Y CDS &amp; PD (WGB)</th>
+                <th colspan="4" class="group-hdr grp-odd">&Delta; Policy Gap (bps)</th>
+                <th colspan="4" class="group-hdr grp-even">&Delta; Sovereign 10Y Yield (WGB)</th>
+                <th colspan="4" class="group-hdr grp-odd">&Delta; 5Y CDS &amp; PD (WGB)</th>
               </tr>
               <tr>
                 <th class="sticky-col-1">Economy</th>
@@ -1008,18 +990,18 @@
                 <th class="grp-even">&Delta; 3M</th>
                 <th class="grp-even">&Delta; 6M</th>
                 <th class="grp-even">&Delta; 1Y</th>
-                <th class="grp-gap">&Delta; 1M</th>
-                <th class="grp-gap">&Delta; 3M</th>
-                <th class="grp-gap">&Delta; 6M</th>
-                <th class="grp-gap">&Delta; 1Y</th>
-                <th class="sub-odd-start grp-odd">10Y</th>
-                <th class="grp-odd">&Delta; 1M</th>
+                <th class="sub-odd-start grp-odd">&Delta; 1M</th>
+                <th class="grp-odd">&Delta; 3M</th>
                 <th class="grp-odd">&Delta; 6M</th>
                 <th class="grp-odd">&Delta; 1Y</th>
-                <th class="sub-even-start grp-even">5Y CDS</th>
+                <th class="sub-even-start grp-even">10Y</th>
                 <th class="grp-even">&Delta; 1M</th>
                 <th class="grp-even">&Delta; 6M</th>
-                <th class="grp-even">PD</th>
+                <th class="grp-even">&Delta; 1Y</th>
+                <th class="sub-odd-start grp-odd">5Y CDS</th>
+                <th class="grp-odd">&Delta; 1M</th>
+                <th class="grp-odd">&Delta; 6M</th>
+                <th class="grp-odd">PD</th>
               </tr>
             </thead>
             <tbody id="policyYieldBody"></tbody>
