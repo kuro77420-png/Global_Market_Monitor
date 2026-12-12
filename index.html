@@ -618,11 +618,24 @@
       padding-left: 12px;
     }
     tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
+    
+    /* Calendar future vs actual tinting */
+    .tbl-scroll tr.cal-up td { background: #fef9e7; }
+    .tbl-scroll tr.cal-up td:first-child { background: #f7ecc4; }
+
+    /* HY-IG & Curve Summary yellow tint */
     tr.hy-ig-row td,
     .tbl-scroll tr.hy-ig-row td:first-child {
-      background: #e2e7f0;
+      background: #fef9e7;
       font-weight: 600;
     }
+    tr.avg-row td,
+    .tbl-scroll tr.avg-row td:first-child,
+    tr.regime-row td,
+    .tbl-scroll tr.regime-row td:first-child {
+      background: #fef9e7;
+    }
+    
     tr.avg-row td {
       background: transparent;
       font-weight: 400;
@@ -1873,6 +1886,11 @@
     }
 
     function periodRegimeLabel(curveMap, horizonKey) {
+      const dirCls = avg < -0.5 ? "pos" : (avg > 0.5 ? "neg" : "");
+      const shapeCls = Math.abs(diff) >= 2.0 ? (diff > 0 ? "pos" : "neg") : "";
+      const dirSpan = dirCls ? `<span class="${dirCls}">${escapeHtml(dir)}</span>` : escapeHtml(dir);
+      const shapeSpan = shapeCls ? `<span class="${shapeCls}">${escapeHtml(shape)}</span>` : escapeHtml(shape);
+      return `${dirSpan} ${shapeSpan}`;
       const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
       const getBps = t => {
         const v = safeMap[t] && safeMap[t][horizonKey];
@@ -2074,8 +2092,9 @@
       }).join("");
       renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
 
+      
       const ratiosObj = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
-      const ratioRows = ["gold_silver", "brent_gold", "ndx_spx"]
+      const ratioRows = ["gold_silver", "gold_brent", "ndx_spx"]
         .filter(k => ratiosObj[k] && typeof ratiosObj[k] === "object")
         .map(k => {
           const r = ratiosObj[k];
