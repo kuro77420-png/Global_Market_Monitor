@@ -4,25 +4,46 @@ on:
   workflow_dispatch:
     inputs:
       run_dedupe:
-        description: "Run news deduplication & summarization"
+        description: "Run prune + Gemini summarisation of pending/unsummarised items + dedupe"
         required: false
-        default: "false"
+        default: "true"
         type: choice
         options:
-          - "false"
           - "true"
+          - "false"
       seed_history:
-        description: "Seed/backfill news history if supported by news_dedupe.py"
+        description: "Backfill: also re-summarise older-schema items (sets RETAG_DAYS=14 unless retag_days is set)"
         required: false
         default: "false"
         type: choice
         options:
           - "false"
           - "true"
+      retag_days:
+        description: "Re-summarise stored items from the last N days in the new crisp format (0 = off; overrides seed default of 14)"
+        required: false
+        default: "0"
+        type: choice
+        options:
+          - "0"
+          - "7"
+          - "14"
+          - "30"
+          - "45"
+      max_batches:
+        description: "Max Gemini batches of 15 items per run (higher = more items summarised, longer run)"
+        required: false
+        default: "10"
+        type: choice
+        options:
+          - "5"
+          - "10"
+          - "15"
+          - "20"
       rebuild_data_json:
         description: "Also rebuild data.json after updating news_history.json"
         required: false
-        default: "false"
+        default: "true"
         type: choice
         options:
           - "false"
@@ -31,10 +52,15 @@ on:
 permissions:
   contents: write
 
+# same group as the fetch workflow so the two never write news_history.json at the same time
+concurrency:
+  group: news-history
+  cancel-in-progress: false
+
 jobs:
   dedupe-summarize-news:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -49,12 +75,16 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Deduplicate & summarize news_history.json (newest first)
-        if: ${{ inputs.run_dedupe == 'true' || inputs.seed_history == 'true' }}
+      - name: Prune, summarise (newest first) & deduplicate news_history.json
+        if: ${{ inputs.run_dedupe == 'true' || inputs.seed_history == 'true' || inputs.retag_days != '0' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RUN_DEDUPE: ${{ inputs.run_dedupe }}
           SEED_HISTORY: ${{ inputs.seed_history }}
+          # explicit retag_days wins; otherwise 14 when seed_history=true, else 0
+          RETAG_DAYS: ${{ inputs.retag_days != '0' && inputs.retag_days || (inputs.seed_history == 'true' && '14' || '0') }}
+          MAX_BATCHES: ${{ inputs.max_batches }}
+          MAINT_BUDGET_SEC: "540"
         run: python news_dedupe.py
 
       - name: Rebuild data.json (optional)
