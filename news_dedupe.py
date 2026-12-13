@@ -1,9 +1,10 @@
 """news_dedupe.py - standalone maintenance pass (no RSS calls).
 
-1. Prunes items older than WINDOW_RETENTION_DAYS (45) and re-applies current noise /
-   ratings-scope / tier rules (shrinks news_history.json; no API calls).
-2. Triages pending items, rule-only items still lacking a Gemini summary, and - optionally -
-   legacy items from an older schema (RETAG_DAYS > 0), newest first, in batches of 15.
+1. Prunes items older than WINDOW_RETENTION_DAYS (45), purges legacy Biquote calendar items and re-applies
+   current noise / ratings-scope / tier rules (shrinks news_history.json; no API calls).
+2. Triages pending items, any stored item still lacking a Gemini summary, and - optionally -
+   items from an older schema (RETAG_DAYS > 0, re-summarised in the 2-3 sentence format), newest first,
+   in batches of 15. There is no rule-based summary fallback: items without a Gemini summary stay pending.
 3. Deduplicates (exact link/id -> title-token similarity -> same-day theme cap) and updates
    importance via corroboration using news_config.py.
 """
@@ -68,6 +69,7 @@ def run_dedupe_and_summarize(max_batches: int = DEFAULT_MAX_BATCHES, retag_days:
         "expired_older_than_days": WINDOW_RETENTION_DAYS,
         "expired_removed": prune["expired"],
         "rule_pruned": prune["pruned"],
+        "calendar_purged": prune.get("calendar_purged", 0),
         **res,
         "remaining_unsummarized": unsummarized,
         "retag_days": retag_days,
