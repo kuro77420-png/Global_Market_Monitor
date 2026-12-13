@@ -1889,7 +1889,7 @@
       return "Global";
     }
 
-    function renderPctRowCells(r, asOf, isCurrency = false) {
+    function renderPctRowCells(r, asOf, isCurrency = false, useTwoDecimals = false) {
       const lbl = formatStaleLabel(r.name, r.as_of, asOf);
       const valStr = (isCurrency || useTwoDecimals) ? fmtComma(r.current, 2) : fmtComma(r.current, 0);
       const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
