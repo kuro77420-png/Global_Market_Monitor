@@ -21,7 +21,7 @@ TRIAGE_BATCH_SIZE = 15
 TRIAGE_MAX_OUTPUT_TOKENS = 3600
 BATCH_SLEEP_SEC = 3.5
 MIN_KEEP_IMPORTANCE = 2
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5   # bump => old items are re-summarised in the new 2-3 sentence format when RETAG_DAYS > 0
 
 WINDOW_RETENTION_DAYS = 45
 MAX_SAME_DAY_PER_CLUSTER = 2        # market-move stories per (theme, country/commodity, IST day)
@@ -30,8 +30,8 @@ MAX_SAME_DAY_PER_COMMODITY = MAX_SAME_DAY_PER_CLUSTER  # backward-compatible ali
 SIM_THRESHOLD = 0.6                 # title-token overlap => same story
 REJECT_SIM_THRESHOLD = 0.72         # new item this similar to a recently rejected one => skip Gemini
 DEDUPE_WINDOW_SEC = 72 * 3600
-PENDING_FALLBACK_HOURS = 6          # un-triaged items older than this get rule-based admission
-PENDING_MAX_TRIES = 3
+PENDING_EXPIRE_HOURS = 72           # un-triaged items older than this are dropped (never admitted without a Gemini summary)
+PENDING_MAX_TRIES = 6
 PENDING_MAX = 600
 REJECT_LOG_DAYS = 7
 REJECT_LOG_MAX = 2500
@@ -579,6 +579,25 @@ def is_credit_story(title: str, summary: str = "") -> bool:
     return is_rating_story(title, summary) or bool(CREDIT_EVENT_RE.search(f"{title or ''} {summary or ''}"))
 
 
+def is_corporate_item(it: dict) -> bool:
+    """Single-company stories are kept in the feed but never feed takeaways / consolidation / policy text.
+    Gemini's `corporate` flag wins; the rule-based test only covers legacy items that have no flag."""
+    if it.get("corporate") is True:
+        return True
+    if it.get("corporate") is False:
+        return False
+    title = it.get("title", "")
+    summary = it.get("summary", "")
+    if "Corp Rating" in (it.get("tags") or []):
+        return True
+    return bool(
+        it.get("topic") == "CRED"
+        and CORP_SUFFIX_RE.search(title)
+        and not is_sovereign_rating_action(title, summary)
+        and not is_agency_research(title, summary)
+    )
+
+
 def bank_key(text: str) -> str | None:
     return next((k for k, rx in BANK_KEYS.items() if rx.search(text or "")), None)
 
@@ -818,7 +837,7 @@ def gemini_json(
 TRIAGE_RUBRIC = f"""You are the editor of a curated news feed for a fixed-income, sovereign-credit, and cross-asset analyst. PRECISION beats volume, but NEVER drop something genuinely market-moving: when unsure about a Tier 1/Tier 2/GCC item from a tier 1-2 source, keep it with importance 2.
 
 Return ONLY a JSON array with one object per input item:
-{{"idx": int, "keep": bool, "drop_reason": "noise"|"scope"|"dup"|"minor" (only when keep=false), "country": code, "region": code, "topic": code, "tags": [..], "importance": 1-3, "summary": str}}
+{{"idx": int, "keep": bool, "drop_reason": "noise"|"scope"|"dup"|"minor" (only when keep=false), "country": code, "region": code, "topic": code, "tags": [..], "importance": 1-3, "corporate": bool, "summary": str}}
 
 COUNTRY CODES
 {country_catalog_text()}
@@ -851,7 +870,12 @@ IMPORTANCE:
  2 = useful context for calendar/GCC/market coverage: in-line data, macro news/analysis, policy expectations, sovereign/GCC spreads or sukuk/issuance, agency/house outlook, major bank/insurer/corporate rating or commodity/MCX move.
  1 = background, retail fluff, sub-BB- sovereign rating noise without distress/default, minor/local/structured/routine items -> set keep=false ("minor").
 
-SUMMARY (only when keep=true): write 3 to 4 crisp sentences grounded strictly in the title/source/snippet without inventing numbers or facts. Cover: (1) what happened (event, data print, decision, or move), (2) why it happened or the key driver stated in the source, and (3) the resultant impact or market/policy implication mentioned or directly implied by the source. If a driver or market impact is not stated in the input, say so plainly rather than extrapolating or inventing details.
+CORPORATE FLAG: corporate=true when the story is mainly about ONE company or issuer (earnings, deals, single-stock moves, company bond/loan/rating actions, company-specific news). corporate=false for sovereign, central-bank, macro, market-wide (index/yield/FX/commodity), sector-wide, GCC/government, and agency outlooks on countries or systems.
+
+SUMMARY (only when keep=true; written by you, never copied from the snippet): exactly 2 to 3 crisp sentences in one flowing passage that cover (1) WHAT happened (event, print, decision or move), (2) WHY/HOW it happened (the driver) and (3) the IMPACT (market, rate or policy implication).
+- Include the relevant data points given in the input (levels, % or bp moves, prints vs forecast/prior, rating/outlook, dates). Never invent numbers, names, quotes or events.
+- If the input does not state the driver or the impact, give the standard market logic in hedged wording ("likely", "typically points to") rather than padding or saying the source is silent.
+- Plain prose, past/present tense, no bullets, no labels like "What happened:", no repetition of the headline wording, no source names.
 """
 
 
@@ -898,7 +922,10 @@ def apply_decision(item: dict, dec: dict) -> bool:
         return False
     title = item.get("title", "")
     snippet = item.get("snippet", "")
-    summary = clean_txt(dec.get("summary")) or clean_txt(snippet)
+    summary = clean_txt(dec.get("summary"))   # Gemini-written only; never fall back to the RSS snippet
+    if not summary:
+        item["_drop"] = "nosummary"
+        return False
 
     code = str(dec.get("country") or "").strip().upper()
     if code not in VALID_COUNTRY_CODES:
@@ -930,46 +957,14 @@ def apply_decision(item: dict, dec: dict) -> bool:
         "importance_base": imp,
         "importance": imp,
         "summary": summary,
-        "summarized": bool(clean_txt(dec.get("summary"))),
+        "summarized": True,
+        "corporate": dec.get("corporate") is True,
         "rule_only": False,
         "bank": bank_key(hay),
         "commodity": commodity_key(title) or commodity_from_tags(tags),
         "v": SCHEMA_VERSION,
     })
     item.pop("_tries", None)
-    item.pop("_drop", None)
-    return True
-
-
-def admit_rule_only(item: dict) -> bool:
-    """Fallback when Gemini could not triage an item in time: strict, rule-based admission (never silently loses
-    sovereign rating actions or credit events, even from tier-3 sources)."""
-    title, snippet = item.get("title", ""), item.get("snippet", "")
-    code = item.get("country") or detect_country(title, snippet) or "GLOBAL"
-    topic = norm_topic(item.get("topic") or rule_topic(title, snippet), "OTH")
-    sov_action = topic == "CRED" and is_sovereign_rating_action(title, snippet)
-    strong = sov_action or bool(CREDIT_EVENT_RE.search(f"{title} {snippet}"))
-    if source_tier(item.get("source"), item.get("domain", "")) > 2 and not strong:
-        return False
-    imp = 3 if (sov_action and code in CALENDAR_OR_GCC_CODES) else 2
-    if not tier_allows(code, topic, imp, title, snippet):
-        return False
-    if topic == "OTH" and not GEO_RE.search(title):
-        return False
-    item.update({
-        "country": code,
-        "region": region_of(code, item.get("region", "OTH")),
-        "topic": topic,
-        "tags": rule_tags(title, snippet, topic),
-        "importance_base": imp,
-        "importance": imp,
-        "summary": clean_txt(snippet),
-        "summarized": False,
-        "rule_only": True,
-        "bank": bank_key(f"{title} {snippet}"),
-        "commodity": commodity_key(title),
-        "v": SCHEMA_VERSION,
-    })
     item.pop("_drop", None)
     return True
 
@@ -1011,7 +1006,7 @@ def run_triage(
             continue
         for idx, it in enumerate(batch):
             dec = decisions.get(idx)
-            if dec is None:
+            if dec is None or (dec.get("keep") is not False and not clean_txt(dec.get("summary"))):
                 it["_tries"] = int(it.get("_tries") or 0) + 1
                 remaining.append(it)
             elif apply_decision(it, dec):
@@ -1285,10 +1280,13 @@ def prune_store(store: dict, now_ts: int) -> dict:
     """No API calls: drop items older than WINDOW_RETENTION_DAYS, re-apply current noise/scope rules, normalise."""
     cutoff = now_ts - WINDOW_RETENTION_DAYS * 86400
     items: list[dict] = []
-    expired = pruned = 0
+    expired = pruned = calendar_purged = 0
     for it in [x for x in (store.get("items") or []) if isinstance(x, dict)]:
         if int(it.get("ts_epoch") or 0) < cutoff:
             expired += 1
+            continue
+        if it.get("origin") == "calendar":   # Biquote-derived items are no longer used anywhere
+            calendar_purged += 1
             continue
         it = normalize_stored_item(it)
         if it.get("origin") != "calendar":
@@ -1307,7 +1305,7 @@ def prune_store(store: dict, now_ts: int) -> dict:
     rej_cut = now_ts - REJECT_LOG_DAYS * 86400
     rej = [r for r in (store.get("rejected") or []) if isinstance(r, dict) and int(r.get("at") or 0) >= rej_cut]
     store["rejected"] = rej[-REJECT_LOG_MAX:]
-    return {"expired": expired, "pruned": pruned}
+    return {"expired": expired, "pruned": pruned, "calendar_purged": calendar_purged}
 
 
 def prefilter_new(cands: list[dict], store: dict, now_ts: int) -> tuple[list[dict], dict]:
@@ -1371,7 +1369,7 @@ def triage_and_dedupe(
     reproc = [
         it for it in items
         if it.get("origin") != "calendar" and (
-            (it.get("rule_only") and not it.get("summarized"))
+            (not it.get("summarized") or not clean_txt(it.get("summary")))
             or (retag_days > 0 and int(it.get("v") or 1) < SCHEMA_VERSION and int(it.get("ts_epoch") or 0) >= retag_cut)
         )
     ]
@@ -1391,7 +1389,7 @@ def triage_and_dedupe(
     if queue and api_key and max_batches > 0:
         res = run_triage(queue, api_key, max_batches, time_left=time_left, min_time=min_time, recent_titles=recent_titles)
     elif queue and not api_key:
-        errors.append("GEMINI_API_KEY not set; triage skipped (rule-based fallback only)")
+        errors.append("GEMINI_API_KEY not set; triage skipped (items stay pending; no fallback summaries)")
     errors.extend(res["errors"])
 
     rejected_reproc: set[int] = set()
@@ -1402,20 +1400,14 @@ def triage_and_dedupe(
     items = [it for it in items if id(it) not in rejected_reproc]
     items.extend(it for it in res["kept"] if id(it) in pend_ids)
 
-    fallback_admitted = fallback_dropped = 0
+    expired_pending = 0
     next_pending: list[dict] = []
     for p in res["remaining"]:
         if id(p) not in pend_ids:
             continue
         age_h = (now_ts - int(p.get("queued_ts") or p.get("ts_epoch") or now_ts)) / 3600.0
-        if age_h >= PENDING_FALLBACK_HOURS or int(p.get("_tries") or 0) >= PENDING_MAX_TRIES:
-            if admit_rule_only(p):
-                p.pop("_tries", None)
-                items.append(p)
-                fallback_admitted += 1
-            else:
-                reject_log_add(store, p, "rule_drop", now_ts)
-                fallback_dropped += 1
+        if age_h >= PENDING_EXPIRE_HOURS or int(p.get("_tries") or 0) >= PENDING_MAX_TRIES:
+            expired_pending += 1   # no Gemini summary => not admitted (it may re-enter via RSS while still fresh)
         else:
             next_pending.append(p)
     if len(next_pending) > PENDING_MAX:
@@ -1431,8 +1423,7 @@ def triage_and_dedupe(
         "kept_from_pending": sum(1 for it in res["kept"] if id(it) in pend_ids),
         "retriaged_kept": sum(1 for it in res["kept"] if id(it) in reproc_ids),
         "rejected": len(res["rejected"]),
-        "fallback_admitted": fallback_admitted,
-        "fallback_dropped": fallback_dropped,
+        "pending_expired": expired_pending,
         "dedupe_removed": removed,
         "pending_left": len(next_pending),
         "errors": errors,
