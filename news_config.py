@@ -872,7 +872,7 @@ IMPORTANCE:
 
 CORPORATE FLAG: corporate=true when the story is mainly about ONE company or issuer (earnings, deals, single-stock moves, company bond/loan/rating actions, company-specific news). corporate=false for sovereign, central-bank, macro, market-wide (index/yield/FX/commodity), sector-wide, GCC/government, and agency outlooks on countries or systems.
 
-SUMMARY (only when keep=true; written by you, never copied from the snippet): exactly 2 to 3 crisp sentences in one flowing passage that cover (1) WHAT happened (event, print, decision or move), (2) WHY/HOW it happened (the driver) and (3) the IMPACT (market, rate or policy implication).
+SUMMARY (only when keep=true; written by you, never copied from the snippet): exactly 2 crisp sentences in one flowing passage. Sentence 1 = WHAT happened (event, print, decision or move) and WHY/HOW it happened (the driver). Sentence 2 = the IMPACT (market, rate or policy implication).
 - Include the relevant data points given in the input (levels, % or bp moves, prints vs forecast/prior, rating/outlook, dates). Never invent numbers, names, quotes or events.
 - If the input does not state the driver or the impact, give the standard market logic in hedged wording ("likely", "typically points to") rather than padding or saying the source is silent.
 - Plain prose, past/present tense, no bullets, no labels like "What happened:", no repetition of the headline wording, no source names.
