@@ -315,12 +315,25 @@ def _policy_map_from_store(news_store: dict) -> dict[str, str]:
             out[str(k).upper()] = clean_txt(v)
     return out
 
+def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
+    tk = news_store.get("takeaways")
+    pol = tk.get("policy") if isinstance(tk, dict) else {}
+    out: dict[str, list[dict]] = {}
+    if isinstance(pol, dict):
+        for k, v in pol.items():
+            if isinstance(v, dict) and isinstance(v.get("sources"), list):
+                out[str(k).upper()] = [
+                    {"title": clean_txt(x.get("title")), "source": clean_txt(x.get("source")),
+                     "link": clean_txt(x.get("link")), "when": clean_txt(x.get("when"))}
+                    for x in v["sources"] if isinstance(x, dict) and clean_txt(x.get("link"))
+                ]
+    return out
 
 def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, dict], dict]:
     cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
     raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
     policy_texts = _policy_map_from_store(news_store)
-
+    policy_srcs = _policy_sources_from_store(news_store)
     cleaned: list[dict] = []
     country_bucket: dict[str, dict] = {}
     session_counts_by_date: dict[str, int] = {}
@@ -416,7 +429,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
     for cc, entry in country_bucket.items():
         # Gemini-written 3-sentence policy text only; empty when there is no supporting news (no fallback text)
         entry["policy_summary"] = policy_texts.get(cc, "")
-
+        entry["policy_sources"] = policy_srcs.get(cc, [])   # links the policy text was written from
     cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
     active_session_date = (
         max(session_counts_by_date.keys())
