@@ -70,9 +70,9 @@ MAX_ENTRIES_PER_QUERY = 50
 TAKEAWAY_WINDOW_DAYS = 3          # sections + consolidation
 TAKEAWAY_ITEMS_PER_SECTION = 12
 POLICY_LOOKBACK_DAYS = 15         # per-country policy expectations
-POLICY_ITEMS = 8
+POLICY_ITEMS = 10
 POLICY_CHUNK = 12
-PROMPT_VERSION = "v5"             # bump to force every takeaway to regenerate
+PROMPT_VERSION = "v6"             # bump to force every takeaway to regenerate
 SPREAD_MODE_CODES = {"FR", "IT", "ES"}   # policy rate == ECB == Germany => yield/spread + inflation instead
 
 HEADERS = {
@@ -296,6 +296,22 @@ def _rank(items: list[dict], n: int) -> list[dict]:
     return sorted(items, key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)))[:n]
 
 
+def _policy_pick(sel: list[dict], cb: str, n: int = POLICY_ITEMS) -> list[dict]:
+    """Decision/guidance items first, then newest; handed to Gemini newest-first so a later hike beats an older hold."""
+    def key(it: dict):
+        decision = "Policy Rate" in _tags(it) or bool(cb and it.get("bank") == cb)
+        return (0 if decision else 1, -int(it.get("ts_epoch") or 0))
+    return sorted(sorted(sel, key=key)[:n], key=lambda x: -int(x.get("ts_epoch") or 0))
+
+
+def _sources(items: list[dict], n: int = 5) -> list[dict]:
+    return [
+        {"title": clean_txt(it.get("title"))[:160], "source": clean_txt(it.get("source")), "link": clean_txt(it.get("link")),
+         "when": it.get("published_ist")}
+        for it in items[:n] if clean_txt(it.get("link"))
+    ]
+
+
 def select_section_items(key: str, pool: list[dict]) -> list[dict]:
     if key == "consolidation":
         picked: dict[str, dict] = {}
@@ -307,14 +323,14 @@ def select_section_items(key: str, pool: list[dict]) -> list[dict]:
 
 
 STYLE_RULES = (
-    "STYLE (applies to every text): one flowing crisp passage of plain prose, never bullets, labels or headings. "
-    "Move naturally from WHAT happened, to WHY/HOW it happened, to the IMPACT, joining sentences with connectors "
-    "(as, which, so, while, after) instead of restarting each sentence with the same lead-in. Pack in the relevant "
-    "datapoints that appear in the input (levels, % or bp moves, prints vs forecast/prior, dates, rating/outlook). "
-    "Every number, name and date must come from the input; never invent any. If the input does not support a driver or "
-    "impact, say only what is known or use clearly hedged market logic ('likely', 'typically'). Do not mention 'the input', "
-    "'headlines', 'articles' or sources. Sovereign, central-bank, macro and market-wide developments only; ignore any "
-    "single-company story."
+    "STYLE (applies to every text): crisp, one flowing passage of plain prose, never bullets, labels or headings. "
+    "Move naturally from WHAT happened and WHY/HOW, to the IMPACT, joining sentences with connectors (as, which, so, while) "
+    "instead of restarting each sentence with the same lead-in. Every sentence must carry datapoints that appear in the input "
+    "(levels, % or bp moves, prints vs forecast/prior, dates, rating/outlook); no scene-setting or filler. "
+    "Every number, name and date must come from the input; never invent any and never use outside knowledge. "
+    "If the input does not support a driver or impact, say only what is known or use clearly hedged market logic "
+    "('likely', 'typically'). Do not mention 'the input', 'headlines', 'articles' or sources. Sovereign, central-bank, "
+    "macro and market-wide developments only; ignore any single-company story."
 )
 
 
@@ -327,10 +343,10 @@ def gen_sections(todo: dict[str, list[dict]], api_key: str):
         "older ones only for context or to show how a move developed.\n"
         f"{STYLE_RULES}\n"
         "Return ONLY a JSON object whose keys are exactly the section keys below and whose values are plain-text strings.\n"
-        "- 'consolidation': exactly 3 crisp sentences covering 1) policy expectations and rates/curve 2) spreads/CDS, "
-        "FX/commodities and equities. 3) the macro or geopolitical factor that matters most next. It must agree "
-        "with the direction of the other sections.\n"
-        "- every other section: exactly 2 crisp sentences (what happened and why, then the impact).\n\n"
+        "- 'consolidation': exactly 3 sentences, MAX 75 words in total. Sentence 1: policy expectations and rates/curve. "
+        "Sentence 2: spreads/CDS, FX/commodities and equities. Sentence 3: the macro or geopolitical factor that matters most next. "
+        "It must agree with the direction of the other sections.\n"
+        "- every other section: exactly 2 sentences, MAX 45 words in total (what happened and why, then the impact).\n\n"
         f"Section guide: {guide}\n\nInput:\n{briefs}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3000, read_timeout=60, time_left=time_left)
@@ -352,20 +368,24 @@ def gen_policy(todo: dict[str, dict], api_key: str):
     }
     prompt = (
         "You are a fixed-income and central-bank strategist. For each code write the policy-expectations text from the "
-        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS). Write EXACTLY 2 crisp sentences per code.\n"
+        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS, listed newest first). "
+        "Write EXACTLY 2 sentences per code, MAX 50 words in total.\n"
         f"{STYLE_RULES}\n"
+        "FACT RULES: a decision (hike, cut or hold) may be stated ONLY if an item states it. If items conflict, the most "
+        "recent item wins; a later hike or cut overrides an earlier 'hold' or expectation. Never write 'maintained' or 'held' "
+        "unless an item says so, and take the rate level only from the items. If no item reports a decision, say 'no policy "
+        "decision reported in the last 15 days' instead of assuming a hold.\n"
         'mode "policy":\n'
-        "  1. the most recent policy decision (rate level or change, when) and the expected policy move (rate-path pricing, guidance);\n"
+        "  1. the most recent policy decision (rate level or change, when) and the expected policy move (pricing, guidance);\n"
         "  2. the sovereign yield movement (benchmark yield level or bp change) together with inflation (latest actual or expectation).\n"
         'mode "spread" (France, Italy, Spain: their policy rate is the ECB\'s, same as Germany\'s, so do NOT discuss the '
         "policy rate or ECB decisions):\n"
         "  1. the government-bond yield movement (10Y level or bp change), the spread vs Germany/Bunds and what drove it;\n"
         "  2. inflation, actual or expected, and what it implies for yields/spreads.\n"
-        "If one element is genuinely absent from the items, say so in a few words inside the sentence instead of inventing it; "
-        "never add a third sentence.\n"
+        "If one element is absent from the items, say so in a few words instead of inventing it; never add a third sentence.\n"
         "Return ONLY a JSON object mapping each code to:\n"
         '{"stance": "HAWKISH" | "DOVISH" | "NEUTRAL", "summary": "the 2 sentences"} '
-        '(use NEUTRAL for mode "spread").\n\n'
+        '(the stance must match the latest decision/guidance; use NEUTRAL for mode "spread").\n\n'
         f"Input:\n{payload}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3600, read_timeout=60, time_left=time_left)
@@ -475,7 +495,7 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
                 it for it in pool15
                 if it.get("country") in countries and (_tags(it) & want or (cb and it.get("bank") == cb))
             ]
-        groups[g] = {"cb": cb, "mode": mode, "items": _rank(sel, POLICY_ITEMS)}
+        groups[g] = {"cb": cb, "mode": mode, "items": _policy_pick(sel, cb)}
 
     pol_todo: dict[str, dict] = {}
     for g, spec in groups.items():
@@ -506,6 +526,7 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
                     policy[c] = {
                         "cb": spec["cb"], "mode": spec["mode"], "stance": texts[c]["stance"], "text": texts[c]["text"],
                         "n_items": len(spec["items"]), "updated_ist": ist_str,
+                        "sources": _sources(spec["items"]),
                     }
                     sigs[f"pol:{c}"] = sigs[f"pol:{c}"].replace("pending:", "", 1)
                     diag["policy_regenerated"] += 1
@@ -536,7 +557,11 @@ def run() -> dict:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     errors: list[str] = []
 
-    store = load_json_dict(NEWS_HISTORY_FILE, {})
+    overwrite = seed and os.environ.get("OVERWRITE_ON_SEED", "true").strip().lower() in ("1", "true", "yes")
+    if overwrite:   # SEED_HISTORY=true wipes old items/pending/rejected/takeaways; set OVERWRITE_ON_SEED=false to keep them
+        store = {"meta": {}, "items": [], "pending": [], "rejected": [], "takeaways": {}, "takeaway_sigs": {}}
+    else:
+        store = load_json_dict(NEWS_HISTORY_FILE, {})
     store.setdefault("meta", {})
     store.setdefault("items", [])
     store.setdefault("pending", [])
@@ -578,6 +603,7 @@ def run() -> dict:
         "taxonomy": taxonomy_meta(),
         "diagnostics": {
             "seed_history": seed,
+            "history_overwritten": overwrite,
             "queries_run": len(per_query),
             "rss_raw_entries": raw_total,
             "rss_candidates": len(cands),
