@@ -315,6 +315,7 @@ def _policy_map_from_store(news_store: dict) -> dict[str, str]:
             out[str(k).upper()] = clean_txt(v)
     return out
 
+
 def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
     tk = news_store.get("takeaways")
     pol = tk.get("policy") if isinstance(tk, dict) else {}
@@ -329,11 +330,29 @@ def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
                 ]
     return out
 
+
+def _policy_meta_from_store(news_store: dict) -> dict[str, dict]:
+    """Gemini's stance (HAWKISH/DOVISH/NEUTRAL) and mode per country; used instead of the keyword-count stance."""
+    tk = news_store.get("takeaways")
+    pol = tk.get("policy") if isinstance(tk, dict) else {}
+    out: dict[str, dict] = {}
+    if isinstance(pol, dict):
+        for k, v in pol.items():
+            if isinstance(v, dict) and clean_txt(v.get("text")):
+                out[str(k).upper()] = {
+                    "stance": clean_txt(v.get("stance")).lower(),
+                    "mode": clean_txt(v.get("mode")) or "policy",
+                }
+    return out
+
+
 def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, dict], dict]:
     cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
     raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
     policy_texts = _policy_map_from_store(news_store)
     policy_srcs = _policy_sources_from_store(news_store)
+    policy_meta = _policy_meta_from_store(news_store)
+
     cleaned: list[dict] = []
     country_bucket: dict[str, dict] = {}
     session_counts_by_date: dict[str, int] = {}
@@ -426,10 +445,21 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             elif dovish_hits > hawkish_hits:
                 entry["stance"] = "dovish"
 
+    for cc in policy_texts:   # e.g. DE gets the ECB text even when no Germany-tagged item exists
+        if cc not in country_bucket and cc not in ("GLOBAL", "OTHER", ""):
+            country_bucket[cc] = {
+                "country": cc, "region": normalize_region_code(None, country_code=cc), "item_count": 0,
+                "policy_rate_mentions": 0, "inflation_mentions": 0, "outlook_mentions": 0,
+                "latest_headline": "", "latest_summary": "", "policy_summary": "", "latest_ts_epoch": 0, "stance": "",
+            }
     for cc, entry in country_bucket.items():
-        # Gemini-written 3-sentence policy text only; empty when there is no supporting news (no fallback text)
+        # Gemini-written 2-sentence policy text only; empty when there is no supporting news (no fallback text)
         entry["policy_summary"] = policy_texts.get(cc, "")
+        pm = policy_meta.get(cc)
+        # FR/IT/ES (spread mode) and countries without a policy text carry no stance label
+        entry["stance"] = (pm["stance"] if pm and pm["mode"] != "spread" else "")
         entry["policy_sources"] = policy_srcs.get(cc, [])   # links the policy text was written from
+
     cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
     active_session_date = (
         max(session_counts_by_date.keys())
