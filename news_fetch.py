@@ -307,7 +307,7 @@ def select_section_items(key: str, pool: list[dict]) -> list[dict]:
 
 
 STYLE_RULES = (
-    "STYLE (applies to every text): one flowing passage of plain prose, never bullets, labels or headings. "
+    "STYLE (applies to every text): one flowing crisp passage of plain prose, never bullets, labels or headings. "
     "Move naturally from WHAT happened, to WHY/HOW it happened, to the IMPACT, joining sentences with connectors "
     "(as, which, so, while, after) instead of restarting each sentence with the same lead-in. Pack in the relevant "
     "datapoints that appear in the input (levels, % or bp moves, prints vs forecast/prior, dates, rating/outlook). "
@@ -327,10 +327,10 @@ def gen_sections(todo: dict[str, list[dict]], api_key: str):
         "older ones only for context or to show how a move developed.\n"
         f"{STYLE_RULES}\n"
         "Return ONLY a JSON object whose keys are exactly the section keys below and whose values are plain-text strings.\n"
-        "- 'consolidation': 3-4 sentences. Open with the dominant theme (usually policy expectations), then flow through "
+        "- 'consolidation': 3-4 crisp sentences. Open with the dominant theme (usually policy expectations), then flow through "
         "rates/curve, spreads/CDS, FX/commodities and equities, and close with the macro or geopolitical factor that "
         "matters most next. It must agree with the direction of the other sections.\n"
-        "- every other section: 2-3 sentences.\n\n"
+        "- every other section: 2-3 crisp sentences.\n\n"
         f"Section guide: {guide}\n\nInput:\n{briefs}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3000, read_timeout=60, time_left=time_left)
@@ -352,7 +352,7 @@ def gen_policy(todo: dict[str, dict], api_key: str):
     }
     prompt = (
         "You are a fixed-income and central-bank strategist. For each code write the policy-expectations text from the "
-        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS). Write EXACTLY 3 sentences per code.\n"
+        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS). Write EXACTLY 3 crisp sentences per code.\n"
         f"{STYLE_RULES}\n"
         'mode "policy" (sentence by sentence):\n'
         "  1. the most recent policy decision (rate level or change, when, key guidance or vote);\n"
