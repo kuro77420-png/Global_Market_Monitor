@@ -1891,7 +1891,7 @@
 
     function renderPctRowCells(r, asOf, isCurrency = false) {
       const lbl = formatStaleLabel(r.name, r.as_of, asOf);
-      const valStr = isCurrency ? fmtNum(r.current, 2) : fmtComma(r.current, 0);
+      const valStr = (isCurrency || useTwoDecimals) ? fmtComma(r.current, 2) : fmtComma(r.current, 0);
       const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
       return `
         <tr>
@@ -2063,7 +2063,7 @@
         });
 
       const commHtml = commRows.length
-        ? commRows.map(r => renderPctRowCells(r, commAsOf, false))
+        ? commRows.map(r => renderPctRowCells(r, commAsOf, false, true))
         : [`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`];
       if (ratioRows.length) {
         commHtml.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`, ...ratioRows);
