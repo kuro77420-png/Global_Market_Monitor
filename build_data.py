@@ -318,12 +318,10 @@ def _policy_map_from_store(news_store: dict) -> dict[str, str]:
 
 def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, dict], dict]:
     cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
-    cutoff_15d_ts = int((now_utc - datetime.timedelta(days=POLICY_SUMMARY_DAYS)).timestamp())
     raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
     policy_texts = _policy_map_from_store(news_store)
 
     cleaned: list[dict] = []
-    country_items_15d: dict[str, list[dict]] = {}
     country_bucket: dict[str, dict] = {}
     session_counts_by_date: dict[str, int] = {}
     topic_counts: dict[str, int] = {}
@@ -336,7 +334,9 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
         title = clean_txt(it.get("title"))
         if not title:
             continue
-        summ = clean_txt(it.get("summary") or it.get("snippet"))
+        summ = clean_txt(it.get("summary"))   # Gemini-written only: no snippet / rule-based fallback
+        if it.get("origin") == "calendar" or not summ:
+            continue
         cc = clean_txt(it.get("country")).upper() or "GLOBAL"
         reg = normalize_region_code(it.get("region"), country_code=cc)
         top = normalize_topic_code(it.get("topic"), title, summ)
@@ -375,9 +375,6 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             session_counts_by_date[day_key] = session_counts_by_date.get(day_key, 0) + 1
 
         if cc not in ("GLOBAL", "OTHER", ""):
-            if not ts or ts >= cutoff_15d_ts:
-                country_items_15d.setdefault(cc, []).append(item_dict)
-
             entry = country_bucket.setdefault(
                 cc,
                 {
@@ -417,21 +414,8 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
                 entry["stance"] = "dovish"
 
     for cc, entry in country_bucket.items():
-        if cc in policy_texts:
-            entry["policy_summary"] = policy_texts[cc]
-        else:
-            recent_c = sorted(
-                country_items_15d.get(cc) or [],
-                key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)),
-            )
-            sents: list[str] = []
-            for r_it in recent_c[:3]:
-                cand = clean_txt(r_it.get("summary") or r_it.get("title"))
-                if cand and cand not in sents:
-                    sents.append(cand)
-                if len(sents) >= 2:
-                    break
-            entry["policy_summary"] = " ".join(sents[:3])
+        # Gemini-written 3-sentence policy text only; empty when there is no supporting news (no fallback text)
+        entry["policy_summary"] = policy_texts.get(cc, "")
 
     cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
     active_session_date = (
