@@ -327,10 +327,10 @@ def gen_sections(todo: dict[str, list[dict]], api_key: str):
         "older ones only for context or to show how a move developed.\n"
         f"{STYLE_RULES}\n"
         "Return ONLY a JSON object whose keys are exactly the section keys below and whose values are plain-text strings.\n"
-        "- 'consolidation': 3-4 crisp sentences. Open with the dominant theme (usually policy expectations), then flow through "
-        "rates/curve, spreads/CDS, FX/commodities and equities, and close with the macro or geopolitical factor that "
-        "matters most next. It must agree with the direction of the other sections.\n"
-        "- every other section: 2-3 crisp sentences.\n\n"
+        "- 'consolidation': exactly 3 sentences. Sentence 1: policy expectations and rates/curve. Sentence 2: spreads/CDS, "
+        "FX/commodities and equities. Sentence 3: the macro or geopolitical factor that matters most next. It must agree "
+        "with the direction of the other sections.\n"
+        "- every other section: exactly 2 sentences (what happened and why, then the impact).\n\n"
         f"Section guide: {guide}\n\nInput:\n{briefs}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3000, read_timeout=60, time_left=time_left)
@@ -352,21 +352,19 @@ def gen_policy(todo: dict[str, dict], api_key: str):
     }
     prompt = (
         "You are a fixed-income and central-bank strategist. For each code write the policy-expectations text from the "
-        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS). Write EXACTLY 3 crisp sentences per code.\n"
+        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS). Write EXACTLY 2 sentences per code.\n"
         f"{STYLE_RULES}\n"
-        'mode "policy" (sentence by sentence):\n'
-        "  1. the most recent policy decision (rate level or change, when, key guidance or vote);\n"
-        "  2. the expected policy move (rate-path pricing, next meeting, guidance);\n"
-        "  3. the sovereign yield movement (benchmark yield level or bp change) together with inflation (latest actual or expectation).\n"
+        'mode "policy":\n'
+        "  1. the most recent policy decision (rate level or change, when) and the expected policy move (rate-path pricing, guidance);\n"
+        "  2. the sovereign yield movement (benchmark yield level or bp change) together with inflation (latest actual or expectation).\n"
         'mode "spread" (France, Italy, Spain: their policy rate is the ECB\'s, same as Germany\'s, so do NOT discuss the '
         "policy rate or ECB decisions):\n"
-        "  1. the government-bond yield movement (10Y level or bp change) and the spread vs Germany/Bunds;\n"
-        "  2. what drove it (fiscal, political, ratings, CDS or ECB-linked flows) and the likely implication;\n"
-        "  3. inflation, actual or expected.\n"
+        "  1. the government-bond yield movement (10Y level or bp change), the spread vs Germany/Bunds and what drove it;\n"
+        "  2. inflation, actual or expected, and what it implies for yields/spreads.\n"
         "If one element is genuinely absent from the items, say so in a few words inside the sentence instead of inventing it; "
-        "never add a fourth sentence.\n"
+        "never add a third sentence.\n"
         "Return ONLY a JSON object mapping each code to:\n"
-        '{"stance": "HAWKISH" | "DOVISH" | "NEUTRAL", "summary": "the 3 sentences"} '
+        '{"stance": "HAWKISH" | "DOVISH" | "NEUTRAL", "summary": "the 2 sentences"} '
         '(use NEUTRAL for mode "spread").\n\n'
         f"Input:\n{payload}"
     )
