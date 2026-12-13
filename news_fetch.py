@@ -327,10 +327,10 @@ def gen_sections(todo: dict[str, list[dict]], api_key: str):
         "older ones only for context or to show how a move developed.\n"
         f"{STYLE_RULES}\n"
         "Return ONLY a JSON object whose keys are exactly the section keys below and whose values are plain-text strings.\n"
-        "- 'consolidation': exactly 3 sentences. Sentence 1: policy expectations and rates/curve. Sentence 2: spreads/CDS, "
-        "FX/commodities and equities. Sentence 3: the macro or geopolitical factor that matters most next. It must agree "
+        "- 'consolidation': exactly 3 crisp sentences covering 1) policy expectations and rates/curve 2) spreads/CDS, "
+        "FX/commodities and equities. 3) the macro or geopolitical factor that matters most next. It must agree "
         "with the direction of the other sections.\n"
-        "- every other section: exactly 2 sentences (what happened and why, then the impact).\n\n"
+        "- every other section: exactly 2 crisp sentences (what happened and why, then the impact).\n\n"
         f"Section guide: {guide}\n\nInput:\n{briefs}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3000, read_timeout=60, time_left=time_left)
@@ -352,7 +352,7 @@ def gen_policy(todo: dict[str, dict], api_key: str):
     }
     prompt = (
         "You are a fixed-income and central-bank strategist. For each code write the policy-expectations text from the "
-        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS). Write EXACTLY 2 sentences per code.\n"
+        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS). Write EXACTLY 2 crisp sentences per code.\n"
         f"{STYLE_RULES}\n"
         'mode "policy":\n'
         "  1. the most recent policy decision (rate level or change, when) and the expected policy move (rate-path pricing, guidance);\n"
