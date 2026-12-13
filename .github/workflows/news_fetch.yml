@@ -4,19 +4,28 @@ on:
   workflow_dispatch:
     inputs:
       seed_history:
-        description: "Seed recent news history (false = incremental, true = seed)"
+        description: "Seed recent news (false = incremental, true = 7-day seed)"
         required: false
         default: "false"
         type: choice
         options:
           - "false"
           - "true"
+      overwrite_on_seed:
+        description: "Only used when seed_history=true: DELETE existing news_history.json content (items, pending, takeaways) before seeding"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
   # schedule:
   #   - cron: "10 */2 * * *"
 
 permissions:
   contents: write
 
+# same group as the dedupe workflow so the two never write news_history.json at the same time
 concurrency:
   group: news-history
   cancel-in-progress: false
@@ -42,7 +51,8 @@ jobs:
       - name: Run News fetcher
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SEED_HISTORY: ${{ inputs.seed_history }}
+          SEED_HISTORY: ${{ inputs.seed_history || 'false' }}
+          OVERWRITE_ON_SEED: ${{ inputs.overwrite_on_seed || 'true' }}
           NEWS_BUDGET_SEC: "540"
         run: python news_fetch.py
 
