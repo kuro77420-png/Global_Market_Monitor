@@ -44,6 +44,32 @@ APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
 LATAM_CODES = {"BR", "MX"}
 EUROPE_CODES = {"EU", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
 
+COUNTRY_IMPORTANCE_RANK = {
+    "US": 1,
+    "EU": 2,
+    "GB": 3,
+    "IN": 4,
+    "AE": 5,
+    "SA": 6,
+    "DE": 7,
+    "FR": 8,
+    "IT": 9,
+    "ES": 10,
+    "CA": 11,
+    "JP": 12,
+    "CN": 13,
+    "AU": 14,
+    "NZ": 15,
+    "CH": 16,
+    "NO": 17,
+    "SE": 18,
+    "KR": 19,
+    "BR": 20,
+    "MX": 21,
+    "TR": 22,
+    "EG": 23,
+}
+
 NSA_NAME_RE = re.compile(r"\bn\.?\s*s\.?\s*a\.?\b", re.I)
 ISM_US_PMI_RE = re.compile(
     r"\bism\b.*\bpmi\b.*\b(?:manufacturing|non-?manufacturing|services)\b|\b(?:manufacturing|non-?manufacturing|services)\b.*\bism\b.*\bpmi\b",
@@ -182,7 +208,7 @@ def load_json_dict(path: str, fallback: dict) -> dict:
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, dict) else json.loads(json.dumps(fallback))
+        return data if isinstance(data, dict) else json.loads(json.dumps(fallback))
     except Exception:
         return json.loads(json.dumps(fallback))
 
@@ -385,9 +411,9 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
     chunks = iter_date_chunks(from_dt, to_dt, chunk_days=CHUNK_DAYS)
     raw_fetched_count = 0
+    timed_out = False
 
     for tag, countries in CAL_SLICES:
-        timed_out = False
         for c_from, c_to in chunks:
             if time_left() < 10:
                 errors.append(f"Biquote paused at {tag} ({c_from[:10]}): time budget")
@@ -475,7 +501,14 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         grouped[reg].append(ev)
 
     for grp in REGION_GROUPS:
-        grouped[grp].sort(key=lambda r: (r.get("country") or "", int(r.get("ts_epoch") or 0), r.get("indicator") or ""))
+        grouped[grp].sort(
+            key=lambda r: (
+                COUNTRY_IMPORTANCE_RANK.get((r.get("country") or "").upper(), 999),
+                (r.get("country") or "").upper(),
+                int(r.get("ts_epoch") or 0),
+                r.get("indicator") or "",
+            )
+        )
 
     flat_sorted = [row for grp in REGION_GROUPS for row in grouped[grp]]
 
