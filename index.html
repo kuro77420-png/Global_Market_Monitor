@@ -2387,15 +2387,29 @@
       const shownCountries = rowsList.map(r => ({ code: String(r.code || "").toUpperCase(), name: r.country })).filter(x => x.name);
       const cards = shownCountries.map(({ code, name }) => {
         const entry = expMap[code] || expMap[name];
-        if (!entry || typeof entry !== "object") {
-          return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> <span class="muted">No recent news signal</span></div>`;
+        // Gemini-written policy text only (last 15 days). No fallback to the latest news headline/summary.
+        const txt = (entry && typeof entry === "object") ? String(entry.policy_summary || "").trim() : "";
+        if (!txt) {
+          return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> <span class="muted">No policy expectations in the last 15 days</span></div>`;
         }
-        const stance = entry.stance ? `[${String(entry.stance).toUpperCase()}] ` : "";
-        const txt = entry.latest_summary || entry.latest_headline || "No recent news signal";
-        return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> ${escapeHtml(stance + txt)}</div>`;
+        const st = String(entry.stance || "").trim().toUpperCase();
+        const stance = st ? `[${st}] ` : "";
+        const seen = new Set();
+        const links = (Array.isArray(entry.policy_sources) ? entry.policy_sources : []).filter(l => {
+          const u = l && l.link;
+          if (!u || seen.has(u)) return false;
+          seen.add(u);
+          return true;
+        }).slice(0, 3);
+        const linksHtml = links.length
+          ? " " + links.map(l =>
+              `<a class="src-bracket" href="${escapeHtml(l.link)}" target="_blank" rel="noopener" title="${escapeHtml(l.title || "")}">[${escapeHtml(l.source || "Source")}]</a>`
+            ).join(" ")
+          : "";
+        return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> ${escapeHtml(stance + txt)}${linksHtml}</div>`;
       });
       panel.innerHTML =
-        `<div class="expectations-panel-title">Policy &amp; News Signals (from News Feed)</div>` +
+        `<div class="expectations-panel-title">Policy Expectations (last 15 days, from News Feed)</div>` +
         `<div class="expectations-grid">${cards.join("")}</div>`;
     }
 
