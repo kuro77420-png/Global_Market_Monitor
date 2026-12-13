@@ -72,7 +72,8 @@ TAKEAWAY_ITEMS_PER_SECTION = 12
 POLICY_LOOKBACK_DAYS = 15         # per-country policy expectations
 POLICY_ITEMS = 10
 POLICY_CHUNK = 12
-PROMPT_VERSION = "v6"             # bump to force every takeaway to regenerate
+PROMPT_VERSION = "v8"             # bump to force every takeaway to regenerate
+EURO_RE = re.compile(r"\b(?:ecb|lagarde|euro ?zone|euro[- ]area|bunds?|hicp|euro ?stoxx)\b", re.I)
 SPREAD_MODE_CODES = {"FR", "IT", "ES"}   # policy rate == ECB == Germany => yield/spread + inflation instead
 
 HEADERS = {
@@ -123,6 +124,10 @@ CORE_QUERIES: list[tuple[str, str, str]] = [
     ("macro_news", "\"economic growth\" OR slowdown OR recession OR \"fiscal policy\" OR budget OR \"consumer spending\" OR \"wage growth\" economists {W}", "US"),
     ("outlook", "\"global outlook\" OR \"economic outlook\" OR IMF OR OECD OR \"World Bank\" OR \"house view\" OR strategists forecast {W}", "US"),
     ("geopolitics", "war OR ceasefire OR sanctions OR tariffs OR \"Strait of Hormuz\" OR \"Red Sea\" OR election markets {W}", "US"),
+    ("ez_ecb_bund", "(Germany (Bund OR \"German yields\" OR \"German inflation\" OR Destatis)) OR (ECB (\"rate decision\" OR \"rate path\" OR \"euro zone inflation\")) {W}", "US"),
+    ("fr_bonds", "France (OAT OR \"French yields\" OR \"French bond\" OR \"spread to Bunds\" OR \"French inflation\" OR INSEE) {W}", "US"),
+    ("it_bonds", "Italy (BTP OR \"Italian yields\" OR \"Italian bond\" OR \"BTP-Bund spread\" OR \"Italian inflation\" OR ISTAT) {W}", "US"),
+    ("es_bonds", "Spain (\"Spanish yields\" OR \"Spanish bond\" OR \"spread to Bunds\" OR \"Spanish inflation\" OR \"Spain CPI\") {W}", "US"),
 ] + [
     (f"gcc_{code.lower()}", f"{names} {_GCC_TERMS} {{W}}", "US") for code, names in _GCC
 ]
@@ -375,17 +380,22 @@ def gen_policy(todo: dict[str, dict], api_key: str):
         "recent item wins; a later hike or cut overrides an earlier 'hold' or expectation. Never write 'maintained' or 'held' "
         "unless an item says so, and take the rate level only from the items. If no item reports a decision, say 'no policy "
         "decision reported in the last 15 days' instead of assuming a hold.\n"
+        "RELEVANCE: use only items about policy rates, sovereign yields/spreads/CDS or inflation. Ignore everything else "
+        "(EU budget talks, fiscal announcements, politics) unless an item itself states its effect on yields or spreads; never "
+        "present such news as a yield or inflation driver on your own.\n"
         'mode "policy":\n'
         "  1. the most recent policy decision (rate level or change, when) and the expected policy move (pricing, guidance);\n"
         "  2. the sovereign yield movement (benchmark yield level or bp change) together with inflation (latest actual or expectation).\n"
         'mode "spread" (France, Italy, Spain: their policy rate is the ECB\'s, same as Germany\'s, so do NOT discuss the '
         "policy rate or ECB decisions):\n"
-        "  1. the government-bond yield movement (10Y level or bp change), the spread vs Germany/Bunds and what drove it;\n"
-        "  2. inflation, actual or expected, and what it implies for yields/spreads.\n"
-        "If one element is absent from the items, say so in a few words instead of inventing it; never add a third sentence.\n"
+        "  1. the government-bond yield movement (10Y level or bp change), t.he spread vs Germany/Bunds and what drove it;\n"
+        "  2. inflation, actual or expected, and what it implies for yields/spreads. Items with country EU or DE are euro-area / "
+        "Bund figures: label them 'euro-area' or 'Bund' and use them only if no country figure is given.\n"
+        "If an element is absent from the items, say so in a few words (e.g. 'no yield or spread move reported in the last "
+        "15 days'); never fill the gap with unrelated news and never add a third sentence.\n"
         "Return ONLY a JSON object mapping each code to:\n"
         '{"stance": "HAWKISH" | "DOVISH" | "NEUTRAL", "summary": "the 2 sentences"} '
-        '(the stance must match the latest decision/guidance; use NEUTRAL for mode "spread").\n\n'
+        '(the stance must match the latest decision/guidance; for mode "spread" the stance MUST be NEUTRAL).\n\n'
         f"Input:\n{payload}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3600, read_timeout=60, time_left=time_left)
@@ -399,7 +409,7 @@ def gen_policy(todo: dict[str, dict], api_key: str):
         val = parsed.get(code)
         if isinstance(val, dict):
             st = str(val.get("stance") or "NEUTRAL").strip().upper()
-            if st not in {"HAWKISH", "DOVISH", "NEUTRAL"}:
+            if st not in {"HAWKISH", "DOVISH", "NEUTRAL"} or todo[code].get("mode") == "spread":
                 st = "NEUTRAL"
             txt = clean_txt(val.get("summary") or val.get("text"))
             if txt:
@@ -487,16 +497,31 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
             continue
         cb = CB_BY_CODE.get(g) or CB_BY_CODE.get(code, "")
         if mode == "spread":
-            want = {"Yields", "Spreads", "CDS", "Curve", "Inflation", "Fiscal", "Sovereign Rating"}
-            sel = [it for it in pool15 if it.get("country") in countries and _tags(it) & want]
+            core = {"Yields", "Spreads", "CDS", "Curve", "Inflation"}
+            own = [it for it in pool15 if it.get("country") in countries and _tags(it) & (core | {"Sovereign Rating"})]
+            # only write a text when the country has at least one yield/spread/CDS/inflation item of its own
+            has_core = any(_tags(it) & core for it in own)
+            ea_infl = _rank([it for it in pool15 if it.get("country") in {"EA", "DE"} and _tags(it) & {"Inflation", "Yields"}], 3) if has_core else []
+            sel = (own + ea_infl) if has_core else []
         else:
             want = {"Policy Rate", "Inflation", "Yields", "Curve", "Outlook"}
-            sel = [
-                it for it in pool15
-                if it.get("country") in countries and (_tags(it) & want or (cb and it.get("bank") == cb))
-            ]
+            if g == "EA":   # ECB / euro-area / Bund news counts whichever euro country or GLOBAL it was tagged with
+                loose = {"EA", "DE", "FR", "IT", "ES", "GLOBAL"}
+                sel = [
+                    it for it in pool15
+                    if (cb and it.get("bank") == cb)
+                    or (it.get("country") in countries and _tags(it) & want)
+                    or (it.get("country") in loose and _tags(it) & want
+                        and EURO_RE.search(f"{it.get('title', '')} {it.get('summary', '')}"))
+                ]
+            else:
+                sel = [
+                    it for it in pool15
+                    if it.get("country") in countries and (_tags(it) & want or (cb and it.get("bank") == cb))
+                ]
         groups[g] = {"cb": cb, "mode": mode, "items": _policy_pick(sel, cb)}
 
+    diag["policy_group_items"] = {g: len(spec["items"]) for g, spec in groups.items()}
     pol_todo: dict[str, dict] = {}
     for g, spec in groups.items():
         sel = spec["items"]
