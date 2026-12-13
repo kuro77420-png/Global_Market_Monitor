@@ -1084,6 +1084,13 @@
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "LATAM"];
     const SOV_REGIONS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
+    const SOV_IMPORTANCE_RANK = {
+      US: 1, CA: 2,
+      DE: 3, FR: 4, IT: 5, ES: 6, GB: 7, NO: 8, SE: 9, CH: 10,
+      AU: 11, NZ: 12, KR: 13, JP: 14, CN: 15, IN: 16,
+      MX: 17, BR: 18,
+      SA: 19, AE: 20, QA: 21, KW: 22, OM: 23, BH: 24, TR: 25, EG: 26
+    };
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
     const NEWS_REGIONS = ["NTAM", "MENA", "EURZ", "APAC", "LTAM", "OTH"];
@@ -1163,6 +1170,13 @@
       sovInspectedTenor: null,
       histCache: { fed: null, yf: null, bq: null, news: null, wgb: null }
     };
+
+    function sovRank(code) {
+      const c = String(code || "").trim().toUpperCase();
+      return Object.prototype.hasOwnProperty.call(SOV_IMPORTANCE_RANK, c)
+        ? SOV_IMPORTANCE_RANK[c]
+        : 999;
+    }
 
     function fmtNum(v, decimals = 2, suffix = "") {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
@@ -1889,9 +1903,9 @@
       return "Global";
     }
 
-    function renderPctRowCells(r, asOf, isCurrency = false, useTwoDecimals = false) {
+    function renderPctRowCells(r, asOf, isCurrency = false) {
       const lbl = formatStaleLabel(r.name, r.as_of, asOf);
-      const valStr = (isCurrency || useTwoDecimals) ? fmtComma(r.current, 2) : fmtComma(r.current, 0);
+      const valStr = isCurrency ? fmtNum(r.current, 2) : fmtComma(r.current, 0);
       const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
       return `
         <tr>
@@ -1998,6 +2012,7 @@
 
       document.getElementById("ustUnifiedBody").innerHTML = ustHtml.join("");
       renderTakeawayBox("ustTakeawayBox", d, ["ust"]);
+      renderTakeawayBox("spreadsTakeawayBox", d, ["spreads"]);
 
       const oasRowsSpec = [
         { type: "grp", label: "US Corporate Investment Grade" },
@@ -2062,7 +2077,7 @@
         });
 
       const commHtml = commRows.length
-        ? commRows.map(r => renderPctRowCells(r, commAsOf, false, true))
+        ? commRows.map(r => renderPctRowCells(r, commAsOf, false))
         : [`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`];
       if (ratioRows.length) {
         commHtml.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`, ...ratioRows);
@@ -2233,7 +2248,7 @@
         const list = Array.isArray(groups[reg]) ? groups[reg].filter(Boolean) : [];
         byRegCountries[reg] = [...new Set(
           list.map(ev => String((ev && ev.country) || "").trim().toUpperCase()).filter(c => c && c !== "--")
-        )].sort();
+        )].sort((a, b) => sovRank(a) - sovRank(b) || a.localeCompare(b));
       });
 
       const regionsToRender = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
@@ -2309,10 +2324,16 @@
             return true;
           })
           .sort((a, b) => {
-            const ca = String(a.country || "");
-            const cb = String(b.country || "");
+            const ca = String(a.country || "").trim().toUpperCase();
+            const cb = String(b.country || "").trim().toUpperCase();
+            const ra = sovRank(ca);
+            const rb = sovRank(cb);
+            if (ra !== rb) return ra - rb;
             if (ca !== cb) return ca.localeCompare(cb);
-            return Number(a.ts_epoch || 0) - Number(b.ts_epoch || 0);
+            const ta = Number(a.ts_epoch || 0);
+            const tb = Number(b.ts_epoch || 0);
+            if (ta !== tb) return ta - tb;
+            return String(a.indicator || "").localeCompare(String(b.indicator || ""));
           });
         rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
