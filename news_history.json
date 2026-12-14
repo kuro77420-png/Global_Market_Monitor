@@ -1,10 +1,10 @@
 {
   "meta": {
     "rotation": 1,
-    "last_updated_ist": "14 Dec 2026, 11:19 PM IST",
-    "last_updated_utc": "2026-12-14T17:49:14.841870+00:00",
-    "total_items": 0,
-    "pending_items": 600,
+    "last_updated_ist": "14 Dec 2026, 11:51 PM IST",
+    "last_updated_utc": "2026-12-14T18:21:45.701319+00:00",
+    "total_items": 60,
+    "pending_items": 510,
     "schema_version": 6,
     "retention_days": 45,
     "taxonomy": {
@@ -371,10 +371,32 @@
         "Triage batch 1: 503 Server Error: Service Unavailable for url: [redacted-url]"
       ],
       "elapsed_sec": 45.7
+    },
+    "last_manual_maintenance": {
+      "ran_at_ist": "14 Dec 2026, 11:51 PM IST",
+      "items_before": 0,
+      "items_after": 60,
+      "expired_older_than_days": 45,
+      "expired_removed": 0,
+      "rule_pruned": 0,
+      "calendar_purged": 0,
+      "triaged_batches": 7,
+      "kept_from_pending": 63,
+      "retriaged_kept": 0,
+      "rejected": 27,
+      "pending_expired": 0,
+      "dedupe_removed": 3,
+      "pending_left": 510,
+      "remaining_unsummarized": 0,
+      "retag_days": 30,
+      "resummarize_all": true,
+      "errors": [
+        "Triage batch 7: 503 Server Error: Service Unavailable for url: [redacted-url]"
+      ],
+      "elapsed_sec": 108.6
     }
   },
-  "items": [],
-  "pending": [
+  "items": [
     {
       "id": "17936c4d311e8477",
       "origin": "rss",
@@ -390,24 +412,20 @@
       "topic": "FICC",
       "region": "NTAM",
       "queued_ts": 1797270554,
-      "_tries": 1
-    },
-    {
-      "id": "c9c7a83ab33bf570",
-      "origin": "rss",
-      "title": "ECB selects design for new euro banknotes",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNbl9JY0daeDViWnNnMFFad1pxdjd6RUx3SWphdFpWTTl4QkRPNVVNLVppbzgzZzYzakwteTVlNmNDLXZsS0hEYnM0MlQwWnpnSWZtSENrWFZYdjBjZlRwUDdUd0VHWVpCazRzM3ZxMjRpNlozRklabEhicGh3ME4zcXE5Z1hDUWhm",
-      "source": "European Central Bank",
-      "domain": "ecb.europa.eu",
-      "tier": 1,
-      "ts_epoch": 1797266534,
-      "published_ist": "14 Dec 2026, 10:12 PM IST",
-      "country": "EA",
-      "topic": "OTH",
-      "region": "EURZ",
-      "queued_ts": 1797270554,
-      "_tries": 1
+      "tags": [
+        "Gold",
+        "FX",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Gold prices declined as a stronger dollar and rising energy costs fueled expectations for tighter Fed monetary policy. This shift in rate pricing typically pressures non-yielding bullion while boosting yields across front-end UST curves.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Gold",
+      "v": 6
     },
     {
       "id": "2797ab641ad8559b",
@@ -438,10 +456,19 @@
         }
       ],
       "corr": 2,
-      "tags": [],
+      "tags": [
+        "Inflation"
+      ],
       "importance_base": 2,
       "queued_ts": 1797270554,
-      "_tries": 1
+      "importance": 3,
+      "summary": "Canadian headline inflation cooled to 2.4% in Nov-26, driven lower by declining gasoline prices. The softer reading increases pressure on the Bank of Canada to consider further policy easing to support domestic growth.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "89aa77ca8a4c0f8c",
@@ -458,7 +485,18 @@
       "topic": "FICC",
       "region": "APAC",
       "queued_ts": 1797270554,
-      "_tries": 1
+      "tags": [
+        "FX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Chinese offshore yuan weakened to a three-week low against the US dollar amid a broad greenback rally. This depreciation reflects intensifying capital outflow pressures and regional currency weakness.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "554868f2e2f7c395",
@@ -475,24 +513,19 @@
       "topic": "MACRO",
       "region": "MENA",
       "queued_ts": 1797270554,
-      "_tries": 1
-    },
-    {
-      "id": "64ae23877e3b491e",
-      "origin": "rss",
-      "title": "Canadian Dollar Faces Further Weakness After Cooling Inflation",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPTWNqWkdFZjlxbmZtZlNlbkFhLWRhclpVU0ZiQ1c5SHRfQ0psam1Wbk1fRG94QWZVRTdYam15dXdkYkloR2dCMFBfQ0hrY215NDRoTTd6QUJWVDZpbTBBYkJmSVdrRFNMWWx4LU5yOU4wY0dRR2FDbExFMGR3TmRVZ0tpcllCXzJRSjFpVGlTd2JjaDg1dk5vazFXQUlCWmxRS0ktZHloc2xqU3g3M28wYkZHcw",
-      "source": "Bloomberg",
-      "domain": "bloomberg.com",
-      "tier": 1,
-      "ts_epoch": 1797263274,
-      "published_ist": "14 Dec 2026, 09:17 PM IST",
-      "country": "CA",
-      "topic": "MACRO",
-      "region": "NTAM",
-      "queued_ts": 1797270554,
-      "_tries": 1
+      "tags": [
+        "Policy Rate",
+        "Growth"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Turkish central bank left interest rates unchanged as softening domestic demand helped tame price pressures. This pause suggests policymakers are balancing growth concerns against ongoing disinflation targets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "787b26268fd634e1",
@@ -505,11 +538,22 @@
       "tier": 1,
       "ts_epoch": 1797263222,
       "published_ist": "14 Dec 2026, 09:17 PM IST",
-      "country": "",
+      "country": "US",
       "topic": "EQTY",
-      "region": "OTH",
+      "region": "NTAM",
       "queued_ts": 1797270554,
-      "_tries": 1
+      "tags": [
+        "Index"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Wall Street equities advanced as megacap and semiconductor stocks rebounded from recent losses. Risk sentiment improved as investors bought the dip in leading technology sectors.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "cdfbf8bbbfa39b0d",
@@ -526,24 +570,20 @@
       "topic": "MACRO",
       "region": "APAC",
       "queued_ts": 1797270554,
-      "_tries": 1
-    },
-    {
-      "id": "f8dd1cad5464179f",
-      "origin": "rss",
-      "title": "Canada Inflation Decelerates to 2.4% as Gasoline Prices Fall",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxObVdFYldOREptTy1iRkdDaHlleHZoNW9hbWd5YkFDX0VTNmlPSE1NY1VKXzZfQ282MjBURXhOZkRkWGdKdGVWQlR6cEIyeHlTWUFBSUtGZzI4QjQ1SlVtLVRkeDV6UnZjZVRkRE10RlNvUWdOTHk0Ym8tRW5uamM4ZW9iR2JWd3dsOWtQVWpTNk9idWFUbWcxMlJ5WVFBb2lRYXNxdHNvaHBHLWFiNGlr",
-      "source": "Bloomberg",
-      "domain": "bloomberg.com",
-      "tier": 1,
-      "ts_epoch": 1797261441,
-      "published_ist": "14 Dec 2026, 08:47 PM IST",
-      "country": "CA",
-      "topic": "MACRO",
-      "region": "NTAM",
-      "queued_ts": 1797270554,
-      "_tries": 1
+      "tags": [
+        "Inflation",
+        "Trade",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Persistent domestic inflation and a record trade deficit are keeping the Reserve Bank of India under pressure to maintain a cautious policy stance. These macroeconomic headwinds complicate the outlook for local debt and rupee stability.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBI",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "12da30553283c85b",
@@ -556,40 +596,39 @@
       "tier": 1,
       "ts_epoch": 1797260513,
       "published_ist": "14 Dec 2026, 08:31 PM IST",
-      "country": "",
+      "country": "GLOBAL",
       "topic": "FICC",
       "region": "OTH",
       "merged_ids": [
-        "ec45d3dd4c52d432"
+        "ec45d3dd4c52d432",
+        "37aedab71037d3ff"
       ],
       "related_sources": [
         {
           "source": "Yahoo Finance",
           "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOWUp4MHRLNVBFdmZNTzRHNTEtNmNhbk5nMHRBMlJZZ0NvTVk2SUU1QjBxdEJacUtwMlRJSVg4YW9NYm0xQ2o1bGd1Qk14REdDR1FhMFVwMGVieG1qX0dqUFIwdzExamlSeDkybGxSUWozNHZVcVdTMEpMaWpFMzlPajRheGk1OEZ1ZWlMWm9ydUttLTduZV9RUXgyeWhhUUpEN2FrWA"
+        },
+        {
+          "source": "CNBC",
+          "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQQVVUeklyY0E4eWgxMUdhZFM4WGN2NlF0OW9LVjdyUDFMM0RVNW1DUXlRSjNablRDTW00eHQ1WkxKNWRYYWRid0dCeFlRYWU0TWtZOXVDQndjWFdxeFdINDFCNkZJekltNzNFdTVFSFFYUnpqX1Q5MnlRcjNDN3ZUaWZR0gGHAUFVX3lxTE1sdGhiVW45U2dJWHFJRnpLNDc3bnpGZEt1b3ZseHFjY0d0NVdBczdmQ0RyM0RNcmV6bl9VU0FxRV9wV042c3FfTWNFTy01X2FNUUN2UEIxclRtcFRTTmlPaHRhaExNclBjcjJkNVIzSlNGTU56NTlXWGNLNnVIYjh3RnJQcW4yOA"
         }
       ],
       "corr": 1,
-      "tags": [],
-      "importance_base": 2,
+      "tags": [
+        "Oil",
+        "War",
+        "Gold"
+      ],
+      "importance_base": 3,
       "queued_ts": 1797270554,
-      "_tries": 1
-    },
-    {
-      "id": "0dd5a7ef40539ce5",
-      "origin": "rss",
-      "title": "11th joint European Central Bank and Bank of Canada conference – Call for papers",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNOEhwWG9laDdSVnZ5ZEpqd19WZTRONEtuX0FmWHlRX2dlUFAwYU51YTRGRFR5Smo0ZlBEaUpZeS1kVHBwS1ZJWUtQSkE3aGZ1UWZVZ20ybmE2REFyNDktTFlScDdrSXBqVVJzRV9UN0FtZFFIYTktYzlqdzk4Y2RtN0h6MHFuMUl5NXBFQ2F1U0o0aDVCR0VQamhFN21IekF3M18tSzhHQTkxUDVvN05JeW1tZmVrRFE",
-      "source": "European Central Bank",
-      "domain": "ecb.europa.eu",
-      "tier": 1,
-      "ts_epoch": 1797260388,
-      "published_ist": "14 Dec 2026, 08:29 PM IST",
-      "country": "EA",
-      "topic": "MACRO",
-      "region": "EURZ",
-      "queued_ts": 1797270554,
-      "_tries": 1
+      "importance": 3,
+      "summary": "Crude oil rebounded from four-month lows following persistent military attacks in the Middle East. Supply disruption risks in the oil-producing region drove short-covering and higher energy risk premiums.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6
     },
     {
       "id": "3be42c78bc6cd90b",
@@ -615,10 +654,19 @@
         }
       ],
       "corr": 1,
-      "tags": [],
+      "tags": [
+        "Fiscal"
+      ],
       "importance_base": 2,
       "queued_ts": 1797270554,
-      "_tries": 1
+      "importance": 2,
+      "summary": "The French premier survived parliamentary ouster votes, securing a critical victory for the government's fiscal budget plans. This political survival reduces near-term sovereign debt volatility and safeguards planned deficit-reduction measures.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "ab37c815093a3e29",
@@ -644,27 +692,21 @@
         }
       ],
       "corr": 1,
-      "tags": [],
-      "importance_base": 2,
+      "tags": [
+        "Yields",
+        "Curve",
+        "Policy Rate"
+      ],
+      "importance_base": 3,
       "queued_ts": 1797270554,
-      "_tries": 1
-    },
-    {
-      "id": "b22d2f733e7bac8c",
-      "origin": "rss",
-      "title": "AI needs public trust to make a profit, Bank of England's Bailey says",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQUllRZ0hSUHl1dlB1UHo0N0l6VzNROEk0SE9ybWRsTXNqaVJMT0VYbV81U1hwQ3o0TVVYM2Nzb0JKT0pxT1RfOVQzZUVFNlUySnpmdF9oMkJDeldOYldyYmJzZHZaMXBCaTJlTVpXb2d0U2lTMXBVTW1kdHpnekRNVmdHcXNTeDA2aTBiRDZsdXZtSGVpQzA3REJHd2VsWVZ1ZnhMQkZzcw",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1797255421,
-      "published_ist": "14 Dec 2026, 07:07 PM IST",
-      "country": "GB",
-      "topic": "OTH",
-      "region": "EURZ",
-      "queued_ts": 1797270554,
-      "_tries": 1
+      "importance": 3,
+      "summary": "The US Treasury yield spread narrowed to a two-year low as growing expectations of further Federal Reserve rate hikes flattened the curve. This curve compression reflects heightened fears of tighter monetary policy weighing on economic growth.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "72d996be2de82c2b",
@@ -700,26 +742,20 @@
         }
       ],
       "corr": 3,
-      "tags": [],
+      "tags": [
+        "Index",
+        "War"
+      ],
       "importance_base": 2,
       "queued_ts": 1797270554,
-      "_tries": 1
-    },
-    {
-      "id": "6ca1635427151c93",
-      "origin": "rss",
-      "title": "South African rand slips on firm dollar ahead of local inflation data",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOQnUycjctcERpTmFfN3hvcmNrMzlDRkpEdWZiZUMyam9OeWlCMWhuTk9kYVJ0cXRsMmJnYTlFaWh4bm9pSHNjZXdXTGRHVHc0bk9yX25ta3o2R0RCeDFEWVo0WEdHYzBZc2JDTkNyeWctcjMxWGRUV2lvWGlOQncxRWZGbVlJdVNVWkxDUXpxUEdjV3gtZ093ZFVCaFdsTlF6RkVLag",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1797250845,
-      "published_ist": "14 Dec 2026, 05:50 PM IST",
-      "country": "",
-      "topic": "MACRO",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "importance": 3,
+      "summary": "Most Gulf equities rose on regional diplomacy hopes, while Saudi shares slipped due to renewed geopolitical risks involving Houthi attacks. These cross-currents highlight fragile investor sentiment across MENA equity and credit markets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "8637a5156b3ed6fa",
@@ -745,25 +781,21 @@
         }
       ],
       "corr": 1,
-      "tags": [],
+      "tags": [
+        "Inflation",
+        "Policy Rate",
+        "Growth"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "b74e494895702e5c",
-      "origin": "rss",
-      "title": "Your Hot Growth Stocks Are Officially in the Bargain Bin",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQRFAxbDd0WVJmakhVR2pfRkhrczhGRlMyRmw1czZaVUxOVmMyTmtvUUZsY0NCN005eWpvd0Z4UEF4Y3JxZTlINmctOWE4MzlQTmpxVVB4WDNoV1J4MFVaLTc4MTk5UGNpRHVmbHRIQ2FoSm9zajdGUlBkX1ZWMzVPckFMNGxldzFMeWxmV2lLcFBIMi02OTlyVlBISkIyV1pIMWc",
-      "source": "WSJ",
-      "domain": "wsj.com",
-      "tier": 1,
-      "ts_epoch": 1797247860,
-      "published_ist": "14 Dec 2026, 05:01 PM IST",
-      "country": "",
-      "topic": "EQTY",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 2,
+      "summary": "India's Nov-26 retail inflation held above the central bank's tolerance band, reinforcing expectations for a steep rate hike by the RBI. Price pressures remain elevated due to persistent supply-side constraints, keeping domestic fixed-income yields under upward pressure.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBI",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "45d6d455c0ada0f8",
@@ -789,9 +821,20 @@
         }
       ],
       "corr": 1,
-      "tags": [],
+      "tags": [
+        "Inflation",
+        "Policy Rate"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 2,
+      "summary": "India's retail inflation printed at 6.17% on an annual basis in Nov-26, remaining above the central bank's comfort threshold. The continued overshoot driven by food and commodity prices cements expectations for tighter monetary policy from the RBI.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "988ac7b84b3dbc1d",
@@ -804,10 +847,22 @@
       "tier": 1,
       "ts_epoch": 1797246480,
       "published_ist": "14 Dec 2026, 04:38 PM IST",
-      "country": "",
+      "country": "GLOBAL",
       "topic": "FICC",
       "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Oil"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Crude oil rebounded following previous losses as lingering surplus expectations vied with ongoing Gulf geopolitical risks. The volatile price action reflects heightened supply sensitivity in energy markets amidst regional tensions.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6
     },
     {
       "id": "8559496b969a7057",
@@ -823,35 +878,21 @@
       "country": "DE",
       "topic": "MACRO",
       "region": "EURZ",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "413ff97a190c3cfc",
-      "origin": "rss",
-      "title": "Indian shares end flat on caution ahead of inflation data",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOdVItZmFvMjh0WWNiZWI1VHNETEhLbzBZMDVKd1M1aG1rcUk1c0Y2TkhtYnBUMzMzQ0Y3eG53VFVXU0NJelRNZ1NncHYyaHFLMVhBMndod240cFA5RmhyT1FlM0JxaGFrbFdMSmlLWmliMVg2U3loVUlsMVVaVGtqaGhZQVl4TnU4R296djlhNjY3bk56LUZjM04xLWxXMklt",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1797245186,
-      "published_ist": "14 Dec 2026, 04:16 PM IST",
-      "country": "IN",
-      "topic": "MACRO",
-      "region": "APAC",
-      "merged_ids": [
-        "9ce07ca3ac551c0b"
+      "queued_ts": 1797270554,
+      "tags": [
+        "Growth",
+        "Inflation",
+        "War"
       ],
-      "related_sources": [
-        {
-          "source": "Mortgage News Daily",
-          "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBLT2dwUEtDel96Q1J6Ym9CQWJzWHlOTkFUWjhEU2JyYl9VM1VPaEhDX2JPeDJtZkpVSDhoRjFZT1VfaGNyOXhqSTlqRU5tRFl1cVdaQmpqZXVuQkJPVDY5cE1aODVuXzJqRGx0dWR2elY0WjDSAXRBVV95cUxQYVdSdDJhcXVfdDNqeUNFc0RCSnFWazczSHJHT0FxaUU5aHhOd25sSEFLUl9KZGljaU5vT2YxZm1GZEpMU0IwZ3ZVbDVNS2g4Z2trdzBacDBTa0kyTTEwR1FzNVhlY1JfN3lhTFEtMnM1T0F3eA"
-        }
-      ],
-      "corr": 1,
-      "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "importance": 2,
+      "summary": "The Ifo Institute downgraded Germany's economic growth forecasts as the Iran conflict stokes inflationary pressures. The renewed energy and supply shocks threaten industrial output, weighing heavily on the broader Eurozone economic outlook.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "295f165694235598",
@@ -867,7 +908,19 @@
       "country": "IN",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "FX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Indian rupee strengthened to a two-week high against the dollar on strong capital inflows. Persistent foreign inflows offset broader dollar strength, offering temporary support to domestic FX markets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "f96232c9fc6ab255",
@@ -883,7 +936,20 @@
       "country": "JP",
       "topic": "OTH",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Growth"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Japanese business optimism reached a 35-year high, providing strong macroeconomic backing for further policy normalisation by the BoJ. Improving corporate sentiment and wage trends increase the probability of upcoming interest rate hikes.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoJ",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "2d67219619aff603",
@@ -899,7 +965,20 @@
       "country": "IN",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "FX",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "State-run lenders engaged in FX swaps, sparking market speculation that the RBI is actively intervening to tackle a domestic dollar surplus. These liquidity management operations aim to stabilize currency dynamics and manage domestic monetary conditions.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBI",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "b15ba714696d53fe",
@@ -915,7 +994,21 @@
       "country": "GB",
       "topic": "MACRO",
       "region": "EURZ",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Inflation",
+        "War"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Bank of England is positioned to raise interest rates further as the Iran war exacerbates domestic inflation risks. Higher energy and import costs threaten to entrench price growth, forcing policymakers to maintain a tightening bias.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoE",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "48061c908748a6b7",
@@ -931,35 +1024,19 @@
       "country": "EA",
       "topic": "OTH",
       "region": "EURZ",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "4b2b29eafe285abf",
-      "origin": "rss",
-      "title": "Asian Equities Rise as Tech Stocks Rebound",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPOUNrYXUzNkV2STBnS3BOMTdPb1BXbUNSeXJ1RjUtZktlSU5wU011dU9QTDNPTF9TMkdFT2tVZW8wa1dwSDEtZmwtbHZlN2tQOTBBdDI0dXVxb3BPbF9Ka0FYRGlacDNybUJKM1U5VUJnWERLWTk5ajZLSVFqRHowRDM4TEJvVGxTUDlneXFCRQ",
-      "source": "WSJ",
-      "domain": "wsj.com",
-      "tier": 1,
-      "ts_epoch": 1797231360,
-      "published_ist": "14 Dec 2026, 12:26 PM IST",
-      "country": "",
-      "topic": "EQTY",
-      "region": "OTH",
-      "merged_ids": [
-        "8d425aeb452aa9f5"
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate"
       ],
-      "related_sources": [
-        {
-          "source": "Kuwait Times",
-          "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOSHhWNmlfdHBKVmFYRDVkdk5mRmU2dHNZLTZCWV9pcVRKeTZlX0N1ZlNRc0hWeGY0VmdsWUI4NldrZWJ5SG5lbTB5U1Bjcl96c1BDalp0TklJY2xqaHhRcHdKTEotdnhacnVqNzdPRlpCU0VOUS1FQ2g0ZEN1NFhEbGUyT1NRZjduUWNLUnNNZWROaTFqNHVsUnY3UFhhRmVmZXRN0gGnAUFVX3lxTFBoNTNIeGM2ZThTRUxEY29kZURWRHVfeWlCTDR0b290YVcxd3Y1ckQzMDFtSmlsemNwRGc1ZTZScDk4VERtbUFGYWZmLWNJMTRreldpb0hBOUdiYzJvZWlsNzJGcUZrZmlISG9wYWtQZGVXd2dibFZnNF9zZllvZjdGeHVIMDNOQndBdlZVbGpJak1WQzAzZGdOVWsxempibWxGVndzR05v"
-        }
-      ],
-      "corr": 1,
-      "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "importance": 2,
+      "summary": "The ECB and BoE are expected to match the Federal Reserve's rate hikes but diverge on forward guidance. Diverging domestic economic conditions across jurisdictions mean central banks are tailoring their policy paths despite synchronized tightening cycles.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "ECB",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "c424d428e3a3aca3",
@@ -975,39 +1052,19 @@
       "country": "IN",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "eeb9b9a2c8823949",
-      "origin": "rss",
-      "title": "Indian shares subdued as investors await key inflation data",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOWXRkQ3lqNzNYNHFhRUpzZ3pxWVVtbldYSGYtMkRXVGxqajI3UUdhOVcwUGdyck5KS1d3OTREbGdOOHg0bjZUZV9lbEJRTlJ5X2ZZT3hJWmNVRUoxNU5lVzVlZFBPVkFNbE1ydmNQYW1XZ3hJM05RdkNzQjlXOVRFU0FxWTlwRHhZTVFMS3c1S0FrUkNGNnFDMFdUellQQWJxOXlWdW5aalUxdUpvS3N3RDV4ZjQ4U3ptRnc",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1797225016,
-      "published_ist": "14 Dec 2026, 10:40 AM IST",
-      "country": "IN",
-      "topic": "MACRO",
-      "region": "APAC",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "37aedab71037d3ff",
-      "origin": "rss",
-      "title": "Gold falls as rising oil prices stoke rate hike fears",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQQVVUeklyY0E4eWgxMUdhZFM4WGN2NlF0OW9LVjdyUDFMM0RVNW1DUXlRSjNablRDTW00eHQ1WkxKNWRYYWRid0dCeFlRYWU0TWtZOXVDQndjWFdxeFdINDFCNkZJekltNzNFdTVFSFFYUnpqX1Q5MnlRcjNDN3ZUaWZR0gGHAUFVX3lxTE1sdGhiVW45U2dJWHFJRnpLNDc3bnpGZEt1b3ZseHFjY0d0NVdBczdmQ0RyM0RNcmV6bl9VU0FxRV9wV042c3FfTWNFTy01X2FNUUN2UEIxclRtcFRTTmlPaHRhaExNclBjcjJkNVIzSlNGTU56NTlXWGNLNnVIYjh3RnJQcW4yOA",
-      "source": "CNBC",
-      "domain": "cnbc.com",
-      "tier": 1,
-      "ts_epoch": 1797224848,
-      "published_ist": "14 Dec 2026, 10:37 AM IST",
-      "country": "",
-      "topic": "FICC",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "FX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Indian FX derivatives trading volumes contracted sharply following recent central bank interventions to support the rupee. The measures successfully curbed speculative positioning in the onshore currency market.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBI",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "f08354337e7d5a67",
@@ -1033,9 +1090,20 @@
         }
       ],
       "corr": 0,
-      "tags": [],
+      "tags": [
+        "Fiscal",
+        "Growth"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 2,
+      "summary": "France's budget advanced after Marine Le Pen dropped threats to oust the prime minister, easing immediate political instability. This political compromise reduces near-term sovereign credit risk and stabilizes French bond spreads.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "1dd7c11d62d58d71",
@@ -1051,7 +1119,20 @@
       "country": "JP",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Growth"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The BOJ's key business sentiment gauge improved, providing fundamental support for additional policy normalization and rate hikes. This positive economic reading reinforces market expectations for tighter monetary conditions in Japan.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoJ",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "7b81506042abd187",
@@ -1065,9 +1146,22 @@
       "ts_epoch": 1797211800,
       "published_ist": "14 Dec 2026, 07:00 AM IST",
       "country": "IN",
-      "topic": "OTH",
+      "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Yields"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Indian rate swaps signaled that market traders believe the RBI has concluded its monetary tightening cycle. This shift in sentiment typically dampens local bond yields and reflects expectations of stable policy ahead.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBI",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "93bf1d1b9b885f38",
@@ -1081,47 +1175,22 @@
       "ts_epoch": 1797209280,
       "published_ist": "14 Dec 2026, 06:18 AM IST",
       "country": "AU",
-      "topic": "OTH",
+      "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "9a2e722a5ceb4f22",
-      "origin": "rss",
-      "title": "South Korea’s president tells CNBC now may be the ‘cheapest time’ to buy the country’s stocks",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE92M1hYbW9ESDVSZTVaSnluSVJUZURnb1dQZS1IWFBsZDFqN2UzcVptcUVKS1lENmRVejdDbkZvWHN0dXF4SE45X0ZwdTczQUlUdjhhcU1PQlFaeHhqdWJjWXM2VHd3ZkhVNk03WUVLMWFvb1JNcUhYZFY1TdIBgAFBVV95cUxPdmhPMGJwOEtnT0NROVZpSkYxZUl3eXJwVTc0ejloeXBRVEVLazFIS05lOGQxQVFSYUp2UThiSGtLd19HendnTzAtMVdhdE5EYjRoWGY3Y0hXOTJ3Y2dqUmhsSmM2N2dxSklZNDA4bl9PY2VrX2R3WDBGbkZBV3dUWA",
-      "source": "CNBC",
-      "domain": "cnbc.com",
-      "tier": 1,
-      "ts_epoch": 1797202801,
-      "published_ist": "14 Dec 2026, 04:30 AM IST",
-      "country": "KR",
-      "topic": "EQTY",
-      "region": "APAC",
-      "merged_ids": [
-        "b333f631901b8d3d",
-        "00c18dd60181b042",
-        "84103438d0aea4d9"
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Outlook"
       ],
-      "related_sources": [
-        {
-          "source": "The Korea Times",
-          "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOWE9JLUVyY0ZrWlktT1BvQ3kxN0Y0YzlyMG9VTFQ0QzF0enBRcmNMRlZGTHk2c0ZaUFhYcXdlVVNGU1ZmN1dWeEdlNmFCcVlDblItQVMxdFJwbU4zY3RSa2xBTXdlaG5vckNQbURGM3YyOFEySjFZencxYXp6SUExUngwQ2t4MHBabHBqZmZyUTdjYW83VmJjaGY2SUpXZXFvTXpOMFJnbDlmSE94LWNWZVQ5QWg3ZThLaUhidUhVVFJYQdIBxwFBVV95cUxOSHRJYWNPNXI2SEIwcWU1eHFMSWJqeVkyQ19IMmNFelA0VHFndDdLN3VmRVVGUDFxckxwdHBGb3dFd3NkVEpzaGQ1NDI0eVdmbXV1TkQ1bXgyRmVGYlZEd0dHVlpsaEx4dWlWTm1RZTlWRnhpQnRJOWJCeHpyLV96RDNyXzdpbHNsMV8xYUZNb2I3MVZ2d2xVemlMMUxxUkgtTHEyODRMdmtIWGdqYVBHQmZ3c1M0eWp6N1RfdTNvOVR5LWx5bmlR"
-        },
-        {
-          "source": "Mena FN",
-          "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQd3gwblNIMDZENEdwZlhjOThIVlVSVWRVYS1xbGQ2N3hzVUlCdXg0bXZKSHlNS1RxdjN6SWNSaEZ0eXYtQ3NoUFFNTmlzNjduWm1Kb21FaDFLa1U3TDNUWWl5Y2JrbzVxX1Fza1hxRXZHMW1mamEzM2hNV01DNW82OHIwUzdhSUJvYm1TN202TDE1Sm8"
-        },
-        {
-          "source": "bloomingbit",
-          "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9WSWRNb2MwOWpPSE13TkJaZTdsN2VQakNBYmtIbG9WY1B2QVJldnoxLTZZN3ZvNzdkdjNiM2twZ1ItZkNkcFVGMjc2UUJkZmVRcm1VeA"
-        }
-      ],
-      "corr": 3,
-      "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "importance": 2,
+      "summary": "NAB projected that the RBA will cut interest rates to 3.85% next year, with easing starting in May. Such policy shifts typically lead to lower front-end government bond yields and soften domestic currency valuations.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBA",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "e199b470fe9dbe17",
@@ -1137,7 +1206,20 @@
       "country": "EA",
       "topic": "FICC",
       "region": "EURZ",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Outlook"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "Anticipated rate hikes by the ECB, BOE, and BOJ mark the final G7 policy tightening sweep of 2026. This synchronized global monetary shift elevates sovereign bond yields and tightens financial conditions worldwide.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "ECB",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "f3665eddf05c6f51",
@@ -1153,7 +1235,19 @@
       "country": "SA",
       "topic": "OTH",
       "region": "MENA",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Bank"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "A Saudi billionaire offered to buy the wealth fund's stake in Riyad Bank, signalling active domestic consolidation. Such strategic banking transactions typically drive outperformance in regional financial sector equities.",
+      "summarized": true,
+      "corporate": true,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "0af22e5d6f495fcc",
@@ -1202,41 +1296,20 @@
         }
       ],
       "corr": 8,
-      "tags": [],
+      "tags": [
+        "Fiscal",
+        "Growth"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "45cf422877447b08",
-      "origin": "rss",
-      "title": "Value Stocks Are Outperforming High-Growth Firms by Widest Margin Since 2000",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOUXV5VUNpdWRVMFpCN3JWTGM3U01rWXZaREE1RmJpdDd1TXA3X0ZTYjlwWlQ3UUdaenZSM0h4NlpJbkdhRVVhbnJkZTBhckp2TE04cWFsbzl5R0ZKbV9FQnprRmJDd2tZTWRhN2pBWmRiSG1xTE1RZjVwOHk5OHZGbHBhUlN0VDRGamNReml5dmdramppUF9JbVV5M1BUVE9KSzhMQVNlMElTVHExTEVOUTJSOEEtVHVqbkNlag",
-      "source": "WSJ",
-      "domain": "wsj.com",
-      "tier": 1,
-      "ts_epoch": 1797120000,
-      "published_ist": "13 Dec 2026, 05:30 AM IST",
-      "country": "",
-      "topic": "EQTY",
-      "region": "OTH",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "0bed7d96ff05e473",
-      "origin": "rss",
-      "title": "A budget brawl exposed deep divides among Republicans",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNaDZBRVk3M3BrVk52QTB4NnJ4Z0QyaGFlMmVKRGtLZW9fc0x4MVRVUnZrVDhxbXA2c2trTnVac2lab3VaX0FYcnRxbHlfbnlLMld3V21pUUt4RDdkTzVmeTZLc0lvZDBvcGl0NldhWXZGeDg0TmZKRWxIX3BULXVhSFRXTjd4ZTZJenh3cTVhRUx4emFwdXB0Q1JzeHIwM0Jzb1dzNzNTVQ",
-      "source": "The Economist",
-      "domain": "economist.com",
-      "tier": 1,
-      "ts_epoch": 1797091467,
-      "published_ist": "12 Dec 2026, 09:34 PM IST",
-      "country": "",
-      "topic": "MACRO",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 3,
+      "summary": "Dubai approved a record $110 billion budget for the 2027-2029 cycle to support infrastructure and strategic economic expansion. This expansive fiscal stance bolsters regional growth expectations and sovereign credit confidence.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "551a14a32717c73d",
@@ -1286,57 +1359,20 @@
         }
       ],
       "corr": 9,
-      "tags": [],
-      "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "086ae421231b0575",
-      "origin": "rss",
-      "title": "From sports combos to election contracts, here’s where Kalshi’s big block trades happen",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1nd3pYemxFWFRWZjFxUHVKc1NxTERhRUl1ZkZwS0twcEhIZ3FEVjhYWThvTEs1b1BiTnB0c19nSWZVZjAwLWIyOGdBNjA5dk5OWUNwSWhaLWg5ekQzQURWVHdDMDA4SVphVmxoaUptY29IZWpTQ0UyUGR6ZXdXUdIBgwFBVV95cUxOc2UxMjdNYWxNR1IwY3lJRzdJOGt5RzhiTUtPdS05X0pPaWYxSEh2bkpjdndEMElZNzhUOVF2MVI3NjctekhFWmJ0UFZfRzBHekU1cTk2cDhEdDhwMklXNTNhYmdGTWF2bnk5YVh6dE56OFptbGxmMkdUN0t0LUpobmdCVQ",
-      "source": "CNBC",
-      "domain": "cnbc.com",
-      "tier": 1,
-      "ts_epoch": 1797073501,
-      "published_ist": "12 Dec 2026, 04:35 PM IST",
-      "country": "",
-      "topic": "OTH",
-      "region": "OTH",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "c3411ef5f519ded1",
-      "origin": "rss",
-      "title": "Egypt Wraps Up IMF Program and Unlocks $2.3 Billion in Financing",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQVFBmMDRhVU1DR1g4eERYNklVbFVXUnNBOUt1YW9MaE9KQWZFWmxkV281Ty1kS2dXOHlMZ2J3aFV4TjlBUHlVRHJ3ZURPMmY2M2pvMWg4SGJaTEZleHNYU2FxTGJJNDZMaEVRa2lyMXdOM1libDBVc2tkY28zZ0JjNF9tcmZ5c19MR3pxSHl6d1hkU0tXMmtHTjEwUURoUTN0QW5ldkFmeWFhNVNFUnQwLXZFTmI",
-      "source": "Bloomberg.com",
-      "domain": "bloomberg.com",
-      "tier": 1,
-      "ts_epoch": 1797061680,
-      "published_ist": "12 Dec 2026, 01:18 PM IST",
-      "country": "EG",
-      "topic": "MACRO",
-      "region": "MENA",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "4366328bbd22c682",
-      "origin": "rss",
-      "title": "U.S. Stocks Mixed as Major Indexes Slide for the Week",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQLVlld21lQ2g1NjNrRXgwRDY2dGFfazVDQ1huVll4S2VPY3hTUzFlN0VqWkwxcm1MSm5LTEtiRTBHdXFJYTFvTzdyMWRYNUItMFVXSUNjTHNCQmJYcVNOTmFQenZ3eGpTV013SDJwQ0VESExTd3NoN2wyX1Uyc0xiSG1Ba0NvdlRwRWxyOVJOV2NmWE1lck1nYW9hazU",
-      "source": "WSJ",
-      "domain": "wsj.com",
-      "tier": 1,
-      "ts_epoch": 1797027180,
-      "published_ist": "12 Dec 2026, 03:43 AM IST",
-      "country": "",
-      "topic": "EQTY",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "tags": [
+        "Fiscal",
+        "Sovereign Rating"
+      ],
+      "importance_base": 3,
+      "queued_ts": 1797270554,
+      "importance": 3,
+      "summary": "Egypt gained access to $2.3 billion after completing final IMF reviews on 12-Dec-2026. This external funding inflow shores up foreign reserves, stabilizes the currency, and supports the country's sovereign credit profile.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "1f74d8f504c2a4ea",
@@ -1349,10 +1385,33 @@
       "tier": 1,
       "ts_epoch": 1797026683,
       "published_ist": "12 Dec 2026, 03:34 AM IST",
-      "country": "US",
+      "country": "CA",
       "topic": "FICC",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Oil",
+        "Yields",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Canada's TSX hit a two-week low driven by falling oil prices and a hawkish Fed policy outlook. The energy sector sell-off weighed heavily on domestic equity performance and broader cross-asset sentiment.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6,
+      "merged_ids": [
+        "f3a4f113e8be4ffc"
+      ],
+      "related_sources": [
+        {
+          "source": "Bloomberg",
+          "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQUjk5SDFMckZVNzNucGNsWUJtWm5sbWxuWWlPMmFTM1NvODh0VVl1bmZCU3FkS2FwZmlFajNZRkFlYm1TY3ZxcDVBMmVsTC1odVphMDZBS3ptV3p1ZzIxVk5OVFF3Wi1BQUFlZi1iN3ZRNmh1Z0k3TnR4ZG9VUVFMd3B1aXN0YmdMbTVNcmREUW5GX3BhTlFhMWstX3NWVE5JTjcydlp4VmIxNkVZeWlUcHNB"
+        }
+      ]
     },
     {
       "id": "6e219af05dc883cf",
@@ -1399,9 +1458,20 @@
         }
       ],
       "corr": 5,
-      "tags": [],
+      "tags": [
+        "Oil",
+        "Index"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 3,
+      "summary": "Wall Street equities rebounded from a global sell-off as oil prices declined and artificial intelligence stocks stabilized. The temporary relief eased immediate risk-off pressure across global equity markets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6
     },
     {
       "id": "04186d0de9515872",
@@ -1427,25 +1497,19 @@
         }
       ],
       "corr": 1,
-      "tags": [],
+      "tags": [
+        "Yields"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "f3a4f113e8be4ffc",
-      "origin": "rss",
-      "title": "Energy Stocks Slide, Airlines Rally as Growth Concerns Hit Oil",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQUjk5SDFMckZVNzNucGNsWUJtWm5sbWxuWWlPMmFTM1NvODh0VVl1bmZCU3FkS2FwZmlFajNZRkFlYm1TY3ZxcDVBMmVsTC1odVphMDZBS3ptV3p1ZzIxVk5OVFF3Wi1BQUFlZi1iN3ZRNmh1Z0k3TnR4ZG9VUVFMd3B1aXN0YmdMbTVNcmREUW5GX3BhTlFhMWstX3NWVE5JTjcydlp4VmIxNkVZeWlUcHNB",
-      "source": "Bloomberg",
-      "domain": "bloomberg.com",
-      "tier": 1,
-      "ts_epoch": 1797024077,
-      "published_ist": "12 Dec 2026, 02:51 AM IST",
-      "country": "",
-      "topic": "FICC",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 2,
+      "summary": "US Treasury yields bounced higher alongside the stabilization in equity markets. The yield recovery reflected a partial retracement of the recent safe-haven bid as broader risk sentiment improved.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "8eceb037ce252a2f",
@@ -1461,7 +1525,19 @@
       "country": "US",
       "topic": "OTH",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Wall Street financial conditions tightened as the Federal Reserve maintained its restrictive policy stance. Higher funding costs and reduced liquidity are increasingly impacting market-making and leveraged trading activity.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "ec04b2962d4836dc",
@@ -1475,9 +1551,21 @@
       "ts_epoch": 1797022300,
       "published_ist": "12 Dec 2026, 02:21 AM IST",
       "country": "US",
-      "topic": "OTH",
+      "topic": "FICC",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "The New York Fed announced plans to restart reserve management purchases to ensure adequate banking system liquidity. This technical adjustment in balance sheet operations helps manage short-term repo market dynamics.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "997c11c3fc9c25e0",
@@ -1493,7 +1581,19 @@
       "country": "US",
       "topic": "MACRO",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "Fed Governor Cook signaled that the central bank retains additional rate hikes ahead to combat persistent inflation pressures. The hawkish commentary reinforces expectations for a higher terminal policy rate.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "2093a393d64eb20f",
@@ -1509,39 +1609,20 @@
       "country": "BR",
       "topic": "MACRO",
       "region": "LTAM",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "17123f71600caea4",
-      "origin": "rss",
-      "title": "More inflation data, AI earnings next week as hopes of a year-end rally dim",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNMndtcmU4RlJWVXZMQXVyV1ZTLWtoZGVGUjhQTmFHVlpaNXloMng5NjRPd25jei1WVWJRRUpJNE5abmY5ZXB4MWxLczBCQmdxWVhoWDBRZGdhQkNvMEo1WDhDMFppS2YtMEpVNzZnYTZUX3BEWmVXYTdTRWNjMjR1NVVkY1U0dTBPbXpNVkEwZWg",
-      "source": "CNBC",
-      "domain": "cnbc.com",
-      "tier": 1,
-      "ts_epoch": 1797019046,
-      "published_ist": "12 Dec 2026, 01:27 AM IST",
-      "country": "",
-      "topic": "MACRO",
-      "region": "OTH",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "95b4a51c0d725de0",
-      "origin": "rss",
-      "title": "Oil Tumbles Amid Broader Risk-Off Mood, Supply Outlook",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNWmt4WEtONFZDejJmcVRjS3N2dHpqU0FObVpldW1nRHZMUEFORElyMlZKY3BYZVhmM2p2Nm9FQURmcHRCRmZnT0NsaFdOVE9MN2NUVkZwQUtyNFBDYUxLOFd4MldqZEYzcnd3Ml9uME8wSWM2Rml4RXVrQkd0dGdwNkllSzVPWkRvM09IUnAzZWpkRmZkeXdDLW0yMzF4bmxCNDE0ZA",
-      "source": "WSJ",
-      "domain": "wsj.com",
-      "tier": 1,
-      "ts_epoch": 1797015000,
-      "published_ist": "12 Dec 2026, 12:20 AM IST",
-      "country": "",
-      "topic": "FICC",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Fiscal",
+        "Bank"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Brazil's new fiscal bill includes a discreet bank tax measure, generating uncertainty among local financial institutions. The provision raises questions about potential sector profitability impacts and fiscal revenue sustainability.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "381fd4b1526d7547",
@@ -1557,7 +1638,19 @@
       "country": "JP",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "FX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Japanese yen traded near critical thresholds that market strategists flag as intervention zones for authorities. Sustained weakness continues to elevate the risk of currency defense measures by the Ministry of Finance.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "649cc308022063a3",
@@ -1573,7 +1666,30 @@
       "country": "IR",
       "topic": "FICC",
       "region": "MENA",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Oil",
+        "War",
+        "FX"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "Political developments in Israel drove oil prices lower as traders priced in a potential de-escalation of the conflict with Iran. The reduction in geopolitical risk premium weighed heavily on global crude benchmarks.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6,
+      "merged_ids": [
+        "9de9900a8f1c9087"
+      ],
+      "related_sources": [
+        {
+          "source": "Reuters",
+          "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPVmNpMlM4Nno4bGh4ZFlBYXlLWTdDeU05MHgwSDFuTlRSZTBRblZBdTZ3c0g2X1MtcjJuMm8zVlp0S1ItTXk3NlZTanEyY2ZyN1BUeDAwbEtVWDhwcU5WMURyUHk1cjI0dmV0UWtreXZnRkpFVDdvVm1pVG43VjQxVVR3NHVOSTVnY1RWTUduRmg5MW9VTjlncXYxUlRyTmtQOXY4VDl1aGFFV3YxeG4wR2dTYjNlRDZCeVRkM3VyeW9LR28"
+        }
+      ]
     },
     {
       "id": "eb6750da82ef89a6",
@@ -1589,91 +1705,19 @@
       "country": "EA",
       "topic": "MACRO",
       "region": "EURZ",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "18c60653951c926e",
-      "origin": "rss",
-      "title": "10 best CD rates of December 2026 — earn up to 9% APY",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQaEtQSjh2YmdkT3VFS1VCWHFzakpPTEJEaXA4eDlCZFYxWGtmZktvYndMZkdPRURtLUx1SEM5TnNheU42RFJXdDJqZzBYZWs2NDZzQURIcUxOY1NFUXVOTUNFaGJ5eFFwdWpDNTlseGlMeVAyVTZRbHJZNkZIZXVPNmR3LUZhSnBRdlV5Vg",
-      "source": "MarketWatch",
-      "domain": "marketwatch.com",
-      "tier": 1,
-      "ts_epoch": 1797007740,
-      "published_ist": "11 Dec 2026, 10:19 PM IST",
-      "country": "",
-      "topic": "OTH",
-      "region": "OTH",
-      "merged_ids": [
-        "e67a48497d8be4de",
-        "363b25258047bbec",
-        "a37ee3b47aa7e8e3",
-        "266f5eeffe5b50e7",
-        "551c1c329773bb0b",
-        "0274f00c18b629fa",
-        "625b50a5967b34be",
-        "b5245b9a9dc8934c",
-        "a1c0b5d38af5ec1a"
+      "queued_ts": 1797270554,
+      "tags": [
+        "Fiscal"
       ],
-      "related_sources": [
-        {
-          "source": "CNBC",
-          "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE95bFRmZVFNQ2NrZlZPLWFXZW5yVUY3OFFfUU9zbU1waWc1SGc4SENlbmJqaVZzN0Q2OVVpYjdMTGxVcE9jVmRsOWRySUU2MUdFZ2tpd0hjd9IBXEFVX3lxTFBtWVRkM1dLSTZlbnVUalNlcjUtR0VKeGxYT0k4Qkd3Z0hvMXB4bjdzZ0VHazZvUDQtUWdqR1ZIR0FfdG9Ja1VfUkFvd3paQm0xTHpXeDRyNnNaLWFC"
-        },
-        {
-          "source": "CNBC",
-          "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE92QUhuZ3VlYW1yTzlTUnNoUHFFa2kwUXFlQlpOQ202WHE5MDNCMUxIck10T0lXcVloa0M5UzJjVDd4a1lwRVhfS29DdjhfcnJPbG1laEwzZmFoOS0zZGJmWjZ2QdIBaEFVX3lxTFBGaUJKMmlWNnd4YmZiLWdvSENwYVVPNXo2Rm56aDl5aE93SGRHRUdpWDVLTUxXajFJRkljYzZjVWFtSS1SSGozRXdVY3Y5aTIwYzJCZFBScnV3NjJiVDh4ZXpIY1pSeEl6"
-        },
-        {
-          "source": "CNBC",
-          "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5RV3FBVWt0X2tKSFNGamZnbWNjS09GcFRseURxUVZWSEFSenkxWktkZzRHTGpuMGRQcGI4WEh1VXRLb3lqcy1ZNmZ4Sy12TUU3SzNQbWxxdzF3VTd60gFiQVVfeXFMT1g5LWU3X3VfeXdnY1ZvYTV1eHRTOHN3dXZzd1BPVlNmUjJIT3IxVXo2bXkyVW5sQUFyTC0zVWNtSFRpbTRZZ1FNbkcxcWZuTW1XZDh2SXBjcTVJWkJFQjQtVWc"
-        },
-        {
-          "source": "WSJ",
-          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9xZDBtcE9SY1NHWlItRXlNZ3VYWWNIRzNUbGR1c1FTbGtCd0tUS0dHdlFwS2hWMEktUElZN1g5TU5Hb0ZMb2JWQ040MjFyanVkbUh2dHpwaHdyVFFFRUVnVkY4ZFE0dDROdkRyenJ3"
-        },
-        {
-          "source": "WSJ",
-          "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBEeUM0bl9OX2dyQkRYRnRDd3F0bk9qUTRpYzJpSlVPWXpKUzJzblVVZUZuYjRjbUJlRFMtc0tqS2RtRHlQR3ZBVEExbGxpV3cySFBWaVRtWTRoMUZCZmhkcExQVEpYWk1YY0JCVDZxeGhlMGphYl9rZnh3dC1Ka3c"
-        }
-      ],
-      "corr": 6,
-      "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "9de9900a8f1c9087",
-      "origin": "rss",
-      "title": "Indian rupee gains on week as oil prices drop, AI worries draw foreign flows",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPVmNpMlM4Nno4bGh4ZFlBYXlLWTdDeU05MHgwSDFuTlRSZTBRblZBdTZ3c0g2X1MtcjJuMm8zVlp0S1ItTXk3NlZTanEyY2ZyN1BUeDAwbEtVWDhwcU5WMURyUHk1cjI0dmV0UWtreXZnRkpFVDdvVm1pVG43VjQxVVR3NHVOSTVnY1RWTUduRmg5MW9VTjlncXYxUlRyTmtQOXY4VDl1aGFFV3YxeG4wR2dTYjNlRDZCeVRkM3VyeW9LR28",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1797001115,
-      "published_ist": "11 Dec 2026, 08:28 PM IST",
-      "country": "IN",
-      "topic": "FICC",
-      "region": "APAC",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "4562cc95a901adf2",
-      "origin": "rss",
-      "title": "ECB considers 'cryptographic agility' to protect digital euro",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNZGRxMzFNN2V5Q05ldFRyX3RVbDQ3dXZqYzRJdjgtLXNVcG12NXM4X2pzNG5LR1lLVEtONWQwemZZV0xLRm9FVUExTWpiS19STGk1dVZhZnM1THI1QklIUElaa3BNYWJsWWlfYXo0c2lTbE50cVR6MXg0RGFpNld0TFhQVUtwbFphcGo1WjkwSXlBMVMwblAzdVpTSG9HcV9Ba3ppclllc2tlNklpV0E",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1797000101,
-      "published_ist": "11 Dec 2026, 08:11 PM IST",
-      "country": "EA",
-      "topic": "OTH",
-      "region": "EURZ",
-      "queued_ts": 1797270554
+      "importance": 2,
+      "summary": "French President Macron is pushing for a formal agreement on the European Union budget ahead of the March summit. Securing consensus remains crucial for bloc-wide fiscal planning and joint funding initiatives.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "0931d415d30f068b",
@@ -1709,25 +1753,20 @@
         }
       ],
       "corr": 3,
-      "tags": [],
+      "tags": [
+        "Inflation",
+        "Policy Rate"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "aeb85dce7ecaad2c",
-      "origin": "rss",
-      "title": "A ‘buyers strike’ has gripped Wall Street. Only 29 S&P 500 stocks rose in Thursday’s selloff.",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPcVhPM3Z5bEx0bVYtQldqYTZyaEdhOXY0WGdoaGdnME5nMEMtVGxLQ0FCVW1YVEg5S2dkSm1oTjhENEFHZW11aElJOExKeVVBOVhwSUhOSTNlRFE5N3FsanFDOWdHZmlqa0t5M0JyRXc3YTZYekJ6TWdtT01XUWtnam5mVGdYdldtc011OHJzUlRUN0pjWGZfc3pxVEVvUkRRb0FPaFpRaURQZmNLLUtWRGFxRi14U1ZqaHkyMVRfdDB6cnJvbnVGNTFiQQ",
-      "source": "MarketWatch",
-      "domain": "marketwatch.com",
-      "tier": 1,
-      "ts_epoch": 1796993520,
-      "published_ist": "11 Dec 2026, 06:22 PM IST",
-      "country": "US",
-      "topic": "EQTY",
-      "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 3,
+      "summary": "Brazilian inflation picked up, prompting the central bank to maintain high policy rates to anchor expectations. This tightening stance aims to curb persistent price pressures and stabilize the local currency.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "772582e820245f93",
@@ -1743,7 +1782,21 @@
       "country": "GB",
       "topic": "FICC",
       "region": "EURZ",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Yields",
+        "Curve",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "UK borrowing costs fell as investors trimmed expectations for further BoE rate hikes. The shift reflects easing growth concerns, driving a modest rally across longer-dated gilts.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoE",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "20416196af5c9885",
@@ -1757,25 +1810,22 @@
       "ts_epoch": 1796986397,
       "published_ist": "11 Dec 2026, 04:23 PM IST",
       "country": "JP",
-      "topic": "OTH",
-      "region": "APAC",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "85f6fa202bbef151",
-      "origin": "rss",
-      "title": "Nasdaq, S&P 500 end higher with pause in tech selling, decline in oil",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPRzJiWG9BSUExTUhDVHpHZDVkR05DYmk1TEppdVV4X01yb0FFMDVZSkQ0ME9kUGduUzZZX0o3dF80RUZTWmhMUGJOMTlabWJFM1kzQk9NTm9QN1NJb3kwVld4M0RudXd1X3ZnaXRFWnVfRmh0MjlIdGNzSlREWnRJWEl1RjIwUi1MYVlBQ0dOaXlpX3YzbEJpcTBJNzBOX3BCSUNEbUEwY0NuM053UG1R",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1796985960,
-      "published_ist": "11 Dec 2026, 04:16 PM IST",
-      "country": "US",
       "topic": "FICC",
-      "region": "NTAM",
-      "queued_ts": 1797270554
+      "region": "APAC",
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The BOJ reportedly sees conditions supporting additional interest rate hikes following its December move, driven by sustained wage growth. This outlook reinforces market expectations of progressive monetary policy normalization in Japan.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoJ",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "04642a33f6704519",
@@ -1789,9 +1839,23 @@
       "ts_epoch": 1796979335,
       "published_ist": "11 Dec 2026, 02:25 PM IST",
       "country": "GB",
-      "topic": "OTH",
+      "topic": "OTLK",
       "region": "EURZ",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Yields",
+        "Curve",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "A prominent UK fund manager recommended buying longer gilts amid attractive valuations and shifting rate expectations. This strategist view suggests duration is increasingly favored as peak policy rates approach.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "6b691e38423fdcb7",
@@ -1838,9 +1902,19 @@
         }
       ],
       "corr": 6,
-      "tags": [],
+      "tags": [
+        "Inflation"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 3,
+      "summary": "French inflation slowed to 3.1% in Nov-26, easing price pressures across the eurozone's second-largest economy. The deceleration supports the case for a more dovish ECB policy stance moving forward.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "615bc2801e75aca5",
@@ -1856,7 +1930,20 @@
       "country": "IN",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "FX",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Indian rupee regained its status as a favored carry-trade vehicle, supported by the RBI's steady policy management. Stability in FX markets and attractive yield differentials continue to draw foreign capital inflows.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBI",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "f5fd7ddc2bfd9f92",
@@ -1869,7 +1956,7 @@
       "tier": 1,
       "ts_epoch": 1796969400,
       "published_ist": "11 Dec 2026, 11:40 AM IST",
-      "country": "",
+      "country": "GLOBAL",
       "topic": "CRED",
       "region": "OTH",
       "merged_ids": [
@@ -1887,9 +1974,20 @@
         }
       ],
       "corr": 1,
-      "tags": [],
+      "tags": [
+        "Growth",
+        "Outlook"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 2,
+      "summary": "Fitch raised its global economic growth outlook, citing productivity boosts from the ongoing artificial intelligence boom. This upward revision provides a supportive backdrop for global sovereign and corporate credit profiles.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "518c35b1b378daa6",
@@ -1920,9 +2018,20 @@
         }
       ],
       "corr": 2,
-      "tags": [],
+      "tags": [
+        "Policy Rate",
+        "Outlook"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 3,
+      "summary": "Standard Chartered projected that the Bank of England will raise interest rates at its upcoming meeting. The anticipated tightening reflects persistent domestic wage and inflation pressures.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoE",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "aa5005e805704674",
@@ -1936,25 +2045,23 @@
       "ts_epoch": 1796966100,
       "published_ist": "11 Dec 2026, 10:45 AM IST",
       "country": "EA",
-      "topic": "MACRO",
+      "topic": "OTLK",
       "region": "EURZ",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "a1e262436740c3a7",
-      "origin": "rss",
-      "title": "Only one more to go? Five questions for the ECB",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOY0tabjVqZmZYc0J4UXpHeFB0RG1hNFRLN3YySkd6VzYzaTh1ckZ4U1pPVmFvdlVQYmkweUN3UVQ3Zk82bHVSTjJQYUNfY2JRVGF0VXRfU3VJRWRtM0txTU5vRVl4bWpKMzI2c19tWm5CbFpMYVVJQlY3VDNrN0FrS1NMVXdGQ3M5VEpsclQzTXZfZw",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1796965320,
-      "published_ist": "11 Dec 2026, 10:32 AM IST",
-      "country": "EA",
-      "topic": "OTH",
-      "region": "EURZ",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Inflation",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Economists extended their ECB rate hike forecasts into 2027 amid lingering upside risks to inflation. This shift highlights persistent cost pressures and delays expected monetary policy easing across the euro area.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "ECB",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "243539c25b884d03",
@@ -1968,9 +2075,22 @@
       "ts_epoch": 1796963825,
       "published_ist": "11 Dec 2026, 10:07 AM IST",
       "country": "JP",
-      "topic": "OTH",
+      "topic": "MACRO",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Labour",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The BOJ signaled growing confidence that wage gains will broaden across sectors in the coming year. This labor market dynamic underpins the central bank's gradual normalization path.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoJ",
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "fa1d7684dda580d4",
@@ -1983,10 +2103,23 @@
       "tier": 1,
       "ts_epoch": 1796963820,
       "published_ist": "11 Dec 2026, 10:07 AM IST",
-      "country": "CN",
-      "topic": "OTH",
-      "region": "APAC",
-      "queued_ts": 1797270554
+      "country": "BR",
+      "topic": "FICC",
+      "region": "LTAM",
+      "queued_ts": 1797270554,
+      "tags": [
+        "Sukuk/Issuance",
+        "Trade"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Brazil raised $674 million in its debut yuan-denominated bond issuance in China, diversifying its funding sources. The successful placement deepens financial ties between the two emerging economies.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "abd5205a532e952c",
@@ -2002,23 +2135,20 @@
       "country": "IR",
       "topic": "FICC",
       "region": "MENA",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "febcd2b3bf284e28",
-      "origin": "rss",
-      "title": "Oil falls after U.S. House vote to curb Iran war, Netanyahu ouster",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1sSTBmUi1VNm9Td2FvMnpPSVhNWE5kR18ybDg2ZDZxMDUyeVM3eG1xYWJucHRsbFNETkN6eGRlUVRDY2FWR3VUWnc2VTh3dExKSmxsN0xrSmJnazhkZUJaTnhlN1FjOEZYMWx5V3M0Zm1nalp0NUhma9IBfkFVX3lxTFBNcG5zcUFFWVRVUTJrdnJQR0FQOE5rVWE4cllaRUs2TzJSOEwydFczTk9ORHlVWnFDNDhoNFZJdWRSNTJxdzk2ZnE4YnJ3ejZRWEFoYzcxTWs4QmpTQ0hmTnNxdXpRYWFLeVVxYXhBc3l4RG83MklndzBEMTJ1QQ",
-      "source": "CNBC",
-      "domain": "cnbc.com",
-      "tier": 1,
-      "ts_epoch": 1796960400,
-      "published_ist": "11 Dec 2026, 09:10 AM IST",
-      "country": "IR",
-      "topic": "FICC",
-      "region": "MENA",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Oil",
+        "War"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "Oil prices dropped 6% as a US House vote to curb the Iran war and political shifts in Israel raised de-escalation hopes. The reduced geopolitical risk premium weighed heavily on energy contracts, easing supply disruption fears.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6
     },
     {
       "id": "d7ee87bf0ea77502",
@@ -2034,7 +2164,20 @@
       "country": "JP",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "FX",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Market assessments suggest FX intervention by Japanese authorities remains constrained in effectiveness due to persistent broad dollar strength. This dynamic complicates official efforts to stem sustained yen weakness.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "502ddabd7a047303",
@@ -2050,35 +2193,19 @@
       "country": "JP",
       "topic": "OTH",
       "region": "APAC",
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "8bd0594ef80ec347",
-      "origin": "rss",
-      "title": "Oil falls on US House vote to curb Iran war, Netanyahu departure",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYzdESk9pZUNLZ0JCMVBVLTNXQ2VyOTBCdFFyUEdZRkZseV95S2U2UFhtTjhKelp5aDF1ejVjeXFEXzlhMTB2VEVnbkZweGQ5bDcxbWZYdm53UWQ1eGZPT1F4YjJQSmJiNHlnOWYtUm5yZDBaejRRSWlsT3ZqSWNiMDhPTGlQMTRKSGxwTHBTZDUzNXJpX2ZiUFRDY3M1UWI1eGYtdDRKS3l2S0Vsc1hiZ0xvaHA",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1796955417,
-      "published_ist": "11 Dec 2026, 07:46 AM IST",
-      "country": "US",
-      "topic": "FICC",
-      "region": "NTAM",
-      "merged_ids": [
-        "bad2c8fc3e47e6a2"
+      "queued_ts": 1797270554,
+      "tags": [
+        "Yields"
       ],
-      "related_sources": [
-        {
-          "source": "The Business Times",
-          "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNNUE0YkdWNXFUVkx2aVRqRk9TT2tUS2dPb25qc29yNDlUckdwVkRuY2lrVEFPVVJlcWJZR0V3dk5laDhvQm9DYVd4cTNnS3JncGlMZW8xSHlfU2pOcU5iOXR3dm9IRGdZbzlwME1hTFZrWE82MThOTm1QMGtMRHV0LWdyYlJVbXNXM1VhS1lZVDhiQ0dUZHdkRGxKWGFLbUhkanNicmRsZHNvdU82ZTFGRjFuYkFNNkVNOGo1WGpXS2FTTDh5eDkyTUx5Mjk"
-        }
-      ],
-      "corr": 1,
-      "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "importance": 2,
+      "summary": "Japan has successfully attracted new foreign buyers into its domestic bond market, altering domestic capital flows. However, this shift simultaneously reduces traditional buffers against broader global market shocks.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "50f1a60ec7bc7c4f",
@@ -2094,7 +2221,20 @@
       "country": "IN",
       "topic": "MACRO",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Bank",
+        "Index"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Tata Sons has formally notified India's central bank regarding its strategic plans to list on public exchanges. This move complies with regulatory requirements for upper-layer non-banking financial companies.",
+      "summarized": true,
+      "corporate": true,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "6974b4e757d9cd2a",
@@ -2108,9 +2248,22 @@
       "ts_epoch": 1796945442,
       "published_ist": "11 Dec 2026, 05:00 AM IST",
       "country": "US",
-      "topic": "OTH",
+      "topic": "FICC",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Yields"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Analyst commentary on recent Federal Reserve actions highlights that the central bank's policy stance may not be sufficiently restrictive to anchor inflation. This perspective suggests risks of persistent policy tightening ahead.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "8986f27d38240204",
@@ -2123,10 +2276,23 @@
       "tier": 1,
       "ts_epoch": 1796942700,
       "published_ist": "11 Dec 2026, 04:15 AM IST",
-      "country": "",
+      "country": "US",
       "topic": "EQTY",
-      "region": "OTH",
-      "queued_ts": 1797270554
+      "region": "NTAM",
+      "queued_ts": 1797270554,
+      "tags": [
+        "Index",
+        "Inflation"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "US equities declined sharply amid mounting concerns over sticky inflation prints, heavyweight tech stock valuations, and AI funding sustainability. The sell-off reflected broader risk-off sentiment across major indices.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "bdc7ce06909ea2d0",
@@ -2142,7 +2308,19 @@
       "country": "JP",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "FX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Goldman Sachs strategist commentary highlights an increasing probability of repeated FX intervention by Japanese authorities to support the yen. Persistent currency depreciation pressures continue to test official tolerance levels.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "9428e14c83ca0a5e",
@@ -2155,9 +2333,9 @@
       "tier": 1,
       "ts_epoch": 1796940003,
       "published_ist": "11 Dec 2026, 03:30 AM IST",
-      "country": "",
+      "country": "US",
       "topic": "MACRO",
-      "region": "OTH",
+      "region": "NTAM",
       "merged_ids": [
         "334d27a93c39ce46"
       ],
@@ -2168,25 +2346,20 @@
         }
       ],
       "corr": 1,
-      "tags": [],
+      "tags": [
+        "Inflation",
+        "Policy Rate"
+      ],
       "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "6bbd232740c0698b",
-      "origin": "rss",
-      "title": "U.S. Stocks Tumble on Fears Fed Might Break Bull Market",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQZ0YxYUJkQXhGanNuMURsajNiQVdWcFplVmwybEFxajYwUTFRNXdSYjVZd3Jqa2RIY2ZFMlFiMVdJNWJZYnYtbDZ1bDhUOFdyVGpVZHlhX3kzZ2lEOG5HdG9OTnk0RWM0eUdrTkxmRVFhUDUxZ25ocHpsbm50dWhicnBsRFdiWms3aHB2bkZ0cmc4ckgyUVVlT09HUmZyeGtPbFN0X0NoaHJYWjBqNF9OTzM4MkRNd2VUZTJLZkgxQ0Jodw",
-      "source": "WSJ",
-      "domain": "wsj.com",
-      "tier": 1,
-      "ts_epoch": 1796939880,
-      "published_ist": "11 Dec 2026, 03:28 AM IST",
-      "country": "US",
-      "topic": "EQTY",
-      "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "importance": 2,
+      "summary": "Persistent supply-shock dynamics are forcing global central banks to maintain higher interest rates to combat stubborn price pressures. This structural shift challenges prior expectations of an easy global monetary policy easing cycle.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "cacc0ab0d4ec190e",
@@ -2202,7 +2375,20 @@
       "country": "US",
       "topic": "EQTY",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "tags": [
+        "Index",
+        "Inflation"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "Wall Street suffered a severe sell-off as the S&P 500 sank 2.9% and the Dow dropped 1,500 points following higher-than-expected inflation data. The aggressive repricing reflects mounting fears that prolonged monetary tightening will impair growth.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "4d0b120083ebbf1c",
@@ -2215,9 +2401,9 @@
       "tier": 1,
       "ts_epoch": 1796937660,
       "published_ist": "11 Dec 2026, 02:51 AM IST",
-      "country": "",
+      "country": "US",
       "topic": "MACRO",
-      "region": "OTH",
+      "region": "NTAM",
       "merged_ids": [
         "1406a60b8776f85c"
       ],
@@ -2228,42 +2414,19 @@
         }
       ],
       "corr": 1,
-      "tags": [],
-      "importance_base": 2,
-      "queued_ts": 1797270554
-    },
-    {
-      "id": "70b56dfb15b07a90",
-      "origin": "rss",
-      "title": "The Fed just raised rates. Here’s how to lock in top CD and savings yields now",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQbW92a04wQ2dxVTV2bTVaTmRGaUgyVVJ0bEszU0lJakhETDlwMzB6MWx1eGhheVliaWltdDRUZV9ZMkZWb0pIODJyUm9sV0JrMnZxV1B1cVQ4Y1lzZ2t3U0FYTDRQZUxxMWMtakJUcm5sQ2dVUGlUa3p1TDJpMTQ0eG9ZZ3NZT3YySXFRM3M4WVVwaXRYS1ZaMzVFMDZOakhTMUJMdVpKam0yTVM5RFFtY1RseHJjSkpsTWpn",
-      "source": "MarketWatch",
-      "domain": "marketwatch.com",
-      "tier": 1,
-      "ts_epoch": 1796936700,
-      "published_ist": "11 Dec 2026, 02:35 AM IST",
-      "country": "US",
-      "topic": "OTH",
-      "region": "NTAM",
-      "merged_ids": [
-        "5d3eab1b8951322b",
-        "d2b48f56851827ea"
+      "tags": [
+        "Inflation"
       ],
-      "related_sources": [
-        {
-          "source": "Fortune",
-          "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1BMmR4N0lYVi1SVjIyc3VyRUtBMG5vUmJpUDhJWDdaWFp3WWpnOXlwY0JuRkJ0TFVFd1c0aHR5UHlOWTNYWkxOYWpldDIzWlg2N2x1djd1YkZfZw"
-        },
-        {
-          "source": "Fortune",
-          "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE16MFFBNk5icVdaLWdyNlZ1MDltTlJqb3BRbzFUMndzT2x5LW9hTUFnaTFhX3VCZ1ZnNnJxZDB3VlgzZ2ktM0tyUHBYYVhiMF9fYVRGOHBxT2lRdw"
-        }
-      ],
-      "corr": 1,
-      "tags": [],
-      "importance_base": 2,
-      "queued_ts": 1797270554
+      "importance_base": 3,
+      "queued_ts": 1797270554,
+      "importance": 3,
+      "summary": "US headline inflation printed at 3.7% in Nov-26, cushioned somewhat by declining retail gas prices. The persistent reading underscores ongoing price stickiness across the broader consumer basket.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "0154bf492ecae390",
@@ -2279,8 +2442,23 @@
       "country": "JP",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797270554
-    },
+      "queued_ts": 1797270554,
+      "tags": [
+        "Policy Rate",
+        "Yields"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Bank of Japan watchers increasingly anticipate policy rate hikes at upcoming meetings in December and March. This expectation reflects growing central bank comfort with normalizing domestic inflation and wage dynamics.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoJ",
+      "commodity": null,
+      "v": 6
+    }
+  ],
+  "pending": [
     {
       "id": "26a08356992972a8",
       "origin": "rss",
@@ -2295,7 +2473,8 @@
       "country": "FR",
       "topic": "MACRO",
       "region": "EURZ",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "f7420e3434528cf7",
@@ -2311,7 +2490,8 @@
       "country": "US",
       "topic": "OTH",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "1b6c719f236387c4",
@@ -2327,7 +2507,8 @@
       "country": "US",
       "topic": "MACRO",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "ccf22719c370ff63",
@@ -2343,7 +2524,8 @@
       "country": "AU",
       "topic": "OTH",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "0a214284f79ae81b",
@@ -2359,7 +2541,8 @@
       "country": "US",
       "topic": "MACRO",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "f7dc4b62e0d745e5",
@@ -2387,7 +2570,8 @@
       "corr": 1,
       "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "e6b7fb4e98eea2bb",
@@ -2403,7 +2587,8 @@
       "country": "EA",
       "topic": "OTH",
       "region": "EURZ",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "b9aab3a854721634",
@@ -2419,7 +2604,8 @@
       "country": "",
       "topic": "MACRO",
       "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "4142666073011e69",
@@ -2435,7 +2621,8 @@
       "country": "US",
       "topic": "MACRO",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "1d3c040daa01636a",
@@ -2468,7 +2655,8 @@
       "corr": 1,
       "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "4f741bc6bd3b78d7",
@@ -2484,7 +2672,8 @@
       "country": "",
       "topic": "FICC",
       "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "af016a45e32d4118",
@@ -2500,7 +2689,8 @@
       "country": "IN",
       "topic": "MACRO",
       "region": "APAC",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "d7881af30b1a1f55",
@@ -2516,7 +2706,8 @@
       "country": "US",
       "topic": "OTH",
       "region": "NTAM",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "a5d581bad018137f",
@@ -2532,7 +2723,8 @@
       "country": "",
       "topic": "FICC",
       "region": "OTH",
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "2110688b8fadd603",
@@ -2565,7 +2757,8 @@
       "corr": 2,
       "tags": [],
       "importance_base": 2,
-      "queued_ts": 1797270554
+      "queued_ts": 1797270554,
+      "_tries": 1
     },
     {
       "id": "293b46a745fb0b22",
@@ -11744,7 +11937,197 @@
       "queued_ts": 1797270554
     }
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "c9c7a83ab33bf570",
+      "title": "ECB selects design for new euro banknotes",
+      "ts_epoch": 1797266534,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "64ae23877e3b491e",
+      "title": "Canadian Dollar Faces Further Weakness After Cooling Inflation",
+      "ts_epoch": 1797263274,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "f8dd1cad5464179f",
+      "title": "Canada Inflation Decelerates to 2.4% as Gasoline Prices Fall",
+      "ts_epoch": 1797261441,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "0dd5a7ef40539ce5",
+      "title": "11th joint European Central Bank and Bank of Canada conference – Call for papers",
+      "ts_epoch": 1797260388,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "b22d2f733e7bac8c",
+      "title": "AI needs public trust to make a profit, Bank of England's Bailey says",
+      "ts_epoch": 1797255421,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "6ca1635427151c93",
+      "title": "South African rand slips on firm dollar ahead of local inflation data",
+      "ts_epoch": 1797250845,
+      "reason": "scope",
+      "at": 1797272505
+    },
+    {
+      "id": "b74e494895702e5c",
+      "title": "Your Hot Growth Stocks Are Officially in the Bargain Bin",
+      "ts_epoch": 1797247860,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "413ff97a190c3cfc",
+      "title": "Indian shares end flat on caution ahead of inflation data",
+      "ts_epoch": 1797245186,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "4b2b29eafe285abf",
+      "title": "Asian Equities Rise as Tech Stocks Rebound",
+      "ts_epoch": 1797231360,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "eeb9b9a2c8823949",
+      "title": "Indian shares subdued as investors await key inflation data",
+      "ts_epoch": 1797225016,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "9a2e722a5ceb4f22",
+      "title": "South Korea’s president tells CNBC now may be the ‘cheapest time’ to buy the country’s stocks",
+      "ts_epoch": 1797202801,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "45cf422877447b08",
+      "title": "Value Stocks Are Outperforming High-Growth Firms by Widest Margin Since 2000",
+      "ts_epoch": 1797120000,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "0bed7d96ff05e473",
+      "title": "A budget brawl exposed deep divides among Republicans",
+      "ts_epoch": 1797091467,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "086ae421231b0575",
+      "title": "From sports combos to election contracts, here’s where Kalshi’s big block trades happen",
+      "ts_epoch": 1797073501,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "c3411ef5f519ded1",
+      "title": "Egypt Wraps Up IMF Program and Unlocks $2.3 Billion in Financing",
+      "ts_epoch": 1797061680,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "4366328bbd22c682",
+      "title": "U.S. Stocks Mixed as Major Indexes Slide for the Week",
+      "ts_epoch": 1797027180,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "17123f71600caea4",
+      "title": "More inflation data, AI earnings next week as hopes of a year-end rally dim",
+      "ts_epoch": 1797019046,
+      "reason": "minor",
+      "at": 1797272505
+    },
+    {
+      "id": "95b4a51c0d725de0",
+      "title": "Oil Tumbles Amid Broader Risk-Off Mood, Supply Outlook",
+      "ts_epoch": 1797015000,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "18c60653951c926e",
+      "title": "10 best CD rates of December 2026 — earn up to 9% APY",
+      "ts_epoch": 1797007740,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "4562cc95a901adf2",
+      "title": "ECB considers 'cryptographic agility' to protect digital euro",
+      "ts_epoch": 1797000101,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "aeb85dce7ecaad2c",
+      "title": "A ‘buyers strike’ has gripped Wall Street. Only 29 S&P 500 stocks rose in Thursday’s selloff.",
+      "ts_epoch": 1796993520,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "85f6fa202bbef151",
+      "title": "Nasdaq, S&P 500 end higher with pause in tech selling, decline in oil",
+      "ts_epoch": 1796985960,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "a1e262436740c3a7",
+      "title": "Only one more to go? Five questions for the ECB",
+      "ts_epoch": 1796965320,
+      "reason": "noise",
+      "at": 1797272505
+    },
+    {
+      "id": "febcd2b3bf284e28",
+      "title": "Oil falls after U.S. House vote to curb Iran war, Netanyahu ouster",
+      "ts_epoch": 1796960400,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "8bd0594ef80ec347",
+      "title": "Oil falls on US House vote to curb Iran war, Netanyahu departure",
+      "ts_epoch": 1796955417,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "6bbd232740c0698b",
+      "title": "U.S. Stocks Tumble on Fears Fed Might Break Bull Market",
+      "ts_epoch": 1796939880,
+      "reason": "dup",
+      "at": 1797272505
+    },
+    {
+      "id": "70b56dfb15b07a90",
+      "title": "The Fed just raised rates. Here’s how to lock in top CD and savings yields now",
+      "ts_epoch": 1796936700,
+      "reason": "noise",
+      "at": 1797272505
+    }
+  ],
   "takeaways": {
     "sections": {
       "consolidation": {
