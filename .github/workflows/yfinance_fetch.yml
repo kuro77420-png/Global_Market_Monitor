@@ -39,7 +39,11 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install yfinance requests pandas xlrd
+        run: pip install yfinance requests
+
+      - name: Install Excel dependencies for seeding
+        if: ${{ inputs.seed_history == 'true' }}
+        run: pip install pandas xlrd
         
       - name: Run yfinance fetcher
         env:
