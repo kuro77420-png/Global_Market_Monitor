@@ -15,11 +15,12 @@ SCRIPT_BUDGET_SEC = 240.0
 BIQUOTE_HISTORY_FILE = "biquote_history.json"
 BIQUOTE_CAL_URL = "https://biquote.io/api/calendar"
 
-INCREMENTAL_WINDOW_DAYS = 7
+INCREMENTAL_WINDOW_DAYS = 30
 SEED_WINDOW_DAYS = 90
 HISTORY_RETENTION_DAYS = 90
 FORWARD_WINDOW_DAYS = 14
 CHUNK_DAYS = 30
+
 HTTP_SLEEP_SEC = 0.15
 
 TIER_1_COUNTRIES = {"US"}
@@ -361,7 +362,7 @@ def _merged_num_field(raw_val: object, old_val: object) -> str:
 def run_biquote_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_epoch = int(now_utc.timestamp())
-    cutoff_90d_epoch = int((now_utc - datetime.timedelta(days=HISTORY_RETENTION_DAYS)).timestamp())
+    cutoff_60d_epoch = int((now_utc - datetime.timedelta(days=HISTORY_RETENTION_DAYS)).timestamp())
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
     back_days = SEED_WINDOW_DAYS if seed_history else INCREMENTAL_WINDOW_DAYS
@@ -385,7 +386,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             continue
         eid = clean_txt(ev.get("event_id"))
         ts = int(ev.get("ts_epoch") or 0)
-        if not eid or (ts != 0 and ts < cutoff_90d_epoch):
+        if not eid or (ts != 0 and ts < cutoff_60d_epoch):
             continue
         country = clean_txt(ev.get("country")).upper()
         name = clean_txt(ev.get("indicator"))
@@ -435,7 +436,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
                 dt_utc = parse_event_dt(raw_ev.get("time") or raw_ev.get("date"))
                 ts_val = int(dt_utc.timestamp()) if dt_utc else 0
-                if ts_val != 0 and ts_val < cutoff_90d_epoch:
+                if ts_val != 0 and ts_val < cutoff_60d_epoch:
                     continue
 
                 is_future = (dt_utc is not None) and (dt_utc > now_utc or ts_val > now_epoch)
@@ -517,7 +518,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             "source": "biquote_calendar",
             "window": f"last_{back_days}d_to_next_{FORWARD_WINDOW_DAYS}d",
             "retention_days": HISTORY_RETENTION_DAYS,
-            "retention_policy": "keep_up_to_90d_delete_older",
+            "retention_policy": "keep_up_to_60d_delete_older",
             "from_utc": from_utc,
             "to_utc": to_utc,
             "created_at_ist": ((prev_store.get("meta") or {}).get("created_at_ist")) or ist_str,
