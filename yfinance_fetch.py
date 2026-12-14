@@ -5,6 +5,7 @@ import re
 import time
 from zoneinfo import ZoneInfo
 
+import pandas as pd
 import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -15,6 +16,8 @@ START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 180.0
 
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
+SPGGCD_XLS_FILE = "SPGGCD.xls"
+SPGGCD_SHEET_NAME = "Performance Graph"
 
 SEED_START_DATE = "2024-01-01"
 INCREMENTAL_LOOKBACK_DAYS = 15
@@ -137,6 +140,32 @@ def normalize_date_map(by_date: dict, max_iso: str) -> dict:
         except (ValueError, TypeError):
             continue
     return dict(sorted(cleaned.items()))
+
+
+def load_spggcd_excel_history(xls_path: str = SPGGCD_XLS_FILE, errors: list[str] | None = None) -> dict[str, float]:
+    if not os.path.exists(xls_path):
+        return {}
+    out: dict[str, float] = {}
+    try:
+        df = pd.read_excel(xls_path, sheet_name=SPGGCD_SHEET_NAME)
+        for _, row in df.iterrows():
+            raw_dt = row.iloc[0] if len(row) > 0 else None
+            raw_px = row.iloc[1] if len(row) > 1 else None
+            if raw_dt is None or raw_px is None:
+                continue
+            dt_parsed = pd.to_datetime(raw_dt, errors="coerce")
+            if pd.isna(dt_parsed):
+                continue
+            try:
+                px = float(raw_px)
+            except (ValueError, TypeError):
+                continue
+            if px == px and px > 0:
+                out[dt_parsed.date().isoformat()] = px
+    except Exception as exc:
+        if errors is not None:
+            errors.append(f"SPGGCD.xls read: {sanitize_err(exc)}")
+    return dict(sorted(out.items()))
 
 
 def _bar_session_date_iso(idx_dt: object, sym: str, now_utc: datetime.datetime) -> str:
@@ -271,6 +300,8 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     for stale_sym in [k for k in list(tickers_store.keys()) if k not in active_symbols]:
         del tickers_store[stale_sym]
 
+    spggcd_excel_prices = load_spggcd_excel_history(SPGGCD_XLS_FILE, errors) if seed_history else {}
+
     hist_ok = 0
     live_ok = 0
     stop_early = False
@@ -290,7 +321,16 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             t_entry["name"] = name
             t_entry["category"] = cat
             t_entry["detail"] = detail
+
+            # When seeding, reset existing price history for all tickers before repopulating
+            if seed_history:
+                t_entry["prices"] = {}
             prices = t_entry.setdefault("prices", {})
+
+            if seed_history and sym == "^SPGGCD" and spggcd_excel_prices:
+                for d_xls, px_xls in spggcd_excel_prices.items():
+                    if d_xls <= max_local_iso:
+                        prices[d_xls] = px_xls
 
             sym_pull_start = (
                 SEED_START_DATE
@@ -338,14 +378,11 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
 
     for cat, items in YF_ASSETS.items():
         cat_dates: list[str] = []
-        per_sym_latest: dict[str, str | None] = {}
         for sym, _, _ in items:
             p_map = (tickers_store.get(sym) or {}).get("prices") or {}
             valid_dates = sorted(d for d in p_map.keys() if isinstance(d, str))
-            lat_d = valid_dates[-1] if valid_dates else None
-            per_sym_latest[sym] = lat_d
-            if lat_d:
-                cat_dates.append(lat_d)
+            if valid_dates:
+                cat_dates.append(valid_dates[-1])
 
         cat_anchor = max(cat_dates) if cat_dates else None
         common_as_of[cat] = cat_anchor
@@ -398,6 +435,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
         "hist_ok": hist_ok,
         "live_ok": live_ok,
         "seed_history": seed_history,
+        "spggcd_xls_loaded": len(spggcd_excel_prices),
         "common_as_of": common_as_of,
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
