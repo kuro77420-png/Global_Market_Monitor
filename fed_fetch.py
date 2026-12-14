@@ -12,6 +12,10 @@ IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 240.0
 
+SEED_START_DATE = "2024-01-01"
+INCREMENTAL_LOOKBACK_DAYS = 15
+HTTP_SLEEP_SEC = 0.2
+
 FED_HISTORY_FILE = "fed_history.json"
 UST_CURRENT_MONTH_XML_URL = (
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
@@ -60,13 +64,9 @@ FRED_SERIES = [
     ("BAMLEMRACRPIASIAOAS", "Global & EM Corporate Plus", "EM Region", "Asia EM Corporate Plus OAS"),
     ("BAMLEMRLCRPILAOAS", "Global & EM Corporate Plus", "EM Region", "Latin America EM Corporate Plus OAS"),
     ("SOFR", "Funding & Breakevens", "Money Market", "SOFR (Overnight Repo)"),
-    ("DFF", "Funding & Breakevens", "Policy & Money Market", "Effective Fed Funds Rate (DFF)"),
-    ("DGS1", "Funding & Breakevens", "Treasury Constant Maturity", "1-Year Treasury Yield (DGS1)"),
     ("T5YIE", "Funding & Breakevens", "Breakeven Inflation", "5-Year Breakeven Inflation Rate"),
     ("T10YIE", "Funding & Breakevens", "Breakeven Inflation", "10-Year Breakeven Inflation Rate"),
     ("DFII10", "Funding & Breakevens", "Real Yields", "10-Year TIPS Real Yield"),
-    ("WALCL", "Funding & Breakevens", "Liquidity", "Fed Total Assets (WALCL)"),
-    ("RRPONTSYD", "Funding & Breakevens", "Liquidity", "Overnight Reverse Repo (RRPONTSYD)"),
 ]
 
 HTTP_HEADERS = {
@@ -118,13 +118,11 @@ def normalize_date_map(by_date: dict, max_iso: str) -> dict:
             continue
     return dict(sorted(cleaned.items()))
 
-SEED_START_DATE = "2024-01-01"  # Add near your top constants
-
 def compute_window_start_iso(now_date: datetime.date, seed_history: bool) -> str:
-    """Seed mode fetches from 2024-01-01; normal mode fetches current calendar year."""
+    """Seed mode fetches from 2024-01-01; normal incremental mode looks back 15 days."""
     if seed_history:
         return SEED_START_DATE
-    return datetime.date(now_date.year, 1, 1).isoformat()
+    return (now_date - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
     
 def _parse_ust_xml_text(xml_text: str, max_iso: str) -> dict[str, dict[str, float]]:
     by_tenor: dict[str, dict[str, float]] = {t: {} for t, _ in UST_TENOR_FIELDS}
@@ -292,6 +290,14 @@ def run_fed_fetch(seed_history: bool = False) -> dict:
     has_existing_ust = any(
         bool((tenors_store.get(t) or {}).get("observations")) for t, _ in UST_TENOR_FIELDS
     )
+    if seed_history or not has_existing_ust:
+        ust_start_iso = seed_start_iso
+        start_yr = datetime.date.fromisoformat(ust_start_iso).year
+        years = list(range(start_yr, now_utc.date().year + 1))
+    else:
+        ust_start_iso = recent_start_iso
+        years = [now_utc.date().year]
+    
     ust_start_iso = seed_start_iso if (seed_history or not has_existing_ust) else recent_start_iso
     start_yr = datetime.date.fromisoformat(ust_start_iso).year
     years = list(range(start_yr, now_utc.date().year + 1))
