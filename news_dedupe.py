@@ -13,9 +13,11 @@ import os
 import time
 
 from news_config import (
+    FIXED_TRIAGE_BATCHES,
     IST,
     WINDOW_RETENTION_DAYS,
     clean_txt,
+    deduplicate,
     load_json_dict,
     prune_store,
     save_json_dict,
@@ -32,7 +34,11 @@ def time_left() -> float:
     return BUDGET_SEC - (time.monotonic() - START_TS)
 
 
-def run_dedupe_and_summarize(max_batches: int = DEFAULT_MAX_BATCHES, retag_days: int = 0) -> dict:
+def run_dedupe_and_summarize(
+    max_batches: int = FIXED_TRIAGE_BATCHES,
+    retag_days: int = 30,
+    resummarize_all: bool = False,
+) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_ts = int(now_utc.timestamp())
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
@@ -48,8 +54,24 @@ def run_dedupe_and_summarize(max_batches: int = DEFAULT_MAX_BATCHES, retag_days:
     store.setdefault("pending", [])
     before = len(store.get("items") or [])
 
+    # Step 1: Retag/normalize, prune expired items, and drop unnecessary/out-of-scope items
     prune = prune_store(store, now_ts)
-    res = triage_and_dedupe(store, api_key, max_batches, now_ts, time_left=time_left, retag_days=retag_days)
+
+    # Step 2: Deduplicate before summarization
+    deduped_items, pre_dedupe_removed = deduplicate(store["items"])
+    store["items"] = deduped_items
+
+    # Step 3: Summarize (missing summaries, or all if resummarize_all=True) & re-dedupe
+    res = triage_and_dedupe(
+        store,
+        api_key,
+        max_batches,
+        now_ts,
+        time_left=time_left,
+        retag_days=retag_days,
+        resummarize_all=resummarize_all,
+    )
+    res["dedupe_removed"] = int(res.get("dedupe_removed") or 0) + pre_dedupe_removed
 
     items = store["items"]
     items.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
@@ -73,6 +95,7 @@ def run_dedupe_and_summarize(max_batches: int = DEFAULT_MAX_BATCHES, retag_days:
         **res,
         "remaining_unsummarized": unsummarized,
         "retag_days": retag_days,
+        "resummarize_all": resummarize_all,
         "errors": errors,
         "elapsed_sec": round(time.monotonic() - START_TS, 1),
     }
@@ -86,11 +109,10 @@ def run_dedupe_and_summarize(max_batches: int = DEFAULT_MAX_BATCHES, retag_days:
 
 
 if __name__ == "__main__":
-    run_dedupe = os.environ.get("RUN_DEDUPE", "true").strip().lower() in ("1", "true", "yes", "")
-    seed = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
-    cap = int(os.environ.get("MAX_BATCHES", str(DEFAULT_MAX_BATCHES)) or DEFAULT_MAX_BATCHES)
-    retag = int(os.environ.get("RETAG_DAYS", "14" if seed else "0") or 0)
-    if not run_dedupe and not seed:
-        print("RUN_DEDUPE=false and SEED_HISTORY=false; skipping news_dedupe.py")
-    else:
-        run_dedupe_and_summarize(max_batches=max(0, cap), retag_days=max(0, retag))
+    retag_all = os.environ.get("RETAG_ALL", "true").strip().lower() in ("1", "true", "yes", "")
+    resummarize_all = os.environ.get("RESUMMARIZE_ALL", "false").strip().lower() in ("1", "true", "yes")
+    run_dedupe_and_summarize(
+        max_batches=FIXED_TRIAGE_BATCHES,
+        retag_days=30 if retag_all else 0,
+        resummarize_all=resummarize_all,
+    )
