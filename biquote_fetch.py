@@ -501,17 +501,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         ev["actual"] = "--" if is_fut else restrict_decimals_str(ev.get("actual"), 2)
         grouped[reg].append(ev)
 
-    for grp in REGION_GROUPS:
-        grouped[grp].sort(
-            key=lambda r: (
-                COUNTRY_IMPORTANCE_RANK.get((r.get("country") or "").upper(), 999),
-                (r.get("country") or "").upper(),
-                int(r.get("ts_epoch") or 0),
-                r.get("indicator") or "",
-            )
-        )
-
-    flat_sorted = [row for grp in REGION_GROUPS for row in grouped[grp]]
+    total_kept = sum(len(grouped[g]) for g in REGION_GROUPS)
 
     store = {
         "meta": {
@@ -527,7 +517,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             "diagnostics": {
                 "seed_history": seed_history,
                 "raw_fetched_count": raw_fetched_count,
-                "kept_total": len(flat_sorted),
+                "kept_total": total_kept,
                 "counts_by_group": {g: len(grouped[g]) for g in REGION_GROUPS},
                 "errors": errors,
                 "elapsed_sec": round(time.monotonic() - START_TS, 1),
@@ -535,12 +525,10 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         },
         "previous_fallback": prev_fallback,
         "groups": grouped,
-        "events": flat_sorted,
     }
     save_json_dict(BIQUOTE_HISTORY_FILE, store)
-    print(f"Wrote {BIQUOTE_HISTORY_FILE}: kept={len(flat_sorted)}, errors={len(errors)}")
+    print(f"Wrote {BIQUOTE_HISTORY_FILE}: kept={total_kept}, errors={len(errors)}")
     return store
-
 
 def main() -> None:
     seed_mode = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
