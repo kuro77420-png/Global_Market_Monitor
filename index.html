@@ -306,24 +306,17 @@
       font-weight: 600;
       margin-right: 2px;
     }
-    .cal-region-group {
-      display: inline-flex;
+    .cal-country-box {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      padding: 3px 7px;
+      gap: 5px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
       background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
     }
-    .cal-reg-label {
-      font-size: calc(11.5px * var(--tab-scale));
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      margin-right: 2px;
-    }
-    .cal-reg-label.active { color: var(--accent); }
 
     .lead-synthesis-box,
     .expectations-panel {
@@ -944,7 +937,8 @@
             <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
           </div>
         </div>
-        <div class="filter-row" id="calRegionCountryFilters"></div>
+        <div class="filter-row" id="calRegionFilters"></div>
+        <div class="cal-country-box" id="calCountryFilters"></div>
         <div class="tbl-wrap">
           <table>
             <colgroup>
@@ -1009,7 +1003,14 @@
 
   <script>
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
-    const REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "LATAM"];
+    const REGION_GROUPS = ["NTAM", "EURZ", "MENA", "APAC", "LTAM", "OTH"];
+    const LEGACY_CAL_REGION_MAP = {
+      "NORTH AMERICA": "NTAM",
+      "EUROPE": "EURZ",
+      "LATIN AMERICA": "LTAM",
+      "LATAM": "LTAM",
+      "OTHER": "OTH",
+    };
     const SOV_REGIONS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
@@ -1066,7 +1067,7 @@
       ustHorizons: ["chg_1d"],
       ustMulti: false,
       sovMulti: false,
-      calActiveRegion: null,
+      calActiveRegion: "ALL",
       calUnselectedCountries: new Set(),
       calExtraPastWeeks: 0,
       inspectedTenor: null,
@@ -2124,44 +2125,69 @@
       return reEnd.test(s) ? s : `${s}${m}`;
     }
 
-    function renderCalendarGroupedFilters(groups) {
-      const wrap = document.getElementById("calRegionCountryFilters");
-      if (!wrap) return;
+    function normalizeCalRegion(rawReg) {
+      const u = String(rawReg || "").trim().toUpperCase();
+      if (REGION_GROUPS.includes(u)) return u;
+      return LEGACY_CAL_REGION_MAP[u] || "OTH";
+    }
 
-      const byRegCountries = {};
-      REGION_GROUPS.forEach(reg => {
-        const list = Array.isArray(groups[reg]) ? groups[reg].filter(Boolean) : [];
-        byRegCountries[reg] = [...new Set(
-          list.map(ev => String((ev && ev.country) || "").trim().toUpperCase()).filter(c => c && c !== "--")
-        )].sort((a, b) => a.localeCompare(b));
+    function normalizeCalendarGroups(rawGroups) {
+      const out = {};
+      REGION_GROUPS.forEach(g => { out[g] = []; });
+      if (!rawGroups || typeof rawGroups !== "object") return out;
+      Object.entries(rawGroups).forEach(([k, arr]) => {
+        const reg = normalizeCalRegion(k);
+        if (Array.isArray(arr)) {
+          arr.filter(Boolean).forEach(ev => {
+            out[reg].push({ ...ev, region_group: reg });
+          });
+        }
       });
+      return out;
+    }
 
-      const regionsToRender = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
-      wrap.innerHTML = regionsToRender.map(reg => {
-        const codes = byRegCountries[reg] || [];
-        if (!codes.length && STATE.calActiveRegion !== reg) return "";
-        const regActive = STATE.calActiveRegion === reg;
-        const chipsHtml = codes.map(c => {
-          const isSelected = !STATE.calUnselectedCountries.has(c);
-          return `<button type="button" class="chip cal-ctry-chip ${isSelected ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+    function renderCalendarTwoLevelFilters(groups) {
+      const regWrap = document.getElementById("calRegionFilters");
+      const ctryWrap = document.getElementById("calCountryFilters");
+      if (!regWrap || !ctryWrap) return;
+
+      const activeReg = STATE.calActiveRegion || "ALL";
+      const regionChoices = ["ALL", ...REGION_GROUPS];
+      regWrap.innerHTML =
+        `<span class="filter-label">Region:</span>` +
+        regionChoices.map(reg => {
+          const isAct = activeReg === reg;
+          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-calreg="${escapeHtml(reg)}">${escapeHtml(reg)}</button>`;
         }).join("");
-        return `
-          <div class="cal-region-group">
-            <span class="cal-reg-label ${regActive ? "active" : ""}" data-calreg="${escapeHtml(reg)}" title="Click to toggle region filter">${escapeHtml(reg)}</span>
-            ${chipsHtml}
-          </div>
-        `;
-      }).join("");
 
-      wrap.querySelectorAll(".cal-reg-label").forEach(lbl => {
-        lbl.addEventListener("click", () => {
-          const r = lbl.getAttribute("data-calreg");
-          STATE.calActiveRegion = (STATE.calActiveRegion === r) ? null : r;
+      const targetRegions = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
+      const countryCodes = [...new Set(
+        targetRegions.flatMap(reg =>
+          (groups[reg] || [])
+            .map(ev => String((ev && ev.country) || "").trim().toUpperCase())
+            .filter(c => c && c !== "--")
+        )
+      )];
+
+      if (!countryCodes.length) {
+        ctryWrap.innerHTML = `<span class="filter-label">Country:</span><span class="muted">No countries in selected region</span>`;
+      } else {
+        ctryWrap.innerHTML =
+          `<span class="filter-label">Country (${escapeHtml(activeReg)}):</span>` +
+          countryCodes.map(c => {
+            const isSel = !STATE.calUnselectedCountries.has(c);
+            return `<button type="button" class="chip cal-ctry-chip ${isSel ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+          }).join("");
+      }
+
+      regWrap.querySelectorAll("[data-calreg]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          STATE.calActiveRegion = btn.getAttribute("data-calreg") || "ALL";
           if (STATE.viewData) renderCalendar(STATE.viewData);
         });
       });
 
-      wrap.querySelectorAll(".cal-ctry-chip").forEach(btn => {
+      ctryWrap.querySelectorAll(".cal-ctry-chip").forEach(btn => {
         btn.addEventListener("click", () => {
           const c = btn.getAttribute("data-calctry");
           if (!c) return;
@@ -2173,12 +2199,13 @@
     }
 
     function renderCalendar(d) {
-      let groups = (d && d.calendar_groups && typeof d.calendar_groups === "object") ? d.calendar_groups : {};
+      let rawGroups = (d && d.calendar_groups && typeof d.calendar_groups === "object") ? d.calendar_groups : {};
       if (STATE.histCache.bq && STATE.histCache.bq.groups) {
-        groups = STATE.histCache.bq.groups;
+        rawGroups = STATE.histCache.bq.groups;
       }
+      const groups = normalizeCalendarGroups(rawGroups);
 
-      renderCalendarGroupedFilters(groups);
+      renderCalendarTwoLevelFilters(groups);
 
       const nowSec = Math.floor(Date.now() / 1000);
       const pastDays = 14 + (STATE.calExtraPastWeeks || 0) * 7;
@@ -2188,7 +2215,8 @@
 
       document.getElementById("calWindowDesc").textContent = `${pastDays}d past · ${futureDays}d ahead`;
 
-      const shown = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
+      const activeReg = STATE.calActiveRegion || "ALL";
+      const shown = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
       const rows = [];
 
       for (const grp of shown) {
@@ -2238,7 +2266,7 @@
     }
 
     function resetCalendarWindow() {
-      STATE.calActiveRegion = null;
+      STATE.calActiveRegion = "ALL";
       STATE.calUnselectedCountries.clear();
       STATE.calExtraPastWeeks = 0;
       if (STATE.viewData) renderCalendar(STATE.viewData);
@@ -2255,7 +2283,7 @@
         : null;
 
       const ORDERED_BOXES = [
-        ["ECB", "ECB"],
+        ["EA", "ECB"],
         ["US", "United States"],
         ["CA", "Canada"],
         ["DE", "Germany"],
@@ -2286,7 +2314,9 @@
       const omitted = [];
 
       ORDERED_BOXES.forEach(([code, label]) => {
-        const entry = expMap[code] || expMap[label];
+        const entry = (code === "EA")
+          ? (expMap["EA"] || expMap["ECB"] || expMap["Euro Area"])
+          : (expMap[code] || expMap[label]);
         const txt = (entry && typeof entry === "object") ? String(entry.policy_summary || "").trim() : "";
         if (!txt) {
           omitted.push(label);
