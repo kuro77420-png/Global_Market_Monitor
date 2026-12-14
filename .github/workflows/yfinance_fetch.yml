@@ -39,8 +39,8 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install yfinance requests
-
+        run: pip install yfinance requests pandas xlrd
+        
       - name: Run yfinance fetcher
         env:
           SEED_HISTORY: ${{ inputs.seed_history }}
