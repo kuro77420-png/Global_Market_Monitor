@@ -332,15 +332,6 @@ def fetch_calendar_slice(tag: str, params: dict, errors: list[str]) -> list[dict
         return []
 
 
-def _merged_num_field(raw_val: object, old_val: object) -> str:
-    parsed = restrict_decimals_str(raw_val, 2)
-    if parsed != "--":
-        return parsed
-    if old_val not in (None, "", "--"):
-        return restrict_decimals_str(old_val, 2)
-    return "--"
-
-
 def run_biquote_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_epoch = int(now_utc.timestamp())
@@ -355,44 +346,46 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
     errors: list[str] = []
 
     prev_store = load_json_dict(BIQUOTE_HISTORY_FILE, {})
-    prev_events = prev_store.get("events") if isinstance(prev_store.get("events"), list) else []
-    if not prev_events and isinstance(prev_store.get("groups"), dict):
-        prev_events = [ev for grp_list in prev_store["groups"].values() for ev in (grp_list or []) if isinstance(ev, dict)]
-
     prev_fallback = {
         "groups": prev_store.get("groups") if isinstance(prev_store.get("groups"), dict) else {},
         "last_updated_ist": (prev_store.get("meta") or {}).get("last_updated_ist"),
     }
 
-    merged_by_id: dict[str, dict] = {}
-    for ev in prev_events:
-        if not isinstance(ev, dict):
-            continue
-        eid = clean_txt(ev.get("event_id"))
-        ts = int(ev.get("ts_epoch") or 0)
-        if not eid or (ts != 0 and ts < cutoff_60d_epoch):
-            continue
-        country = normalize_country_code(ev.get("country"))
-        name = clean_txt(ev.get("indicator"))
-        unit_norm = normalize_unit(ev.get("unit"))
-        sector_val = clean_txt(ev.get("sector"))
-        importance_val = clean_txt(ev.get("importance"))
-        keep, tag_val = evaluate_event_rules(country, name, sector_val, unit_norm, importance_val)
-        if not keep:
-            continue
+    records_by_id: dict[str, dict] = {}
+    if not seed_history:
+        prev_events = prev_store.get("events") if isinstance(prev_store.get("events"), list) else []
+        if not prev_events and isinstance(prev_store.get("groups"), dict):
+            prev_events = [ev for grp_list in prev_store["groups"].values() for ev in (grp_list or []) if isinstance(ev, dict)]
+        for ev in prev_events:
+            if not isinstance(ev, dict):
+                continue
+            eid = clean_txt(ev.get("event_id"))
+            ts = int(ev.get("ts_epoch") or 0)
+            if not eid or (ts != 0 and ts < cutoff_60d_epoch):
+                continue
+            country = normalize_country_code(ev.get("country"))
+            name = clean_txt(ev.get("indicator"))
+            unit_norm = normalize_unit(ev.get("unit"))
+            sector_val = clean_txt(ev.get("sector"))
+            importance_val = clean_txt(ev.get("importance"))
+            keep, tag_val = evaluate_event_rules(country, name, sector_val, unit_norm, importance_val)
+            if not keep:
+                continue
 
-        row = dict(ev)
-        row["country"] = country
-        row["tier"] = get_country_tier(country)
-        row["tag"] = tag_val
-        row["sector"] = sector_val
-        row["region_group"] = classify_region(country)
-        row["actual"] = restrict_decimals_str(row.get("actual"), 2)
-        row["forecast"] = restrict_decimals_str(row.get("forecast"), 2)
-        row["prior"] = restrict_decimals_str(row.get("prior"), 2)
-        row["unit"] = unit_norm
-        row["multiplier"] = normalize_multiplier(row.get("multiplier"))
-        merged_by_id[eid] = row
+            is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
+            row = dict(ev)
+            row["country"] = country
+            row["tier"] = get_country_tier(country)
+            row["tag"] = tag_val
+            row["sector"] = sector_val
+            row["region_group"] = classify_region(country)
+            row["is_future"] = is_fut
+            row["actual"] = "--" if is_fut else restrict_decimals_str(row.get("actual"), 2)
+            row["forecast"] = restrict_decimals_str(row.get("forecast"), 2)
+            row["prior"] = restrict_decimals_str(row.get("prior"), 2)
+            row["unit"] = unit_norm
+            row["multiplier"] = normalize_multiplier(row.get("multiplier"))
+            records_by_id[eid] = row
 
     chunks = iter_date_chunks(from_dt, to_dt, chunk_days=CHUNK_DAYS)
     raw_fetched_count = 0
@@ -440,33 +433,32 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
                     continue
 
                 dedup_key = ev_id or f"{country}|{name}|{dt_utc.isoformat() if dt_utc else ''}"
-                old_ev = merged_by_id.get(dedup_key) or {}
                 prior_raw = (
                     raw_ev.get("revisedPrevious")
                     if raw_ev.get("revisedPrevious") is not None
                     else raw_ev.get("previous")
                 )
 
-                merged_by_id[dedup_key] = {
+                records_by_id[dedup_key] = {
                     "event_id": dedup_key,
                     "tier": get_country_tier(country),
                     "tag": tag_val,
-                    "sector": sector_val or clean_txt(old_ev.get("sector")),
-                    "ts_epoch": ts_val if ts_val else int(old_ev.get("ts_epoch") or 0),
-                    "time_utc": dt_utc.isoformat() if dt_utc else clean_txt(old_ev.get("time_utc")),
-                    "date_ist": format_ist_display(dt_utc, clean_txt(raw_ev.get("timeMode"))) if dt_utc else (clean_txt(old_ev.get("date_ist")) or "--"),
+                    "sector": sector_val,
+                    "ts_epoch": ts_val,
+                    "time_utc": dt_utc.isoformat() if dt_utc else "",
+                    "date_ist": format_ist_display(dt_utc, clean_txt(raw_ev.get("timeMode"))) if dt_utc else "--",
                     "is_future": is_future,
-                    "country": country or clean_txt(old_ev.get("country")) or "--",
-                    "currency": clean_txt(raw_ev.get("currency")) or clean_txt(old_ev.get("currency")) or "--",
+                    "country": country or "--",
+                    "currency": clean_txt(raw_ev.get("currency")) or "--",
                     "region_group": classify_region(country),
                     "indicator": name,
-                    "type": clean_txt(raw_ev.get("type")) or clean_txt(old_ev.get("type")) or "--",
-                    "importance": importance_val or clean_txt(old_ev.get("importance")) or "--",
-                    "actual": "--" if is_future else _merged_num_field(raw_ev.get("actual"), old_ev.get("actual")),
-                    "forecast": _merged_num_field(raw_ev.get("forecast"), old_ev.get("forecast")),
-                    "prior": _merged_num_field(prior_raw, old_ev.get("prior")),
-                    "unit": unit_val or normalize_unit(old_ev.get("unit")),
-                    "multiplier": mult_val or normalize_multiplier(old_ev.get("multiplier")),
+                    "type": clean_txt(raw_ev.get("type")) or "--",
+                    "importance": importance_val or "--",
+                    "actual": "--" if is_future else restrict_decimals_str(raw_ev.get("actual"), 2),
+                    "forecast": restrict_decimals_str(raw_ev.get("forecast"), 2),
+                    "prior": restrict_decimals_str(prior_raw, 2),
+                    "unit": unit_val,
+                    "multiplier": mult_val,
                 }
 
             time.sleep(HTTP_SLEEP_SEC)
@@ -474,7 +466,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
             break
 
     grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
-    for ev in merged_by_id.values():
+    for ev in records_by_id.values():
         ts = int(ev.get("ts_epoch") or 0)
         is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
         reg = ev.get("region_group") if ev.get("region_group") in REGION_GROUPS else classify_region(ev.get("country") or "")
