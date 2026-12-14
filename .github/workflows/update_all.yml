@@ -32,11 +32,18 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install Python & Playwright dependencies
+      - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install requests feedparser yfinance beautifulsoup4 playwright
-          playwright install chromium --with-deps
+
+      - name: Install Playwright Chromium (every ~6h window or seed)
+        if: >-
+          github.event.inputs.seed_history == 'true' ||
+          github.event.schedule == '30 1 * * *' ||
+          github.event.schedule == '30 7 * * *' ||
+          github.event.schedule == '30 13 * * *'
+        run: python -m playwright install --with-deps chromium
 
       - name: Run section fetchers
         env:
@@ -45,16 +52,20 @@ jobs:
           SEED_HISTORY: ${{ github.event.inputs.seed_history || 'false' }}
         run: |
           python fed_fetch.py
-          python wgb_fetch.py
+          if [ "${SEED_HISTORY}" = "true" ] || [ "${GITHUB_EVENT_NAME}" != "schedule" ] || [ "${GITHUB_SCHEDULE}" = "30 1 * * *" ] || [ "${GITHUB_SCHEDULE}" = "30 7 * * *" ] || [ "${GITHUB_SCHEDULE}" = "30 13 * * *" ]; then
+            python wgb_fetch.py
+          else
+            echo "Skipping wgb_fetch.py outside ~6h WGB window"
+          fi
           python yfinance_fetch.py
           python biquote_fetch.py
           python news_fetch.py
 
       - name: Assemble data.json (build_data.py)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python build_data.py
-
+        
       - name: Commit updated json stores and data.json
         run: |
           git config user.name "github-actions[bot]"
