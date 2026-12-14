@@ -6,7 +6,7 @@ import os
 import random
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
@@ -50,10 +50,18 @@ REGION_LABELS = {
 REGION_ALIASES = {
     "N.AM": "NTAM",
     "NA": "NTAM",
+    "NORTH AMERICA": "NTAM",
     "L.AM": "LTAM",
+    "LAM": "LTAM",
     "LATAM": "LTAM",
+    "LATIN AMERICA": "LTAM",
     "EURO": "EURZ",
     "EU": "EURZ",
+    "EA": "EURZ",
+    "EMEA": "EURZ",
+    "EUROPE": "EURZ",
+    "GCC": "MENA",
+    "OTHER": "OTH",
     "GLOBAL": "OTH",
 }
 
@@ -81,6 +89,7 @@ TAGS = [
     "Index", "War", "Election", "Sanctions/Trade", "Outlook",
 ]
 
+
 @dataclass(frozen=True)
 class Country:
     code: str
@@ -106,7 +115,8 @@ COUNTRIES: list[Country] = [
        r"u\.s\.|united states|american|fed|fomc|federal reserve|powell|warsh|treasur(?:y|ies)|wall street|s&p 500|nasdaq|dow jones|white house|washington",
        r"\bUS\b"),
     _c("EA", "Euro Area", "EURZ", "2", "ECB",
-       r"ecb|european central bank|lagarde|euro area|eurozone|euro zone|euro-zone|eurostat|european commission|euro stoxx"),
+       r"ecb|european central bank|lagarde|euro\s*area|eurozone|euro-zone|eurz|eurostat|european commission|euro\s*stoxx|eu|ea",
+       r"\b(?:EU|EA|EURZ|ECB)\b"),
     _c("GB", "United Kingdom", "EURZ", "2", "BoE",
        r"u\.k\.|britain|british|united kingdom|bank of england|boe|gilts?|sterling|ftse 100|downing street|england",
        r"\bUK\b"),
@@ -219,7 +229,6 @@ EXCLUDE_TITLE_RE = re.compile(
     re.I,
 )
 
-# Indian retail bullion price notes ("gold rate today, 22 carat") are noise; MCX/futures stories are kept.
 RETAIL_BULLION_RE = re.compile(
     r"\b(?:(?:gold|silver)\s+(?:rates?|prices?)\s+today|(?:18|22|24)[- ]?(?:k|kt|karat|carat)|"
     r"per\s+10\s*g(?:rams?)?|10\s*grams?|jewell?ery|bullion\s+rates?)\b",
@@ -271,7 +280,6 @@ ALLOWED_RATING_AGENCY_RE = re.compile(
     r"Moody'?s(?! Analytics)|Fitch(?: Ratings| Solutions)?|DBRS(?: Morningstar)?)(?![A-Za-z0-9])",
     re.I,
 )
-# Strong = an actual rating/agency-research vocabulary. Weak = only counts when the agency is named in the TITLE.
 RATING_STRONG_RE = re.compile(
     r"\b(?:downgrad\w*|upgrad\w*|affirm\w*|rating(?:s| action| watch| report)?|"
     r"outlook\s+(?:to\s+)?(?:negative|positive|stable)|(?:negative|positive|stable)\s+outlook|"
@@ -321,8 +329,6 @@ OUTLOOK_RE = re.compile(
     re.I,
 )
 
-# Sub-BB- filter (BB-/Ba3 and above are kept). A rating token only counts when it follows a rating cue word,
-# so "Plan B" or "Vitamin C" never trigger it. Tokens are case-sensitive; the cue words are not.
 SUB_BB_RATING_RE = re.compile(
     r"(?i:\b(?:to|at|from|rated|rating|affirms?|affirmed|assigns?|assigned|cuts?|lowers?|raises?|"
     r"upgrades?|downgrades?|withdraws?)\s+(?:its\s+|the\s+)?['\"\u2018\u201c]?(?:long-term\s+)?)"
@@ -330,12 +336,6 @@ SUB_BB_RATING_RE = re.compile(
 )
 INVESTABLE_RATING_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:BB[+-]?|BBB[+-]?|AA[+-]?|AAA|A[+-]|Ba[1-3]|Baa[1-3]|Aa[1-3]|Aaa|A[1-3])(?![A-Za-z0-9+\-])"
-)
-MAJOR_CORP_FIN_RE = re.compile(
-    r"\b(?:bank|bancorp|bnc|financial|insurance|insurer|reinsur\w*|asset management|wealth|exchange|clearing|"
-    r"energy|oil|gas|aramco|adnoc|petrobras|pemex|telecom|utility|utilities|railway|airline|automaker|auto|"
-    r"semiconductor|chip|cloud|billion|\$\d+(?:\.\d+)?\s*(?:bn|billion|m|million)|sukuk|eurobond|senior notes?)\b",
-    re.I,
 )
 
 BANK_KEYS = {
@@ -363,9 +363,9 @@ COMMODITY_KEYS = {
 }
 
 TAG_RULES = [
-    ("Policy Rate", re.compile(r"\b(?:rate (?:cut|hike|decision|hold|path)s?|policy rates?|repo rate|interest rates?|"
-                               r"(?:cuts?|raises?|hikes?|holds?|keeps?|leaves?|lowers?) (?:its )?(?:benchmark |key |policy )?(?:interest )?rates?|"
-                               r"fomc|mpc|monetary policy|central bank|fedwatch)\b", re.I)),
+    ("Policy Rate", re.compile(r"\b(?:rate\s+(?:cut|hike|decision|hold|path)s?|policy\s+rates?|repo\s+rate|interest\s+rates?|"
+                               r"(?:cuts?|raises?|hikes?|holds?|keeps?|leaves?|lowers?)\s+(?:its\s+|the\s+)?(?:benchmark\s+|key\s+|policy\s+|interest\s+)?rates?|"
+                               r"fomc|mpc|monetary\s+policy|central\s+bank|fedwatch)\b", re.I)),
     ("CDS", re.compile(r"\b(?:cds|credit default swaps?)\b", re.I)),
     ("Spreads", CDS_SPREAD_RE),
     ("Curve", re.compile(r"\b(?:yield curve|curve flattening|curve steepening|2s10s|2s/10s)\b", re.I)),
@@ -498,7 +498,6 @@ _BLOCK_RX = re.compile(
 
 
 def is_blocked_source(source: str, link: str = "", domain: str = "") -> bool:
-    """Word-boundary match on the publisher name and domain (so 'vantage' no longer blocks 'Advantage Gulf')."""
     d = (domain or domain_of(link) or "").lower()
     return bool(_BLOCK_RX.search((source or "").lower()) or _BLOCK_RX.search(d))
 
@@ -522,7 +521,6 @@ def is_rating_story(title: str, summary: str = "") -> bool:
 
 
 def is_agency_research(title: str, summary: str = "") -> bool:
-    """Any commentary / outlook / report published by S&P, Moody's, Fitch or DBRS (goal d: 'any article by those agencies')."""
     combined = f"{title or ''} {summary or ''}"
     return bool(
         ALLOWED_RATING_AGENCY_RE.search(combined)
@@ -552,13 +550,6 @@ def is_sovereign_rating_action(title: str, summary: str = "") -> bool:
 
 
 def passes_rating_scope(country: str, title: str, summary: str = "") -> bool:
-    """Deterministic ratings gate (Gemini applies the same rules in the rubric).
-
-    - Sovereign actions: always kept for calendar/GCC countries (Egypt, Turkey ...), otherwise BB-/Ba3 or better
-      (sub-BB- only with a default/restructuring/distress event).
-    - Agency research/commentary/outlooks: always kept.
-    - Corporate/financial actions: kept unless the country is 'OTHER' without a credit event; Gemini judges size.
-    """
     if not is_rating_story(title, summary):
         return True
     combined = f"{title or ''} {summary or ''}"
@@ -581,8 +572,6 @@ def is_credit_story(title: str, summary: str = "") -> bool:
 
 
 def is_corporate_item(it: dict) -> bool:
-    """Single-company stories are kept in the feed but never feed takeaways / consolidation / policy text.
-    Gemini's `corporate` flag wins; the rule-based test only covers legacy items that have no flag."""
     if it.get("corporate") is True:
         return True
     if it.get("corporate") is False:
@@ -604,7 +593,6 @@ def bank_key(text: str) -> str | None:
 
 
 def commodity_key(text: str) -> str | None:
-    """MCX stories get their own bucket ('MCX Gold'/'MCX Silver'/'MCX') so India-level moves are not collapsed into global gold."""
     t = text or ""
     if MCX_RE.search(t):
         if COMMODITY_KEYS["Silver"].search(t):
@@ -618,7 +606,6 @@ def commodity_key(text: str) -> str | None:
 
 
 def commodity_from_tags(tags) -> str | None:
-    """Fallback when the headline names no commodity but Gemini/rules tagged one (e.g. 'Hormuz scare lifts prices')."""
     t = set(tags or [])
     if "MCX" in t:
         return "MCX Silver" if "Silver" in t else ("MCX Gold" if "Gold" in t else "MCX")
@@ -629,7 +616,6 @@ def commodity_from_tags(tags) -> str | None:
 
 
 def commodity_group(key: str | None) -> str | None:
-    """'MCX Gold' -> 'Gold' for commodity takeaways."""
     if not key:
         return None
     return key[4:] if key.startswith("MCX ") else key
@@ -659,8 +645,6 @@ def rule_topic(title: str, snippet: str, fallback: str = "OTH") -> str:
         return "OTLK"
     title_txt = title or ""
     hay = f"{title or ''} {snippet}".lower()
-    # Route macro narratives (inflation/growth/labor/fiscal/economic drivers) to MACRO unless the
-    # headline is specifically a bond-yield/curve/spread/CDS/FX/commodity market move or rate decision.
     is_pure_market_move = bool(
         re.search(
             r"\b(?:yields?|curve|2s10s|2s/10s|spreads?|oas|cds|credit default|fx|forex|dxy|rupee|yen|yuan|"
@@ -718,7 +702,6 @@ def tier_allows(code: str, topic: str, importance: int = 2, title: str = "", sum
     if code == "GLOBAL":
         return True
     if code == "OTHER":
-        # sovereign rating actions on any country are in scope (goal d); everything else needs importance 3
         if topic == "CRED" and title and is_sovereign_rating_action(title, summary):
             return True
         return importance >= 3 and topic in {"CRED", "OTH", "FICC"}
@@ -919,18 +902,21 @@ def triage_batch(batch: list[dict], api_key: str, time_left=None, recent_titles:
 
 
 def apply_decision(item: dict, dec: dict) -> bool:
-    """Apply a Gemini decision in place. Returns False (and sets item['_drop'] = reason) when the item is rejected."""
     if dec.get("keep") is False:
         item["_drop"] = str(dec.get("drop_reason") or "triage")[:20]
         return False
     title = item.get("title", "")
     snippet = item.get("snippet", "")
-    summary = clean_txt(dec.get("summary"))   # Gemini-written only; never fall back to the RSS snippet
+    summary = clean_txt(dec.get("summary"))
     if not summary:
         item["_drop"] = "nosummary"
         return False
 
     code = str(dec.get("country") or "").strip().upper()
+    if code in ("EU", "XM", "EURO", "ECB"):
+        code = "EA"
+    elif code == "UK":
+        code = "GB"
     if code not in VALID_COUNTRY_CODES:
         code = item.get("country") if item.get("country") in VALID_COUNTRY_CODES else (detect_country(title, snippet) or "GLOBAL")
     topic = norm_topic(dec.get("topic"), norm_topic(item.get("topic"), "OTH"))
@@ -1028,8 +1014,12 @@ def normalize_stored_item(it: dict) -> dict:
     snippet = clean_txt(it.get("snippet"))
     it["title"], it["snippet"] = title, snippet
     it["summary"] = clean_txt(it.get("summary"))
-    if it.get("country") not in VALID_COUNTRY_CODES:
-        it["country"] = detect_country(title, snippet) or "GLOBAL"
+    cc = str(it.get("country") or "").strip().upper()
+    if cc in ("EU", "XM", "EURO", "ECB"):
+        cc = "EA"
+    elif cc == "UK":
+        cc = "GB"
+    it["country"] = cc if cc in VALID_COUNTRY_CODES else (detect_country(title, snippet) or "GLOBAL")
     it["region"] = region_of(it["country"], it.get("region", "OTH"))
     tags = norm_tags(it.get("tags"))
     it["tags"] = tags or rule_tags(title, snippet, it["topic"])
@@ -1054,11 +1044,6 @@ def _src_key(r: dict) -> tuple[str, str]:
 
 
 def merge_related(target: dict, donor: dict, corroborate: bool = True) -> None:
-    """Fold `donor` into `target` as an 'also reported by' source.
-
-    corroborate=True  : donor is the same story from another outlet => counts towards the importance boost.
-    corroborate=False : donor is just a same-day repeat of the same theme (cluster cap) => listed, but no boost.
-    """
     rel = [r for r in (target.get("related_sources") or []) if isinstance(r, dict)]
     seen = {_src_key(r) for r in rel}
     names = {k[0].lower() for k in seen}
@@ -1105,7 +1090,6 @@ def merge_related(target: dict, donor: dict, corroborate: bool = True) -> None:
 
 
 def finalize_importance(it: dict) -> None:
-    """Corroboration boost: three or more distinct outlets on the same story => +1 (a cheap materiality signal)."""
     base = int(it.get("importance_base") or it.get("importance") or 2)
     corr = int(it["corr"]) if it.get("corr") is not None else len(it.get("related_sources") or [])
     it["importance"] = max(1, min(3, base + (1 if corr >= 2 else 0)))
@@ -1122,17 +1106,11 @@ def _ist_day(ts: int) -> str:
     return datetime.datetime.fromtimestamp(ts, tz=UTC).astimezone(IST).date().isoformat()
 
 
-def _same_day_ist(ts_a: int, ts_b: int) -> bool:
-    return bool(ts_a > 0 and ts_b > 0 and _ist_day(ts_a) == _ist_day(ts_b))
-
-
 def item_id(link: str, title: str) -> str:
     return hashlib.sha1((normalize_link(link) or clean_txt(title).lower()).encode("utf-8")).hexdigest()[:16]
 
 
 def cluster_key(it: dict) -> str | None:
-    """Theme bucket used to cap same-day repeats of market-move stories. None = never capped
-    (calendar prints, ratings/credit, macro, outlook)."""
     if it.get("origin") == "calendar":
         return None
     topic = it.get("topic")
@@ -1162,8 +1140,6 @@ def cap_clusters(
     cap: int = MAX_SAME_DAY_PER_CLUSTER,
     cap_hi: int = MAX_SAME_DAY_PER_CLUSTER_HI,
 ) -> tuple[list[dict], int]:
-    """Keep the best N stories per (theme, IST day); the rest are folded into the best one as 'also reported'
-    (not deleted outright, so nothing is lost silently). Importance-3 stories may go up to `cap_hi`."""
     if cap <= 0:
         return items, 0
     groups: dict[tuple[str, str], list[dict]] = {}
@@ -1198,7 +1174,6 @@ def deduplicate(
     window_sec: int = DEDUPE_WINDOW_SEC,
     max_same_day_commodity: int = MAX_SAME_DAY_PER_CLUSTER,
 ) -> tuple[list[dict], int]:
-    """1) exact link/id dedupe  2) title-token similarity (72h, same country)  3) same-day theme cap."""
     srt = sorted(
         (dict(it) for it in items if isinstance(it, dict) and clean_txt(it.get("title"))),
         key=lambda x: -int(x.get("ts_epoch") or 0),
@@ -1266,9 +1241,6 @@ def deduplicate(
     return kept, removed
 
 
-# --------------------------------------------------------------------------------------
-# Store maintenance shared by news_fetch.py and news_dedupe.py
-# --------------------------------------------------------------------------------------
 def reject_log_add(store: dict, item: dict, reason: str, now_ts: int) -> None:
     store.setdefault("rejected", []).append({
         "id": item.get("id") or item_id(item.get("link", ""), item.get("title", "")),
@@ -1280,7 +1252,6 @@ def reject_log_add(store: dict, item: dict, reason: str, now_ts: int) -> None:
 
 
 def prune_store(store: dict, now_ts: int) -> dict:
-    """No API calls: drop items older than WINDOW_RETENTION_DAYS, re-apply current noise/scope rules, normalise."""
     cutoff = now_ts - WINDOW_RETENTION_DAYS * 86400
     items: list[dict] = []
     expired = pruned = calendar_purged = 0
@@ -1288,17 +1259,16 @@ def prune_store(store: dict, now_ts: int) -> dict:
         if int(it.get("ts_epoch") or 0) < cutoff:
             expired += 1
             continue
-        if it.get("origin") == "calendar":   # Biquote-derived items are no longer used anywhere
+        if it.get("origin") == "calendar":
             calendar_purged += 1
             continue
         it = normalize_stored_item(it)
-        if it.get("origin") != "calendar":
-            text = it.get("summary") or it.get("snippet", "")
-            if it["topic"] == "CRED" and not is_credit_story(it["title"], text):
-                it["topic"] = "FICC"
-            if is_noise_item(it) or not tier_allows(it["country"], it["topic"], it["importance"], it["title"], text):
-                pruned += 1
-                continue
+        text = it.get("summary") or it.get("snippet", "")
+        if it["topic"] == "CRED" and not is_credit_story(it["title"], text):
+            it["topic"] = "FICC"
+        if is_noise_item(it) or not tier_allows(it["country"], it["topic"], it["importance"], it["title"], text):
+            pruned += 1
+            continue
         items.append(it)
     store["items"] = items
     store["pending"] = [
@@ -1312,9 +1282,6 @@ def prune_store(store: dict, now_ts: int) -> dict:
 
 
 def prefilter_new(cands: list[dict], store: dict, now_ts: int) -> tuple[list[dict], dict]:
-    """Cheap pre-Gemini filter for freshly fetched RSS candidates:
-    already seen (kept/pending/rejected) -> skip; same story as a kept/pending item -> fold in as 'also reported';
-    near-identical to a recently rejected headline -> skip. Everything else goes to the triage queue."""
     stats = {"seen": 0, "merged": 0, "rejected_dup": 0, "accepted": 0}
     items = [it for it in (store.get("items") or []) if it.get("origin") != "calendar"]
     pend = store.get("pending") or []
@@ -1362,8 +1329,6 @@ def triage_and_dedupe(
     min_time: float = 25.0,
     resummarize_all: bool = False,
 ) -> dict:
-    """Triage the pending queue (+ items missing a Gemini summary, or all kept items when resummarize_all=True),
-    then deduplicate and cap same-day repeats."""
     items: list[dict] = list(store.get("items") or [])
     pending: list[dict] = list(store.get("pending") or [])
     errors: list[str] = []
@@ -1412,7 +1377,7 @@ def triage_and_dedupe(
             continue
         age_h = (now_ts - int(p.get("queued_ts") or p.get("ts_epoch") or now_ts)) / 3600.0
         if age_h >= PENDING_EXPIRE_HOURS or int(p.get("_tries") or 0) >= PENDING_MAX_TRIES:
-            expired_pending += 1   # no Gemini summary => not admitted (it may re-enter via RSS while still fresh)
+            expired_pending += 1
         else:
             next_pending.append(p)
     if len(next_pending) > PENDING_MAX:
