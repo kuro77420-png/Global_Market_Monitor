@@ -27,27 +27,18 @@
     html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
-      padding: 8px 12px 56px;
+      padding: 8px 10px 56px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 15px;
       line-height: 1.46;
+      overflow-x: hidden;
     }
     .container {
       width: 100%;
+      max-width: 100%;
       margin: 0 auto;
-    }
-    @media (max-width: 768px) {
-      body {
-        padding: 8px 10px 56px;
-        min-width: 760px;
-      }
-      .container,
-      .news-frozen-footer-inner {
-        width: 744px;
-        max-width: 744px;
-      }
     }
 
     /* Sticky Top Chrome */
@@ -76,11 +67,10 @@
     }
     .topbar-row-1 h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       color: var(--panel-alt);
       letter-spacing: 0.01em;
-      white-space: nowrap;
     }
     .zoom-group {
       display: inline-flex;
@@ -103,7 +93,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .zoom-btn:active { filter: brightness(1.15); }
     .zoom-lbl {
       min-width: 40px;
       text-align: center;
@@ -118,10 +107,10 @@
     }
     .submeta {
       color: #b4bccb;
-      font-size: 13px;
-      white-space: nowrap;
+      font-size: 12.5px;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Main Tabs */
@@ -139,7 +128,7 @@
       border-radius: 8px;
       padding: 6px 4px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -151,36 +140,35 @@
     /* Markets Sub-bar */
     .markets-subbar {
       display: none;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       padding: 2px 0 4px;
     }
     .markets-subbar.active { display: flex; }
     .jump-chips {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 5px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
       min-width: 0;
     }
     .jump-chips .chip {
-      flex: 0 0 auto;
       background: var(--chrome);
       color: var(--panel);
       border-color: #475063;
-      font-size: 13.5px;
-      padding: 4px 10px;
-      min-height: 31px;
+      font-size: 13px;
+      padding: 4px 9px;
+      min-height: 30px;
     }
     .asof-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 5px;
       color: var(--panel);
-      font-size: 13px;
-      flex-shrink: 0;
+      font-size: 12.5px;
     }
     .asof-bar label {
       font-weight: 600;
@@ -194,9 +182,8 @@
       background: var(--panel-2);
       color: var(--text);
       padding: 2px 6px;
-      font-size: 13px;
-      width: 122px;
-      cursor: text;
+      font-size: 12.5px;
+      width: 118px;
     }
     .asof-bar button {
       min-height: 30px;
@@ -204,8 +191,8 @@
       border: 1px solid #475063;
       background: #323847;
       color: var(--panel-alt);
-      padding: 4px 9px;
-      font-size: 13px;
+      padding: 4px 8px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -214,8 +201,8 @@
     /* Buttons, Chips & Selects */
     .chip, .slicer-select {
       min-height: 28px;
-      padding: 3px 10px;
-      font-size: 12.5px;
+      padding: 3px 9px;
+      font-size: 12px;
       border-radius: 999px;
       background: var(--panel-2);
       color: var(--text);
@@ -224,8 +211,7 @@
     }
     .slicer-select {
       border-radius: 7px;
-      min-width: 140px;
-      cursor: text;
+      min-width: 135px;
     }
     .chip.active {
       background: var(--accent);
@@ -240,7 +226,7 @@
     }
     .action-btn {
       min-height: 28px;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 7px;
       border: 1px solid var(--accent);
       background: var(--accent);
@@ -255,7 +241,6 @@
       border-color: var(--border);
       font-weight: 600;
     }
-    .action-btn:active { filter: brightness(1.1); }
 
     /* Panels & Cards */
     .tab-panel {
@@ -268,8 +253,8 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
       scroll-margin-top: 148px;
     }
     .card-title-row {
@@ -277,24 +262,24 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 4px;
     }
     .card h2 {
       margin: 0;
-      font-size: calc(16px * var(--tab-scale));
+      font-size: calc(15.5px * var(--tab-scale));
       font-weight: 700;
       color: var(--text);
     }
     .sec-desc {
       color: var(--muted);
-      font-size: calc(13px * var(--tab-scale));
-      margin-bottom: 9px;
+      font-size: calc(12.5px * var(--tab-scale));
+      margin-bottom: 8px;
     }
-    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 7px; }
     .filter-label {
       color: var(--muted);
-      font-size: calc(12.5px * var(--tab-scale));
+      font-size: calc(12px * var(--tab-scale));
       font-weight: 600;
       margin-right: 2px;
     }
@@ -303,7 +288,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 4px;
-      padding: 3px 7px;
+      padding: 3px 6px;
       background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -322,32 +307,40 @@
       background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
     }
     .lead-synthesis-box {
       border-left: 4px solid var(--accent);
     }
     .expectations-panel {
-      margin-top: 12px;
+      margin-top: 10px;
       margin-bottom: 0;
       border-radius: 8px;
     }
     .lead-synthesis-title,
     .expectations-panel-title {
       font-weight: 700;
-      font-size: calc(13.5px * var(--tab-scale));
+      font-size: calc(13px * var(--tab-scale));
       color: var(--accent);
       margin-bottom: 4px;
     }
     .expectations-panel-title { margin-bottom: 6px; }
     .lead-synthesis-body {
-      font-size: calc(14px * var(--tab-scale));
-      line-height: 1.5;
+      font-size: calc(13.5px * var(--tab-scale));
+      line-height: 1.48;
       color: var(--text);
     }
+    .expectations-note {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: calc(12px * var(--tab-scale));
+      color: var(--muted);
+      line-height: 1.4;
+    }
 
-    /* Frozen News Header + Footer */
+    /* Sticky News Filter Header + Footer */
     .news-sticky-head {
       position: sticky;
       top: 112px;
@@ -361,7 +354,7 @@
       display: flex;
       align-items: stretch;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .news-filters-rows {
       flex: 1 1 auto;
@@ -370,13 +363,13 @@
     .news-filters-rows .filter-row:last-child { margin-bottom: 0; }
     .load-more-side-btn {
       flex: 0 0 auto;
-      min-width: 84px;
-      padding: 6px 10px;
+      min-width: 72px;
+      padding: 6px 8px;
       border-radius: 8px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: #ffffff;
-      font-size: calc(12.5px * var(--tab-scale));
+      font-size: calc(12px * var(--tab-scale));
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -385,7 +378,6 @@
       text-align: center;
       line-height: 1.25;
     }
-    .load-more-side-btn:active { filter: brightness(1.12); }
 
     .news-frozen-footer {
       display: none;
@@ -397,7 +389,7 @@
       background: var(--chrome);
       color: #cbd5e1;
       border-top: 1px solid #3c4352;
-      padding: 7px 14px;
+      padding: 7px 12px;
       font-size: 12px;
       line-height: 1.35;
     }
@@ -405,37 +397,99 @@
     .news-frozen-footer-inner {
       width: 100%;
       margin: 0 auto;
-      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .sec-footer {
-      margin-top: 9px;
-      padding-top: 7px;
+      margin-top: 8px;
+      padding-top: 6px;
       border-top: 1px dashed var(--border);
-      font-size: calc(11.8px * var(--tab-scale));
+      font-size: calc(11.5px * var(--tab-scale));
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.38;
     }
 
     .expectations-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px 12px;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    @media (min-width: 769px) {
+      .expectations-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 12px;
+      }
     }
     .exp-item {
       font-size: calc(12.5px * var(--tab-scale));
       line-height: 1.38;
-      padding: 5px 8px;
+      padding: 6px 8px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 6px;
     }
     .exp-item strong { color: var(--text); }
 
-    /* Tables */
-    .tbl-scroll,
+    /* Standard Mobile-Fit Tables (No Horizontal Scroll, No Sticky Columns) */
+    .tbl-wrap {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: calc(11.5px * var(--tab-scale));
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 5px 3px;
+      text-align: center;
+      font-size: calc(11.5px * var(--tab-scale));
+      line-height: 1.28;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--panel-2);
+      white-space: normal;
+    }
+    td {
+      font-variant-numeric: tabular-nums;
+      white-space: normal;
+    }
+    th:first-child, td:first-child { text-align: left; padding-left: 5px; }
+
+    tr.grp-row td {
+      background: var(--panel-2);
+      font-weight: 700;
+      text-align: left;
+    }
+    tr.sub-grp-row td {
+      background: #e2e7f0;
+      color: var(--text);
+      font-weight: 700;
+      font-size: calc(11.2px * var(--tab-scale));
+      text-align: left;
+      padding-left: 8px;
+    }
+    tr.sub-row td:first-child { padding-left: 10px; color: var(--muted); }
+    tr.cal-act td { background: var(--panel-alt); }
+    tr.cal-up td { background: #fef9e7; }
+    tr.hy-ig-row td,
+    tr.avg-row td,
+    tr.regime-row td {
+      font-weight: 400;
+      background: var(--tint-soft);
+    }
+
+    /* Rates Main Table: ONLY Table With Horizontal Scroll & Sticky Columns */
     #tab-rates .scroll-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -443,118 +497,22 @@
       border: 1px solid var(--border);
       border-radius: 8px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: calc(13.5px * var(--tab-scale));
+    #tab-rates .scroll-table-wrap table {
+      min-width: 1480px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: calc(13px * var(--tab-scale));
     }
-    .tbl-scroll table { min-width: 580px; }
-    
-    #tab-calendar .tbl-scroll table { min-width: 720px; }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 7px 6px;
-      text-align: center;
-      font-size: calc(13.5px * var(--tab-scale));
-      line-height: 1.35;
-    }
-    th {
-      color: var(--muted);
-      font-weight: 700;
-      background: var(--panel-2);
-      white-space: normal;
-      word-break: break-word;
-    }
-    td {
-      font-variant-numeric: tabular-nums;
+    #tab-rates .scroll-table-wrap th,
+    #tab-rates .scroll-table-wrap td {
+      border-right: 1px solid var(--border);
+      padding: 6px 7px;
+      min-width: 84px;
       white-space: nowrap;
-    }
-    th:first-child, td:first-child { text-align: left; }
-    td.wrap-cell {
-      white-space: normal;
-      word-break: break-word;
-      line-height: 1.36;
-    }
-
-    /* Sticky First Column for Standard Scroll Tables */
-    .tbl-scroll th:first-child,
-    .tbl-scroll td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: var(--panel);
-      width: 156px;
-      min-width: 156px;
-      box-shadow: 1px 0 0 var(--border);
-    }
-    #tab-calendar .tbl-scroll th:first-child,
-    #tab-calendar .tbl-scroll td:first-child {
-      width: 196px;
-      min-width: 196px;
-    }
-    .tbl-scroll th:first-child { background: var(--panel-2); z-index: 3; }
-
-    /* Shared Row Tints */
-    tr.grp-row td,
-    .tbl-scroll tr.grp-row td:first-child {
-      background: var(--panel-2);
-      font-weight: 700;
-      text-align: left;
-    }
-    tr.sub-grp-row td,
-    .tbl-scroll tr.sub-grp-row td:first-child {
-      background: #e2e7f0;
-      color: var(--text);
-      font-weight: 700;
+      overflow-wrap: normal;
+      word-break: normal;
       font-size: calc(13px * var(--tab-scale));
-      text-align: left;
-      padding-left: 12px;
     }
-    tr.sub-row td:first-child { padding-left: 18px; color: var(--muted); }
-
-    .tbl-scroll tr.cal-act td { background: var(--panel-alt); }
-    .tbl-scroll tr.cal-act td:first-child { background: var(--panel); }
-
-    .tbl-scroll tr.cal-up td { background: #fef9e7; }
-    .tbl-scroll tr.cal-up td:first-child { background: #f7ecc4; }
-
-    tr.hy-ig-row td,
-    .tbl-scroll tr.hy-ig-row td:first-child,
-    tr.avg-row td,
-    .tbl-scroll tr.avg-row td:first-child,
-    tr.regime-row td,
-    .tbl-scroll tr.regime-row td:first-child {
-      font-weight: 400;
-      background: var(--tint-soft);
-    }
-
-    .tbl-scroll tr.regime-row td:first-child {
-      white-space: normal;
-      overflow: visible;
-      vertical-align: middle;
-      text-align: center;
-      font-size: calc(13px * var(--tab-scale));
-      line-height: 1.35;
-      color: var(--text);
-      font-weight: 400;
-      padding: 8px 6px;
-    }
-    tr.regime-row td:first-child,
-    .tbl-scroll tr.regime-row td:first-child {
-      text-align: left;
-    }
-
-    tr.regime-row td,
-    .tbl-scroll tr.regime-row td {
-      white-space: normal;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      vertical-align: middle;
-      line-height: 1.3;
-      padding: 7px 5px;
-    }
-    /* Rates Table: Alternating Group Tints & Dual Sticky Columns */
     th.group-hdr {
       text-align: center;
       letter-spacing: 0.02em;
@@ -570,36 +528,25 @@
     th.sub-odd-start {
       border-left: 1px solid var(--border);
     }
-
-    #tab-rates .scroll-table-wrap table {
-      min-width: 1540px;
-      border-collapse: separate;
-      border-spacing: 0;
-    }
-    #tab-rates .scroll-table-wrap th,
-    #tab-rates .scroll-table-wrap td {
-      border-right: 1px solid var(--border);
-      padding: 6px 8px;
-      min-width: 88px;
-    }
     #tab-rates .scroll-table-wrap th.sticky-col-1,
     #tab-rates .scroll-table-wrap td.sticky-col-1 {
       position: sticky;
       left: 0;
       z-index: 3;
-      width: 205px;
-      min-width: 205px;
-      max-width: 205px;
+      width: 190px;
+      min-width: 190px;
+      max-width: 190px;
       background: var(--panel);
+      white-space: normal;
     }
     #tab-rates .scroll-table-wrap th.sticky-col-2,
     #tab-rates .scroll-table-wrap td.sticky-col-2 {
       position: sticky;
-      left: 205px;
+      left: 190px;
       z-index: 3;
-      width: 90px;
-      min-width: 90px;
-      max-width: 90px;
+      width: 82px;
+      min-width: 82px;
+      max-width: 82px;
       background: var(--panel);
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
@@ -621,8 +568,8 @@
       background: var(--panel-2);
       border-left: 3px solid var(--accent);
       border-radius: 8px;
-      padding: 8px 11px;
-      margin-top: 9px;
+      padding: 8px 10px;
+      margin-top: 8px;
     }
     .takeaway-box:empty { display: none; }
     .takeaway-title {
@@ -633,25 +580,23 @@
     }
     .takeaway-body {
       color: var(--text);
-      font-size: calc(13.2px * var(--tab-scale));
+      font-size: calc(13px * var(--tab-scale));
       line-height: 1.44;
     }
     .src-bracket {
       color: var(--accent);
       text-decoration: none;
       font-weight: 600;
-      font-size: calc(12px * var(--tab-scale));
+      font-size: calc(11.5px * var(--tab-scale));
       margin-left: 4px;
-      white-space: nowrap;
     }
-    .src-bracket:hover { text-decoration: underline; }
 
-    /* Charts */
+    /* Charts (Fit Screen Width, No Horizontal Scroll) */
     .chart-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-top: 4px;
       margin-bottom: 6px;
     }
@@ -659,79 +604,76 @@
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      font-size: calc(13px * var(--tab-scale));
+      gap: 6px 12px;
+      font-size: calc(12px * var(--tab-scale));
       color: var(--muted);
       align-items: center;
       margin-bottom: 6px;
     }
     .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
-    .chart-scroll {
+    .chart-box {
       width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
+      overflow: hidden;
     }
-    .chart-scroll svg { display: block; }
+    .chart-box svg { display: block; width: 100%; height: auto; }
     .chart-hint {
-      font-size: calc(12.5px * var(--tab-scale));
+      font-size: calc(12px * var(--tab-scale));
       color: var(--muted);
-      margin: 5px 2px 7px;
+      margin: 5px 2px 6px;
     }
     .inspect-bar {
-      font-size: calc(13.5px * var(--tab-scale));
+      font-size: calc(12.5px * var(--tab-scale));
       color: var(--text);
       background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 10px;
-      line-height: 1.45;
-      min-height: 32px;
+      padding: 6px 9px;
+      line-height: 1.42;
     }
 
     /* News */
-    .news-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .news-item { border-bottom: 1px solid var(--border); padding: 9px 0; }
     .news-item:last-child { border-bottom: none; }
     .news-head {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       margin-bottom: 4px;
-      font-size: calc(12.5px * var(--tab-scale));
+      font-size: calc(12px * var(--tab-scale));
     }
     .badge {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 2px 8px;
-      font-size: calc(11.5px * var(--tab-scale));
+      padding: 2px 7px;
+      font-size: calc(11px * var(--tab-scale));
       font-weight: 700;
       color: var(--accent);
     }
     .news-title {
       font-weight: 600;
-      font-size: calc(15px * var(--tab-scale));
-      line-height: 1.4;
+      font-size: calc(14.5px * var(--tab-scale));
+      line-height: 1.38;
       color: var(--text);
       text-decoration: none;
       display: block;
     }
-    .news-title:hover { text-decoration: underline; }
     .news-summary {
       color: var(--muted);
-      font-size: calc(14px * var(--tab-scale));
-      line-height: 1.46;
+      font-size: calc(13.5px * var(--tab-scale));
+      line-height: 1.44;
       margin-top: 3px;
     }
     .news-rel {
-      font-size: calc(12.5px * var(--tab-scale));
+      font-size: calc(12px * var(--tab-scale));
       color: var(--muted);
       margin-top: 4px;
     }
-    .news-rel a { color: var(--accent); text-decoration: none; padding: 2px 0; }
+    .news-rel a { color: var(--accent); text-decoration: none; }
 
     /* Side Tab Buttons & Toast */
     .side-nav {
@@ -739,20 +681,18 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 60;
-      width: 42px;
-      height: 58px;
+      width: 34px;
+      height: 52px;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(35, 39, 48, 0.52);
+      background: rgba(35, 39, 48, 0.55);
       color: #fff;
-      font-size: 24px;
+      font-size: 22px;
       line-height: 1;
       cursor: pointer;
-      padding: 0 0 2px;
-      -webkit-backdrop-filter: blur(4px);
-      backdrop-filter: blur(4px);
+      padding: 0;
     }
-    .side-nav.prev { right: 48px; border-radius: 10px 0 0 10px; }
-    .side-nav.next { right: 4px; border-radius: 0 10px 10px 0; }
+    .side-nav.prev { right: 38px; border-radius: 10px 0 0 10px; }
+    .side-nav.next { right: 2px; border-radius: 0 10px 10px 0; }
     .side-nav:active { background: var(--accent); }
 
     .toast {
@@ -764,7 +704,7 @@
       color: #fff;
       padding: 9px 16px;
       border-radius: 9px;
-      font-size: 13.5px;
+      font-size: 13px;
       opacity: 0;
       pointer-events: none;
       transition: all .25s;
@@ -834,7 +774,7 @@
           </div>
         </div>
         <div class="legend" id="curveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
-        <div class="chart-scroll"><svg id="ustCurveSvg"></svg></div>
+        <div class="chart-box"><svg id="ustCurveSvg"></svg></div>
         <div class="chart-hint">Tap any filled dot for latest yield, or a hollow dot on a dashed line to inspect prior values.</div>
         <div class="inspect-bar" id="curveInspectBar">Tap any filled dot on the curve to inspect yield &amp; period shifts.</div>
         <div class="takeaway-box" id="ustExpectationsTakeawayBox"></div>
@@ -843,39 +783,38 @@
 
       <div class="card" id="sec-ust">
         <h2 id="ustUnifiedTitle">UST</h2>
-        <div class="sec-desc">Benchmark par yields, curve movement &amp; regime, key spreads, and SOFR / TIPS breakevens &amp; real yield.</div>
-        <div class="tbl-scroll"><table>
+        <div class="sec-desc">Benchmark par yields, curve movement, key spreads, and SOFR / TIPS breakevens &amp; real yield.</div>
+        <div class="tbl-wrap"><table>
           <thead>
             <tr>
-              <th style="width: 24%;">UST</th>
-              <th style="width: 12.66%;">Close</th>
-              <th style="width: 12.66%;">&Delta; 1D</th>
-              <th style="width: 12.66%;">&Delta; 1W</th>
-              <th style="width: 12.66%;">&Delta; 1M</th>
-              <th style="width: 12.66%;">&Delta; 3M</th>
-              <th style="width: 12.68%;">&Delta; 1Y</th>
+              <th style="width: 25%;">UST</th>
+              <th style="width: 12.5%;">Close</th>
+              <th style="width: 12.5%;">&Delta; 1D</th>
+              <th style="width: 12.5%;">&Delta; 1W</th>
+              <th style="width: 12.5%;">&Delta; 1M</th>
+              <th style="width: 12.5%;">&Delta; 3M</th>
+              <th style="width: 12.5%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="ustUnifiedBody"></tbody>
         </table></div>
         <div class="takeaway-box" id="ustTakeawayBox"></div>
-        <div class="takeaway-box" id="spreadsTakeawayBox"></div>
         <div class="sec-footer" id="footer-ust"></div>
       </div>
 
       <div class="card" id="sec-credit">
         <h2 id="oasTitle">OAS</h2>
-        <div class="sec-desc" id="oasDesc">Option-adjusted spreads in bps. Latest data lags by 2 working days.</div>
-        <div class="tbl-scroll"><table>
+        <div class="sec-desc">Option-adjusted spreads in bps. Latest data lags by 2 working days.</div>
+        <div class="tbl-wrap"><table>
           <thead>
             <tr>
-              <th style="width: 31%;">OAS</th>
-              <th style="width: 11.5%;">Close</th>
-              <th style="width: 11.5%;">&Delta; 1D</th>
-              <th style="width: 11.5%;">&Delta; 1W</th>
-              <th style="width: 11.5%;">&Delta; 1M</th>
-              <th style="width: 11.5%;">&Delta; 3M</th>
-              <th style="width: 11.5%;">&Delta; 1Y</th>
+              <th style="width: 28%;">OAS</th>
+              <th style="width: 12%;">Close</th>
+              <th style="width: 12%;">&Delta; 1D</th>
+              <th style="width: 12%;">&Delta; 1W</th>
+              <th style="width: 12%;">&Delta; 1M</th>
+              <th style="width: 12%;">&Delta; 3M</th>
+              <th style="width: 12%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="oasBody"></tbody>
@@ -886,16 +825,16 @@
 
       <div class="card" id="sec-equity">
         <h2 id="eqTitle">Equity</h2>
-        <div class="tbl-scroll"><table>
+        <div class="tbl-wrap"><table>
           <thead>
             <tr>
-              <th style="width: 32%;">Equity</th>
-              <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">&Delta; 1D</th>
-              <th style="width: 10.88%;">&Delta; 1W</th>
-              <th style="width: 10.88%;">&Delta; 1M</th>
-              <th style="width: 10.88%;">&Delta; 3M</th>
-              <th style="width: 10.88%;">&Delta; 1Y</th>
+              <th style="width: 28%;">Equity</th>
+              <th style="width: 14.4%;">Close</th>
+              <th style="width: 11.52%;">&Delta; 1D</th>
+              <th style="width: 11.52%;">&Delta; 1W</th>
+              <th style="width: 11.52%;">&Delta; 1M</th>
+              <th style="width: 11.52%;">&Delta; 3M</th>
+              <th style="width: 11.52%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="eqBody"></tbody>
@@ -906,16 +845,16 @@
 
       <div class="card" id="sec-fx">
         <h2 id="fxTitle">FX</h2>
-        <div class="tbl-scroll"><table>
+        <div class="tbl-wrap"><table>
           <thead>
             <tr>
-              <th style="width: 32%;">FX</th>
-              <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">&Delta; 1D</th>
-              <th style="width: 10.88%;">&Delta; 1W</th>
-              <th style="width: 10.88%;">&Delta; 1M</th>
-              <th style="width: 10.88%;">&Delta; 3M</th>
-              <th style="width: 10.88%;">&Delta; 1Y</th>
+              <th style="width: 28%;">FX</th>
+              <th style="width: 14.4%;">Close</th>
+              <th style="width: 11.52%;">&Delta; 1D</th>
+              <th style="width: 11.52%;">&Delta; 1W</th>
+              <th style="width: 11.52%;">&Delta; 1M</th>
+              <th style="width: 11.52%;">&Delta; 3M</th>
+              <th style="width: 11.52%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="fxBody"></tbody>
@@ -926,16 +865,16 @@
 
       <div class="card" id="sec-comm">
         <h2 id="commTitle">Commodity</h2>
-        <div class="tbl-scroll"><table>
+        <div class="tbl-wrap"><table>
           <thead>
             <tr>
-              <th style="width: 32%;">Commodity</th>
-              <th style="width: 13.6%;">Close</th>
-              <th style="width: 10.88%;">&Delta; 1D</th>
-              <th style="width: 10.88%;">&Delta; 1W</th>
-              <th style="width: 10.88%;">&Delta; 1M</th>
-              <th style="width: 10.88%;">&Delta; 3M</th>
-              <th style="width: 10.88%;">&Delta; 1Y</th>
+              <th style="width: 28%;">Commodity</th>
+              <th style="width: 14.4%;">Close</th>
+              <th style="width: 11.52%;">&Delta; 1D</th>
+              <th style="width: 11.52%;">&Delta; 1W</th>
+              <th style="width: 11.52%;">&Delta; 1M</th>
+              <th style="width: 11.52%;">&Delta; 3M</th>
+              <th style="width: 11.52%;">&Delta; 1Y</th>
             </tr>
           </thead>
           <tbody id="commBody"></tbody>
@@ -1006,7 +945,7 @@
           </div>
         </div>
         <div class="legend" id="sovCurveLegend"><span><i style="background:#b45309;"></i>Latest</span></div>
-        <div class="chart-scroll"><svg id="sovCurveSvg"></svg></div>
+        <div class="chart-box"><svg id="sovCurveSvg"></svg></div>
         <div class="chart-hint">Tap any filled dot for latest yield, or a hollow dot on a dashed line to inspect prior values. Tenors plotted: 3M, 6M, 1Y, 3Y, 5Y, 7Y, 10Y, 20Y.</div>
         <div class="inspect-bar" id="sovCurveInspectBar">Select a country and tap any filled dot to inspect yield &amp; changes.</div>
         <div class="sec-footer" id="footer-sov-curve"></div>
@@ -1018,24 +957,24 @@
       <div class="card">
         <div class="card-title-row">
           <h2>Economic Calendar</h2>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span class="sec-desc" id="calWindowDesc" style="margin:0;">2w past · 2w ahead</span>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <span class="sec-desc" id="calWindowDesc" style="margin:0;">14d past · 14d ahead</span>
             <button type="button" class="action-btn" id="calOlderWeekBtn">Load older week</button>
             <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
           </div>
         </div>
         <div class="filter-row" id="calRegionCountryFilters"></div>
-        <div class="tbl-scroll">
+        <div class="tbl-wrap">
           <table>
             <thead>
               <tr>
                 <th style="width: 28%;">Indicator</th>
                 <th style="width: 10%;">Ctry</th>
                 <th style="width: 12%;">Date</th>
-                <th style="width: 13%;">Time (IST)</th>
-                <th style="width: 12.33%;">Actual</th>
-                <th style="width: 12.33%;">Forecast</th>
-                <th style="width: 12.34%;">Prior</th>
+                <th style="width: 12%;">Time</th>
+                <th style="width: 12.66%;">Act</th>
+                <th style="width: 12.67%;">Fcst</th>
+                <th style="width: 12.67%;">Prior</th>
               </tr>
             </thead>
             <tbody id="calendarBody"></tbody>
@@ -1083,7 +1022,7 @@
   </div>
 
   <footer class="news-frozen-footer" id="newsFrozenFooter">
-    <div class="news-frozen-footer-inner" id="newsFrozenFooterText">Sources: Google News RSS + Gemini triage · Verify key releases against primary sources.</div>
+    <div class="news-frozen-footer-inner" id="newsFrozenFooterText">Sources: Google News RSS + Gemini triage.</div>
   </footer>
 
   <button type="button" class="side-nav prev" id="prevTabBtn" title="Previous tab" aria-label="Previous tab">&#8249;</button>
@@ -1094,13 +1033,6 @@
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "LATAM"];
     const SOV_REGIONS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
-    const SOV_IMPORTANCE_RANK = {
-      US: 1, CA: 2,
-      EU: 3, DE: 4, FR: 5, IT: 6, ES: 7, GB: 8, NO: 9, SE: 10, CH: 11,
-      AU: 12, NZ: 13, KR: 14, JP: 15, CN: 16, IN: 17,
-      MX: 18, BR: 19,
-      SA: 20, AE: 21, QA: 22, KW: 23, OM: 24, BH: 25, TR: 26, EG: 27
-    };
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
     const NEWS_REGIONS = ["NTAM", "MENA", "EURZ", "APAC", "LTAM", "OTH"];
@@ -1139,28 +1071,7 @@
       "BAMLEMRLCRPILAOAS": "latam_em_corp_oas"
     };
 
-    const CREDIT_LABELS = {
-      "us_ig_oas": "US Corporate IG OAS",
-      "us_aaa_oas": "AAA OAS",
-      "us_aa_oas": "AA OAS",
-      "us_a_oas": "Single-A OAS",
-      "us_bbb_oas": "BBB OAS",
-      "us_hy_oas": "US High Yield OAS",
-      "us_bb_oas": "BB OAS",
-      "us_b_oas": "Single-B OAS",
-      "us_ccc_oas": "CCC & Lower OAS",
-      "us_hy_ig_spread": "US HY − IG Spread",
-      "euro_hy_oas": "Euro High Yield OAS",
-      "em_corp_oas": "EM Corporate Plus OAS",
-      "em_hg_corp_oas": "Investment Grade",
-      "em_hy_corp_oas": "High Yield",
-      "euro_em_corp_oas": "Euro Area",
-      "asia_em_corp_oas": "Asia",
-      "emea_em_corp_oas": "EMEA",
-      "latam_em_corp_oas": "Latin America"
-    };
-
-    let STATE = {
+    const STATE = {
       data: null,
       viewData: null,
       activeAsOf: null,
@@ -1180,13 +1091,6 @@
       sovInspectedTenor: null,
       histCache: { fed: null, yf: null, bq: null, news: null, wgb: null }
     };
-
-    function sovRank(code) {
-      const c = String(code || "").trim().toUpperCase();
-      return Object.prototype.hasOwnProperty.call(SOV_IMPORTANCE_RANK, c)
-        ? SOV_IMPORTANCE_RANK[c]
-        : 999;
-    }
 
     function fmtNum(v, decimals = 2, suffix = "") {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
@@ -1423,12 +1327,8 @@
           if (!key) return;
           const st = computeObsStats((entry && entry.observations) || {}, asOfIso, false);
           if (st) {
-            clone.credit_oas[key] = Object.assign(
-              {},
-              clone.credit_oas[key] || {},
-              st,
-              { label: CREDIT_LABELS[key] || key }
-            );
+            const existing = clone.credit_oas[key] || {};
+            clone.credit_oas[key] = Object.assign({}, existing, st, { label: existing.label || key });
             oasDates.push(st.as_of);
           }
         });
@@ -1443,7 +1343,8 @@
         });
         const hyIgSt = computeObsStats(hyIgCommon, asOfIso, false);
         if (hyIgSt) {
-          clone.credit_oas["us_hy_ig_spread"] = Object.assign({}, hyIgSt, { label: CREDIT_LABELS["us_hy_ig_spread"] });
+          const existing = clone.credit_oas["us_hy_ig_spread"] || {};
+          clone.credit_oas["us_hy_ig_spread"] = Object.assign({}, existing, hyIgSt, { label: existing.label || "US HY − IG Spread" });
         }
 
         clone.funding_and_breakevens = clone.funding_and_breakevens || {};
@@ -1455,7 +1356,7 @@
         ].forEach(([dk, sid, lbl]) => {
           const st = computeObsStats(((fredSeries[sid] && fredSeries[sid].observations) || {}), asOfIso, false);
           if (st) {
-            clone.funding_and_breakevens[dk] = Object.assign({}, st, { label: lbl });
+            clone.funding_and_breakevens[dk] = Object.assign({}, clone.funding_and_breakevens[dk] || {}, st, { label: lbl });
           }
         });
 
@@ -1596,22 +1497,6 @@
           seenLinks.add(u);
           links.push(l);
         });
-      } else {
-        const priority = ["ust_expectations", "ust expectations", "ust", "spreads", "equity", "commodities", "currencies"];
-        const ordered = priority
-          .map(p => list.find(t => [String(t.key || "").toLowerCase(), String(t.theme || "").toLowerCase()].includes(p)))
-          .filter(Boolean);
-
-        ordered.forEach(item => {
-          const parts = splitSentencesSafe(item.text || "");
-          if (parts[0] && sents.length < 5) sents.push(parts[0]);
-          (Array.isArray(item.links) ? item.links : []).forEach(l => {
-            const u = l && (l.link || l.url);
-            if (!u || seenLinks.has(u) || links.length >= 5) return;
-            seenLinks.add(u);
-            links.push(l);
-          });
-        });
       }
 
       if (!sents.length) {
@@ -1716,24 +1601,22 @@
 
       const svg = document.getElementById(svgId);
       if (!svg) return;
-      const scroller = svg.parentElement;
-      const W = Math.max(scroller.clientWidth || 0, 560);
-      const H = 250;
+      const box = svg.parentElement;
+      const W = Math.max(box.clientWidth || 0, 320);
+      const H = 220;
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      svg.setAttribute("width", W);
-      svg.setAttribute("height", H);
 
       if (!points || points.length < 2) {
-        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#5a6475" font-size="13">${escapeHtml(emptyMsg || "Curve data pending")}</text>`;
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#5a6475" font-size="12">${escapeHtml(emptyMsg || "Curve data pending")}</text>`;
         return;
       }
 
-      const allVals = points.flatMap(p => [p.val, ...Object.entries(p.priors || {}).filter(([k, v]) => horizons.includes(k) && v !== null && v !== undefined).map(([k, v]) => v)]);
+      const allVals = points.flatMap(p => [p.val, ...Object.entries(p.priors || {}).filter(([k, v]) => horizons.includes(k) && v !== null && v !== undefined).map(([, v]) => v)]);
       const minV = Math.floor(Math.min(...allVals) * 20) / 20;
       const maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...allVals) * 20) / 20);
       const span = maxV - minV;
 
-      const padL = 58, padR = 24, padT = 24, padB = 30;
+      const padL = 48, padR = 14, padT = 18, padB = 26;
       const w = W - padL - padR;
       const h = H - padT - padB;
       const yCoord = v => padT + (1 - (v - minV) / span) * h;
@@ -1744,7 +1627,7 @@
         const tv = minV + (span * i) / stepCount;
         const ty = yCoord(tv);
         gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="#c6cedb" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,3"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="11">${tv.toFixed(2)}%</text>`;
+        gridLines += `<text x="${padL - 6}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="#5a6475" font-size="10.5">${tv.toFixed(2)}%</text>`;
       }
 
       const coords = points.map((p, i) => ({
@@ -1765,19 +1648,19 @@
         pPts.forEach(c => {
           const py = yCoord(c.priors[hk]).toFixed(1);
           const sel = POPUP[svgId] && POPUP[svgId].hk === hk && POPUP[svgId].tenor === c.tenor;
-          priorDots += `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="${sel ? 6 : 4.2}" fill="${sel ? col : "#e9ecf1"}" stroke="${col}" stroke-width="2"></circle>` +
-            `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="13" fill="transparent" style="cursor:pointer;"></circle>`;
+          priorDots += `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="${sel ? 5.5 : 4}" fill="${sel ? col : "#e9ecf1"}" stroke="${col}" stroke-width="2"></circle>` +
+            `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="12" fill="transparent" style="cursor:pointer;"></circle>`;
         });
       });
 
       const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       const tickLabels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="#5a6475" font-size="11.5">${escapeHtml(c.tenor)}</text>`
+        `<text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#5a6475" font-size="10.5">${escapeHtml(c.tenor)}</text>`
       ).join("");
       const latestDots = coords.map(c => {
         const isSel = inspectedTenor === c.tenor;
-        return `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "6" : "4.5"}" fill="${isSel ? "#1f242d" : "#b45309"}"></circle>` +
-          `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`;
+        return `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "5.8" : "4.2"}" fill="${isSel ? "#1f242d" : "#b45309"}"></circle>` +
+          `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="13" fill="transparent" style="cursor:pointer;"></circle>`;
       }).join("");
 
       let popup = "";
@@ -1786,26 +1669,26 @@
         const c = coords.find(q => q.tenor === pu.tenor);
         if (c && pu.hk === "latest") {
           const l1 = `${c.tenor} · Latest: ${c.val.toFixed(2)}%`;
-          const bw = 164, bh = 28;
+          const bw = 158, bh = 26;
           const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
-          let by = c.y - bh - 12;
-          if (by < 2) by = c.y + 14;
+          let by = c.y - bh - 10;
+          if (by < 2) by = c.y + 12;
           popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="7" fill="#232730" opacity="0.95"></rect>` +
-            `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="#fff" font-size="12">${escapeHtml(l1)}</text></g>`;
+            `<text x="${(bx + 9).toFixed(1)}" y="${(by + 17).toFixed(1)}" fill="#fff" font-size="11.5">${escapeHtml(l1)}</text></g>`;
         } else if (c && horizons.includes(pu.hk)) {
           const pv = c.priors ? c.priors[pu.hk] : null;
           if (pv !== null && pv !== undefined) {
             const chg = Math.round((c.val - pv) * 100);
             const l1 = `${c.tenor} · ${horizonLabels[pu.hk] || pu.hk} ago: ${pv.toFixed(2)}%`;
             const l2 = `Now ${c.val.toFixed(2)}% (${chg >= 0 ? "+" : ""}${chg} bps)`;
-            const bw = 196, bh = 44;
+            const bw = 190, bh = 42;
             const py = yCoord(pv);
             const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
-            let by = py - bh - 14;
-            if (by < 2) by = py + 16;
+            let by = py - bh - 12;
+            if (by < 2) by = py + 14;
             popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="8" fill="#232730" opacity="0.95"></rect>` +
-              `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="#fff" font-size="12">${escapeHtml(l1)}</text>` +
-              `<text x="${(bx + 10).toFixed(1)}" y="${(by + 35).toFixed(1)}" fill="#cbd2df" font-size="11.5">${escapeHtml(l2)}</text></g>`;
+              `<text x="${(bx + 9).toFixed(1)}" y="${(by + 17).toFixed(1)}" fill="#fff" font-size="11.5">${escapeHtml(l1)}</text>` +
+              `<text x="${(bx + 9).toFixed(1)}" y="${(by + 33).toFixed(1)}" fill="#cbd2df" font-size="11">${escapeHtml(l2)}</text></g>`;
           }
         }
       }
@@ -1813,7 +1696,7 @@
       svg.innerHTML = `
         ${gridLines}
         ${priorLayer}
-        <polyline fill="none" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round" points="${latestPoly}" />
+        <polyline fill="none" stroke="#b45309" stroke-width="2.4" stroke-linejoin="round" points="${latestPoly}" />
         ${priorDots}
         ${latestDots}
         ${tickLabels}
@@ -1919,7 +1802,7 @@
       const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
       return `
         <tr>
-          <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${detailHtml}</td>
+          <td title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${detailHtml}</td>
           <td>${valStr}</td>
           <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
           <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
@@ -1969,7 +1852,7 @@
         const c = curve[t] || {};
         ustHtml.push(`
           <tr>
-            <td class="wrap-cell">UST ${t}</td>
+            <td>UST ${t}</td>
             <td>${fmtNum(c.close, 2, "%")}</td>
             ${horizons.map(hk => `<td>${fmtSigned(toBps(c[hk]), 0, " bps", true)}</td>`).join("")}
           </tr>
@@ -1979,14 +1862,14 @@
       ustHtml.push(`<tr class="grp-row"><td colspan="7">Curve Summary</td></tr>`);
       ustHtml.push(`
         <tr class="avg-row">
-          <td class="wrap-cell">Average Yield Change</td>
+          <td>Avg Yield Chg</td>
           <td class="muted">--</td>
           ${horizons.map(hk => `<td>${fmtSigned(wholeMove(curveMove[hk]), 0, " bps", true)}</td>`).join("")}
         </tr>
       `);
       ustHtml.push(`
         <tr class="regime-row">
-          <td>Curve Movement</td>
+          <td>Curve Move</td>
           <td class="muted">--</td>
           ${horizons.map(hk => `<td>${escapeHtml(periodRegimeLabel(curve, hk))}</td>`).join("")}
         </tr>
@@ -1999,7 +1882,7 @@
           ? Math.round(Number(s.close) * 100.0) : null;
         ustHtml.push(`
           <tr>
-            <td class="wrap-cell">${lbl}</td>
+            <td>${lbl}</td>
             <td>${spCloseBps !== null ? `${spCloseBps} bps` : "--"}</td>
             ${horizons.map(hk => `<td>${fmtSigned(wholeMove(s[hk]), 0, " bps")}</td>`).join("")}
           </tr>
@@ -2013,7 +1896,7 @@
         const it = rDiag[k] || {};
         ustHtml.push(`
           <tr>
-            <td class="wrap-cell">${escapeHtml(it.label || k)}</td>
+            <td>${escapeHtml(it.label || k)}</td>
             <td>${fmtNum(it.close, 2, "%")}</td>
             ${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}
           </tr>
@@ -2058,7 +1941,7 @@
           : (spec.indented ? "sub-row" : "");
         return `
           <tr class="${rowCls}">
-            <td class="wrap-cell">${escapeHtml(it.label || CREDIT_LABELS[spec.key] || spec.key)}</td>
+            <td>${escapeHtml(it.label || spec.key)}</td>
             <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
             ${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}
           </tr>
@@ -2074,7 +1957,7 @@
           const lbl = formatStaleLabel(r.label || k, r.as_of, commAsOf);
           return `
             <tr class="sub-row">
-              <td class="wrap-cell" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</td>
+              <td>${escapeHtml(lbl)}</td>
               <td>${fmtComma(r.current, 2)}</td>
               <td>${fmtSigned(r.pct_1d, 1, "%", false, true)}</td>
               <td>${fmtSigned(r.pct_1w, 1, "%", false, true)}</td>
@@ -2117,11 +2000,11 @@
       renderTakeawayBox("equitiesTakeawayBox", d, ["equity", "equities"]);
 
       const baseCaveat = "Sources: U.S. Treasury XML, FRED (ICE BofA OAS, SOFR, TIPS, breakevens)";
-      setSectionFooter("footer-ust", `${baseCaveat} Green on yields/funding/OAS indicates lower yields or tighter spreads; spread changes show directional bps delta.`);
-      setSectionFooter("footer-credit", `${baseCaveat} EM Corporate plus Index covers USD & EUR denominated fixed coupon, non-sovereign bonds.`);
-      setSectionFooter("footer-equity", `Source: Yahoo Finance. Shows changes based on latest day on which exchange was open or as of selected date.`);
-      setSectionFooter("footer-fx", `Source: Yahoo Finance.`);
-      setSectionFooter("footer-comm", `Source: Yahoo Finance (includes cross-asset ratios).`);
+      setSectionFooter("footer-ust", `${baseCaveat}. Green indicates lower yields/funding or tighter spreads.`);
+      setSectionFooter("footer-credit", `${baseCaveat}. EM Corporate Plus covers USD & EUR fixed-coupon non-sovereign bonds.`);
+      setSectionFooter("footer-equity", "Source: Yahoo Finance. Reflects latest session close or selected As Of date.");
+      setSectionFooter("footer-fx", "Source: Yahoo Finance.");
+      setSectionFooter("footer-comm", "Source: Yahoo Finance (includes cross-asset ratios).");
     }
 
     function selectNewsItems(allNews, region, topic, step) {
@@ -2217,7 +2100,7 @@
         : `<div class="muted">No items match the selected filter.</div>`;
 
       document.getElementById("newsFrozenFooterText").textContent =
-        `Sources: Google News RSS + Gemini triage.`;
+        "Sources: Google News RSS + Gemini triage.";
     }
 
     function splitDateTimeCompact(dateIstStr) {
@@ -2257,7 +2140,7 @@
         const list = Array.isArray(groups[reg]) ? groups[reg].filter(Boolean) : [];
         byRegCountries[reg] = [...new Set(
           list.map(ev => String((ev && ev.country) || "").trim().toUpperCase()).filter(c => c && c !== "--")
-        )].sort((a, b) => sovRank(a) - sovRank(b) || a.localeCompare(b));
+        )].sort((a, b) => a.localeCompare(b));
       });
 
       const regionsToRender = STATE.calActiveRegion ? [STATE.calActiveRegion] : REGION_GROUPS;
@@ -2317,33 +2200,14 @@
 
       for (const grp of shown) {
         const baseList = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
-        const list = baseList
-          .filter(ev => {
-            const ts = Number(ev.ts_epoch || 0);
-            if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
-            const cc = String(ev.country || "").trim().toUpperCase();
-            if (cc && cc !== "--" && STATE.calUnselectedCountries.has(cc)) return false;
-            const ind = String(ev.indicator || "");
-            const sec = String(ev.sector || "").toLowerCase();
-            const unit = String(ev.unit || "").trim();
-            if (/\bn\.?\s*s\.?\s*a\.?\b/i.test(ind)) return false;
-            if (sec === "prices" && unit !== "%") return false;
-            if (cc !== "US" && /\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|import|commodity|corporate\s+goods|fgv\s+igp-?di|fipe)\b/i.test(ind)) return false;
-            if (cc === "US" && /\bpmi\b/i.test(ind) && !/\bism\b.*\bpmi\b.*\b(?:manufacturing|non-?manufacturing|services)\b|\b(?:manufacturing|non-?manufacturing|services)\b.*\bism\b.*\bpmi\b/i.test(ind)) return false;
-            return true;
-          })
-          .sort((a, b) => {
-            const ca = String(a.country || "").trim().toUpperCase();
-            const cb = String(b.country || "").trim().toUpperCase();
-            const ra = sovRank(ca);
-            const rb = sovRank(cb);
-            if (ra !== rb) return ra - rb;
-            if (ca !== cb) return ca.localeCompare(cb);
-            const ta = Number(a.ts_epoch || 0);
-            const tb = Number(b.ts_epoch || 0);
-            if (ta !== tb) return ta - tb;
-            return String(a.indicator || "").localeCompare(String(b.indicator || ""));
-          });
+        const list = baseList.filter(ev => {
+          const ts = Number(ev.ts_epoch || 0);
+          if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
+          const cc = String(ev.country || "").trim().toUpperCase();
+          if (cc && cc !== "--" && STATE.calUnselectedCountries.has(cc)) return false;
+          return true;
+        });
+
         rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
           rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
@@ -2356,7 +2220,7 @@
           const rowClass = isFut ? "cal-up" : "cal-act";
           rows.push(`
             <tr class="${rowClass}">
-              <td class="wrap-cell" title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
+              <td title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
               <td>${escapeHtml(ev.country || "--")}</td>
               <td>${escapeHtml(datePart)}</td>
               <td>${escapeHtml(timePart)}</td>
@@ -2368,7 +2232,7 @@
         }
       }
       document.getElementById("calendarBody").innerHTML = rows.join("");
-      setSectionFooter("footer-calendar", `Source: Biquote Calendar API & biquote_history.json (2w past, 2w ahead; step back week by week).`);
+      setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (14d past, 14d ahead; step back week by week).");
     }
 
     async function loadOlderCalendarWeek() {
@@ -2387,19 +2251,53 @@
       if (STATE.viewData) renderCalendar(STATE.viewData);
     }
 
-    function renderBelowTableExpectations(d, rowsList) {
+    function renderBelowTableExpectations(d) {
       const panel = document.getElementById("ratesExpectationsPanel");
       if (!panel) return;
       const expMap = (d && d.country_policy_expectations && typeof d.country_policy_expectations === "object")
         ? d.country_policy_expectations
         : {};
-      const shownCountries = rowsList.map(r => ({ code: String(r.code || "").toUpperCase(), name: r.country })).filter(x => x.name);
-      const cards = shownCountries.map(({ code, name }) => {
-        const entry = expMap[code] || expMap[name];
-        // Gemini-written policy text only (last 15 days). No fallback to the latest news headline/summary.
+      const explicitMissing = Array.isArray(expMap._missing_countries)
+        ? expMap._missing_countries.filter(Boolean)
+        : null;
+
+      const ORDERED_BOXES = [
+        ["ECB", "ECB"],
+        ["US", "United States"],
+        ["CA", "Canada"],
+        ["DE", "Germany"],
+        ["FR", "France"],
+        ["IT", "Italy"],
+        ["ES", "Spain"],
+        ["GB", "United Kingdom"],
+        ["NO", "Norway"],
+        ["SE", "Sweden"],
+        ["CH", "Switzerland"],
+        ["AU", "Australia"],
+        ["NZ", "New Zealand"],
+        ["KR", "South Korea"],
+        ["JP", "Japan"],
+        ["CN", "China"],
+        ["IN", "India"],
+        ["MX", "Mexico"],
+        ["BR", "Brazil"],
+        ["SA", "Saudi Arabia"],
+        ["AE", "United Arab Emirates"],
+        ["QA", "Qatar"],
+        ["KW", "Kuwait"],
+        ["OM", "Oman"],
+        ["BH", "Bahrain"],
+      ];
+
+      const cards = [];
+      const omitted = [];
+
+      ORDERED_BOXES.forEach(([code, label]) => {
+        const entry = expMap[code] || expMap[label];
         const txt = (entry && typeof entry === "object") ? String(entry.policy_summary || "").trim() : "";
         if (!txt) {
-          return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> <span class="muted">No policy expectations in the last 15 days</span></div>`;
+          omitted.push(label);
+          return;
         }
         const st = String(entry.stance || "").trim().toUpperCase();
         const stance = st ? `[${st}] ` : "";
@@ -2415,11 +2313,20 @@
               `<a class="src-bracket" href="${escapeHtml(l.link)}" target="_blank" rel="noopener" title="${escapeHtml(l.title || "")}">[${escapeHtml(l.source || "Source")}]</a>`
             ).join(" ")
           : "";
-        return `<div class="exp-item"><strong>${escapeHtml(name)}:</strong> ${escapeHtml(stance + txt)}${linksHtml}</div>`;
+        cards.push(`<div class="exp-item"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(stance + txt)}${linksHtml}</div>`);
       });
+
+      const noteList = explicitMissing && explicitMissing.length ? explicitMissing : omitted;
+      const noteHtml = noteList.length
+        ? `<div class="expectations-note"><strong>No policy summary in last 15 days:</strong> ${escapeHtml(noteList.join(", "))}.</div>`
+        : "";
+
       panel.innerHTML =
-        `<div class="expectations-panel-title">Policy Expectations (last 15 days, from News Feed)</div>` +
-        `<div class="expectations-grid">${cards.join("")}</div>`;
+        `<div class="expectations-panel-title">Current Policy Expectations (last 15 days, from News Feed)</div>` +
+        (cards.length
+          ? `<div class="expectations-grid">${cards.join("")}</div>`
+          : `<div class="muted">No policy summaries available in the last 15 days.</div>`) +
+        noteHtml;
     }
 
     function renderSovereignCurveChart(d) {
@@ -2547,7 +2454,7 @@
       if (!rowsList.length) {
         body.innerHTML = `<tr><td colspan="19" class="muted">No sovereign rate / 10Y yield / CDS rows available yet.</td></tr>`;
         renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
-        renderBelowTableExpectations(d, []);
+        renderBelowTableExpectations(d);
         setSectionFooter("footer-rates-table", "Sources: BIS WS_CBPOL & World Government Bonds.");
         renderSovereignCurveChart(d);
         return;
@@ -2561,14 +2468,8 @@
       });
 
       const htmlRows = [];
-      const orderedFlatRows = [];
       SOV_REGIONS.forEach(reg => {
-        const list = [...grouped[reg]].sort((a, b) => {
-          const ra = (typeof a.importance_rank === "number") ? a.importance_rank : 999;
-          const rb = (typeof b.importance_rank === "number") ? b.importance_rank : 999;
-          if (ra !== rb) return ra - rb;
-          return String(a.country || a.code || "").localeCompare(String(b.country || b.code || ""));
-        });
+        const list = grouped[reg] || [];
         if (!list.length) return;
         htmlRows.push(`
           <tr class="grp-row">
@@ -2577,7 +2478,6 @@
           </tr>
         `);
         list.forEach(item => {
-          orderedFlatRows.push(item);
           const codeU = String(item.code || "").toUpperCase();
           const isEuroMember = ["DE", "FR", "IT", "ES"].includes(codeU);
           const showPolicyHere = !isEuroMember || codeU === "DE";
@@ -2596,7 +2496,7 @@
 
           htmlRows.push(`
             <tr>
-              <td class="wrap-cell sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
+              <td class="sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
               <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
               <td class="col-odd">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>--</span>"}</td>
               <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
@@ -2619,7 +2519,7 @@
 
       body.innerHTML = htmlRows.join("");
       renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
-      renderBelowTableExpectations(d, orderedFlatRows);
+      renderBelowTableExpectations(d);
       setSectionFooter(
         "footer-rates-table",
         "Sources: BIS WS_CBPOL &amp; World Government Bonds. Zero CDS moves display as '--'; policy gaps are '--' for FR, IT, and ES."
