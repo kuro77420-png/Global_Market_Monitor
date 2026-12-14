@@ -50,8 +50,8 @@ SYMBOL_TZ = {
     "USDJPY=X": US_EASTERN,
     "USDCHF=X": US_EASTERN,
     "USDCNY=X": US_EASTERN,
-    "USDINR=X": US_EASTERN,
-    "GBPINR=X": IST
+    "USDINR=X": IST,
+    "GBPINR=X": IST,
 }
 
 # Tuple format: (symbol, display_name, group_label)
@@ -131,7 +131,9 @@ def normalize_date_map(by_date: dict, max_iso: str) -> dict:
             continue
         try:
             datetime.date.fromisoformat(dt_str)
-            cleaned[dt_str] = float(val)
+            num = float(val)
+            if num == num and num > 0:
+                cleaned[dt_str] = num
         except (ValueError, TypeError):
             continue
     return dict(sorted(cleaned.items()))
@@ -160,27 +162,62 @@ def fetch_latest_session_print(sym: str, now_utc: datetime.datetime) -> tuple[st
             if not s.empty:
                 d_iso = _bar_session_date_iso(s.index[-1], sym, now_utc)
                 px = float(s.iloc[-1])
-                if px > 0:
+                if px == px and px > 0:
                     datetime.date.fromisoformat(d_iso)
                     return d_iso, px
     except Exception:
         pass
     return None, None
 
-def compute_pct_changes(price_map: dict[str, float]) -> dict:
-    ordered = sorted((k, float(v)) for k, v in (price_map or {}).items())
-    if not ordered:
-        return {"current": None, "as_of": None}
 
-    latest_dt_str, latest_val = ordered[-1]
+def compute_pct_changes(price_map: dict[str, float], anchor_date_iso: str | None = None) -> dict:
+    ordered = []
+    for k, v in (price_map or {}).items():
+        try:
+            datetime.date.fromisoformat(str(k))
+            fv = float(v)
+            if fv == fv and fv > 0:
+                ordered.append((str(k), fv))
+        except (ValueError, TypeError):
+            continue
+    ordered.sort(key=lambda x: x[0])
+    if not ordered:
+        return {
+            "current": None,
+            "as_of": None,
+            "pct_1d": None,
+            "pct_1w": None,
+            "pct_1m": None,
+            "pct_3m": None,
+            "pct_1y": None,
+        }
+
+    if anchor_date_iso:
+        eligible = [(d, v) for d, v in ordered if d <= anchor_date_iso]
+        if not eligible:
+            eligible = ordered
+    else:
+        eligible = ordered
+
+    latest_dt_str, latest_val = eligible[-1]
     latest_dt = datetime.date.fromisoformat(latest_dt_str)
 
+    # 1D: compare against the most recent prior trading day before latest_dt
+    prior_1d = None
+    for d_s, v_s in reversed(eligible[:-1]):
+        if d_s < latest_dt_str and v_s > 0:
+            prior_1d = v_s
+            break
+
+    # 1W / 1M / 3M / 1Y: calendar-day lookback from latest_dt, stepping back to
+    # the preceding available working/trading day when target date is holiday/weekend.
     def val_on_or_before_days(days_back: int) -> float | None:
         cutoff = latest_dt - datetime.timedelta(days=days_back)
-        cands = [v for d, v in ordered if datetime.date.fromisoformat(d) <= cutoff]
-        return cands[-1] if cands else None
-
-    prior_1d = ordered[-2][1] if len(ordered) >= 2 else None
+        cutoff_iso = cutoff.isoformat()
+        for d_s, v_s in reversed(eligible):
+            if d_s <= cutoff_iso and v_s > 0:
+                return v_s
+        return None
 
     def pct(ref: float | None) -> float | None:
         if ref is None or ref == 0:
@@ -196,7 +233,8 @@ def compute_pct_changes(price_map: dict[str, float]) -> dict:
         "pct_3m": pct(val_on_or_before_days(91)),
         "pct_1y": pct(val_on_or_before_days(365)),
     }
-    
+
+
 def run_yfinance_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
@@ -205,7 +243,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
     pull_start_iso = SEED_START_DATE if seed_history else incremental_start_iso
     end_iso = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
     errors: list[str] = []
-       
+
     store = load_json_dict(YFINANCE_HISTORY_FILE, {
         "meta": {
             "source": "yfinance",
@@ -259,7 +297,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 if (seed_history or not prices)
                 else pull_start_iso
             )
-            
+
             daily_dates_seen: set[str] = set()
             try:
                 df = yf.download(
@@ -279,7 +317,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                             d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
                             if val is not None and str(val) not in ("nan", "NaN"):
                                 px_d = float(val)
-                                if px_d > 0:
+                                if px_d == px_d and px_d > 0:
                                     daily_dates_seen.add(d_str)
                                     prices[d_str] = px_d
                     hist_ok += 1
@@ -300,42 +338,52 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
 
     for cat, items in YF_ASSETS.items():
         cat_dates: list[str] = []
+        per_sym_latest: dict[str, str | None] = {}
+        for sym, _, _ in items:
+            p_map = (tickers_store.get(sym) or {}).get("prices") or {}
+            valid_dates = sorted(d for d in p_map.keys() if isinstance(d, str))
+            lat_d = valid_dates[-1] if valid_dates else None
+            per_sym_latest[sym] = lat_d
+            if lat_d:
+                cat_dates.append(lat_d)
+
+        cat_anchor = max(cat_dates) if cat_dates else None
+        common_as_of[cat] = cat_anchor
+
         rows = []
         for sym, name, detail in items:
             p_map = (tickers_store.get(sym) or {}).get("prices") or {}
-            st = compute_pct_changes(p_map)
-            row_as_of = st.get("as_of")
-            if row_as_of:
-                cat_dates.append(row_as_of)
+            st = compute_pct_changes(p_map, anchor_date_iso=cat_anchor)
             rows.append({
                 "symbol": sym,
                 "name": name,
                 "detail": detail,
                 "current": st.get("current"),
-                "as_of": row_as_of,
+                "as_of": st.get("as_of"),
                 "pct_1d": st.get("pct_1d"),
                 "pct_1w": st.get("pct_1w"),
                 "pct_1m": st.get("pct_1m"),
                 "pct_3m": st.get("pct_3m"),
                 "pct_1y": st.get("pct_1y"),
             })
-        common_as_of[cat] = max(cat_dates) if cat_dates else None
         aligned_sections[cat] = rows
 
     ratios = {}
-    for r_key, num_sym, den_sym, r_label in [
-        ("gold_silver", "GC=F", "SI=F", "Gold / Silver"),
-        ("gold_brent", "GC=F", "BZ=F", "Gold / Brent"),
-        ("ndx_spx", "^NDX", "^GSPC", "Nasdaq 100 / S&P 500"),
+    comm_anchor = common_as_of.get("commodities")
+    eq_anchor = common_as_of.get("equities")
+    for r_key, num_sym, den_sym, r_label, r_anchor in [
+        ("gold_silver", "GC=F", "SI=F", "Gold / Silver", comm_anchor),
+        ("gold_brent", "GC=F", "BZ=F", "Gold / Brent", comm_anchor),
+        ("ndx_spx", "^NDX", "^GSPC", "Nasdaq 100 / S&P 500", eq_anchor),
     ]:
         p_num = (tickers_store.get(num_sym) or {}).get("prices") or {}
         p_den = (tickers_store.get(den_sym) or {}).get("prices") or {}
         r_map = {d: (p_num[d] / p_den[d]) for d in p_num.keys() & p_den.keys() if p_den[d]}
-        st = compute_pct_changes(r_map)
+        st = compute_pct_changes(r_map, anchor_date_iso=r_anchor)
         st["label"] = r_label
         ratios[r_key] = st
     aligned_sections["ratios"] = ratios
-    
+
     if prev_snapshot:
         store["previous_fallback"] = {
             "last_updated_ist": prev_updated_ist,
