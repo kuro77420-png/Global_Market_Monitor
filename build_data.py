@@ -483,6 +483,10 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             for x in cleaned[:8]
         ],
     }
+    pol_missing = (news_store.get("takeaways") or {}).get("policy_missing")
+    if isinstance(pol_missing, list):
+        country_bucket["_missing_countries"] = [clean_txt(x) for x in pol_missing if clean_txt(x)]
+        
     return cleaned[:180], country_bucket, market_session
 
 def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[str, list[dict]]:
@@ -533,11 +537,7 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
             "multiplier": clean_txt(ev.get("multiplier")),
         })
 
-    for g in REGION_GROUPS:
-        grouped[g].sort(key=lambda r: (r.get("country") or "", int(r.get("ts_epoch") or 0), r.get("indicator") or ""))
-        
     return grouped
-
 
 def _compute_series_stats_from_obs(obs_map: dict, is_bps_diff: bool = False, whole_bps: bool = False) -> dict:
     ordered = []
