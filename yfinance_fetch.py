@@ -10,7 +10,6 @@ import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
 UTC = ZoneInfo("UTC")
-US_EASTERN = ZoneInfo("America/New_York")
 
 START_TS = time.monotonic()
 SCRIPT_BUDGET_SEC = 180.0
@@ -22,40 +21,6 @@ SPGGCD_SHEET_NAME = "Performance Graph"
 SEED_START_DATE = "2024-01-01"
 INCREMENTAL_LOOKBACK_DAYS = 15
 YF_SLEEP_SEC = 0.15
-
-SYMBOL_TZ = {
-    "^GSPC": US_EASTERN,
-    "^NDX": US_EASTERN,
-    "^DJI": US_EASTERN,
-    "^RUT": US_EASTERN,
-    "^FTSE": ZoneInfo("Europe/London"),
-    "^GDAXI": ZoneInfo("Europe/Berlin"),
-    "^STOXX50E": ZoneInfo("Europe/Berlin"),
-    "^NSEI": IST,
-    "^BSESN": IST,
-    "^INDIAVIX": IST,
-    "^N225": ZoneInfo("Asia/Tokyo"),
-    "^KS11": ZoneInfo("Asia/Seoul"),
-    "^HSI": ZoneInfo("Asia/Hong_Kong"),
-    "000001.SS": ZoneInfo("Asia/Shanghai"),
-    "URTH": US_EASTERN,
-    "EEM": US_EASTERN,
-    "^SPGGCD": ZoneInfo("Asia/Riyadh"),
-    "^VIX": US_EASTERN,
-    "BZ=F": US_EASTERN,
-    "CL=F": US_EASTERN,
-    "GC=F": US_EASTERN,
-    "SI=F": US_EASTERN,
-    "HG=F": US_EASTERN,
-    "DX-Y.NYB": US_EASTERN,
-    "EURUSD=X": US_EASTERN,
-    "GBPUSD=X": US_EASTERN,
-    "USDJPY=X": US_EASTERN,
-    "USDCHF=X": US_EASTERN,
-    "USDCNY=X": US_EASTERN,
-    "USDINR=X": IST,
-    "GBPINR=X": IST,
-}
 
 # Tuple format: (symbol, display_name, group_label)
 YF_ASSETS = {
@@ -168,28 +133,25 @@ def load_spggcd_excel_history(xls_path: str = SPGGCD_XLS_FILE, errors: list[str]
     return dict(sorted(out.items()))
 
 
-def _bar_session_date_iso(idx_dt: object, sym: str, now_utc: datetime.datetime) -> str:
-    tz = SYMBOL_TZ.get(sym, US_EASTERN)
-    max_local_iso = now_utc.astimezone(tz).date().isoformat()
-    if hasattr(idx_dt, "tzinfo") and idx_dt.tzinfo is not None:
-        d_iso = idx_dt.tz_convert(tz).date().isoformat()
-    elif isinstance(idx_dt, datetime.datetime):
-        d_iso = idx_dt.replace(tzinfo=UTC).astimezone(tz).date().isoformat()
+def _bar_native_date_iso(idx_dt: object, max_iso: str) -> str:
+    """Extract the native exchange date from Yahoo Finance's bar timestamp without timezone conversion."""
+    if hasattr(idx_dt, "strftime"):
+        d_iso = idx_dt.strftime("%Y-%m-%d")
     elif isinstance(idx_dt, datetime.date):
         d_iso = idx_dt.isoformat()
     else:
         d_iso = str(idx_dt)[:10]
-    return min(d_iso, max_local_iso)
+    return min(d_iso, max_iso)
 
 
-def fetch_latest_session_print(sym: str, now_utc: datetime.datetime) -> tuple[str | None, float | None]:
+def fetch_latest_session_print(sym: str, max_iso: str) -> tuple[str | None, float | None]:
     try:
         tkr = yf.Ticker(sym)
         h1 = tkr.history(period="1d", interval="1h", auto_adjust=True)
         if h1 is not None and not h1.empty and "Close" in h1:
             s = h1["Close"].dropna()
             if not s.empty:
-                d_iso = _bar_session_date_iso(s.index[-1], sym, now_utc)
+                d_iso = _bar_native_date_iso(s.index[-1], max_iso)
                 px = float(s.iloc[-1])
                 if px == px and px > 0:
                     datetime.date.fromisoformat(d_iso)
@@ -199,7 +161,7 @@ def fetch_latest_session_print(sym: str, now_utc: datetime.datetime) -> tuple[st
     return None, None
 
 
-def compute_pct_changes(price_map: dict[str, float], anchor_date_iso: str | None = None) -> dict:
+def compute_pct_changes(price_map: dict[str, float], header_date_iso: str | None = None) -> dict:
     ordered = []
     for k, v in (price_map or {}).items():
         try:
@@ -221,29 +183,25 @@ def compute_pct_changes(price_map: dict[str, float], anchor_date_iso: str | None
             "pct_1y": None,
         }
 
-    if anchor_date_iso:
-        eligible = [(d, v) for d, v in ordered if d <= anchor_date_iso]
-        if not eligible:
-            eligible = ordered
-    else:
-        eligible = ordered
+    # Latest print & as_of come from the item's own most recent available print (no backfilling)
+    latest_dt_str, latest_val = ordered[-1]
 
-    latest_dt_str, latest_val = eligible[-1]
-    latest_dt = datetime.date.fromisoformat(latest_dt_str)
-
-    # 1D: compare against the most recent prior trading day before latest_dt
+    # 1D: compare item's latest print against the immediately preceding available print in its series
     prior_1d = None
-    for d_s, v_s in reversed(eligible[:-1]):
+    for d_s, v_s in reversed(ordered[:-1]):
         if d_s < latest_dt_str and v_s > 0:
             prior_1d = v_s
             break
 
-    # 1W / 1M / 3M / 1Y: calendar-day lookback from latest_dt, stepping back to
-    # the preceding available working/trading day when target date is holiday/weekend.
+    # 7D / 1M / 3M / 1Y: start from the category header date (or item's latest date if header missing),
+    # subtract 7 / 30 / 91 / 365 calendar days, and find the nearest print on or before that target date.
+    ref_base_iso = header_date_iso or latest_dt_str
+    ref_base_dt = datetime.date.fromisoformat(ref_base_iso)
+
     def val_on_or_before_days(days_back: int) -> float | None:
-        cutoff = latest_dt - datetime.timedelta(days=days_back)
+        cutoff = ref_base_dt - datetime.timedelta(days=days_back)
         cutoff_iso = cutoff.isoformat()
-        for d_s, v_s in reversed(eligible):
+        for d_s, v_s in reversed(ordered):
             if d_s <= cutoff_iso and v_s > 0:
                 return v_s
         return None
@@ -267,10 +225,11 @@ def compute_pct_changes(price_map: dict[str, float], anchor_date_iso: str | None
 def run_yfinance_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+    max_today_iso = now_utc.astimezone(IST).date().isoformat()
 
     incremental_start_iso = (now_utc.date() - datetime.timedelta(days=INCREMENTAL_LOOKBACK_DAYS)).isoformat()
     pull_start_iso = SEED_START_DATE if seed_history else incremental_start_iso
-    end_iso = (now_utc.date() + datetime.timedelta(days=1)).isoformat()
+    end_iso = (now_utc.date() + datetime.timedelta(days=2)).isoformat()
     errors: list[str] = []
 
     store = load_json_dict(YFINANCE_HISTORY_FILE, {
@@ -315,21 +274,18 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                 stop_early = True
                 break
 
-            tz = SYMBOL_TZ.get(sym, US_EASTERN)
-            max_local_iso = now_utc.astimezone(tz).date().isoformat()
             t_entry = tickers_store.setdefault(sym, {"name": name, "category": cat, "detail": detail, "prices": {}})
             t_entry["name"] = name
             t_entry["category"] = cat
             t_entry["detail"] = detail
 
-            # When seeding, reset existing price history for all tickers before repopulating
             if seed_history:
                 t_entry["prices"] = {}
             prices = t_entry.setdefault("prices", {})
 
             if seed_history and sym == "^SPGGCD" and spggcd_excel_prices:
                 for d_xls, px_xls in spggcd_excel_prices.items():
-                    if d_xls <= max_local_iso:
+                    if d_xls <= max_today_iso:
                         prices[d_xls] = px_xls
 
             sym_pull_start = (
@@ -354,7 +310,7 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
                     squeezed = close_col.squeeze() if hasattr(close_col, "squeeze") else close_col
                     if hasattr(squeezed, "items"):
                         for idx_dt, val in squeezed.items():
-                            d_str = _bar_session_date_iso(idx_dt, sym, now_utc)
+                            d_str = _bar_native_date_iso(idx_dt, max_today_iso)
                             if val is not None and str(val) not in ("nan", "NaN"):
                                 px_d = float(val)
                                 if px_d == px_d and px_d > 0:
@@ -364,13 +320,13 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             except Exception as exc:
                 errors.append(f"YF hist {sym}: {sanitize_err(exc)}")
 
-            sess_dt_iso, sess_px = fetch_latest_session_print(sym, now_utc)
+            sess_dt_iso, sess_px = fetch_latest_session_print(sym, max_today_iso)
             if sess_dt_iso and sess_px is not None and sess_px > 0:
                 if sess_dt_iso not in daily_dates_seen:
                     prices[sess_dt_iso] = float(sess_px)
                     live_ok += 1
 
-            t_entry["prices"] = normalize_date_map(prices, max_local_iso)
+            t_entry["prices"] = normalize_date_map(prices, max_today_iso)
             time.sleep(YF_SLEEP_SEC)
 
     aligned_sections: dict[str, object] = {}
@@ -384,13 +340,13 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
             if valid_dates:
                 cat_dates.append(valid_dates[-1])
 
-        cat_anchor = max(cat_dates) if cat_dates else None
-        common_as_of[cat] = cat_anchor
+        cat_header_date = max(cat_dates) if cat_dates else None
+        common_as_of[cat] = cat_header_date
 
         rows = []
         for sym, name, detail in items:
             p_map = (tickers_store.get(sym) or {}).get("prices") or {}
-            st = compute_pct_changes(p_map, anchor_date_iso=cat_anchor)
+            st = compute_pct_changes(p_map, header_date_iso=cat_header_date)
             rows.append({
                 "symbol": sym,
                 "name": name,
@@ -406,17 +362,17 @@ def run_yfinance_fetch(seed_history: bool = False) -> dict:
         aligned_sections[cat] = rows
 
     ratios = {}
-    comm_anchor = common_as_of.get("commodities")
-    eq_anchor = common_as_of.get("equities")
-    for r_key, num_sym, den_sym, r_label, r_anchor in [
-        ("gold_silver", "GC=F", "SI=F", "Gold / Silver", comm_anchor),
-        ("gold_brent", "GC=F", "BZ=F", "Gold / Brent", comm_anchor),
-        ("ndx_spx", "^NDX", "^GSPC", "Nasdaq 100 / S&P 500", eq_anchor),
+    comm_header_date = common_as_of.get("commodities")
+    eq_header_date = common_as_of.get("equities")
+    for r_key, num_sym, den_sym, r_label, r_header_date in [
+        ("gold_silver", "GC=F", "SI=F", "Gold / Silver", comm_header_date),
+        ("gold_brent", "GC=F", "BZ=F", "Gold / Brent", comm_header_date),
+        ("ndx_spx", "^NDX", "^GSPC", "Nasdaq 100 / S&P 500", eq_header_date),
     ]:
         p_num = (tickers_store.get(num_sym) or {}).get("prices") or {}
         p_den = (tickers_store.get(den_sym) or {}).get("prices") or {}
         r_map = {d: (p_num[d] / p_den[d]) for d in p_num.keys() & p_den.keys() if p_den[d]}
-        st = compute_pct_changes(r_map, anchor_date_iso=r_anchor)
+        st = compute_pct_changes(r_map, header_date_iso=r_header_date)
         st["label"] = r_label
         ratios[r_key] = st
     aligned_sections["ratios"] = ratios
