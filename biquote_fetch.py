@@ -16,15 +16,14 @@ BIQUOTE_HISTORY_FILE = "biquote_history.json"
 BIQUOTE_CAL_URL = "https://biquote.io/api/calendar"
 
 INCREMENTAL_WINDOW_DAYS = 30
-SEED_WINDOW_DAYS = 90
-HISTORY_RETENTION_DAYS = 90
+SEED_WINDOW_DAYS = 60
+HISTORY_RETENTION_DAYS = 60
 FORWARD_WINDOW_DAYS = 14
 CHUNK_DAYS = 30
-
 HTTP_SLEEP_SEC = 0.15
 
 TIER_1_COUNTRIES = {"US"}
-TIER_2_COUNTRIES = {"EU", "GB", "IN", "AE", "SA"}
+TIER_2_COUNTRIES = {"EU", "EA", "GB", "IN", "AE", "SA"}
 TIER_3_COUNTRIES = {
     "CA", "AU", "CN", "JP", "NZ", "CH", "DE", "ES", "FR", "IT",
     "NO", "SE", "KR", "BR", "MX", "EG", "TR",
@@ -38,38 +37,12 @@ CAL_SLICES = [
     ("TIER_3_C", "KR,BR,MX,EG,TR"),
 ]
 
-REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "LATAM"]
+REGION_GROUPS = ["NTAM", "EURZ", "MENA", "APAC", "LTAM", "OTH"]
 MENA_CODES = {"SA", "AE", "TR", "EG"}
 NA_CODES = {"US", "CA"}
 APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
 LATAM_CODES = {"BR", "MX"}
-EUROPE_CODES = {"EU", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
-
-COUNTRY_IMPORTANCE_RANK = {
-    "US": 1,
-    "EU": 2,
-    "GB": 3,
-    "IN": 4,
-    "AE": 5,
-    "SA": 6,
-    "DE": 7,
-    "FR": 8,
-    "IT": 9,
-    "ES": 10,
-    "CA": 11,
-    "JP": 12,
-    "CN": 13,
-    "AU": 14,
-    "NZ": 15,
-    "CH": 16,
-    "NO": 17,
-    "SE": 18,
-    "KR": 19,
-    "BR": 20,
-    "MX": 21,
-    "TR": 22,
-    "EG": 23,
-}
+EUROPE_CODES = {"EU", "EA", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
 
 NSA_NAME_RE = re.compile(r"\bn\.?\s*s\.?\s*a\.?\b", re.I)
 ISM_US_PMI_RE = re.compile(
@@ -135,8 +108,17 @@ def clean_txt(val: object) -> str:
     return re.sub(r"\s+", " ", txt).strip()
 
 
+def normalize_country_code(raw_code: object) -> str:
+    c = clean_txt(raw_code).upper()
+    if c in ("EU", "XM", "EURO", "ECB"):
+        return "EA"
+    if c == "UK":
+        return "GB"
+    return c
+
+
 def get_country_tier(country_code: str) -> int | None:
-    c = str(country_code or "").strip().upper()
+    c = normalize_country_code(country_code)
     if c in TIER_1_COUNTRIES:
         return 1
     if c in TIER_2_COUNTRIES:
@@ -239,18 +221,18 @@ def parse_event_dt(raw_time: object) -> datetime.datetime | None:
 
 
 def classify_region(country_code: str) -> str:
-    c = str(country_code or "").strip().upper()
+    c = normalize_country_code(country_code)
     if c in MENA_CODES:
         return "MENA"
     if c in NA_CODES:
-        return "North America"
+        return "NTAM"
     if c in APAC_CODES:
         return "APAC"
     if c in LATAM_CODES:
-        return "LATAM"
+        return "LTAM"
     if c in EUROPE_CODES:
-        return "Europe"
-    return "Other"
+        return "EURZ"
+    return "OTH"
 
 
 def format_ist_display(dt_utc: datetime.datetime | None, time_mode: str) -> str:
@@ -269,7 +251,7 @@ def evaluate_event_rules(
     unit_norm: str,
     importance: str,
 ) -> tuple[bool, str | None]:
-    c_up = clean_txt(country).upper()
+    c_up = normalize_country_code(country)
     tier = get_country_tier(c_up)
     if tier is None or unit_norm in ("currency", "position"):
         return False, None
@@ -374,9 +356,11 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
     prev_store = load_json_dict(BIQUOTE_HISTORY_FILE, {})
     prev_events = prev_store.get("events") if isinstance(prev_store.get("events"), list) else []
+    if not prev_events and isinstance(prev_store.get("groups"), dict):
+        prev_events = [ev for grp_list in prev_store["groups"].values() for ev in (grp_list or []) if isinstance(ev, dict)]
+
     prev_fallback = {
         "groups": prev_store.get("groups") if isinstance(prev_store.get("groups"), dict) else {},
-        "events": prev_events,
         "last_updated_ist": (prev_store.get("meta") or {}).get("last_updated_ist"),
     }
 
@@ -388,7 +372,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         ts = int(ev.get("ts_epoch") or 0)
         if not eid or (ts != 0 and ts < cutoff_60d_epoch):
             continue
-        country = clean_txt(ev.get("country")).upper()
+        country = normalize_country_code(ev.get("country"))
         name = clean_txt(ev.get("indicator"))
         unit_norm = normalize_unit(ev.get("unit"))
         sector_val = clean_txt(ev.get("sector"))
@@ -429,7 +413,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
             for raw_ev in rows:
                 ev_id = clean_txt(raw_ev.get("eventId") or raw_ev.get("id"))
-                country = clean_txt(raw_ev.get("countryCode") or raw_ev.get("country")).upper()
+                country = normalize_country_code(raw_ev.get("countryCode") or raw_ev.get("country"))
                 name = clean_txt(raw_ev.get("name") or raw_ev.get("title") or raw_ev.get("indicator"))
                 if not name:
                     continue
@@ -495,7 +479,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
         reg = ev.get("region_group") if ev.get("region_group") in REGION_GROUPS else classify_region(ev.get("country") or "")
         if reg not in REGION_GROUPS:
-            continue
+            reg = "OTH"
         ev["region_group"] = reg
         ev["is_future"] = is_fut
         ev["actual"] = "--" if is_fut else restrict_decimals_str(ev.get("actual"), 2)
@@ -529,6 +513,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
     save_json_dict(BIQUOTE_HISTORY_FILE, store)
     print(f"Wrote {BIQUOTE_HISTORY_FILE}: kept={total_kept}, errors={len(errors)}")
     return store
+
 
 def main() -> None:
     seed_mode = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
