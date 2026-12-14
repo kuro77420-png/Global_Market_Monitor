@@ -17,6 +17,7 @@ UTC = ZoneInfo("UTC")
 
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+FIXED_TRIAGE_BATCHES = 10
 TRIAGE_BATCH_SIZE = 15
 TRIAGE_MAX_OUTPUT_TOKENS = 3600
 BATCH_SLEEP_SEC = 3.5
@@ -873,8 +874,10 @@ IMPORTANCE:
 CORPORATE FLAG: corporate=true when the story is mainly about ONE company or issuer (earnings, deals, single-stock moves, company bond/loan/rating actions, company-specific news). corporate=false for sovereign, central-bank, macro, market-wide (index/yield/FX/commodity), sector-wide, GCC/government, and agency outlooks on countries or systems.
 
 SUMMARY (only when keep=true; written by you, never copied from the snippet): 2 to 3 crisp sentences, MAX 60 words in total, as one flowing passage: WHAT happened (event, print, decision or move) and WHY/HOW it happened (the driver), then the IMPACT (market, rate or policy implication).
-- Include the key data points given in the input (levels, % or bp moves, prints vs forecast/prior, rating/outlook, dates). Never invent numbers, names, quotes or events.
-- If the input does not state the driver or the impact, give the standard market logic in hedged wording ("likely", "typically points to") rather than padding or saying the source is silent.
+- Use dd-mmm dates for occurred events (such as policy decisions or meetings) and mmm-yy for data releases whenever stated in the input; never invent dates.
+- Use standard worldwide abbreviations (such as CPI, Inflation, GDP, PMI, FOMC, ECB, RBI, BoE, BoJ, UST, CDS, OAS, FX) instead of spelling out full terms (use CPI, not consumer price inflation), and write in clear, everyday plain English rather than overly dense jargon.
+- Include the key data points given in the input (levels, % or bp moves, prints vs forecast/prior, rating/outlook). Never invent numbers, names, quotes or events.
+- If the input does not state the driver or the impact, give the standard market logic in hedged wording ("likely", "typically") rather than padding or saying the source is silent.
 - Plain prose, no bullets, no labels like "What happened:", no repetition of the headline wording, no source names, no filler.
 """
 
@@ -1357,9 +1360,10 @@ def triage_and_dedupe(
     time_left=None,
     retag_days: int = 0,
     min_time: float = 25.0,
+    resummarize_all: bool = False,
 ) -> dict:
-    """Triage the pending queue (+ rule-only items still lacking a Gemini summary, + optional legacy re-tag),
-    apply rule-based fallback for stale pending items, then deduplicate and cap same-day repeats."""
+    """Triage the pending queue (+ items missing a Gemini summary, or all kept items when resummarize_all=True),
+    then deduplicate and cap same-day repeats."""
     items: list[dict] = list(store.get("items") or [])
     pending: list[dict] = list(store.get("pending") or [])
     errors: list[str] = []
@@ -1369,7 +1373,8 @@ def triage_and_dedupe(
     reproc = [
         it for it in items
         if it.get("origin") != "calendar" and (
-            (not it.get("summarized") or not clean_txt(it.get("summary")))
+            resummarize_all
+            or (not it.get("summarized") or not clean_txt(it.get("summary")))
             or (retag_days > 0 and int(it.get("v") or 1) < SCHEMA_VERSION and int(it.get("ts_epoch") or 0) >= retag_cut)
         )
     ]
