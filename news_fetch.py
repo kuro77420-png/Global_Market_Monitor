@@ -329,15 +329,18 @@ def select_section_items(key: str, pool: list[dict]) -> list[dict]:
 
 STYLE_RULES = (
     "STYLE (applies to every text): crisp, one flowing passage of plain prose, never bullets, labels or headings. "
+    "Use clear, accessible plain English rather than overly dense jargon, and use standard worldwide abbreviations "
+    "(such as CPI, Inflation, GDP, PMI, FOMC, ECB, RBI, BoE, BoJ, UST, CDS, OAS, FX) instead of spelled-out terms "
+    "(e.g., write CPI rather than consumer price inflation). Use dd-mmm for occurred events (policy decisions, meetings) "
+    "and mmm-yy for data releases when stated in the input; never invent dates. "
     "Move naturally from WHAT happened and WHY/HOW, to the IMPACT, joining sentences with connectors (as, which, so, while) "
     "instead of restarting each sentence with the same lead-in. Every sentence must carry datapoints that appear in the input "
-    "(levels, % or bp moves, prints vs forecast/prior, dates, rating/outlook); no scene-setting or filler. "
-    "Every number, name and date must come from the input; never invent any and never use outside knowledge. "
+    "(levels, % or bp moves, prints vs forecast/prior, rating/outlook); no scene-setting or filler. "
+    "Every number and name must come from the input; never invent any and never use outside knowledge. "
     "If the input does not support a driver or impact, say only what is known or use clearly hedged market logic "
     "('likely', 'typically'). Do not mention 'the input', 'headlines', 'articles' or sources. Sovereign, central-bank, "
     "macro and market-wide developments only; ignore any single-company story."
 )
-
 
 def gen_sections(todo: dict[str, list[dict]], api_key: str):
     briefs = {k: [_brief(it) for it in v] for k, v in todo.items()}
@@ -375,6 +378,8 @@ def gen_policy(todo: dict[str, dict], api_key: str):
         "You are a fixed-income and central-bank strategist. For each code write the policy-expectations text from the "
         f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS, listed newest first). "
         "Write EXACTLY 2 sentences per code, MAX 50 words in total.\n"
+        "Use dd-mmm for occurred policy decisions or meetings and mmm-yy for data releases when stated in the input; "
+        "use standard abbreviations (CPI, Inflation, etc.) and clear plain English.\n"
         f"{STYLE_RULES}\n"
         "FACT RULES: a decision (hike, cut or hold) may be stated ONLY if an item states it. If items conflict, the most "
         "recent item wins; a later hike or cut overrides an earlier 'hold' or expectation. Never write 'maintained' or 'held' "
@@ -486,6 +491,7 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
     pol_cut = now_ts - POLICY_LOOKBACK_DAYS * 86400
     pool15 = [it for it in items if int(it.get("ts_epoch") or 0) >= pol_cut]
     groups: dict[str, dict] = {}
+     
     for code in POLICY_TAKEAWAY_CODES:
         if code in SPREAD_MODE_CODES:
             g, mode, countries = code, "spread", {code}
@@ -561,11 +567,17 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
         for c in pol_todo:
             sigs.pop(f"pol:{c}", None)
     for code in POLICY_TAKEAWAY_CODES:
-        if code in EURO_MEMBER_CODES and code not in SPREAD_MODE_CODES:   # DE
-            if "EA" in policy:
-                policy[code] = dict(policy["EA"], note="ECB (euro-area policy)")
-            else:
-                policy.pop(code, None)
+        if code in EURO_MEMBER_CODES and code not in SPREAD_MODE_CODES:   # DE stays in spread mode, not ECB copy
+            policy.pop(code, None)
+
+    expected_labels = {"ECB": "ECB"}
+    for code in POLICY_TAKEAWAY_CODES:
+        if code in SPREAD_MODE_CODES or code not in EURO_MEMBER_CODES:
+            expected_labels[code] = code
+
+    missing_codes = [lbl for k, lbl in expected_labels.items() if k not in policy]
+    tk["policy_missing"] = missing_codes
+
     for k in [k for k, v in sigs.items() if isinstance(v, str) and v.startswith("pending:")]:
         sigs.pop(k, None)
     return diag
