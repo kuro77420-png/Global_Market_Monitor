@@ -17,7 +17,7 @@ SCRIPT_BUDGET_SEC = 180.0
 YFINANCE_HISTORY_FILE = "yfinance_history.json"
 
 SEED_START_DATE = "2024-01-01"
-INCREMENTAL_LOOKBACK_DAYS = 45
+INCREMENTAL_LOOKBACK_DAYS = 15
 YF_SLEEP_SEC = 0.15
 
 SYMBOL_TZ = {
@@ -51,6 +51,7 @@ SYMBOL_TZ = {
     "USDCHF=X": US_EASTERN,
     "USDCNY=X": US_EASTERN,
     "USDINR=X": US_EASTERN,
+    "GBPINR=X": IST
 }
 
 # Tuple format: (symbol, display_name, group_label)
@@ -90,6 +91,7 @@ YF_ASSETS = {
         ("USDCHF=X", "USD/CHF", ""),
         ("USDCNY=X", "USD/CNY", ""),
         ("USDINR=X", "USD/INR", ""),
+        ("GBPINR=X", "GBP/INR", ""),
     ],
 }
 
@@ -152,7 +154,7 @@ def _bar_session_date_iso(idx_dt: object, sym: str, now_utc: datetime.datetime) 
 def fetch_latest_session_print(sym: str, now_utc: datetime.datetime) -> tuple[str | None, float | None]:
     try:
         tkr = yf.Ticker(sym)
-        h1 = tkr.history(period="2d", interval="1h", auto_adjust=True)
+        h1 = tkr.history(period="1d", interval="1h", auto_adjust=True)
         if h1 is not None and not h1.empty and "Close" in h1:
             s = h1["Close"].dropna()
             if not s.empty:
@@ -164,7 +166,6 @@ def fetch_latest_session_print(sym: str, now_utc: datetime.datetime) -> tuple[st
     except Exception:
         pass
     return None, None
-
 
 def compute_pct_changes(price_map: dict[str, float]) -> dict:
     ordered = sorted((k, float(v)) for k, v in (price_map or {}).items())
@@ -184,10 +185,10 @@ def compute_pct_changes(price_map: dict[str, float]) -> dict:
     def pct(ref: float | None) -> float | None:
         if ref is None or ref == 0:
             return None
-        return round(((latest_val - ref) / ref) * 100.0, 2)
+        return ((latest_val - ref) / ref) * 100.0
 
     return {
-        "current": round(latest_val, 2),
+        "current": latest_val,
         "as_of": latest_dt_str,
         "pct_1d": pct(prior_1d),
         "pct_1w": pct(val_on_or_before_days(7)),
@@ -195,8 +196,7 @@ def compute_pct_changes(price_map: dict[str, float]) -> dict:
         "pct_3m": pct(val_on_or_before_days(91)),
         "pct_1y": pct(val_on_or_before_days(365)),
     }
-
-
+    
 def run_yfinance_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
