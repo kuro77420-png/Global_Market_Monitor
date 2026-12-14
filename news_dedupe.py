@@ -3,8 +3,8 @@
 1. Prunes items older than WINDOW_RETENTION_DAYS (45), purges legacy Biquote calendar items and re-applies
    current noise / ratings-scope / tier rules (shrinks news_history.json; no API calls).
 2. Triages pending items, any stored item still lacking a Gemini summary, and - optionally -
-   items from an older schema (RETAG_DAYS > 0, re-summarised in the 2-3 sentence format), newest first,
-   in batches of 15. There is no rule-based summary fallback: items without a Gemini summary stay pending.
+   items from an older schema or all items when RESUMMARIZE_ALL=true, newest first,
+   in fixed batches of 15 (10 batches max per run).
 3. Deduplicates (exact link/id -> title-token similarity -> same-day theme cap) and updates
    importance via corroboration using news_config.py.
 """
@@ -24,7 +24,6 @@ from news_config import (
 )
 
 NEWS_HISTORY_FILE = "news_history.json"
-DEFAULT_MAX_BATCHES = 10
 START_TS = time.monotonic()
 BUDGET_SEC = float(os.environ.get("MAINT_BUDGET_SEC", os.environ.get("NEWS_BUDGET_SEC", "420")))
 
@@ -53,13 +52,7 @@ def run_dedupe_and_summarize(
     store.setdefault("pending", [])
     before = len(store.get("items") or [])
 
-    # Step 1: Retag/normalize, prune expired items, and drop unnecessary/out-of-scope items
     prune = prune_store(store, now_ts)
-
-    # Step 2: Deduplicate before summarization
-    store["items"] = deduped_items
-
-    # Step 3: Summarize (missing summaries, or all if resummarize_all=True) & re-dedupe
     res = triage_and_dedupe(
         store,
         api_key,
@@ -69,7 +62,6 @@ def run_dedupe_and_summarize(
         retag_days=retag_days,
         resummarize_all=resummarize_all,
     )
-    res["dedupe_removed"] = int(res.get("dedupe_removed") or 0) + pre_dedupe_removed
 
     items = store["items"]
     items.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
