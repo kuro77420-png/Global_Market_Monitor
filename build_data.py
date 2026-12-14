@@ -18,10 +18,9 @@ YFINANCE_HISTORY_FILE = "yfinance_history.json"
 OUT_DATA_FILE = "data.json"
 
 WINDOW_RETENTION_DAYS = 45
-POLICY_SUMMARY_DAYS = 15
 NO_POLICY_GAP_CODES = {"FR", "IT", "ES"}
 
-REGION_GROUPS = ["North America", "Europe", "MENA", "APAC", "LATAM"]
+CAL_REGION_GROUPS = ["NTAM", "EURZ", "MENA", "APAC", "LTAM", "OTH"]
 SOV_REGION_ORDER = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
 SHORT_TENORS = ["1M", "3M", "6M", "1Y"]
 CURVE_TENORS = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
@@ -32,15 +31,19 @@ LEGACY_REGION_MAP = {
     "N.AM": "NTAM",
     "NAM": "NTAM",
     "NA": "NTAM",
+    "NORTH AMERICA": "NTAM",
     "L.AM": "LTAM",
     "LAM": "LTAM",
     "LATAM": "LTAM",
+    "LATIN AMERICA": "LTAM",
     "EURO": "EURZ",
     "EU": "EURZ",
     "EA": "EURZ",
     "EMEA": "EURZ",
+    "EUROPE": "EURZ",
     "GCC": "MENA",
     "OTHER": "OTH",
+    "GLOBAL": "OTH",
 }
 
 LEGACY_TOPIC_MAP = {
@@ -61,29 +64,38 @@ MENA_COUNTRY_CODES = {"SA", "AE", "QA", "KW", "OM", "BH", "EG", "TR"}
 SOV_IMPORTANCE_RANK = {
     "US": 1,
     "CA": 2,
-    "DE": 3,
-    "FR": 4,
-    "IT": 5,
-    "ES": 6,
-    "GB": 7,
-    "NO": 8,
-    "SE": 9,
-    "CH": 10,
-    "AU": 11,
-    "NZ": 12,
-    "KR": 13,
-    "JP": 14,
-    "CN": 15,
-    "IN": 16,
-    "MX": 17,
-    "BR": 18,
-    "TR": 19,
-    "EG": 20,
+    "EA": 3,
+    "EU": 3,
+    "DE": 4,
+    "FR": 5,
+    "IT": 6,
+    "ES": 7,
+    "GB": 8,
+    "NO": 9,
+    "SE": 10,
+    "CH": 11,
+    "AU": 12,
+    "NZ": 13,
+    "KR": 14,
+    "JP": 15,
+    "CN": 16,
+    "IN": 17,
+    "MX": 18,
+    "BR": 19,
+    "SA": 20,
+    "AE": 21,
+    "QA": 22,
+    "KW": 23,
+    "OM": 24,
+    "BH": 25,
+    "TR": 26,
+    "EG": 27,
 }
 
 CODE_TO_CANONICAL_COUNTRY = {
     "US": "United States",
     "CA": "Canada",
+    "EA": "Euro Area",
     "DE": "Germany",
     "FR": "France",
     "IT": "Italy",
@@ -108,6 +120,10 @@ NAME_TO_CODE = {
     "united states": "US",
     "usa": "US",
     "canada": "CA",
+    "euro area": "EA",
+    "eurozone": "EA",
+    "eu": "EA",
+    "ecb": "EA",
     "germany": "DE",
     "france": "FR",
     "italy": "IT",
@@ -135,6 +151,7 @@ NAME_TO_CODE = {
 BIS_DEFAULT_REGION = {
     "US": "North America",
     "CA": "North America",
+    "EA": "Europe",
     "DE": "Europe",
     "FR": "Europe",
     "IT": "Europe",
@@ -149,8 +166,8 @@ BIS_DEFAULT_REGION = {
     "IN": "APAC",
     "CN": "APAC",
     "KR": "APAC",
-    "BR": "LATAM",
-    "MX": "LATAM",
+    "BR": "Latin America",
+    "MX": "Latin America",
     "TR": "MENA",
     "EG": "MENA",
 }
@@ -227,13 +244,17 @@ def _gap_bps_or_none(code: str, tenor: str, raw_gap: object, yield_pct: object, 
     return None
 
 
-def resolve_country_code(raw_code: object, raw_name: object) -> str:
+def resolve_country_code(raw_code: object, raw_name: object = "") -> str:
     c = clean_txt(raw_code).upper()
     n = clean_txt(raw_name).lower()
     if c == "SA" or n == "saudi arabia":
         return ""
     if c == "XM" and n == "germany":
         return "DE"
+    if c in ("EU", "XM", "EURO", "ECB", "EA"):
+        return "EA"
+    if c == "UK":
+        return "GB"
     if c in CODE_TO_CANONICAL_COUNTRY:
         return c
     if n in NAME_TO_CODE:
@@ -241,8 +262,8 @@ def resolve_country_code(raw_code: object, raw_name: object) -> str:
     return c or clean_txt(raw_name).upper()
 
 
-def classify_region_group(country_code: str, raw_region: object = "") -> str:
-    cc = clean_txt(country_code).upper()
+def classify_sov_region(country_code: str, raw_region: object = "") -> str:
+    cc = resolve_country_code(country_code)
     if cc in MENA_COUNTRY_CODES:
         return "MENA"
     if cc in {"US", "CA"}:
@@ -250,21 +271,35 @@ def classify_region_group(country_code: str, raw_region: object = "") -> str:
     if cc in {"IN", "JP", "AU", "NZ", "CN", "KR", "SG", "HK", "TW", "TH", "MY", "ID", "PH"}:
         return "APAC"
     if cc in {"BR", "MX", "CL", "CO", "AR", "PE"}:
-        return "LATAM"
-    if cc in {"EU", "XM", "DE", "FR", "IT", "ES", "GB", "UK", "CH", "SE", "NO"}:
+        return "Latin America"
+    if cc in {"EA", "DE", "FR", "IT", "ES", "GB", "CH", "SE", "NO"}:
         return "Europe"
     reg = clean_txt(raw_region)
-    if reg == "GCC":
+    if reg in ("GCC", "MENA"):
         return "MENA"
-    if reg in REGION_GROUPS:
-        return reg
+    if reg in ("LATAM", "LTAM", "Latin America"):
+        return "Latin America"
+    if reg in ("EURZ", "Europe"):
+        return "Europe"
+    if reg in ("NTAM", "North America"):
+        return "North America"
+    if reg in ("APAC",):
+        return "APAC"
     return "Other"
 
 
 def normalize_region_code(val: object, country_code: str = "") -> str:
-    cc = clean_txt(country_code).upper()
+    cc = resolve_country_code(country_code)
     if cc in MENA_COUNTRY_CODES:
         return "MENA"
+    if cc in {"US", "CA"}:
+        return "NTAM"
+    if cc in {"EA", "DE", "FR", "IT", "ES", "GB", "CH", "SE", "NO"}:
+        return "EURZ"
+    if cc in {"IN", "JP", "AU", "NZ", "CN", "KR"}:
+        return "APAC"
+    if cc in {"BR", "MX"}:
+        return "LTAM"
     reg = clean_txt(val).upper()
     if reg in NEWS_REGIONS:
         return reg
@@ -309,10 +344,11 @@ def _policy_map_from_store(news_store: dict) -> dict[str, str]:
         return {}
     out: dict[str, str] = {}
     for k, v in pol.items():
+        code = resolve_country_code(k)
         if isinstance(v, dict) and clean_txt(v.get("text")):
-            out[str(k).upper()] = clean_txt(v.get("text"))
+            out[code] = clean_txt(v.get("text"))
         elif isinstance(v, str) and clean_txt(v):
-            out[str(k).upper()] = clean_txt(v)
+            out[code] = clean_txt(v)
     return out
 
 
@@ -322,8 +358,9 @@ def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     if isinstance(pol, dict):
         for k, v in pol.items():
+            code = resolve_country_code(k)
             if isinstance(v, dict) and isinstance(v.get("sources"), list):
-                out[str(k).upper()] = [
+                out[code] = [
                     {"title": clean_txt(x.get("title")), "source": clean_txt(x.get("source")),
                      "link": clean_txt(x.get("link")), "when": clean_txt(x.get("when"))}
                     for x in v["sources"] if isinstance(x, dict) and clean_txt(x.get("link"))
@@ -332,21 +369,21 @@ def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
 
 
 def _policy_meta_from_store(news_store: dict) -> dict[str, dict]:
-    """Gemini's stance (HAWKISH/DOVISH/NEUTRAL) and mode per country; used instead of the keyword-count stance."""
     tk = news_store.get("takeaways")
     pol = tk.get("policy") if isinstance(tk, dict) else {}
     out: dict[str, dict] = {}
     if isinstance(pol, dict):
         for k, v in pol.items():
+            code = resolve_country_code(k)
             if isinstance(v, dict) and clean_txt(v.get("text")):
-                out[str(k).upper()] = {
+                out[code] = {
                     "stance": clean_txt(v.get("stance")).lower(),
                     "mode": clean_txt(v.get("mode")) or "policy",
                 }
     return out
 
 
-def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, dict], dict]:
+def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, object]]:
     cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
     raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
     policy_texts = _policy_map_from_store(news_store)
@@ -354,10 +391,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
     policy_meta = _policy_meta_from_store(news_store)
 
     cleaned: list[dict] = []
-    country_bucket: dict[str, dict] = {}
-    session_counts_by_date: dict[str, int] = {}
-    topic_counts: dict[str, int] = {}
-    region_counts: dict[str, int] = {}
+    country_bucket: dict[str, object] = {}
 
     for it in raw_items:
         ts = int(it.get("ts_epoch") or 0)
@@ -366,10 +400,11 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
         title = clean_txt(it.get("title"))
         if not title:
             continue
-        summ = clean_txt(it.get("summary"))   # Gemini-written only: no snippet / rule-based fallback
+        summ = clean_txt(it.get("summary"))
         if it.get("origin") == "calendar" or not summ:
             continue
-        cc = clean_txt(it.get("country")).upper() or "GLOBAL"
+        raw_cc = clean_txt(it.get("country")).upper()
+        cc = "GLOBAL" if raw_cc in ("GLOBAL", "OTHER", "") else (resolve_country_code(raw_cc) or raw_cc)
         reg = normalize_region_code(it.get("region"), country_code=cc)
         top = normalize_topic_code(it.get("topic"), title, summ)
         tags = [clean_txt(t) for t in (it.get("tags") or []) if clean_txt(t)]
@@ -381,7 +416,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             if isinstance(r, dict) and clean_txt(r.get("source"))
         ]
 
-        item_dict = {
+        cleaned.append({
             "id": clean_txt(it.get("id")) or f"{ts}-{abs(hash(title))}",
             "region": reg,
             "topic": top,
@@ -397,14 +432,7 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
             "link": clean_txt(it.get("link")),
             "importance": imp,
             "related_sources": rel_out[:5],
-        }
-        cleaned.append(item_dict)
-
-        region_counts[reg] = region_counts.get(reg, 0) + 1
-        topic_counts[top] = topic_counts.get(top, 0) + 1
-        if ts > 0:
-            day_key = datetime.datetime.fromtimestamp(ts, tz=IST).strftime("%Y-%m-%d")
-            session_counts_by_date[day_key] = session_counts_by_date.get(day_key, 0) + 1
+        })
 
         if cc not in ("GLOBAL", "OTHER", ""):
             entry = country_bucket.setdefault(
@@ -413,95 +441,60 @@ def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[li
                     "country": cc,
                     "region": reg,
                     "item_count": 0,
-                    "policy_rate_mentions": 0,
-                    "inflation_mentions": 0,
-                    "outlook_mentions": 0,
                     "latest_headline": title,
                     "latest_summary": summ,
                     "policy_summary": "",
                     "latest_ts_epoch": ts,
-                    "stance": "neutral",
+                    "stance": "",
                 },
             )
-            entry["item_count"] += 1
-            if ts >= entry["latest_ts_epoch"]:
-                entry["latest_ts_epoch"] = ts
-                entry["latest_headline"] = title
-                entry["latest_summary"] = summ
+            if isinstance(entry, dict):
+                entry["item_count"] = int(entry.get("item_count") or 0) + 1
+                if ts >= int(entry.get("latest_ts_epoch") or 0):
+                    entry["latest_ts_epoch"] = ts
+                    entry["latest_headline"] = title
+                    entry["latest_summary"] = summ
 
-            tag_set = {t.lower() for t in tags}
-            text_l = f"{title} {summ}".lower()
-            if "policy rate" in tag_set or top == "FICC" or "rate" in text_l or "central bank" in text_l:
-                entry["policy_rate_mentions"] += 1
-            if "inflation" in tag_set or "cpi" in text_l or "inflation" in text_l:
-                entry["inflation_mentions"] += 1
-            if "outlook" in tag_set or top == "OTLK" or "2027" in text_l:
-                entry["outlook_mentions"] += 1
-
-            hawkish_hits = len(re.findall(r"\b(hike\w*|hawkish|tighten\w*|higher|surges?|jumps?|sticky|accelerat\w*)\b", text_l))
-            dovish_hits = len(re.findall(r"\b(cut\w*|dovish|eas\w*|lower|cools?|dips?|falls?|slides?)\b", text_l))
-            if hawkish_hits > dovish_hits:
-                entry["stance"] = "hawkish"
-            elif dovish_hits > hawkish_hits:
-                entry["stance"] = "dovish"
-
-    for cc in policy_texts:   # e.g. DE gets the ECB text even when no Germany-tagged item exists
+    for cc in policy_texts:
         if cc not in country_bucket and cc not in ("GLOBAL", "OTHER", ""):
             country_bucket[cc] = {
-                "country": cc, "region": normalize_region_code(None, country_code=cc), "item_count": 0,
-                "policy_rate_mentions": 0, "inflation_mentions": 0, "outlook_mentions": 0,
-                "latest_headline": "", "latest_summary": "", "policy_summary": "", "latest_ts_epoch": 0, "stance": "",
+                "country": cc,
+                "region": normalize_region_code(None, country_code=cc),
+                "item_count": 0,
+                "latest_headline": "",
+                "latest_summary": "",
+                "policy_summary": "",
+                "latest_ts_epoch": 0,
+                "stance": "",
             }
+
     for cc, entry in country_bucket.items():
-        # Gemini-written 2-sentence policy text only; empty when there is no supporting news (no fallback text)
+        if not isinstance(entry, dict):
+            continue
         entry["policy_summary"] = policy_texts.get(cc, "")
         pm = policy_meta.get(cc)
-        # FR/IT/ES (spread mode) and countries without a policy text carry no stance label
         entry["stance"] = (pm["stance"] if pm and pm["mode"] != "spread" else "")
-        entry["policy_sources"] = policy_srcs.get(cc, [])   # links the policy text was written from
+        entry["policy_sources"] = policy_srcs.get(cc, [])
 
-    cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
-    active_session_date = (
-        max(session_counts_by_date.keys())
-        if session_counts_by_date
-        else now_utc.astimezone(IST).strftime("%Y-%m-%d")
-    )
-    market_session = {
-        "effective_session_date_ist": active_session_date,
-        "retention_days": WINDOW_RETENTION_DAYS,
-        "items_in_window": len(cleaned),
-        "by_region": region_counts,
-        "by_topic": topic_counts,
-        "top_headlines": [
-            {
-                "title": x["title"],
-                "country": x["country"],
-                "region": x["region"],
-                "topic": x["topic"],
-                "published_ist": x["published_ist"],
-            }
-            for x in cleaned[:8]
-        ],
-    }
     pol_missing = (news_store.get("takeaways") or {}).get("policy_missing")
     if isinstance(pol_missing, list):
         country_bucket["_missing_countries"] = [clean_txt(x) for x in pol_missing if clean_txt(x)]
-        
-    return cleaned[:180], country_bucket, market_session
+
+    cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
+    return cleaned[:180], country_bucket
+
 
 def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[str, list[dict]]:
-    grouped: dict[str, list[dict]] = {g: [] for g in REGION_GROUPS}
-    raw_events = bq_store.get("events")
-    if not isinstance(raw_events, list) or not raw_events:
-        grp_src = bq_store.get("groups") or {}
-        raw_events = [ev for g in grp_src.values() for ev in (g or [])]
+    grouped: dict[str, list[dict]] = {g: [] for g in CAL_REGION_GROUPS}
+    grp_src = bq_store.get("groups") if isinstance(bq_store.get("groups"), dict) else {}
+    raw_events = [ev for g in grp_src.values() for ev in (g or []) if isinstance(ev, dict)]
+    if not raw_events and isinstance(bq_store.get("events"), list):
+        raw_events = [ev for ev in bq_store["events"] if isinstance(ev, dict)]
 
     now_epoch = int(now_utc.timestamp())
     seen: set[str] = set()
 
-    for ev in (raw_events or []):
-        if not isinstance(ev, dict):
-            continue
+    for ev in raw_events:
         indicator = clean_txt(ev.get("indicator") or ev.get("name"))
         if not indicator:
             continue
@@ -510,10 +503,11 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
         if SPEECH_SUMMIT_RE.search(indicator) and not is_future:
             continue
 
-        cc = clean_txt(ev.get("country")).upper()
-        reg = classify_region_group(cc, ev.get("region_group"))
+        raw_c = clean_txt(ev.get("country")).upper()
+        cc = "SA" if raw_c == "SA" else (resolve_country_code(raw_c) or raw_c)
+        reg = normalize_region_code(ev.get("region_group"), country_code=cc)
         if reg not in grouped:
-            continue
+            reg = "OTH"
 
         eid = clean_txt(ev.get("event_id")) or f"{reg}|{ts}|{indicator}"
         if eid in seen:
@@ -537,7 +531,16 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
             "multiplier": clean_txt(ev.get("multiplier")),
         })
 
+    for g in CAL_REGION_GROUPS:
+        grouped[g].sort(key=lambda r: (
+            SOV_IMPORTANCE_RANK.get(str(r.get("country") or "").upper(), 999),
+            str(r.get("country") or ""),
+            int(r.get("ts_epoch") or 0),
+            str(r.get("indicator") or ""),
+        ))
+
     return grouped
+
 
 def _compute_series_stats_from_obs(obs_map: dict, is_bps_diff: bool = False, whole_bps: bool = False) -> dict:
     ordered = []
@@ -597,24 +600,7 @@ def _snap_stats(snap_item: dict, fallback_as_of: str | None = None, whole_bps: b
     }
 
 
-def _classify_curve_regime(spread_2s10s_bps: int | float | None, movement_1m_bps: int | float | None) -> str:
-    if not isinstance(spread_2s10s_bps, (int, float)):
-        return "Unclassified"
-    s210 = float(spread_2s10s_bps)
-    slope_state = "Inverted" if s210 < 0 else ("Flat" if s210 < 25 else "Normal")
-    if not isinstance(movement_1m_bps, (int, float)):
-        return slope_state
-    m1m = float(movement_1m_bps)
-    if m1m >= 15:
-        pace = "Bearish / Rising"
-    elif m1m <= -15:
-        pace = "Bullish / Falling"
-    else:
-        pace = "Range-Bound"
-    return f"{slope_state} ({pace})"
-
-
-def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, dict, str | None, str | None]:
+def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, str | None, str | None]:
     ust_tenors_store = (fed_store.get("ust_par") or {}).get("tenors") or {}
     fred_series_store = (fed_store.get("fred") or {}).get("series") or {}
     latest_snap = fed_store.get("latest_snapshot") or {}
@@ -663,14 +649,6 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, d
             if isinstance((ust_curve.get(t) or {}).get(field_key), (int, float))
         ]
         curve_movement[field_key] = int(round(sum(vals) / len(vals))) if vals else None
-
-    spread_2s10s = (yield_spreads.get("2s10s_bps") or {}).get("close")
-    curve_regimes = {
-        "regime": _classify_curve_regime(spread_2s10s, curve_movement.get("chg_1m")),
-        "regime_1w": _classify_curve_regime(spread_2s10s, curve_movement.get("chg_1w")),
-        "regime_3m": _classify_curve_regime(spread_2s10s, curve_movement.get("chg_3m")),
-    }
-    curve_movement["regime"] = curve_regimes["regime"]
 
     credit_oas = {}
     oas_as_of_dates = []
@@ -736,7 +714,6 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, d
         ust_curve,
         yield_spreads,
         curve_movement,
-        curve_regimes,
         credit_oas,
         funding_and_breakevens,
         ust_as_of,
@@ -748,7 +725,7 @@ def build_merged_rates_and_wgb_sections(
     wgb_store: dict,
     ust_curve: dict,
     header_date_hint: str | None = None,
-) -> tuple[list[dict], dict[str, dict], dict[str, dict], dict[str, list], dict]:
+) -> tuple[list[dict], dict[str, list]]:
     wgb_root = (
         wgb_store.get("latest_fallback")
         if isinstance(wgb_store.get("latest_fallback"), dict)
@@ -765,7 +742,7 @@ def build_merged_rates_and_wgb_sections(
         if not isinstance(r, dict):
             continue
         raw_c = clean_txt(r.get("code")).upper()
-        if raw_c == "XM":
+        if raw_c in ("XM", "EA", "EU"):
             xm_row_raw = r
             continue
         code = resolve_country_code(raw_c, r.get("country"))
@@ -808,13 +785,11 @@ def build_merged_rates_and_wgb_sections(
                     "code": code,
                     "chg_1m": c_1m,
                     "chg_6m": c_6m,
-                    "var_1m_pct": c_1m,
-                    "var_6m_pct": c_6m,
                 }
 
     all_codes: list[str] = []
     for c in list(bis_by_code.keys()) + list(wgb_by_code.keys()) + list(latest_10y.keys()) + list(latest_cds.keys()):
-        if c and c not in ("SA", "XM") and c not in all_codes:
+        if c and c not in ("SA", "XM", "EA", "EU") and c not in all_codes:
             all_codes.append(c)
 
     merged_rows: list[dict] = []
@@ -840,7 +815,7 @@ def build_merged_rates_and_wgb_sections(
             or BIS_DEFAULT_REGION.get(code)
             or "Other"
         )
-        region_grp = classify_region_group(code, raw_reg)
+        region_grp = classify_sov_region(code, raw_reg)
         region = region_grp if region_grp in SOV_REGION_ORDER else "Other"
 
         policy_val = b_row.get("current") if b_row.get("current") is not None else g_row.get("policy_rate_pct")
@@ -970,12 +945,6 @@ def build_merged_rates_and_wgb_sections(
             "policy_gap_3m_bps": gap_3m,
             "policy_gap_6m_bps": gap_6m,
             "policy_gap_1y_bps": gap_1y,
-            "policy_gaps": {
-                "1M": gap_1m,
-                "3M": gap_3m,
-                "6M": gap_6m,
-                "1Y": gap_1y,
-            },
             "available_tenors": [pt.get("tenor") for pt in ordered_curve if pt.get("tenor")],
             "cds_5y_bp": cds_val,
             "cds_chg_1m": cds_1m,
@@ -995,8 +964,7 @@ def build_merged_rates_and_wgb_sections(
         r.get("country") or "",
     ))
 
-    compact_bis_merged = {k: v for k, v in bis_merged.items() if k != "series"}
-    return merged_rows, latest_10y, latest_cds, sovereign_curves, compact_bis_merged
+    return merged_rows, sovereign_curves
 
 
 def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
@@ -1046,7 +1014,7 @@ def main() -> None:
     prev_data = load_json_dict(OUT_DATA_FILE, {})
 
     news_store = load_json_dict(NEWS_HISTORY_FILE, {"items": [], "takeaways": {}, "meta": {}})
-    bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "events": [], "meta": {}})
+    bq_store = load_json_dict(BIQUOTE_HISTORY_FILE, {"groups": {}, "meta": {}})
     fed_store = load_json_dict(FED_HISTORY_FILE, {"ust_par": {"tenors": {}}, "fred": {"series": {}}, "latest_snapshot": {}, "meta": {}})
     wgb_store = load_json_dict(WGB_HISTORY_FILE, {"latest_fallback": {"countries": {}, "by_region": {}, "latest_10y": {}, "latest_cds": {}}, "bis_merged": {}, "meta": {}})
     yf_store = load_json_dict(YFINANCE_HISTORY_FILE, {"tickers": {}, "latest_snapshot": {}, "common_as_of": {}, "meta": {}})
@@ -1061,30 +1029,27 @@ def main() -> None:
     bis_common_as_of = bis_merged_pre.get("common_as_of") or (wgb_store.get("meta") or {}).get("common_as_of")
     rates_as_of = (wgb_store.get("meta") or {}).get("last_updated_ist") or bis_common_as_of
 
-    news_feed, country_expectations, market_session = build_news_section(news_store, now_utc)
+    news_feed, country_expectations = build_news_section(news_store, now_utc)
     calendar_groups = build_calendar_section(bq_store, now_utc)
     (
         ust_curve,
         yield_spreads,
         curve_movement,
-        curve_regimes,
         credit_oas,
         funding_and_breakevens,
         ust_as_of,
         oas_as_of,
     ) = build_fed_sections(fed_store)
-    sovereign_rates, sovereign_10y, sovereign_cds, sovereign_curves, bis_merged = build_merged_rates_and_wgb_sections(
+    sovereign_rates, sovereign_curves = build_merged_rates_and_wgb_sections(
         wgb_store, ust_curve, header_date_hint=rates_as_of
     )
     yf_sections, yf_common_as_of = build_yfinance_sections(yf_store)
 
-    takeaways = news_store.get("takeaways") if news_store.get("takeaways") else (prev_data.get("takeaways") or [])
-    takeaways_updated_utc = news_store.get("takeaways_updated_utc") or prev_data.get("takeaways_updated_utc") or ""
+    takeaways = news_store.get("takeaways") if news_store.get("takeaways") else (prev_data.get("takeaways") or {})
 
     payload = {
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_ist": ist_str,
-        "takeaways_updated_utc": takeaways_updated_utc,
         "as_of": {
             "bis": bis_common_as_of,
             "wgb_rates": rates_as_of,
@@ -1097,17 +1062,12 @@ def main() -> None:
         "news": news_feed,
         "takeaways": takeaways,
         "country_policy_expectations": country_expectations,
-        "market_session": market_session,
         "calendar_groups": calendar_groups,
         "sovereign_rates": sovereign_rates,
-        "sovereign_10y": sovereign_10y,
-        "sovereign_cds": sovereign_cds,
         "sovereign_curves": sovereign_curves,
-        "bis_merged": bis_merged,
         "ust_curve": ust_curve,
         "yield_spreads": yield_spreads,
         "curve_movement": curve_movement,
-        "curve_regimes": curve_regimes,
         "credit_oas": credit_oas,
         "funding_and_breakevens": funding_and_breakevens,
         "equities": yf_sections.get("equities") or [],
