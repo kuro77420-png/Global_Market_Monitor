@@ -17,7 +17,6 @@ from news_config import (
     IST,
     WINDOW_RETENTION_DAYS,
     clean_txt,
-    deduplicate,
     load_json_dict,
     prune_store,
     save_json_dict,
@@ -58,7 +57,6 @@ def run_dedupe_and_summarize(
     prune = prune_store(store, now_ts)
 
     # Step 2: Deduplicate before summarization
-    deduped_items, pre_dedupe_removed = deduplicate(store["items"])
     store["items"] = deduped_items
 
     # Step 3: Summarize (missing summaries, or all if resummarize_all=True) & re-dedupe
