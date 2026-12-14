@@ -3,47 +3,18 @@ name: Deduplicate News History
 on:
   workflow_dispatch:
     inputs:
-      run_dedupe:
-        description: "Run prune + Gemini summarisation of pending/unsummarised items + dedupe"
+      retag_all:
+        description: "Re-tag & re-check all stored items (drop unnecessary/out-of-scope items)?"
         required: false
         default: "true"
         type: choice
         options:
           - "true"
           - "false"
-      seed_history:
-        description: "Backfill: also re-summarise older-schema items (sets RETAG_DAYS=14 unless retag_days is set)"
+      resummarize_all:
+        description: "Re-summarise ALL kept items (false = only items without summary)?"
         required: false
         default: "false"
-        type: choice
-        options:
-          - "false"
-          - "true"
-      retag_days:
-        description: "Re-summarise stored items from the last N days in the new crisp format (0 = off; overrides seed default of 14)"
-        required: false
-        default: "0"
-        type: choice
-        options:
-          - "0"
-          - "7"
-          - "14"
-          - "30"
-          - "45"
-      max_batches:
-        description: "Max Gemini batches of 15 items per run (higher = more items summarised, longer run)"
-        required: false
-        default: "10"
-        type: choice
-        options:
-          - "5"
-          - "10"
-          - "15"
-          - "20"
-      rebuild_data_json:
-        description: "Also rebuild data.json after updating news_history.json"
-        required: false
-        default: "true"
         type: choice
         options:
           - "false"
@@ -52,7 +23,6 @@ on:
 permissions:
   contents: write
 
-# same group as the fetch workflow so the two never write news_history.json at the same time
 concurrency:
   group: news-history
   cancel-in-progress: false
@@ -75,34 +45,28 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Prune, summarise (newest first) & deduplicate news_history.json
-        if: ${{ inputs.run_dedupe == 'true' || inputs.seed_history == 'true' || inputs.retag_days != '0' }}
+      - name: Retag/prune, deduplicate & summarise news_history.json
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          RUN_DEDUPE: ${{ inputs.run_dedupe }}
-          SEED_HISTORY: ${{ inputs.seed_history }}
-          # explicit retag_days wins; otherwise 14 when seed_history=true, else 0
-          RETAG_DAYS: ${{ inputs.retag_days != '0' && inputs.retag_days || (inputs.seed_history == 'true' && '14' || '0') }}
-          MAX_BATCHES: ${{ inputs.max_batches }}
+          RETAG_ALL: ${{ inputs.retag_all || 'true' }}
+          RESUMMARIZE_ALL: ${{ inputs.resummarize_all || 'false' }}
           MAINT_BUDGET_SEC: "540"
         run: python news_dedupe.py
 
-      - name: Rebuild data.json (optional)
-        if: ${{ inputs.rebuild_data_json == 'true' }}
+      - name: Rebuild data.json
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python build_data.py
 
       - name: Commit updated news_history.json and data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news_history.json
-          if [ "${{ inputs.rebuild_data_json }}" = "true" ]; then
-            git add data.json
-          fi
+          git add news_history.json data.json
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: dedupe & summarize news_history.json [skip ci]"
+            git commit -m "chore: maintain news_history.json & rebuild data.json [skip ci]"
             git pull --rebase origin main || true
             git push
           fi
