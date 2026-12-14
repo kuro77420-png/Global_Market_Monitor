@@ -1,21 +1,4 @@
-"""news_fetch.py - scheduled news pipeline.
-
-Flow (one run):
-  1. Load news_history.json, delete items older than WINDOW_RETENTION_DAYS (45), purge legacy Biquote calendar
-     items, re-apply current noise/scope rules.
-  2. Pull Google News RSS (macro, rates, CDS/spreads, GCC, MCX, credit, FX, equities, outlook, geopolitics;
-     tier-3 country queries alternate between runs).
-  3. Cheap pre-filter: skip seen / near-duplicate / previously-rejected headlines, fold same-story repeats into
-     'also reported by'.
-  4. Gemini triage (keep/drop, country, topic, tags, importance, corporate flag, 2-3 sentence summary).
-     There is NO rule-based summary fallback: an item without a Gemini summary stays pending and is retried.
-  5. Deduplicate + cap same-day repeats of market-move stories.
-  6. Regenerate takeaways ONLY when inputs change (all written by Gemini from Gemini-summarised, non-corporate items):
-       - Market Consolidation (3-4 sentences) and 7 sections (2-3 sentences each) from the LAST 3 DAYS
-       - per-country policy expectations (3 sentences) from the LAST 15 DAYS; FR/IT/ES cover yield/spread + inflation
-         instead of policy rate (their policy rate is the ECB's, same as Germany's).
-  Biquote data is not used for any summary.
-"""
+"""news_fetch.py - scheduled news pipeline."""
 import datetime
 import os
 import re
@@ -30,6 +13,7 @@ from news_config import (
     CB_BY_CODE,
     EURO_MEMBER_CODES,
     FEED_TOPICS,
+    FIXED_TRIAGE_BATCHES,
     GEO_RE,
     IST,
     MACRO_FINANCE_RE,
@@ -63,18 +47,18 @@ NEWS_HISTORY_FILE = "news_history.json"
 
 START_TS = time.monotonic()
 BUDGET_SEC = float(os.environ.get("NEWS_BUDGET_SEC", os.environ.get("MAINT_BUDGET_SEC", "480")))
-DEFAULT_MAX_BATCHES = 8
+DEFAULT_MAX_BATCHES = FIXED_TRIAGE_BATCHES
 SEED_MAX_BATCHES = 20
 RSS_SLEEP_SEC = 0.35
 MAX_ENTRIES_PER_QUERY = 50
-TAKEAWAY_WINDOW_DAYS = 3          # sections + consolidation
+TAKEAWAY_WINDOW_DAYS = 3
 TAKEAWAY_ITEMS_PER_SECTION = 12
-POLICY_LOOKBACK_DAYS = 15         # per-country policy expectations
+POLICY_LOOKBACK_DAYS = 15
 POLICY_ITEMS = 10
 POLICY_CHUNK = 12
-PROMPT_VERSION = "v8"             # bump to force every takeaway to regenerate
-EURO_RE = re.compile(r"\b(?:ecb|lagarde|euro ?zone|euro[- ]area|bunds?|hicp|euro ?stoxx)\b", re.I)
-SPREAD_MODE_CODES = {"FR", "IT", "ES"}   # policy rate == ECB == Germany => yield/spread + inflation instead
+PROMPT_VERSION = "v9"
+EURO_RE = re.compile(r"\b(?:ecb|lagarde|euro\s*zone|euro\s*area|euro[- ]area|eurz|bunds?|hicp|euro\s*stoxx|\beu\b|\bea\b)\b", re.I)
+SPREAD_MODE_CODES = {"DE", "FR", "IT", "ES"}
 
 HEADERS = {
     "User-Agent": (
@@ -90,9 +74,6 @@ def time_left() -> float:
     return BUDGET_SEC - (time.monotonic() - START_TS)
 
 
-# ======================================================================================
-# RSS queries.  {W} is replaced by when:1d (normal) or when:7d (seed).
-# ======================================================================================
 _AGENCIES = "(Moody's OR Fitch OR \"S&P Global Ratings\" OR DBRS)"
 _GCC = [
     ("SA", "Saudi Arabia"), ("AE", "UAE OR \"United Arab Emirates\" OR Dubai OR \"Abu Dhabi\""),
@@ -103,7 +84,6 @@ _GCC_TERMS = (
     "OR CDS OR \"credit default\" OR spreads OR outlook)"
 )
 
-# (label, query, edition)
 CORE_QUERIES: list[tuple[str, str, str]] = [
     ("us_rates", "Fed OR FOMC OR \"Treasury yields\" OR Treasuries OR FedWatch OR \"rate cut\" OR \"rate hike\" {W}", "US"),
     ("cb_global", "\"central bank\" OR \"policy rate\" OR \"rate decision\" OR ECB OR \"Bank of England\" OR \"Bank of Japan\" OR RBI {W}", "US"),
@@ -132,7 +112,6 @@ CORE_QUERIES: list[tuple[str, str, str]] = [
     (f"gcc_{code.lower()}", f"{names} {_GCC_TERMS} {{W}}", "US") for code, names in _GCC
 ]
 
-# Tier-3 calendar countries alternate between runs (group A on even rotations, group B on odd).
 ROTATING_QUERIES: dict[str, list[tuple[str, str, str]]] = {
     "A": [
         ("t3_cn", "China (PBoC OR yuan OR \"China economy\" OR \"China GDP\" OR \"China property\" OR \"China inflation\") {W}", "US"),
@@ -171,7 +150,6 @@ def parse_entry(e, now_ts: int, min_ts: int) -> dict | None:
     if not parsed:
         return None
     ts = timegm(parsed)
-    # Allow backdated market items (min_ts up to 45d retention) and minor clock skew (+3600s)
     if ts < min_ts or ts > now_ts + 3600:
         return None
     snippet = clean_txt(e.get("summary"))
@@ -202,8 +180,6 @@ def parse_entry(e, now_ts: int, min_ts: int) -> dict | None:
 
 
 def is_candidate(it: dict) -> bool:
-    """Cheap rules before anything reaches Gemini: blocked publisher, clickbait, structured-finance noise,
-    sub-BB- sovereign noise, and 'is there any finance/geo vocabulary in the headline at all'."""
     title = it["title"]
     if is_blocked_source(it["source"], it["link"], it["domain"]) or is_noise_title(title):
         return False
@@ -243,10 +219,6 @@ def fetch_rss(queries: list[tuple[str, str, str]], when: str, now_ts: int, max_a
     return list(out.values()), per_query, raw_total
 
 
-# ======================================================================================
-# Takeaways. Every text is written by Gemini from Gemini-summarised, non-corporate news items.
-# No rule-based / snippet fallbacks, and nothing derived from Biquote.
-# ======================================================================================
 def _tags(it: dict) -> set[str]:
     return set(it.get("tags") or [])
 
@@ -278,7 +250,6 @@ SELECTORS = {
 
 
 def usable_for_summary(it: dict) -> bool:
-    """Only Gemini-summarised, non-corporate, non-calendar items may feed a takeaway."""
     return (
         it.get("origin") != "calendar"
         and bool(it.get("summarized"))
@@ -302,7 +273,6 @@ def _rank(items: list[dict], n: int) -> list[dict]:
 
 
 def _policy_pick(sel: list[dict], cb: str, n: int = POLICY_ITEMS) -> list[dict]:
-    """Decision/guidance items first, then newest; handed to Gemini newest-first so a later hike beats an older hold."""
     def key(it: dict):
         decision = "Policy Rate" in _tags(it) or bool(cb and it.get("bank") == cb)
         return (0 if decision else 1, -int(it.get("ts_epoch") or 0))
@@ -341,6 +311,7 @@ STYLE_RULES = (
     "('likely', 'typically'). Do not mention 'the input', 'headlines', 'articles' or sources. Sovereign, central-bank, "
     "macro and market-wide developments only; ignore any single-company story."
 )
+
 
 def gen_sections(todo: dict[str, list[dict]], api_key: str):
     briefs = {k: [_brief(it) for it in v] for k, v in todo.items()}
@@ -391,10 +362,9 @@ def gen_policy(todo: dict[str, dict], api_key: str):
         'mode "policy":\n'
         "  1. the most recent policy decision (rate level or change, when) and the expected policy move (pricing, guidance);\n"
         "  2. the sovereign yield movement (benchmark yield level or bp change) together with inflation (latest actual or expectation).\n"
-        'mode "spread" (France, Italy, Spain: their policy rate is the ECB\'s, same as Germany\'s, so do NOT discuss the '
-        "policy rate or ECB decisions):\n"
-        "  1. the government-bond yield movement (10Y level or bp change), t.he spread vs Germany/Bunds and what drove it;\n"
-        "  2. inflation, actual or expected, and what it implies for yields/spreads. Items with country EU or DE are euro-area / "
+        'mode "spread" (Germany, France, Italy, Spain: discuss yield/spread/inflation without policy rate):\n'
+        "  1. the government-bond yield movement (10Y level or bp change), the spread vs Germany/Bunds and what drove it;\n"
+        "  2. inflation, actual or expected, and what it implies for yields/spreads. Items with country EA or DE are euro-area / "
         "Bund figures: label them 'euro-area' or 'Bund' and use them only if no country figure is given.\n"
         "If an element is absent from the items, say so in a few words (e.g. 'no yield or spread move reported in the last "
         "15 days'); never fill the gap with unrelated news and never add a third sentence.\n"
@@ -425,7 +395,6 @@ def gen_policy(todo: dict[str, dict], api_key: str):
 
 
 def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_str: str) -> dict:
-    """Regenerate only what changed (signature = item ids + importance + prompt version)."""
     diag = {"sections_regenerated": 0, "policy_regenerated": 0, "errors": []}
     now_ts = int(now_utc.timestamp())
     items = [it for it in (store.get("items") or []) if usable_for_summary(it)]
@@ -456,7 +425,6 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
     tk["order"] = [k for k, _, _ in SECTION_DEFS]
     titles = {k: t for k, t, _ in SECTION_DEFS}
 
-    # ---- Market Consolidation + 7 sections: last 3 days ----
     todo: dict[str, list[dict]] = {}
     for key, title, _ in SECTION_DEFS:
         sel = select_section_items(key, window_items)
@@ -481,42 +449,39 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
                 sigs[f"sec:{key}"] = sigs[f"sec:{key}"].replace("pending:", "", 1)
                 diag["sections_regenerated"] += 1
             else:
-                sigs.pop(f"sec:{key}", None)   # keeps the previous Gemini text until a new one succeeds
+                sigs.pop(f"sec:{key}", None)
     elif todo:
         diag["errors"].append("takeaway sections skipped (no API key or time budget)")
         for key in todo:
             sigs.pop(f"sec:{key}", None)
 
-    # ---- per-country policy expectations: last 15 days ----
     pol_cut = now_ts - POLICY_LOOKBACK_DAYS * 86400
     pool15 = [it for it in items if int(it.get("ts_epoch") or 0) >= pol_cut]
     groups: dict[str, dict] = {}
-     
-    for code in POLICY_TAKEAWAY_CODES:
+    for code in ["EA"] + POLICY_TAKEAWAY_CODES:
         if code in SPREAD_MODE_CODES:
             g, mode, countries = code, "spread", {code}
-        elif code in EURO_MEMBER_CODES:          # Germany shares the ECB text
-            g, mode, countries = "EA", "policy", {"EA", "DE"}
+        elif code in EURO_MEMBER_CODES:
+            g, mode, countries = "EA", "policy", {"EA"}
         else:
             g, mode, countries = code, "policy", {code}
         if g in groups:
             continue
-        cb = CB_BY_CODE.get(g) or CB_BY_CODE.get(code, "")
+        cb = "ECB" if g == "EA" else (CB_BY_CODE.get(g) or CB_BY_CODE.get(code, ""))
         if mode == "spread":
             core = {"Yields", "Spreads", "CDS", "Curve", "Inflation"}
             own = [it for it in pool15 if it.get("country") in countries and _tags(it) & (core | {"Sovereign Rating"})]
-            # only write a text when the country has at least one yield/spread/CDS/inflation item of its own
             has_core = any(_tags(it) & core for it in own)
             ea_infl = _rank([it for it in pool15 if it.get("country") in {"EA", "DE"} and _tags(it) & {"Inflation", "Yields"}], 3) if has_core else []
             sel = (own + ea_infl) if has_core else []
         else:
             want = {"Policy Rate", "Inflation", "Yields", "Curve", "Outlook"}
-            if g == "EA":   # ECB / euro-area / Bund news counts whichever euro country or GLOBAL it was tagged with
+            if g == "EA":
                 loose = {"EA", "DE", "FR", "IT", "ES", "GLOBAL"}
                 sel = [
                     it for it in pool15
-                    if (cb and it.get("bank") == cb)
-                    or (it.get("country") in countries and _tags(it) & want)
+                    if (it.get("bank") == "ECB")
+                    or (it.get("country") == "EA" and _tags(it) & want)
                     or (it.get("country") in loose and _tags(it) & want
                         and EURO_RE.search(f"{it.get('title', '')} {it.get('summary', '')}"))
                 ]
@@ -532,7 +497,7 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
     for g, spec in groups.items():
         sel = spec["items"]
         if not sel:
-            policy.pop(g, None)                  # no supporting news => no text (never a stale or fallback one)
+            policy.pop(g, None)
             sigs[f"pol:{g}"] = "empty"
             continue
         sig = sig_of([f"{it['id']}:{it.get('importance')}" for it in sel] + [PROMPT_VERSION, spec["mode"]])
@@ -566,26 +531,23 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
     elif pol_todo:
         for c in pol_todo:
             sigs.pop(f"pol:{c}", None)
+
     for code in POLICY_TAKEAWAY_CODES:
-        if code in EURO_MEMBER_CODES and code not in SPREAD_MODE_CODES:   # DE stays in spread mode, not ECB copy
+        if code in EURO_MEMBER_CODES and code not in SPREAD_MODE_CODES:
             policy.pop(code, None)
 
-    expected_labels = {"ECB": "ECB"}
+    expected_labels = {"EA": "ECB"}
     for code in POLICY_TAKEAWAY_CODES:
         if code in SPREAD_MODE_CODES or code not in EURO_MEMBER_CODES:
             expected_labels[code] = code
 
-    missing_codes = [lbl for k, lbl in expected_labels.items() if k not in policy]
-    tk["policy_missing"] = missing_codes
+    tk["policy_missing"] = [lbl for k, lbl in expected_labels.items() if k not in policy]
 
     for k in [k for k, v in sigs.items() if isinstance(v, str) and v.startswith("pending:")]:
         sigs.pop(k, None)
     return diag
 
 
-# ======================================================================================
-# main
-# ======================================================================================
 def run() -> dict:
     seed = os.environ.get("SEED_HISTORY", "false").strip().lower() in ("1", "true", "yes")
     now_utc = datetime.datetime.now(datetime.timezone.utc)
@@ -595,7 +557,7 @@ def run() -> dict:
     errors: list[str] = []
 
     overwrite = seed and os.environ.get("OVERWRITE_ON_SEED", "true").strip().lower() in ("1", "true", "yes")
-    if overwrite:   # SEED_HISTORY=true wipes old items/pending/rejected/takeaways; set OVERWRITE_ON_SEED=false to keep them
+    if overwrite:
         store = {"meta": {}, "items": [], "pending": [], "rejected": [], "takeaways": {}, "takeaway_sigs": {}}
     else:
         store = load_json_dict(NEWS_HISTORY_FILE, {})
