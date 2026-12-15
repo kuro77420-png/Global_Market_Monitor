@@ -243,7 +243,32 @@ def format_ist_display(dt_utc: datetime.datetime | None, time_mode: str) -> str:
         return dt_ist.strftime("%d %b %Y")
     return dt_ist.strftime("%d %b %Y, %I:%M %p IST")
 
+def compute_event_is_future(
+    dt_utc: datetime.datetime | None,
+    ts_val: int,
+    now_utc: datetime.datetime,
+    now_epoch: int,
+    actual_val: object = None,
+    ev_date_ist_str: str | None = None,
+) -> bool:
+    act_clean = restrict_decimals_str(actual_val, 2)
+    if act_clean != "--":
+        return False
 
+    today_ist = now_utc.astimezone(IST).date()
+    if dt_utc is not None:
+        return dt_utc.astimezone(IST).date() >= today_ist
+    if ts_val and ts_val > 0:
+        return datetime.datetime.fromtimestamp(ts_val, tz=datetime.timezone.utc).astimezone(IST).date() >= today_ist
+    if ev_date_ist_str:
+        s = clean_txt(ev_date_ist_str).split(",")[0].strip()
+        for fmt in ("%d %b %Y", "%Y-%m-%d"):
+            try:
+                return datetime.datetime.strptime(s, fmt).date() >= today_ist
+            except ValueError:
+                continue
+    return ts_val > now_epoch if ts_val else False
+    
 def evaluate_event_rules(
     country: str,
     indicator: str,
