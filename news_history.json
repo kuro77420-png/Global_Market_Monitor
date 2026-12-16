@@ -1,10 +1,10 @@
 {
   "meta": {
-    "rotation": 17,
-    "last_updated_ist": "16 Dec 2026, 02:55 PM IST",
-    "last_updated_utc": "2026-12-16T09:25:14.024860+00:00",
-    "total_items": 641,
-    "pending_items": 254,
+    "rotation": 18,
+    "last_updated_ist": "16 Dec 2026, 03:52 PM IST",
+    "last_updated_utc": "2026-12-16T10:22:03.678432+00:00",
+    "total_items": 647,
+    "pending_items": 239,
     "schema_version": 6,
     "retention_days": 45,
     "taxonomy": {
@@ -273,68 +273,33 @@
     "diagnostics": {
       "seed_history": false,
       "history_overwritten": false,
-      "queries_run": 34,
-      "rss_raw_entries": 1355,
-      "rss_candidates": 715,
-      "per_query_candidates": {
-        "us_rates": 42,
-        "cb_global": 45,
-        "eu_uk_yields": 22,
-        "india_macro": 47,
-        "mcx": 21,
-        "ratings_sov": 16,
-        "ratings_agency": 24,
-        "credit_events": 24,
-        "cds_spreads": 28,
-        "gcc_credit": 11,
-        "gcc_equity": 4,
-        "oil": 37,
-        "metals_gas": 31,
-        "fx": 26,
-        "equities": 33,
-        "macro_data": 31,
-        "macro_news": 29,
-        "outlook": 30,
-        "geopolitics": 21,
-        "ez_ecb_bund": 0,
-        "fr_bonds": 4,
-        "it_bonds": 3,
-        "es_bonds": 1,
-        "gcc_sa": 21,
-        "gcc_ae": 5,
-        "gcc_qa": 10,
-        "gcc_kw": 12,
-        "gcc_om": 16,
-        "gcc_bh": 6,
-        "t3_ca": 32,
-        "t3_chnose": 30,
-        "t3_ezmembers": 19,
-        "t3_ltam": 9,
-        "t3_egtr": 25
-      },
+      "queries_run": 0,
+      "rss_raw_entries": 0,
+      "rss_candidates": 0,
+      "per_query_candidates": {},
       "prune": {
         "expired": 0,
         "pruned": 0,
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 498,
-        "merged": 40,
-        "rejected_dup": 72,
-        "accepted": 105
+        "seen": 0,
+        "merged": 0,
+        "rejected_dup": 0,
+        "accepted": 0
       },
       "triage": {
-        "triaged_batches": 10,
-        "kept_from_pending": 66,
+        "triaged_batches": 2,
+        "kept_from_pending": 6,
         "retriaged_kept": 0,
-        "rejected": 84,
+        "rejected": 9,
         "pending_expired": 0,
-        "dedupe_removed": 23,
-        "pending_left": 254
+        "dedupe_removed": 0,
+        "pending_left": 239
       },
       "takeaways": {
-        "sections_regenerated": 7,
-        "policy_regenerated": 10,
+        "sections_regenerated": 0,
+        "policy_regenerated": 1,
         "policy_group_items": {
           "EA": 10,
           "US": 10,
@@ -364,9 +329,42 @@
         }
       },
       "errors": [
-        "Triage batch cap (10) reached; rest queued for next run"
+        "RSS us_rates: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Fed%20OR%20FOMC%20OR%20%22Treasury%2",
+        "RSS cb_global: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22central%20bank%22%20OR%20%22polic",
+        "RSS eu_uk_yields: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Bund%20OR%20Gilt%20OR%20gilts%20OR%2",
+        "RSS india_macro: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=RBI%20OR%20%22G-sec%22%20OR%20%22Ind",
+        "RSS mcx: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=MCX%20gold%20OR%20MCX%20silver%20OR%",
+        "RSS ratings_sov: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=sovereign%20rating%20OR%20%22soverei",
+        "RSS ratings_agency: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Moody%27s%20OR%20Fitch%20OR%20%22",
+        "RSS credit_events: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=default%20OR%20restructuring%20OR%20",
+        "RSS cds_spreads: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CDS%20OR%20%22credit%20default%20swa",
+        "RSS gcc_credit: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Gulf%20OR%20GCC%20sukuk%20OR%20bonds",
+        "RSS gcc_equity: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Tadawul%20OR%20%22Saudi%20stocks%22%",
+        "RSS oil: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=oil%20prices%20OR%20Brent%20OR%20WTI",
+        "RSS metals_gas: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=gold%20OR%20silver%20OR%20copper%20O",
+        "RSS fx: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=dollar%20OR%20DXY%20OR%20yen%20OR%20",
+        "RSS equities: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=stocks%20OR%20equities%20Wall%20Stre",
+        "RSS macro_data: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CPI%20OR%20inflation%20OR%20GDP%20OR",
+        "RSS macro_news: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22economic%20growth%22%20OR%20slowd",
+        "RSS outlook: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22global%20outlook%22%20OR%20%22eco",
+        "RSS geopolitics: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=war%20OR%20ceasefire%20OR%20sanction",
+        "RSS ez_ecb_bund: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Germany%20%28Bund%20OR%20%22Germa",
+        "RSS fr_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=France%20%28OAT%20OR%20%22French%20y",
+        "RSS it_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Italy%20%28BTP%20OR%20%22Italian%20y",
+        "RSS es_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Spain%20%28%22Spanish%20yields%22%20",
+        "RSS gcc_sa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Saudi%20Arabia%20%28economy%20OR%20%",
+        "RSS gcc_ae: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=UAE%20OR%20%22United%20Arab%20Emirat",
+        "RSS gcc_qa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Qatar%20%28economy%20OR%20%22central",
+        "RSS gcc_kw: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Kuwait%20%28economy%20OR%20%22centra",
+        "RSS gcc_om: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Oman%20%28economy%20OR%20%22central%",
+        "RSS gcc_bh: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Bahrain%20%28economy%20OR%20%22centr",
+        "RSS t3_cn: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=China%20%28PBoC%20OR%20yuan%20OR%20%",
+        "RSS t3_jp: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Japan%20%28BoJ%20OR%20JGB%20OR%20yen",
+        "RSS t3_kr: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28%22South%20Korea%22%20OR%20%22Ban",
+        "RSS t3_aunz: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28RBA%20OR%20RBNZ%20OR%20%22Austral",
+        "Triage batch 2: 503 Server Error: Service Unavailable for url: [redacted-url]"
       ],
-      "elapsed_sec": 114.4
+      "elapsed_sec": 277.6
     },
     "last_manual_maintenance": {
       "ran_at_ist": "14 Dec 2026, 11:51 PM IST",
@@ -419,7 +417,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "40ef63fbab87cb13",
@@ -449,7 +449,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "0dce029332384e8a",
@@ -543,7 +545,8 @@
           "source": "Finimize",
           "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNWDRaNTVlMEtOX2FxRXo3M0NGal9kRS1uZEZ6UVBJWm5hVmhneWd1S2U3dGRTcm9xRFE1NS1MY25fYkp3N0R1czIxNFNsNDBJS29tX0VYWDlxU3dJOGRCWWd5YzBVRnB1OGd4UzJDNDQ3cW5OWkhSekZxT0FTRUNCUmNJdWRMZWRodUkwQk1B"
         }
-      ]
+      ],
+      "corr": 5
     },
     {
       "id": "7e40b87514452deb",
@@ -572,7 +575,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "0968027246f4bd95",
@@ -601,7 +606,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "d738b52ffa357c44",
@@ -629,7 +636,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "661f59a9c16935ea",
@@ -666,7 +675,8 @@
           "source": "Finimize",
           "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPUjdTamVOZkFQOHFrdHFOX1g2Z25zV0ZaaDZUc2RZdUZTVnEweTVpMWRxTVpaRkhveEwzd0VjVTIxZ2NZM09nOXM0T0N2a2hkREV1b1J1cFN5RURDZkdMTDdJdkkzOUNZcmRsY19fNHlmOU9td1V1M3ZiMzFZYmVyajdGeFZhTTJr"
         }
-      ]
+      ],
+      "corr": 1
     },
     {
       "id": "593e5d8f257e95ba",
@@ -822,7 +832,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": "Copper",
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "ecb7f4c16d48962c",
@@ -851,7 +863,9 @@
       "rule_only": false,
       "bank": "BoE",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "0e3f8fedbbd2ded2",
@@ -881,7 +895,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "173aa426aa62cf31",
@@ -911,7 +927,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "c8e2311d4b66c573",
@@ -939,7 +957,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "30da8f2e08ce9a1d",
@@ -968,7 +988,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": "Oil",
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "649e10b370a007f9",
@@ -1012,7 +1034,8 @@
           "source": "Dailyhunt",
           "link": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxORkhOaWl4UHpKLWZyNkRJMFdIM1pKZG10aTdKamdqekdMVm9URGtFQWdqM3JuOU9XeXVfT2R6cVF6cU8zNnpNOTN3REw2U19pUUJBeUdwM0MycFJESnowajRMY2hQMEdlY1BDT3doeTMtVi10cGFjVUkyaWFzYjJzemE5ZVZlT3BIN2JYRlJLbTNEa1RfblAySkcwQVZqSGRYVXFGU0FKcVFUQUlONnpSU0hpUXBBOFVXS2RUNnplTkJtek85SEhpakFjT3BCQS1xV0hJQ244UkJkQXJTTEVNVTNZYXlrT2NIOHlxb1YtbVUtZw"
         }
-      ]
+      ],
+      "corr": 2
     },
     {
       "id": "b838fc7f645b2ec7",
@@ -1085,7 +1108,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "320fa5209499890a",
@@ -1115,7 +1140,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "ccb4a6b95380c8c3",
@@ -1144,7 +1171,9 @@
       "rule_only": false,
       "bank": "BoE",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "385b5cfbc8975b73",
@@ -1173,7 +1202,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "0a0eaff8a9e32b6f",
@@ -1203,7 +1234,9 @@
       "rule_only": false,
       "bank": "ECB",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "6fcac097707d6403",
@@ -1233,7 +1266,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "0e98b47d14870aa7",
@@ -1262,7 +1297,9 @@
       "rule_only": false,
       "bank": "RBI",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "4b87df236960f739",
@@ -1291,7 +1328,9 @@
       "rule_only": false,
       "bank": "BoE",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "23cd2c1b860f1c49",
@@ -1320,7 +1359,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "d11a3a0ab7f00c98",
@@ -1349,7 +1390,9 @@
       "rule_only": false,
       "bank": "Riksbank",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "058b8da6b8e31594",
@@ -1378,7 +1421,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "f33c89c5f2a16b05",
@@ -1408,7 +1453,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": "MCX Silver",
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "3c17d58c705af89e",
@@ -1436,7 +1483,9 @@
       "rule_only": false,
       "bank": "BoE",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "b690032524f4b3d4",
@@ -1466,7 +1515,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "05b44f6be70c6595",
@@ -1510,7 +1561,8 @@
           "source": "CME Group",
           "link": "https://news.google.com/rss/articles/CBMiggJBVV95cUxONzdzYlExNlVTdW9BZWhUUlNRX2stLUhpWGVWcE04UFJ4NWZJWDVOUDZ3VmFoUkpNZVp1Q3QxRk5vYU5jRUhzdGh1ZWx2SkpRYlhXbnFITUticE5FaGhybVplTk5HakZKZmlvU1A0Ym5lYzd5eGxCeHBMVnhPME5fZ3h2eG9wUHh3QlJYdVE2ME42djZVa3JjcVI5UnNnR00zTHEyNHRQQVhqTWpnVGVmM3VRdWRCT0JwWllJV1Vxd0NoVTVWVHRRaE55UTkyYUdLUXFLajhjZUw0dkNpd0lNeXg4b3FWUkJ3NE53amFnazB6TGRzcFEtWnhPNGJMT29TN2c"
         }
-      ]
+      ],
+      "corr": 2
     },
     {
       "id": "05470a456e1f3d87",
@@ -1641,7 +1693,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "b78805997b4ec893",
@@ -1793,7 +1847,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "d6b1327e8b9bf682",
@@ -1823,7 +1879,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "9aa0b96e155208cd",
@@ -1985,7 +2043,9 @@
       "rule_only": false,
       "bank": "Riksbank",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "ca9adb637f7e9ba4",
@@ -2175,7 +2235,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "571cd4bef051ea78",
@@ -2546,7 +2608,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "4e588b3067330657",
@@ -3175,7 +3239,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "6d3b3962949f5f6d",
@@ -4340,7 +4406,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "d00bd1203fa9c1e3",
@@ -5783,7 +5851,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "bc29e505ba5dd94e",
@@ -6302,7 +6372,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "5c95d391b07b6b3b",
@@ -9887,7 +9959,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "1a66b525b09ea93b",
@@ -9915,7 +9989,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "2f8f358ee0a6eb16",
@@ -9982,7 +10058,9 @@
       "rule_only": false,
       "bank": "SNB",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "7f1d403feafecba9",
@@ -10130,7 +10208,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "4cb290c2f12ea6ae",
@@ -10198,7 +10278,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "b23e18bac5ba5e75",
@@ -10324,6 +10406,64 @@
       "v": 6
     },
     {
+      "id": "85adb83cb5979009",
+      "origin": "rss",
+      "title": "Japan to secure 7.5 trillion yen for defense buildup through budget reforms",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBCeHRzeng2VW1aTHc3NDZELTVBZE9OOHNwZG0zZ0Z3SDNoUG1MZHZsQzFZeERaSnpHd0FpNkZUSmk0b0loQktoM203a2xmQ0tvbUp3YTF4YjljMkFsRHgxNnE4MWZPOEI5UXRpdzNuRFNOUnM",
+      "source": "毎日新聞",
+      "domain": "mainichi.jp",
+      "tier": 3,
+      "ts_epoch": 1797323985,
+      "published_ist": "15 Dec 2026, 02:09 PM IST",
+      "country": "JP",
+      "topic": "MACRO",
+      "region": "APAC",
+      "queued_ts": 1797327405,
+      "tags": [
+        "Fiscal",
+        "Growth"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Japan secured 7.5 trillion yen for defense through budget reforms, aiming to bolster military capabilities. This fiscal adjustment reflects ongoing spending pressures and priorities in government allocation.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "0c1d92a3c2a01481",
+      "origin": "rss",
+      "title": "NAB now expects rate cuts of 1% in 2027 – and why I think the property market will move before the RBA does",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQUTFIOEJoZ2hjeWJwdVVkckhUS3VIenYtVmFOSlp3aHdCMUhZWG5YUzJmYy02ZWFKaEhJa1llNjlpaVFQLU8tTnVScV9RRVU4aHlDYnVXR2lLOC1QM0xBQjVPZEVvQ2FGdWlaOHRWeENIcFpNc19HRHloR0VVYjZldXNkOW9LQ2FkUm9NU0hmWGl3SndBR2NZNFUtRUowYnE3bDg1bTVGeWNIVG55VDBOclRSbzRPSm1iSWxkUzROX0piV3FXWFhvX2xfTUFDdGRR",
+      "source": "Property Update",
+      "domain": "propertyupdate.com.au",
+      "tier": 3,
+      "ts_epoch": 1797323754,
+      "published_ist": "15 Dec 2026, 02:05 PM IST",
+      "country": "AU",
+      "topic": "FICC",
+      "region": "APAC",
+      "queued_ts": 1797327405,
+      "tags": [
+        "Policy Rate",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "NAB revised its policy expectations, projecting 100 bp of rate cuts in 2027 amid shifting domestic economic conditions. This outlook suggests easing monetary constraints that typically support local housing markets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "RBA",
+      "commodity": null,
+      "v": 6
+    },
+    {
       "id": "a2004da5b55c2020",
       "origin": "rss",
       "title": "Canadian Dollar: Easing inflation clouds recovery prospects - Commerzbank",
@@ -10353,6 +10493,74 @@
       "v": 6,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "ce6e7a4ccdf59348",
+      "origin": "rss",
+      "title": "Foreigners dump 2.8 trillion won in stocks, sending won tumbling as exchange rate jumps 22 won in a day",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFB4Mnd3bC1URVlHTW40S3pJSXFLQWNBTFowcWpLcUowaVV2ZHQybmhrOXVLaWNVUGlKbzJhWk52SUhJcnY3SVBsanlYaThsbmlHM0ZWZmlyaG01UkxsNF9MenRyc1JrYlIwTUlpeno5dw",
+      "source": "머니투데이",
+      "domain": "mt.co.kr",
+      "tier": 3,
+      "ts_epoch": 1797323624,
+      "published_ist": "15 Dec 2026, 02:03 PM IST",
+      "country": "KR",
+      "topic": "FICC",
+      "region": "APAC",
+      "queued_ts": 1797327405,
+      "merged_ids": [
+        "e907d3866298681e"
+      ],
+      "related_sources": [
+        {
+          "source": "Seoul Economic Daily",
+          "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOelFhaVQ0dFB5ZEpaMXo5emgwR3VnYkZHZ1pNZnhwMmNpeWN1ZUZULVJnZFdhUUd1bVRNQ1BNWkNCNmh3OWdBYkVDNVJtQ2llSU1mT1hFNlhxNlo1Vm5wdl85N2tJMUl5UWF0ejVyMWM3cl9CQWFxRDR0LTdwU1I2QkR6WE1xcHVyWklGM0phSnBiOUpHalFLUHc2SDRndw"
+        }
+      ],
+      "corr": 1,
+      "tags": [
+        "FX",
+        "Growth"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Foreign investors dumped 2.8 trillion won in domestic equities, causing the KRW exchange rate to jump sharply in a single session. This capital flight reflects heightened risk aversion and pressures on local financial assets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "5d9d323c6cee6593",
+      "origin": "rss",
+      "title": "Spain’s Political Limbo Delays EU Budget Talks, Putting Ukraine’s Funding at Risk",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBHblMxblNCY2stWDhBejRWdmJiWUtjMWRwdW9KeDVwS2ljcGZuZ2ktWUF4WkhGUjlMZVFoaFFVU0FVRm9NLXQwR1R2QjFiYzg",
+      "source": "Kyiv Post",
+      "domain": "kyivpost.com",
+      "tier": 3,
+      "ts_epoch": 1797323600,
+      "published_ist": "15 Dec 2026, 02:03 PM IST",
+      "country": "EA",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797336139,
+      "tags": [
+        "Fiscal",
+        "Sanctions/Trade"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Spain's political limbo has delayed EU budget negotiations, putting external funding streams at risk. This legislative stalemate complicates broader fiscal coordination across the region.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "19a99bca39661d87",
@@ -10416,6 +10624,35 @@
       "corr": 0
     },
     {
+      "id": "9e751831aa7af51d",
+      "origin": "rss",
+      "title": "Wage growth slowdown gathers steam ahead of Christmas",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNRFQxdjB2NXNWS21WSGtad0Q1ekhTUGo5SUtIU0lqNFZ3VUp4akxncXdDNDdjb1FiSWJxWFFMbG1EdmpiVmxNRUhicEVXdGk4RkVKbVZFSWFYT1JxeHZuTjV0YWc4c0w0LVVIN3oxUERYcVBKeTd5ZG94c2ptN0t3Q3kzbTBIVGVINmdnZUZYS2JzZWZ0N2JJV2p1UzZQVzk3OFFsU0JoQzVZVnM4",
+      "source": "V2 Radio",
+      "domain": "v2radio.co.uk",
+      "tier": 3,
+      "ts_epoch": 1797322980,
+      "published_ist": "15 Dec 2026, 01:53 PM IST",
+      "country": "GB",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797344508,
+      "tags": [
+        "Labour",
+        "Inflation"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Wage growth slowdown gained momentum ahead of year-end, pointing to easing labor market tightness. This trend provides scope for policymakers to consider a more flexible policy stance.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
       "id": "e9ad9148cc6d2056",
       "origin": "rss",
       "title": "UK Jobless Rate Edges Up and Wages Slow Before BOE Decision",
@@ -10456,6 +10693,34 @@
       "corporate": false,
       "rule_only": false,
       "bank": "BoE",
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "be47b37d67a0e1d5",
+      "origin": "rss",
+      "title": "Trump says both Ukraine and Russia must work to end war",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBFYkZJLUZjMXhWU3A4Uko0QkY1U0E0Nk51NnVkMG9Pa1RkZ2F5emc1Vk45LTI5aUVuV1FnU1kwV0RtSVF6LTRKcUtQVm5qcVlhMUNjd3RNNzRNLV9ZYWxwN3hHVWd3cjRjR2xUZQ",
+      "source": "5050 Markets",
+      "domain": "5050markets.com",
+      "tier": 3,
+      "ts_epoch": 1797322536,
+      "published_ist": "15 Dec 2026, 01:45 PM IST",
+      "country": "RU",
+      "topic": "OTH",
+      "region": "EURZ",
+      "queued_ts": 1797327405,
+      "tags": [
+        "War"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Political statements emphasized that both sides must work toward ending the ongoing conflict in Ukraine. Such diplomatic pressures are monitored closely for potential impacts on geopolitical risk premiums.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
       "commodity": null,
       "v": 6
     },
@@ -23400,299 +23665,6 @@
   ],
   "pending": [
     {
-      "id": "838b388b6b709fc3",
-      "origin": "rss",
-      "title": "Aditya Birla Sun Life CRISIL IBX Gilt Apr 2029 Index Fund-Regular IDCW-Payout",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPdGpGRWRaVjlGSkpQM19kbUgyOVdua3NhNC1UTG5vMHlXM2ZzNmNuX1MtSmdXODJZNjlfMDVXdXBIMEpTNlFwNUJ5c1d6QVdyaU5scTVyTzY1UUFOYnk2bHRjOFFtS2habTB4V19kTkVUY2NPLXRTZGU1RkI0MUxxeUlLc2dxQWlnbE5aVkNZRF94dnJRUFpZamhyV3pfRER6LUJzRy10ZEpBQ19pUmN2RXRuby1XeS1JdnkwcmxLZ1YxZDFQZGhVNg",
-      "source": "Alice Blue",
-      "domain": "aliceblueonline.com",
-      "tier": 3,
-      "ts_epoch": 1797324304,
-      "published_ist": "15 Dec 2026, 02:15 PM IST",
-      "country": "GB",
-      "topic": "FICC",
-      "region": "EURZ",
-      "queued_ts": 1797394354
-    },
-    {
-      "id": "85adb83cb5979009",
-      "origin": "rss",
-      "title": "Japan to secure 7.5 trillion yen for defense buildup through budget reforms",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBCeHRzeng2VW1aTHc3NDZELTVBZE9OOHNwZG0zZ0Z3SDNoUG1MZHZsQzFZeERaSnpHd0FpNkZUSmk0b0loQktoM203a2xmQ0tvbUp3YTF4YjljMkFsRHgxNnE4MWZPOEI5UXRpdzNuRFNOUnM",
-      "source": "毎日新聞",
-      "domain": "mainichi.jp",
-      "tier": 3,
-      "ts_epoch": 1797323985,
-      "published_ist": "15 Dec 2026, 02:09 PM IST",
-      "country": "JP",
-      "topic": "FICC",
-      "region": "APAC",
-      "queued_ts": 1797327405
-    },
-    {
-      "id": "04bf0c48f03353f1",
-      "origin": "rss",
-      "title": "AI agent stocks surge on Korea's free AI service launch",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1nRnU0LWNSNEJ1X3d1UXU1Wk9fNDdPSWxOdWlGN1g0ZkpES19XelJnT0pPZFEyb0c4amJLSnVaV1YzV3Q3T0VmcEVLUjhlNFU5TkI3dl9IR1VxTWs",
-      "source": "Aju Press",
-      "domain": "ajupress.com",
-      "tier": 3,
-      "ts_epoch": 1797323767,
-      "published_ist": "15 Dec 2026, 02:06 PM IST",
-      "country": "KR",
-      "topic": "EQTY",
-      "region": "APAC",
-      "queued_ts": 1797344508
-    },
-    {
-      "id": "0c1d92a3c2a01481",
-      "origin": "rss",
-      "title": "NAB now expects rate cuts of 1% in 2027 – and why I think the property market will move before the RBA does",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQUTFIOEJoZ2hjeWJwdVVkckhUS3VIenYtVmFOSlp3aHdCMUhZWG5YUzJmYy02ZWFKaEhJa1llNjlpaVFQLU8tTnVScV9RRVU4aHlDYnVXR2lLOC1QM0xBQjVPZEVvQ2FGdWlaOHRWeENIcFpNc19HRHloR0VVYjZldXNkOW9LQ2FkUm9NU0hmWGl3SndBR2NZNFUtRUowYnE3bDg1bTVGeWNIVG55VDBOclRSbzRPSm1iSWxkUzROX0piV3FXWFhvX2xfTUFDdGRR",
-      "source": "Property Update",
-      "domain": "propertyupdate.com.au",
-      "tier": 3,
-      "ts_epoch": 1797323754,
-      "published_ist": "15 Dec 2026, 02:05 PM IST",
-      "country": "AU",
-      "topic": "FICC",
-      "region": "APAC",
-      "queued_ts": 1797327405
-    },
-    {
-      "id": "7d73b6f13e5c15c1",
-      "origin": "rss",
-      "title": "Hong Kong stocks close lower as tech shares drag, MiniMax down 12 per cent",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOY3lDTE5mWlVzdUJGdUljeHNEM3BORU9CVVB3QnpZSDJKdHBDLXUtRGktMFJoOVZMSG05OEh4b1JocmRmSFdqM3AtTGJSeTg4T2wtR000U0d3OGlWVWpqWURIMlFPakJOYk02MW5oLVMtWWxudDRkQ1VXUzVRLU0tb1dwdzBqMzRsdnF5Ykt1U3dPN2NkX1F3bnItOFg0Vjg",
-      "source": "China Labour Bulletin",
-      "domain": "clb.org.hk",
-      "tier": 3,
-      "ts_epoch": 1797323653,
-      "published_ist": "15 Dec 2026, 02:04 PM IST",
-      "country": "",
-      "topic": "EQTY",
-      "region": "OTH",
-      "queued_ts": 1797344508
-    },
-    {
-      "id": "b2c29050230c270e",
-      "origin": "rss",
-      "title": "Cotton and Rubber Futures Gain on Buying Support; MCX BullDEX Rises While EnergyDEX Remains Subdued",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOYXk1MXRUOWZDTWFXYlhUZjBEc3hWbXdVbVdUdnJvVzd4SXRZcG5QN0ZXb19CSnkxTU5sZERxQ282a2NDdjBzMzJsRWx0am5iMGJHLXNZaG5WbHlMa2ljR1hKbE5xODU2RzdBZDhKcERZMklZUHAwNzhpZnhGNHljZFc0dUd6RUZVbWpB",
-      "source": "Hindusthan Samachar English",
-      "domain": "english.hindusthansamachar.in",
-      "tier": 3,
-      "ts_epoch": 1797323626,
-      "published_ist": "15 Dec 2026, 02:03 PM IST",
-      "country": "IN",
-      "topic": "FICC",
-      "region": "APAC",
-      "queued_ts": 1797327405
-    },
-    {
-      "id": "ce6e7a4ccdf59348",
-      "origin": "rss",
-      "title": "Foreigners dump 2.8 trillion won in stocks, sending won tumbling as exchange rate jumps 22 won in a day",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFB4Mnd3bC1URVlHTW40S3pJSXFLQWNBTFowcWpLcUowaVV2ZHQybmhrOXVLaWNVUGlKbzJhWk52SUhJcnY3SVBsanlYaThsbmlHM0ZWZmlyaG01UkxsNF9MenRyc1JrYlIwTUlpeno5dw",
-      "source": "머니투데이",
-      "domain": "mt.co.kr",
-      "tier": 3,
-      "ts_epoch": 1797323624,
-      "published_ist": "15 Dec 2026, 02:03 PM IST",
-      "country": "",
-      "topic": "EQTY",
-      "region": "OTH",
-      "queued_ts": 1797327405,
-      "merged_ids": [
-        "e907d3866298681e"
-      ],
-      "related_sources": [
-        {
-          "source": "Seoul Economic Daily",
-          "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOelFhaVQ0dFB5ZEpaMXo5emgwR3VnYkZHZ1pNZnhwMmNpeWN1ZUZULVJnZFdhUUd1bVRNQ1BNWkNCNmh3OWdBYkVDNVJtQ2llSU1mT1hFNlhxNlo1Vm5wdl85N2tJMUl5UWF0ejVyMWM3cl9CQWFxRDR0LTdwU1I2QkR6WE1xcHVyWklGM0phSnBiOUpHalFLUHc2SDRndw"
-        }
-      ],
-      "corr": 1,
-      "tags": [],
-      "importance_base": 2
-    },
-    {
-      "id": "aac45b056071af0d",
-      "origin": "rss",
-      "title": "MAS survey: economists raise 2026 growth forecast to 6% and cut inflation outlook as AI bubble tops risks",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQVGQtdzFzVGlMb1pfMjA2SUNkTXJ0dW16UXVHR3RKdmVvYVBzSF9odC1sYjA1dE1TSnJIVWFlS09mQ0tkajUtQld3LVdDSTJqLWh3YmkxZzBRMVQwN1Zqc2NCRE9MQWU1OXRhWkg0RkUxRlhuajV4cHJZSmR1Z2t3dGV6eGhSUHktNDJwLU5rOHc0YUc3WTlHRk9IV2NHZ2picFBDWjhoV21FNVpZbi1EeFowb01YVzRFZG11MndlQ0lYRUJxQ1dsMDdCUXd6TFk4TWNvc0JrREVoOFlOVExHTExR",
-      "source": "The Online Citizen",
-      "domain": "news.theonlinecitizen.com",
-      "tier": 3,
-      "ts_epoch": 1797323613,
-      "published_ist": "15 Dec 2026, 02:03 PM IST",
-      "country": "",
-      "topic": "MACRO",
-      "region": "OTH",
-      "queued_ts": 1797327405
-    },
-    {
-      "id": "5d9d323c6cee6593",
-      "origin": "rss",
-      "title": "Spain’s Political Limbo Delays EU Budget Talks, Putting Ukraine’s Funding at Risk",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBHblMxblNCY2stWDhBejRWdmJiWUtjMWRwdW9KeDVwS2ljcGZuZ2ktWUF4WkhGUjlMZVFoaFFVU0FVRm9NLXQwR1R2QjFiYzg",
-      "source": "Kyiv Post",
-      "domain": "kyivpost.com",
-      "tier": 3,
-      "ts_epoch": 1797323600,
-      "published_ist": "15 Dec 2026, 02:03 PM IST",
-      "country": "EA",
-      "topic": "MACRO",
-      "region": "EURZ",
-      "queued_ts": 1797336139
-    },
-    {
-      "id": "efd21d4672c2870c",
-      "origin": "rss",
-      "title": "FX Daily: Unrelenting Dollar Strength — But Beware the Technodollar's Achilles' Heel",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNUUV0YkJZRTR2N3EyNTg5UXJtSjF4Y1pPTThfYUJsOThVUkNUUHI3d05KbzFQSEZld0RIMXAzbVItLWJ0UWJqV2RTNnp0OWZyUEY1djBaUUFnTkV3cmZ2RFRqMUdjS2l6b0lYVWtrN25xNXAwSFRfZUZsZFJ0R2ZWRkp3S05aT0E",
-      "source": "The Dark Side Of The Boom",
-      "domain": "thedarksideoftheboom.substack.com",
-      "tier": 3,
-      "ts_epoch": 1797323427,
-      "published_ist": "15 Dec 2026, 02:00 PM IST",
-      "country": "",
-      "topic": "FICC",
-      "region": "OTH",
-      "merged_ids": [
-        "ff512ad72c4db7ad",
-        "bbe606dbe35e010c"
-      ],
-      "related_sources": [
-        {
-          "source": "ING Think",
-          "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB2OXljZEktckM4TG1sZ1hUWFQ0bzRseC1CYUNfTWFHcV9BNHBNMHFfNHNmM1E3Wko4Sk5xTndkbndBOWV2ZElGc2kxbzV2bkpPVHNfb1pEUERfbC1EM1BNeEpuZ1pxckZvTTNJNlVkYjZlLXdxWGc"
-        },
-        {
-          "source": "Investing.com Nigeria",
-          "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPWC1ONFpmd3RsNHRuYWtlV0poeDh4dlI3MTVSVm14blVYanZWMTNJbi1fYzdoMTdUeWU2bXNpYWlrSGpqOVZhMFlkSExVdEZ3UHJtWWRCVFUtSjJfU0dFMXFCTTRJemhtR0VCWlc5WkNsT2Vvak5IZkRub0FiZ21KVHRJSDRVcVRzaTB3ZG9HRm84al9IOS1XM25sMDA1RFZ0cklrMmU3TlZlNkpySVd5NDhTd3ZQenZUSmJj"
-        }
-      ],
-      "corr": 2,
-      "tags": [],
-      "importance_base": 2,
-      "queued_ts": 1797327405
-    },
-    {
-      "id": "7217774260f02426",
-      "origin": "rss",
-      "title": "Hon Hai stock receives first-time Moody's A2 rating",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOVkpmeW1tMjdCeEF1U0hrRzJaeDlaQm5rbF91NUpLS003cWVIa0xRaVNTMnhXQktwbGE1WVpfZlFOaUNsY3ZlcDNJSlhwUGcxRElNMnpzQlNwMzBxMld4aHNHUzQ2MWZKY0ppSDc5NWdWUmxOVm4zQkM3eEZrN0s0amJuNHR6dC13Q0t2NmFTN3ZCaXp4WDFJdWlRSmtQeWxIdzlnS01GLWZ6aHppdmFBamh6NG0",
-      "source": "AD HOC NEWS",
-      "domain": "ad-hoc-news.de",
-      "tier": 3,
-      "ts_epoch": 1797323181,
-      "published_ist": "15 Dec 2026, 01:56 PM IST",
-      "country": "",
-      "topic": "CRED",
-      "region": "OTH",
-      "queued_ts": 1797344508,
-      "merged_ids": [
-        "472227154eb960e9"
-      ],
-      "related_sources": [
-        {
-          "source": "PR Newswire Canada",
-          "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxONWpVTW9GNHNabEQzMGRqZWRNQzhsZExJWEtwS3NLamoxcktxVi1RRjFNTFhCSDhSQkRKaVVZR0Z3V0NCN0JBbnZwRTZCMWNZUkVfWjJIcUVKbTJLQ204clNwOVN4WnkxY01VMUpxS2hXczFGQjNscDQ2eV9rbm5RY1kxdEhCN1R6QnJIUjJzc1R1SUNrX0szUzF1aUtSMU5RX2tkNVBoS204YnJvelVVWDVuSHpFN3NJVEhSWDd1bTctMUdlTXhxek9oUV94MklHRnljVTUyQUcycG5hLURsVA"
-        }
-      ],
-      "corr": 1,
-      "tags": [],
-      "importance_base": 2
-    },
-    {
-      "id": "bdcf8de26985116a",
-      "origin": "rss",
-      "title": "Gold Rises Rs 1,098, Silver Jumps 1.68% in MCX Trade",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQMHE3S2RtejZ5aEozYzc5M1JXa19JSGo5czZGRV9iblR2REF6emRxZWl0Um1jeGxXQzZNQWlDTTJTYVJyMFoydDRZeWlHXzFSb0JCZU8weS1zMzRHMmtYZzBNSl9LdzlwWDZvOW9Nekl0d3Rtcnd5SVg0bFBYLVN3VmJLdWo2RjRKWEk1MFJFb3ByaHcwYmsySy1Nak01cWhMajl5bGEwVFpKeTDSAbABQVVfeXFMUFd4Q2MwUDQ5cGVDTnYySDVoa3pTa0Z4ZjhJdF9aM05aNm1Ja1QzTm9MZl9QTURuS3hqblAtaEdHV1lxUHhId2xYdHFwal9FQW4wZ1dpZlJJZUFWZnJlM3R6R1I4bnV6Y2s3aFp3bU14WEJpTk5VT1hiUmN5MldReFEwSWxnbnMtQ0F5Z2VhbWRnenFSVGZSbndVZ1FNaTl4Qmw2MlhHMU13b08zT08ySDM",
-      "source": "Deccan Chronicle",
-      "domain": "deccanchronicle.com",
-      "tier": 3,
-      "ts_epoch": 1797323133,
-      "published_ist": "15 Dec 2026, 01:55 PM IST",
-      "country": "IN",
-      "topic": "FICC",
-      "region": "APAC",
-      "queued_ts": 1797357349
-    },
-    {
-      "id": "9e751831aa7af51d",
-      "origin": "rss",
-      "title": "Wage growth slowdown gathers steam ahead of Christmas",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNRFQxdjB2NXNWS21WSGtad0Q1ekhTUGo5SUtIU0lqNFZ3VUp4akxncXdDNDdjb1FiSWJxWFFMbG1EdmpiVmxNRUhicEVXdGk4RkVKbVZFSWFYT1JxeHZuTjV0YWc4c0w0LVVIN3oxUERYcVBKeTd5ZG94c2ptN0t3Q3kzbTBIVGVINmdnZUZYS2JzZWZ0N2JJV2p1UzZQVzk3OFFsU0JoQzVZVnM4",
-      "source": "V2 Radio",
-      "domain": "v2radio.co.uk",
-      "tier": 3,
-      "ts_epoch": 1797322980,
-      "published_ist": "15 Dec 2026, 01:53 PM IST",
-      "country": "",
-      "topic": "MACRO",
-      "region": "OTH",
-      "queued_ts": 1797344508
-    },
-    {
-      "id": "b9b14264bc9d7a7a",
-      "origin": "rss",
-      "title": "Wage growth fails to outstrip inflation for first time in more than three years",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNcURUemY2d2FwOGhNLU03aGZWWnVvS1NDRTlPdE5ISG1GWURadkI2OHlzVGQ3SFBSNms0em1XTmVieWlwUnFuY3Q3WEx1elpNNnpkS04yMzBGZzRaYmZNLWNMekhjT0pEQVhHbUpjamE5R3RZRTFWTlYwbXAyTG1rQ2ZwcDVtc1JQZktmVXBZMWVmMldQRXotTmUzSmphd1hDd0w3NnZJSkMzTjRjWFpOOHB4cFpLdU0",
-      "source": "Hexham Courant",
-      "domain": "hexham-courant.co.uk",
-      "tier": 3,
-      "ts_epoch": 1797322913,
-      "published_ist": "15 Dec 2026, 01:51 PM IST",
-      "country": "",
-      "topic": "MACRO",
-      "region": "OTH",
-      "queued_ts": 1797327405,
-      "merged_ids": [
-        "318c40aa599ff2d2"
-      ],
-      "related_sources": [
-        {
-          "source": "Financial Times",
-          "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPeWpHYno3U2ZsZWRZaTNwOGhlbkw2bmcyU3pJaWtPRkFuRG9iQ0JUQ0FqQlEyTDFHZzQ4WWpES2pKRkRRY1NpMXBQX21nanN6R3Y3SkdLdFZ0MGpLTFJiaVV6MnFxTDl1dnQzajdySGVrUjl0TU9ldDNHR1RRLVl2MWpfcVE"
-        }
-      ],
-      "corr": 1,
-      "tags": [],
-      "importance_base": 2
-    },
-    {
-      "id": "be47b37d67a0e1d5",
-      "origin": "rss",
-      "title": "Trump says both Ukraine and Russia must work to end war",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBFYkZJLUZjMXhWU3A4Uko0QkY1U0E0Nk51NnVkMG9Pa1RkZ2F5emc1Vk45LTI5aUVuV1FnU1kwV0RtSVF6LTRKcUtQVm5qcVlhMUNjd3RNNzRNLV9ZYWxwN3hHVWd3cjRjR2xUZQ",
-      "source": "5050 Markets",
-      "domain": "5050markets.com",
-      "tier": 3,
-      "ts_epoch": 1797322536,
-      "published_ist": "15 Dec 2026, 01:45 PM IST",
-      "country": "RU",
-      "topic": "OTH",
-      "region": "EURZ",
-      "queued_ts": 1797327405
-    },
-    {
       "id": "753156d30f968b1e",
       "origin": "rss",
       "title": "The Commodities Feed: Oil and copper slide while aluminium squeeze persists",
@@ -23706,7 +23678,8 @@
       "country": "",
       "topic": "FICC",
       "region": "OTH",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "117b8552d25739c1",
@@ -23722,7 +23695,8 @@
       "country": "IN",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "f30f8dd8dd53b9a0",
@@ -23738,7 +23712,8 @@
       "country": "",
       "topic": "OTH",
       "region": "OTH",
-      "queued_ts": 1797336139
+      "queued_ts": 1797336139,
+      "_tries": 1
     },
     {
       "id": "c9c3625e85078778",
@@ -23766,7 +23741,8 @@
       ],
       "corr": 1,
       "tags": [],
-      "importance_base": 2
+      "importance_base": 2,
+      "_tries": 1
     },
     {
       "id": "98531498548fb624",
@@ -23782,7 +23758,8 @@
       "country": "",
       "topic": "OTH",
       "region": "OTH",
-      "queued_ts": 1797336139
+      "queued_ts": 1797336139,
+      "_tries": 1
     },
     {
       "id": "2ad9228e6d054307",
@@ -23798,7 +23775,8 @@
       "country": "SA",
       "topic": "MACRO",
       "region": "MENA",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "6577b4c0c3c1e387",
@@ -23814,7 +23792,8 @@
       "country": "US",
       "topic": "FICC",
       "region": "NTAM",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "1acead3cb0ae33a4",
@@ -23830,7 +23809,8 @@
       "country": "US",
       "topic": "FICC",
       "region": "NTAM",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "e24cba695d03ebfd",
@@ -23846,7 +23826,8 @@
       "country": "IN",
       "topic": "OTH",
       "region": "APAC",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "b3b99502274b7d1c",
@@ -23862,7 +23843,8 @@
       "country": "KR",
       "topic": "FICC",
       "region": "APAC",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "47c9924b24fa8e2b",
@@ -23878,7 +23860,8 @@
       "country": "",
       "topic": "FICC",
       "region": "OTH",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "a3e36aba617f294e",
@@ -23894,7 +23877,8 @@
       "country": "US",
       "topic": "OTH",
       "region": "NTAM",
-      "queued_ts": 1797344508
+      "queued_ts": 1797344508,
+      "_tries": 1
     },
     {
       "id": "d94123de406a4e85",
@@ -23927,7 +23911,8 @@
       ],
       "corr": 1,
       "tags": [],
-      "importance_base": 2
+      "importance_base": 2,
+      "_tries": 1
     },
     {
       "id": "eef8d4ebca20c960",
@@ -23943,7 +23928,8 @@
       "country": "",
       "topic": "FICC",
       "region": "OTH",
-      "queued_ts": 1797344508
+      "queued_ts": 1797344508,
+      "_tries": 1
     },
     {
       "id": "b14686a072210ad8",
@@ -23959,7 +23945,8 @@
       "country": "",
       "topic": "OTH",
       "region": "OTH",
-      "queued_ts": 1797327405
+      "queued_ts": 1797327405,
+      "_tries": 1
     },
     {
       "id": "4d0bb3fc1aabaccd",
@@ -34779,6 +34766,69 @@
       "ts_epoch": 1797324391,
       "reason": "noise",
       "at": 1797413114
+    },
+    {
+      "id": "838b388b6b709fc3",
+      "title": "Aditya Birla Sun Life CRISIL IBX Gilt Apr 2029 Index Fund-Regular IDCW-Payout",
+      "ts_epoch": 1797324304,
+      "reason": "minor",
+      "at": 1797416523
+    },
+    {
+      "id": "04bf0c48f03353f1",
+      "title": "AI agent stocks surge on Korea's free AI service launch",
+      "ts_epoch": 1797323767,
+      "reason": "minor",
+      "at": 1797416523
+    },
+    {
+      "id": "7d73b6f13e5c15c1",
+      "title": "Hong Kong stocks close lower as tech shares drag, MiniMax down 12 per cent",
+      "ts_epoch": 1797323653,
+      "reason": "dup",
+      "at": 1797416523
+    },
+    {
+      "id": "b2c29050230c270e",
+      "title": "Cotton and Rubber Futures Gain on Buying Support; MCX BullDEX Rises While EnergyDEX Remains Subdued",
+      "ts_epoch": 1797323626,
+      "reason": "noise",
+      "at": 1797416523
+    },
+    {
+      "id": "aac45b056071af0d",
+      "title": "MAS survey: economists raise 2026 growth forecast to 6% and cut inflation outlook as AI bubble tops risks",
+      "ts_epoch": 1797323613,
+      "reason": "scope",
+      "at": 1797416523
+    },
+    {
+      "id": "efd21d4672c2870c",
+      "title": "FX Daily: Unrelenting Dollar Strength — But Beware the Technodollar's Achilles' Heel",
+      "ts_epoch": 1797323427,
+      "reason": "noise",
+      "at": 1797416523
+    },
+    {
+      "id": "7217774260f02426",
+      "title": "Hon Hai stock receives first-time Moody's A2 rating",
+      "ts_epoch": 1797323181,
+      "reason": "scope",
+      "at": 1797416523
+    },
+    {
+      "id": "bdcf8de26985116a",
+      "title": "Gold Rises Rs 1,098, Silver Jumps 1.68% in MCX Trade",
+      "ts_epoch": 1797323133,
+      "reason": "dup",
+      "at": 1797416523
+    },
+    {
+      "id": "b9b14264bc9d7a7a",
+      "title": "Wage growth fails to outstrip inflation for first time in more than three years",
+      "ts_epoch": 1797322913,
+      "reason": "dup",
+      "at": 1797416523
     }
   ],
   "takeaways": {
@@ -35139,9 +35189,9 @@
         "cb": "RBA",
         "mode": "policy",
         "stance": "DOVISH",
-        "text": "Economists have forecasted upcoming interest rate cuts by the Reserve Bank of Australia following the central bank's rate-hiking pause. However, mid-year budget expansions threaten a rate cut delay and keep domestic demand elevated, while the Australian dollar sank to a one-year low on 15-Dec-2026.",
+        "text": "No policy decision reported in the last 15 days, while the RBA scheduled its next meeting for 09-Feb-2027 as economists forecast upcoming rate cuts and NAB projects 100 bp of easing in 2027. Fiscal expansions threaten rate cut delays and sovereign yield curves reprice toward higher-for-longer, amid cooling domestic inflation and sliding currency risks.",
         "n_items": 10,
-        "updated_ist": "16 Dec 2026, 01:04 PM IST",
+        "updated_ist": "16 Dec 2026, 03:52 PM IST",
         "sources": [
           {
             "title": "The RBA's inflation strategy could undermine Australia's productivity",
@@ -35758,8 +35808,8 @@
     },
     "window_date": "2026-12-16",
     "window_days": 3,
-    "window_start_ist": "13 Dec 2026, 02:55 PM IST",
-    "updated_ist": "16 Dec 2026, 02:55 PM IST",
+    "window_start_ist": "13 Dec 2026, 03:52 PM IST",
+    "updated_ist": "16 Dec 2026, 03:52 PM IST",
     "order": [
       "consolidation",
       "ust",
@@ -35786,7 +35836,7 @@
     "pol:NO": "d73f89c09b4b5d30",
     "pol:SE": "17de9443c593df44",
     "pol:CH": "061c7887511d059f",
-    "pol:AU": "25786d82ff83c0c5",
+    "pol:AU": "d1c453e32dd1276f",
     "pol:NZ": "89301372309b4eed",
     "pol:KR": "117c588873cece34",
     "pol:JP": "69ab520ca322dd7d",
