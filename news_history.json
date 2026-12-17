@@ -1,10 +1,10 @@
 {
   "meta": {
-    "rotation": 37,
-    "last_updated_ist": "17 Dec 2026, 08:45 PM IST",
-    "last_updated_utc": "2026-12-17T15:15:41.558894+00:00",
+    "rotation": 38,
+    "last_updated_ist": "17 Dec 2026, 09:43 PM IST",
+    "last_updated_utc": "2026-12-17T16:13:18.576702+00:00",
     "total_items": 1000,
-    "pending_items": 90,
+    "pending_items": 153,
     "schema_version": 6,
     "retention_days": 45,
     "taxonomy": {
@@ -273,41 +273,43 @@
     "diagnostics": {
       "seed_history": false,
       "history_overwritten": false,
-      "queries_run": 31,
-      "rss_raw_entries": 1155,
-      "rss_candidates": 627,
+      "queries_run": 33,
+      "rss_raw_entries": 1238,
+      "rss_candidates": 670,
       "per_query_candidates": {
-        "us_rates": 47,
-        "cb_global": 46,
-        "eu_uk_yields": 27,
-        "india_macro": 46,
-        "mcx": 28,
-        "ratings_sov": 20,
+        "us_rates": 46,
+        "cb_global": 45,
+        "eu_uk_yields": 28,
+        "india_macro": 43,
+        "mcx": 29,
+        "ratings_sov": 18,
         "ratings_agency": 13,
-        "credit_events": 24,
-        "cds_spreads": 16,
-        "gcc_credit": 11,
-        "gcc_equity": 3,
-        "oil": 40,
-        "metals_gas": 21,
-        "fx": 27,
-        "equities": 35,
-        "macro_data": 26,
-        "macro_news": 15,
-        "outlook": 26,
-        "geopolitics": 35,
+        "credit_events": 26,
+        "cds_spreads": 17,
+        "gcc_credit": 10,
+        "gcc_equity": 4,
+        "oil": 37,
+        "metals_gas": 26,
+        "fx": 28,
+        "equities": 32,
+        "macro_data": 25,
+        "macro_news": 14,
+        "outlook": 24,
+        "geopolitics": 39,
         "ez_ecb_bund": 0,
         "fr_bonds": 2,
         "it_bonds": 1,
         "es_bonds": 0,
-        "gcc_sa": 20,
-        "gcc_ae": 7,
+        "gcc_sa": 21,
+        "gcc_ae": 6,
+        "gcc_qa": 6,
         "gcc_kw": 3,
-        "gcc_om": 8,
-        "t3_ca": 11,
-        "t3_ezmembers": 35,
-        "t3_ltam": 18,
-        "t3_egtr": 16
+        "gcc_om": 9,
+        "gcc_bh": 7,
+        "t3_cn": 10,
+        "t3_jp": 37,
+        "t3_kr": 39,
+        "t3_aunz": 25
       },
       "prune": {
         "expired": 0,
@@ -315,23 +317,23 @@
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 419,
-        "merged": 47,
-        "rejected_dup": 70,
-        "accepted": 91
+        "seen": 513,
+        "merged": 28,
+        "rejected_dup": 66,
+        "accepted": 63
       },
       "triage": {
-        "triaged_batches": 4,
-        "kept_from_pending": 22,
+        "triaged_batches": 1,
+        "kept_from_pending": 0,
         "retriaged_kept": 0,
-        "rejected": 23,
+        "rejected": 0,
         "pending_expired": 0,
-        "dedupe_removed": 11,
-        "pending_left": 90
+        "dedupe_removed": 0,
+        "pending_left": 153
       },
       "takeaways": {
-        "sections_regenerated": 7,
-        "policy_regenerated": 7,
+        "sections_regenerated": 0,
+        "policy_regenerated": 0,
         "policy_group_items": {
           "EA": 10,
           "US": 10,
@@ -361,12 +363,9 @@
         }
       },
       "errors": [
-        "RSS gcc_qa: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=Qatar%20%28economy%20OR%20%22central%2",
-        "RSS gcc_bh: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=Bahrain%20%28economy%20OR%20%22central",
-        "RSS t3_chnose: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%28SNB%20OR%20%22Swiss%20franc%22%20OR",
-        "Triage batch 4: 503 Server Error: Service Unavailable for url: [redacted-url]"
+        "Triage batch 1: 503 Server Error: Service Unavailable for url: [redacted-url]"
       ],
-      "elapsed_sec": 101.6
+      "elapsed_sec": 30.6
     },
     "last_manual_maintenance": {
       "ran_at_ist": "14 Dec 2026, 11:51 PM IST",
@@ -430,7 +429,8 @@
           "source": "Newsweek",
           "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPODN6SFYwVzdabDc4MlVpYnNic1BoeVBRaHYwZjI3TkIzTHdUUF9CWFBVOVQyNmlWbWRid0cyM1RBUzRLVXhkQXltUW81cEZZM1N2cVhnU29Uc1h6dkNvbG0wTUpBRnh1MW00VGxwbnBCdWdJMGVraFhjcnBfS2VscHpIWHhNVTh2X2xPMkRMRGNQel91Smc"
         }
-      ]
+      ],
+      "corr": 1
     },
     {
       "id": "53db1692a548b949",
@@ -459,7 +459,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "45dc9889d705dbb1",
@@ -488,7 +490,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "9937a08fd35c1599",
@@ -518,7 +522,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "5f7068fcf05c516a",
@@ -587,7 +593,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "2177e862e907a1cd",
@@ -656,7 +664,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "c317668ffa443337",
@@ -686,7 +696,9 @@
       "rule_only": false,
       "bank": "BoE",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "35e3f72ca2e4972a",
@@ -709,7 +721,8 @@
         "7e1a23a60f793935",
         "8b065ab0614ce634",
         "ac5165a7c9aad54b",
-        "32a09c933a26deec"
+        "32a09c933a26deec",
+        "b44a14a189b8d251"
       ],
       "related_sources": [
         {
@@ -733,7 +746,7 @@
           "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBqejVYSm9tSnJmWkZtWlNDOVlqZkdjdUJsT01ETTJuUldHdlMzbUpWeC1IYWs3SDkyNlNkV3locDh1ckxjaVEyQ2g5dEp4Vk5NMkJxZjBhZXRMNU5BYUw2ejFfYkc1Q1RaY2NpNncwVmJ0UnNZcG5nYl9rRFVaUQ"
         }
       ],
-      "corr": 3,
+      "corr": 4,
       "tags": [
         "Policy Rate",
         "Inflation",
@@ -778,7 +791,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "5a2371f18c4019fd",
@@ -814,7 +829,8 @@
         "84ed7afa81d50910",
         "ce16d5af09a4c241",
         "e448f2f4116678f9",
-        "7677fe4a438f79c7"
+        "7677fe4a438f79c7",
+        "e939f874fb3d5071"
       ],
       "related_sources": [
         {
@@ -837,7 +853,8 @@
           "source": "Kitco",
           "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQT0tsT2NXemJwb2k2UnUycUFqSGZCNGN5cG0tS1Q5MDBQTHF4VWIwRU5HUEVzeGN1VTVCOVpVYWtpNDIwTGs0S0VWQVhFVkpKcU1iOHFmUmZjb1ZwME90RndGRjRRZDV0RDAyWDMwUnctOTl1MVAtX0h0Q2hndXFzQ1V5am1jYm52TXh1Q3hZTlZfTllSa1ByMlhLb0YwcWNLRXNVUTFIeVJNNHF1N3lNR2l6WENnUjdqNlZ0Rk93"
         }
-      ]
+      ],
+      "corr": 6
     },
     {
       "id": "80068af0a32fae29",
@@ -866,7 +883,9 @@
       "rule_only": false,
       "bank": "Fed",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "1df2551a4ee38089",
@@ -2952,13 +2971,18 @@
         {
           "source": "Tacoma News Tribune",
           "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNVVgyN2NrOGw5cXo5TGMwdUFiMnR1STRUZzJ2Vml1X3h1RGRUYks5dExidnVKVG16dVZTcTVjeVZUV1lWdEVvZ1h2UHQtbDh5QkwwOFJRcmpqTl9XMkl6RE9FYWdlR3V1dWprSzc4SW8zZVZfUWN4cjNLZEYxUHZUT1A1T05kdw"
+        },
+        {
+          "source": "Oman Observer",
+          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOLTBWLS1ZWmZaMDh6M1NFVEhPcmtYUFN6ZmxkaUd2OG4zeUtZSXlFR0hpZUVuT19WdHNpNGpwektPeFEweUxfMzZEWVhtLWNhRllSYlpBV3JEN01PMVlVU1RYZmRzcWF2YW9DQmhqdmVTeUpfRk9EZFF0dWo0RHBXcVJjZnMtcTJ3RWl3TktGd2RfSlBSSktvYXBLdnpSWHRUalRNVDhkd1VveFRMT1RaeHhtZ9IBWkFVX3lxTFBkZi1hTGZJbXRoUWFYd1BUWDk4aEd5RjJoOF83VVdkQXRfZ1hCSUgwRVliTTNqX0RiSG53bzZXWVBEZFRkOHNBRUlRYWZkdkp3ZWxpT0hoMVZXdw"
         }
       ],
-      "corr": 3,
+      "corr": 4,
       "merged_ids": [
         "bc3881394b08469b",
         "a999674ad8fa79f9",
-        "7ce76a1e97ad663a"
+        "7ce76a1e97ad663a",
+        "bcb01b37490515f0"
       ]
     },
     {
@@ -3254,7 +3278,8 @@
         "c600eead379189a9",
         "2a7bab7aa49acc65",
         "a8a73025ec237b7a",
-        "9fefa5d98aa7ab1a"
+        "9fefa5d98aa7ab1a",
+        "920b2de314deac4a"
       ],
       "related_sources": [
         {
@@ -3597,7 +3622,8 @@
         "d8be57e87e4e4376",
         "e5d6e73df4eac138",
         "396695e384bfb7f0",
-        "d9715fa75ccb12ec"
+        "d9715fa75ccb12ec",
+        "9b5e92faf20b7253"
       ],
       "related_sources": [
         {
@@ -5003,8 +5029,16 @@
       "bank": null,
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "93.3 The Drive",
+          "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPbjMtY2JJNGQ2SmVaWVZQTHZydmNPZ044Q0RaeEs1RWp0bHFqV05jbGlFVmFqSDAzQlBYa05yRE41SHBwWXpCSUhOVjJrS2tXaEFJYlg5TFo5U1ZVakduMVlucTVVUTFNYkJ3WVpoX2RnSGR1R3Jxa2dHQk02aTNrWERZZVZGNlBQMEVIUEx5QVNlUkF0a3VVM3FNdENmeTRsRm44THVNcFZ3M0Q3"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "261db885301f633c"
+      ]
     },
     {
       "id": "0af6fa0b99f4a811",
@@ -5754,7 +5788,7 @@
           "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNMFg4dUl4anpNOFhmVV90QVdSUWVGT1otQU1HZUlRb1ZCblA3Y1h1cVctOWZEdU9qQ1lrcjkyemZSbXVqVUU4ZU5WNTBaMkxEalVJSGQ0UUdobkZwSlNsX3F3bXJ3TEgwNFlCcGUyeGNqNzZXT1FpUHd1eVY0Wi1Pd3ZXYllCYXRzc2FXM0xJd2xpMGhaZ2xRM0E1OWxPOGJIeldYVFhwQlN2ajRybE1wWm56Znp4cXB2bnVBM01aWUwyNHh4M2lDbWJsMjEtaktIMHJEV3hXb0h3b21sQWh5NkRUNlladS1KWWhucw"
         }
       ],
-      "corr": 8,
+      "corr": 15,
       "merged_ids": [
         "639ed09332b280b3",
         "d7ad28beb584a5cd",
@@ -5763,7 +5797,14 @@
         "c8de5b7ef6c4295e",
         "f21d42d752cd7e4f",
         "31bfe95bbc199244",
-        "12f835d6b2d541ac"
+        "12f835d6b2d541ac",
+        "a9f81b65a0a91b77",
+        "41ae722bd8bb327b",
+        "d88cb81549cc49d0",
+        "f4dd674b12bedd98",
+        "f0bdccf36fe8c05a",
+        "46b359a082c55e4f",
+        "af4d56ccc1e7b1f2"
       ]
     },
     {
@@ -15257,7 +15298,8 @@
         "7d6b47958b321477",
         "ce398c89b326fc00",
         "01c6b32028682edb",
-        "2f8a5c7becf74ad8"
+        "2f8a5c7becf74ad8",
+        "973e8da491be7322"
       ],
       "related_sources": [
         {
@@ -15275,6 +15317,10 @@
         {
           "source": "Robin J Brooks | Substack",
           "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE44UlBSRldteGNXNzc2dXludElOR2NpTEtjRFlRb2MwaVJ6ZmlISHRMVkU5VWlrX0pnT1paRjZDaF9sVGVsMVZTdG43MUwyMVM0d1lway1CNmYwa3pFRnhzZkpSeEhmSkR2RXFvSVROOGVPMzVuSlBSUA"
+        },
+        {
+          "source": "Forex Factory",
+          "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOODdTb3J6Z2FFTE0za244ZHRFTWFxU2R3UHMyejlEdENBWU5RSVIxbTBacHJyQjNQTXRjNkNjMTZlLUNYZ2gtbXprbmQ1Q3lEdWZrZ285S0NRRk44OC1aUk5kOUpFbXI1OEE4MXRPWGpHSDBWVG11Y1NlYkR3akhoOHdNcXFad9IBiwFBVV95cUxOZmxOMU1IMFpuZUJqUTlHV09GcFh0OUNld3BXNklNemtqc2hyaWlWNHlKaG1GekZlMFlyZlhURDN5MUNCTXc1RWRnZ3hreWVubkFTVTB1aVFLX014QlRTYXByWHpScWRJTmRBV0dBUE94V0h3dS05VDNTeDIxd0xKQXdVc251RzROUmJz"
         }
       ],
       "corr": 4,
@@ -19640,7 +19686,8 @@
         "30f1156f5fe34d19",
         "a7c1e7292b5d4128",
         "095dcedd13d5c2d5",
-        "f9b343fd22c51c18"
+        "f9b343fd22c51c18",
+        "380112fde77e3404"
       ],
       "related_sources": [
         {
@@ -19658,6 +19705,10 @@
         {
           "source": "Gold Price",
           "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE4xXzRtZW1OMmdZVDZzdks2ZkxSZEtfVllNblRQck53TnM3V0NTcjdZajQwTkszN3VWeGhiRWlfVEFPU1hZMDE0WXlYa3daSXhkVlFZUjUxRnNLaDh1Qmc"
+        },
+        {
+          "source": "Fortune",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1hWDFPQnJNN1lEM2E3OFpyZ0U3akZ1eVJYMUhYREVKb3JWeFRZWnU2WW01Nk1wUFlvTHJLRHJqQzIyZ2xtU0FjOE53aUhiTnBOT2dyQ0VodC1pR2EyWDl6cXFDUHNZX0s2V0ZFMlJB"
         }
       ],
       "corr": 2,
@@ -19789,7 +19840,8 @@
         "52152e7b2549af51",
         "1ad1d4bf65a9a585",
         "34763ec184a34eed",
-        "57f0162e8196153c"
+        "57f0162e8196153c",
+        "94e3678787f6c801"
       ],
       "related_sources": [
         {
@@ -19807,6 +19859,10 @@
         {
           "source": "marketscreener.com",
           "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxONFh1RlUyV0dLUmNPTTZtMmhndGlNRVpPcVVvSHBvd2ZJYWtkbXpjRXR5eW5IaFRkOTZpUzFfM25OWHdlS1JHcGtxeWNnSVFXYlotWVdTLWc4S1dsd1loODZhNWp1TEpFd3ZrSFVIUW1PT2NQamsxc2Y3bVo1TTFyWVdaUWVsNGI0RkxtcEU4OGtDME5GVEsyLVVEcldRVU1wNXNJX2NudnE2eTk2NDJqWU04Q0s"
+        },
+        {
+          "source": "marketscreener.com",
+          "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPWk9zeVk2bHFqRXRralFFMjlZdllQemRTbWNBOTh2a1pLbkFCWEdoa0FmcFl0ZTlOSUNyWnFCaWMwUXM5akRKdV9iZk11cV9HZE1sWHJLU1FDblo4THpSYl96dDU2dDVwd2RRbWEyZzIzOWhraVAwampLNlJyNUFVelZZQVdlWnBMNVM2Mnh0WFdzdm5zQmV1UEcwdjBrZ1Y5WmFPQXF1ajVZdDVuTm5IZEtUX0ZSVExYV2c"
         }
       ],
       "corr": 0,
@@ -37234,6 +37290,739 @@
   ],
   "pending": [
     {
+      "id": "0da4c23e2ccb5865",
+      "origin": "rss",
+      "title": "Oil prices surge 3% as Iran escalates attacks on Middle East tankers",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOeENrOWtUcmdocEpHRkdJVEU1SXh2NGFfbnpIVzBwdjg4NGo3Y2Fxczk4MWF6ZGNvWlVYOVZlaWhBZGljRndmamNRVTNHRll6cTJOWnR6YkE4WmpZeThPSTdqSnBoOEtQMWZxUXRZNFB4OXE5NGR4VHZKZG5vTTB1Mk9ZdWVUXzNSNk1j0gGQAUFVX3lxTFBWa05WcDgySlpqUkRPa09nTlZXR2ZWeGJ1clctYWtJd21SdDhMUVhHSFFiVnViTXZQSkFIcERONWhJNFAzRnN6Vm9GOVJQb1NfbjVlRlU4aEtEWGEwZUhPMVNUd2xfV3RPajV3R2ZfbGRMd3ZHMDBjVEVNc0lmcWxNbUZuY0t3RldNSklWUk9KZg",
+      "source": "CNBC",
+      "domain": "cnbc.com",
+      "tier": 1,
+      "ts_epoch": 1797523478,
+      "published_ist": "17 Dec 2026, 09:34 PM IST",
+      "country": "IR",
+      "topic": "FICC",
+      "region": "MENA",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "22e4d55fef2502c6",
+      "origin": "rss",
+      "title": "Nasdaq soars as traders pivot back into AI stocks in late-year rally",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNamhNbmVfVEtkcmhBNEhZRkdSLTc1YndDOVhDSW40RTZnUlV0THQxSWdCZlQwYTlVa0VsNXNJSjk1S2w5V2MwVFg1SEdKVElYbVZhQWVNNThia19QM0VJd2YwTXE0N01lX0I3Um9UU2daOFAtZTl3aENwZEJ4Qkt2aW42M2Q",
+      "source": "Financial Times",
+      "domain": "ft.com",
+      "tier": 1,
+      "ts_epoch": 1797522694,
+      "published_ist": "17 Dec 2026, 09:21 PM IST",
+      "country": "US",
+      "topic": "EQTY",
+      "region": "NTAM",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "ba8a2b319bfb3fb8",
+      "origin": "rss",
+      "title": "ECB Officials Weigh Further Tightening on Sticky Inflation",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOVDBzeVk4cDcyRi1PMUhLbWRLU3F1LXVCY2hkaU5kdVA1R2h0dGNoeGM1U2tDVkdzSVNkeU10aGVkNFVkTk9aS3dFX05rNEN1YmFLRVJUeVh2MlpyZFVNLWpHdWlnSTg1eXVVd2tLbzdrY012bHFyZmpZVzlqVlBaZ3ZvMGhuRjdkNWZXV013NkRDQVllQ2pzaXNlWVlsTDh6cjdCLVZYTk9JM2tRWnc",
+      "source": "Bloomberg",
+      "domain": "bloomberg.com",
+      "tier": 1,
+      "ts_epoch": 1797522397,
+      "published_ist": "17 Dec 2026, 09:16 PM IST",
+      "country": "EA",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "cf25042f1a52c1aa",
+      "origin": "rss",
+      "title": "S&P 500, Nasdaq jump 2% as chips extend rally; Lutnick testimony in focus",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQRTg2ZmNGOVJIOHk1N1VlZ19kc0FnX2N4d0ozU0JQMUY1eHA3TDgwa2hTRjhLeDA1NE1lcXVaZmp4MGV5Tm5Ya0NoU0dsd3ZOSHZxNFZ6S1Vpc25oeEx3Qm05Z3FWWi0xYUR3Q0F3UU56OFY2azY0WFg1dlBaMHhnZExFSHZYVENMc204YnNLYnBaVHJUdTNSUWdBaW1hd3pibHFwTVYyWVNyTWs",
+      "source": "Reuters",
+      "domain": "reuters.com",
+      "tier": 1,
+      "ts_epoch": 1797521309,
+      "published_ist": "17 Dec 2026, 08:58 PM IST",
+      "country": "US",
+      "topic": "EQTY",
+      "region": "NTAM",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "24ad8466bf45c59e",
+      "origin": "rss",
+      "title": "Eurosystem staff macroeconomic projections for the euro area, December 2026",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOLWo3MXJSaWxSOTdyYXg1LUxwSGxQdWZvTHh3MFJObnFxWlNZR0xBMmxnQkl6RHNGeWJIQUZRQkFPS2ZmTVdNRUFXQkxZNVZLc3dHN1ZJNlZiX1l2dHJsN1d3Umg1c0tMUGVnTmV2V2Y3V2lMRlktZU81YV9WY3BiZ2NsMjJxRGw5emR4QnpXODN1aFBmWS1VTzBPYy1saXlNVjRmdDJNVE4",
+      "source": "European Central Bank",
+      "domain": "ecb.europa.eu",
+      "tier": 1,
+      "ts_epoch": 1797518815,
+      "published_ist": "17 Dec 2026, 08:16 PM IST",
+      "country": "EA",
+      "topic": "OTH",
+      "region": "EURZ",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "f14002f52f21bdac",
+      "origin": "rss",
+      "title": "Banking Analytics: U.S. Bank Employment Continued to Shrink in Q3",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPZzR5OHdwYWNSUy1ueFo2RG9BYWYtX0QxQzVJcjhTdXYwNEhXSWFzMm44OHg0cEdpNDVGRzM3ODVDeW5QMEkwR0poaHhybHotWWlSNkdrRi1JWDExaDVLdmZMek5jNEZlNzBIM2dUd2VVMnQyYm90aE8wVFVWMml0SllVb29pd2JURXBlZ3JrcHJCbXI0QjdmNnh4YVo5Mk0xXzFNWFU2MjJlMXc",
+      "source": "Federal Reserve Bank of St. Louis",
+      "domain": "stlouisfed.org",
+      "tier": 1,
+      "ts_epoch": 1797510851,
+      "published_ist": "17 Dec 2026, 06:04 PM IST",
+      "country": "",
+      "topic": "OTH",
+      "region": "OTH",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "1aaf2eb1708b37cd",
+      "origin": "rss",
+      "title": "ECB Lifts Rates By 25 Basis Points, Sees 2027 Inflation At 3.1%",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPUW9WU3Z4cjg3b0YyOHFocDNUcFNLWjFEd0taR3JTM2R3aFBZLWp4bW1SekxicEZXdmtYaWtBQ2M0bVc2M0lCM2dIa0liYlVSZms2VDdyWUhCM2hsWFQxYlE0LWpKQkx5RTdQekMtanh0TTd5al9ENmdxY2JoeGpfRFJtVm5ZZEVYQkZ5UkJWUFo3a3BVQkhBbXRZU1JjUWh2WlZwdHFxV21LOWMtVXkyNlJsNjBRRDJmQ1ZnN3pyU2dGYnIx",
+      "source": "Forbes Middle East",
+      "domain": "forbesmiddleeast.com",
+      "tier": 2,
+      "ts_epoch": 1797523813,
+      "published_ist": "17 Dec 2026, 09:40 PM IST",
+      "country": "EA",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "d4ce8a0e2bfd5dfb",
+      "origin": "rss",
+      "title": "Bank Holds Rate At 4% But Says Increase Could Happen ‘As Soon As February’",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOa1EwdkZDcWpXMC1ReE9QSngzeXdHdG1uN2dUUjB2b1gyMkx4MHF2NF9UZDN3ZEVJM1ZjWldVNDRHLXFBeGlIOW1ILTJFVF80Q2lnTURLSGgyNjJ3Z0dsWE40cEs2WHE1UmcxZVlNaTItTGx4TnE4Sk1HblR5TXFjQlAwNXdZdTBFckpYaA",
+      "source": "Forbes",
+      "domain": "forbes.com",
+      "tier": 2,
+      "ts_epoch": 1797523382,
+      "published_ist": "17 Dec 2026, 09:33 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "5260346471150d6c",
+      "origin": "rss",
+      "title": "RBI interacts with MSME entrepreneurs and senior officials of banks in Shillong",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNRWtMWWRkZXJuZnM0NGNSTUlZTWRPOUZCT3dQa2tENzhmRU4zb1F2V2N1RTEwV09fQzZ3Njk3eU9sa0dZOUZ4WmFPUXJxQUNUdFZ4VVZLTjZnbXpDLTd6QkczX29taG10bmVsTFZtU2JCMUJkTU8xb2lrS1VkUUl2QUpLVnlqX0dmVmgtOC1YVHJxT1h5cm1McGJUSHNqcEZua2FmTDg5cnE3WHpIQV85U2t6WUJBdGR2bExTUE1qajdvdWJMXzZUVlRvQWxBb2ExNGNxOFY2QmVwdVpFREZ6YW9FLThiOHI10gHvAUFVX3lxTE93YUxJTnZVcXVhSXJXQVZQMjJJZmtlU2tTY0MwUWx6WGo3WF94UE9JMHRTWWhuNEJkZkFoMkpNeTU1US1wZUN6bjZpOVJFaXdVSGd4dHBWWm1KOGFSZE9wM0ZXN01XdjdlcTBZek1RRGk5X1kzak12VVF0b2FyM015NVpuVk1hZHRYU2FDZnpEbVVSN1QyR0ZYRGs1eVRRY1EzN2lqSlBfVUdCRjZEYVJUaG5KRzlQOFh0bTc1QzFPNXl1V0VzMmRic3hRVTVrYUhYalZTS1cwakpDQi1fNzdGMG82NGtnUzdIWTNZQ1Aw",
+      "source": "BusinessLine",
+      "domain": "thehindubusinessline.com",
+      "tier": 2,
+      "ts_epoch": 1797522986,
+      "published_ist": "17 Dec 2026, 09:26 PM IST",
+      "country": "IN",
+      "topic": "OTH",
+      "region": "APAC",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "9d94d860b4f45d47",
+      "origin": "rss",
+      "title": "Japanese Yen outperforms major peers as bond yields surge, BoJ decision looms",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNc1V1WmxyUnR3QTRoeVVPYzFNeXZvc2dpXzBsWVlSeF9EemlsdFBXSjNZY0FjRlkwWGE2MVUxNkw1Vy01UngxZk5SLTlWYmNqeVltUGVsNl9ZVjZ5QWpVdW5CVXB6WkQwb0p3aWx5TkVzOGdxb2FPcEo2NmlHRFdBQzQ1aXp3dFU3M2lZQXZIS0ZZbUVQVGh0MURKbDlTNUJHTmVuZF9rd2hKOFFnS3VaOElzUGdETHpuSGRj",
+      "source": "FXStreet",
+      "domain": "fxstreet.com",
+      "tier": 2,
+      "ts_epoch": 1797522456,
+      "published_ist": "17 Dec 2026, 09:17 PM IST",
+      "country": "JP",
+      "topic": "FICC",
+      "region": "APAC",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "1bb332e8b83e682a",
+      "origin": "rss",
+      "title": "RBI okays re-appointment of Ajay Kanwal as Jana SFB chief for 3 yrs",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQQVBVUzBOQ0xXREF0WmVjeU15dXpvLTBmU2prWlY0NzBIVVhrRWNaMy1yOVhtVklVSzFVTnVmVmhMNG9kc3RTUDhOZ1Yybm1GaV92eXB6U3lBVUtSRXJZOENVMlR6RW5jUk9Eck5DNnVlc29sT2hRVUFRUDBSY1lGQTgzb0Rfa0NzOWVySlh1ZmlvWlBBa3kxVGJrSEl1U1IwRnk3UlZEREhYV0h0Y0FqeGQ0RzBBcjhyaXc5UEViUkNjNEk0SXRpV1BmTXlIWXEyeEUxamJRQ3LSAd8BQVVfeXFMTno3d29Nc1JrSzZOMnlBaWU5cEhIV3BRNDNpcXRQWGlWWXZ1RjBxNTRtWlo5SnVWMXFHN0hRNUNtaGp3TUF3eWJKZDZDRDlsMUU1Rmw4ZWFpRldiaVE4Q090ZHA3NzhxSzBBa3JDUFFBVldaVmxvcFJyeW5QTGY1UWl0S2VqcW15VngtU0tTNHVmUDFFR0lqc3lUR0ZHQ0ltTDRHc1IteVpPQ2xRb2haUkVxTmlxT05ncDlLODR3TlJ6TjgtQnVqTXZMRVZWQWJfZVE4aW9oMXdFaXRpUm5URQ",
+      "source": "BusinessLine",
+      "domain": "thehindubusinessline.com",
+      "tier": 2,
+      "ts_epoch": 1797521264,
+      "published_ist": "17 Dec 2026, 08:57 PM IST",
+      "country": "IN",
+      "topic": "OTH",
+      "region": "APAC",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "59e5cd4d4896b694",
+      "origin": "rss",
+      "title": "ECB Raises Rates; Boosted Inflation Forecast Strengthens Case for Further Hikes",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQT2s4dldOVkxPdl9rQ2h1dS1WVGNQWHM2cmNhVjFQbVZQelJlcHNtTjd1NzhHSVJWNzduUTBoamk5Ny1LMGNvaHdjUDN2SDd5X2d2UDVWN0tjX1BtdnNKenRfaFdjNkMzR1I4dXJ5aGYxQlFrQkQ2czF3TU5yUU9WRW1aN2ZhanNNWTdZSHljWHZ6OUNvS0dlTWxlZzZyWWp5WGxCWVhyMmlOT3EwZmZnRnRVUUVGRjA2TkhN",
+      "source": "Morningstar",
+      "domain": "global.morningstar.com",
+      "tier": 2,
+      "ts_epoch": 1797521168,
+      "published_ist": "17 Dec 2026, 08:56 PM IST",
+      "country": "EA",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "94904c3342fda6ed",
+      "origin": "rss",
+      "title": "Fed 'loosened tremendously' the same week it raised rates, and inflation is 'baked in the cake' – Steve Hanke",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQQm5fTnZ5bFZoY3FBQ2JqSkVWcUZQdGhsQVdjbG1XYVVMa0luOVNaUVRabE8wcmxkN19zRXN4RFdndlVZcjljbFNQVlRMMnpweVEzMWtBeVRQZ1JDMzliSHFkekcxQllwcHJSSlBuYXlvbUkwZTNQU3lPOXFEUmtOQTBDODd4MGdNWUxKUl8yYkN0OW42ZVdycl9kY0p2c19KZE8yRno4X21QSzNUMG5zeVBuUEk3VTJW",
+      "source": "Kitco",
+      "domain": "kitco.com",
+      "tier": 2,
+      "ts_epoch": 1797520721,
+      "published_ist": "17 Dec 2026, 08:48 PM IST",
+      "country": "US",
+      "topic": "MACRO",
+      "region": "NTAM",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "1785c9c2c22e5b44",
+      "origin": "rss",
+      "title": "Japanese Yen gains against Euro on rising bond yields despite ECB rate hike",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPeUtlU3A3MHoxLUhhWlItYzVYZURNTGVhZ2VOalo3enRZSGxoQm5iS3BSZk1UcDg1ZFFtTDl6M3E1UG0yTEZpcDFOS2NEcHpWSlFiR0lQTUJXcGZ0NjhGaHdSZXFsTV9KX0ZOd3cxR3JCZ2RQclV3b2ZCYzhkcUx1dzdYLWZ1S0xtbnRrTjZDWGtobXlwWUxUUlRBSU1sejJkZ1hxRkZoSE9RZG4tZTA1WHlHM3FZOE1QWWc",
+      "source": "FXStreet",
+      "domain": "fxstreet.com",
+      "tier": 2,
+      "ts_epoch": 1797520019,
+      "published_ist": "17 Dec 2026, 08:36 PM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "d86c966d5aac4549",
+      "origin": "rss",
+      "title": "Euro shows little reaction to ECB rate hike, softer US Dollar lends support",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQUHVoNlY4SnRVSHBuaWExc0NveGh3emx5VzNpX0JrRF9oQV9lNzlfSGZHX0hIYWthS1Fyb3A5dDg5WllYaHlYN3RkR0dYUnZpenRhcVlaM1Bwb3d1Vko5VDZJd01DQXl0UERZbjlaaTItZjkxbUxTVUtKaU1oOVJ6Z1YwLTA5SlRuWGJYQzE1OTJlTi1BcWFJdFc0ZDA2SlQzbjVNUUhzWEVSaGptN2tEdE4yUkY3aTdn",
+      "source": "FXStreet",
+      "domain": "fxstreet.com",
+      "tier": 2,
+      "ts_epoch": 1797515797,
+      "published_ist": "17 Dec 2026, 07:26 PM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797523998,
+      "_tries": 1
+    },
+    {
+      "id": "3cf5647c44a68f0e",
+      "origin": "rss",
+      "title": "ECB raises key interest rates by 25 basis points",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPOGYtRklSRmdBb2ttcG5YdTBGNGRsTzNObVNMTXBzdnl4dGtDcG1QUFE2dVRpUU0wZENYU2pqMmV4ejlfc0o0VzI1MGU4dVFNcWNXNkFjOXVUNXItNERxRTdqMC1kUVM3dDUxelhyTF9fM28zUTVtN05tTG1GUjZ2NDJEVVM2RFRRWDZjYnFEdG1wMHpaMXRxdWFaQTZLQQ",
+      "source": "The Peninsula Qatar",
+      "domain": "thepeninsulaqatar.com",
+      "tier": 2,
+      "ts_epoch": 1797515619,
+      "published_ist": "17 Dec 2026, 07:23 PM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "84354a6561e608e4",
+      "origin": "rss",
+      "title": "Gold gains as dollar weakens; Fed rate concerns linger",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPRkViWU1YVFdsOVFqQ2NfckptOGNLcXhuTlNyVEFmU0VzUG5VRjU4Vk5fTTVSWEQtcEMzX3BmdUx0LXB6V3l3QWJGU2ZLbkRpMjNacUlSOTNWMmxDcEU1c3FuNXhqcFVmUlNpOUFnRV9ObU10STlJMS1FTFRZNDZMU3czbEtvS3puSjhTblpYUjBObnhDSEpxa2RSeHVBMHBwRGRJ",
+      "source": "Kitco",
+      "domain": "kitco.com",
+      "tier": 2,
+      "ts_epoch": 1797513565,
+      "published_ist": "17 Dec 2026, 06:49 PM IST",
+      "country": "US",
+      "topic": "FICC",
+      "region": "NTAM",
+      "merged_ids": [
+        "7db92e0c06f13f43"
+      ],
+      "related_sources": [
+        {
+          "source": "Yahoo Finance",
+          "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQazZaOWNJQzYzVFg2M3U1b1p1RkRIRXV5WWVwY1luR1BxbDV2SlpPNUN0Ujl1Z1R5WFFkd2NFaUljYWV0NExXeUJSd3dFSUlybjhjUXR5Z0Q1c083eGtMQnpXQ3I1UGNYYkcwX3NubllNMW5fOXV2YXpSeFktUGhhWTBydWNIaUVHRmpaS042dC1fdEpNaUlacEliTmIxZy1VaWFz"
+        }
+      ],
+      "corr": 1,
+      "tags": [],
+      "importance_base": 2,
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "c2ff530e63d0bbab",
+      "origin": "rss",
+      "title": "Oil Prices Rise, Brent Crude Hits $87.99 a Barrel",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQNTQwYlU5MXlzc3BIQXA0TnRKN0FxV0xMeVNLTERvbWtIQVBUTEtqdTFaVnlGWnhFQWJUOVJrRTk0MHpYZlo5MXZ0d3FyQ0c1LXpHXzlvMVYxUW1ETWpIM1BNMWJpNFdpNmNtYlZVZWhySUlQN05DWVcwcFVnNV9pMWZ3bGFBRmtudkFqMjlDa0ZLRy1SNEZvNzFn",
+      "source": "Qatar news agency",
+      "domain": "qna.org.qa",
+      "tier": 2,
+      "ts_epoch": 1797508084,
+      "published_ist": "17 Dec 2026, 05:18 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "f8251d170ab72f63",
+      "origin": "rss",
+      "title": "Euro yields hold steady ahead of expected ECB, BoE rate hikes",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQdEtNMEd4eVV3Q3hCUHg3TVhfWVRFNC1vRndsZ0lhaEE3TVRRNVNtNjZNZzd4Q3QwTm1CT1phTkFic2dhN3NqcDBGSUUtc2MzMjQ4elhZZ2FwRDM1am4xYnVscVR0cUVMVEpoTl9MOUFFNjFRVENiTkNHOTBERS1Ld1pERlB3RUc2andVTWxmMlpaaTRTUHZiOGFtOThLZVN5U19KZ0VQS2UzdDZuMkE",
+      "source": "Investing.com Nigeria",
+      "domain": "ng.investing.com",
+      "tier": 2,
+      "ts_epoch": 1797498965,
+      "published_ist": "17 Dec 2026, 02:46 PM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "merged_ids": [
+        "09a5b009e8b292d7"
+      ],
+      "related_sources": [
+        {
+          "source": "Action Forex",
+          "link": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPY2s0aXd3bkJzLUxBS0VQSHlhMzlzaVltNkZ3ZTBoWHh3Zk5NNEJyOVNIZlZmLVJxdjdjQ1IxVWpyX0hYcmZqTmU5b1VTcFQzSlhGQjUxRmhPVXRZeDJNa1dZWi1Zd1ZSSUh4ZExENUtiYmZ6WlVsQnN0Zkc0cno1U0VYVG5YeWVmbjZvN20zcVUyQTQtY0lMSHYtNVpkTW5MUEQwYW4zNG1XZnB5ZFBuajY5SkxqbmVVYkVxVUl2ZV9sYm1hQU02Mnp1dC1MbjExTzZWZGR2OUt1SmpsUHlUUUtrUklieTA0cjNqdXZkdGpqUQ"
+        }
+      ],
+      "corr": 1,
+      "tags": [],
+      "importance_base": 2,
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "9b0d0e99d3354cde",
+      "origin": "rss",
+      "title": "Most Gulf markets gain as investors weigh Fed signals, maritime risks",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1IZVVpZUhvRTU0cVF3a0QyQlBtVFhxa0RoVnh6WGRPOEQ2Zlo2eW5zdXBMeXRIaVJXbVF2RHo4UmlDazlMNmFSWEpuMl91YkdhN0Ewa2RR0gFWQVVfeXFMTUhlVWllSG9FNTRxUXdrRDJCUG1UWHFrRGhWeHpYZE84RDZmWjZ5bnN1cEx5dEhpUldtUXZEejhSaUNrOUw2YVJYSm4yX3ViR2E3QTBrZFE",
+      "source": "Business Recorder",
+      "domain": "brecorder.com",
+      "tier": 2,
+      "ts_epoch": 1797498309,
+      "published_ist": "17 Dec 2026, 02:35 PM IST",
+      "country": "US",
+      "topic": "OTH",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "c75c95f77ae3bee5",
+      "origin": "rss",
+      "title": "Energy briefs –prices of oil rise on newest attacks on oil tankers",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPam15NXAxdE83dFFPXzFHc3AtbEE2UWE4dWROeTVMY01oREp1X3N6bGxyM0hUc0R6dzNRcGNKNzB0eUdGOWpiZFdyeVNQcldjblNpV2t0bDlyN1NhdjRnRHV5OWgzVTN4SzBRWjhPcmxxbi1QNXFBclRBa2RnUmtka1o3QVE0aUFmMlRUOUtZdGpaN1c3UUlfUk8yc3FZYjlnTUE",
+      "source": "Oklahoma Energy Today",
+      "domain": "okenergytoday.com",
+      "tier": 3,
+      "ts_epoch": 1797523802,
+      "published_ist": "17 Dec 2026, 09:40 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "72235ad310344608",
+      "origin": "rss",
+      "title": "Gov unveils statue of 1st CDS, General Bipin Rawat, on Vijay Diwas",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQZ2pDVkotaTg2ajRIMzJvQ185dWFOQ29MTHdHLWFHN0prSHY1cWxrUEZLNzVhNVFZSE43cENLMG5ISXRteHM1TS1zTW00bUFZNkJuc1E1aG5hVnhUSVpnYzN3MUFvcG80WnlKVWtwalZuQ1U4WXZRSGZRYW5RSE54emplU0RyNVlIc3dBaXQ1QlltZw",
+      "source": "Garhwal Post",
+      "domain": "garhwalpost.in",
+      "tier": 3,
+      "ts_epoch": 1797523605,
+      "published_ist": "17 Dec 2026, 09:36 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "e88af2577be32a0b",
+      "origin": "rss",
+      "title": "Markus Brunnermeier elected chief economist of the European Central Bank",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPb3c0QnFSMFV2X3BOcEpoZE5xdmxFMElyVFZBLWMzWEJnaWxNYi1YWjVMT3UzYm1LRW9nT3FjUkhlSllfWUFqLVNOTXdwcGk5WUs0VHN0WnAtaFVIZF9fOUhwaXRNUnhVS19kaWVkQkQ0YW15LVV1MHN6QVF3dlEtVFFuWGNOekxrM09LOE1JOG1RNktUemh2UGU2c2JDUnJ2MWhoOGcyY0JRLUk",
+      "source": "Princeton University",
+      "domain": "princeton.edu",
+      "tier": 3,
+      "ts_epoch": 1797523424,
+      "published_ist": "17 Dec 2026, 09:33 PM IST",
+      "country": "EA",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "a1a4799506b2e81a",
+      "origin": "rss",
+      "title": "RBC expects gold to grind higher in 2027 despite rate headwinds",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQYU5YMGlZY1hvMktKbW50SzRHeF9od0t0UEFNdVdESnZrOTBpTkJRcVh1QmxnMzNKRVNvbFhwU2tESWkxSW5VcmNsUTNNcjhrT2xMdmdDaTJieG1KUFpPb3dRMEhYZ2ZnRHJjNXltdC11SGg5T0ppMW96aTRhUjY4cndGM09VWjlZd2ZzM0pkdDN0dWNKZGl2XzlrZEk5RWlOTHEtanpFbmN5aExZTkxqZ3VZWE01Y2FuR1RhSG5NaEszaTVLV29odkRVbW1KelU",
+      "source": "Proactive financial news",
+      "domain": "proactiveinvestors.com",
+      "tier": 3,
+      "ts_epoch": 1797523200,
+      "published_ist": "17 Dec 2026, 09:30 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "e0b4dc7849dca972",
+      "origin": "rss",
+      "title": "3Q26 GDP Slows to 0.9%, Neobank Charters: The Week in Finance",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNbUZpS1dkSWZ0WERVdDFfTjJIakhpMEdGMl9JbmkzX1BWQUFyaVVVZXZNd21ibHI0RkxHd1R1NkZtX2VscVhEV1JWVXJpUk1NQ1VBQVNLRDVlSFNlNTlpczI4bjZfbzBQS041WFd2Tm1hcW5VSVl6WkpQMG0yUzRubFVaN1dHSWVkZmwwNk5VLXVyZw",
+      "source": "Mexico Business News",
+      "domain": "mexicobusiness.news",
+      "tier": 3,
+      "ts_epoch": 1797523185,
+      "published_ist": "17 Dec 2026, 09:29 PM IST",
+      "country": "",
+      "topic": "MACRO",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "6bf0e05ff162edb1",
+      "origin": "rss",
+      "title": "AI data center construction could trigger a new, more persistent inflation problem, Chicago Fed chief warns",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNS2FiSHMzLTFSV1FkSFdsYmV1ZUlIeHM4dzFIdWZCVDc2V1lRbV9rc0pPQ0JUTUFLZ2dObjRTMUR5bTVQTFV1U01jUl8zLU1jV3dOaldiZU10dWE4Wk1TcUZJb28xZTBiOHRsa3liRWdZbEVhSWF4RG9BUnRabWdNbUhmbw",
+      "source": "International Business Times",
+      "domain": "ibtimes.com",
+      "tier": 3,
+      "ts_epoch": 1797523087,
+      "published_ist": "17 Dec 2026, 09:28 PM IST",
+      "country": "US",
+      "topic": "MACRO",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "8287228c69e82d66",
+      "origin": "rss",
+      "title": "Jaber Al-Sadi Discuss World Bank Electricity Loan",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNOEk1dkFoS0pPaVk5UFJVdms5bVFlSi0yNjRKbE11bHI5M2g5QUNKZi12WXdvdzVJWHhsMWRfQlJJZDN1cWxGYTIzeWNGVjlwUE5HbXlaNWFzdU41Q2tNejcxWnk3S0M5c3JtMm1adHBTZWxJbk1VNDNubkdSWG5OeVp4OWtYdTZRWUNja2l0UEpySmhRRTFLZkVvOVc1RXo1WXJ0eGx0UTYySXpxcmc",
+      "source": "Daily Beirut",
+      "domain": "dailybeirut.com",
+      "tier": 3,
+      "ts_epoch": 1797522734,
+      "published_ist": "17 Dec 2026, 09:22 PM IST",
+      "country": "",
+      "topic": "MACRO",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "f30435a7009f7f80",
+      "origin": "rss",
+      "title": "US Mint Sets Price, Mintage for 2027 Footprints Silver Eagle",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQc2cyVFdvc2NtZFFlU0ZsNVFoazFPaDkxOUJub0pDYXE1MVJWcVhiUXBuQTlOcmVsdjJuaERBRTRhRlFtS25YUnJ5WVVIUUhsWnJia19PLTlGajdJZ2VWN0VRYlA3RmZ4OGlScGxBLUEwdC1UQUotYzJlODZBZVZBMmFBNWNENmozVnF1YUdlRG9xSEE1NGJ3",
+      "source": "CoinNews",
+      "domain": "coinnews.net",
+      "tier": 3,
+      "ts_epoch": 1797522645,
+      "published_ist": "17 Dec 2026, 09:20 PM IST",
+      "country": "US",
+      "topic": "FICC",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "011cd16263469bf3",
+      "origin": "rss",
+      "title": "Greek and Spanish Olive Oil Prices Hold Steady Below Year-Earlier Levels",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOLVV4bVk2LXoxUkdjb2J4TmlqM1A2Qy1KZ3IyVXRkNHhuYTJlV2RFX1l5MnhvNlNMYmdic1hJRmZNcEUtRUVWbkVzbDMtb1R5bFRIeDljRVV4eTBNcUs3WGtxYldXdWFrVVU4aENmZWRpaElNUlp2WTdoeTBnSUc1dVBhMDFYUTZadWl6d2hHOTdFZFh5a1ZmSURmdGRpSVMwRGFVV001RGt3SVQzalVsSWhsRnVxLXpFWWc",
+      "source": "Olive Oil Times",
+      "domain": "oliveoiltimes.com",
+      "tier": 3,
+      "ts_epoch": 1797522371,
+      "published_ist": "17 Dec 2026, 09:16 PM IST",
+      "country": "ES",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "2fa122a472eef522",
+      "origin": "rss",
+      "title": "Lagarde defends ECB hike, warns of 'cloud of uncertainty'",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOZTJDVEl1ZVZrMDJtSzEyRjE0NWtlMHVELWlvdTNTYzFvUU95ZUZERlFpVWwwd21kNUc1TEwxc0Z3czUxVzNMb2c5SWpaeGdqUjFEUWVtcVM2VnNVUVhxb2l2MHY2VC14RTFvVDV4U0t5cHZnQ2VfdlNhRWVYTGNhYktrejJvNS13U1R3djhiVDloT2JzRWhEcFN2ZnhUOExz",
+      "source": "Euronews.com",
+      "domain": "euronews.com",
+      "tier": 3,
+      "ts_epoch": 1797521241,
+      "published_ist": "17 Dec 2026, 08:57 PM IST",
+      "country": "EA",
+      "topic": "OTH",
+      "region": "EURZ",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "d7249241556e3dff",
+      "origin": "rss",
+      "title": "Falling US Oil Stockpiles Open a Re-Rating Case for Domestic Producers",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQV3l0ZjBJYk5ZWFlDZHFxM3liUzFvYkVqQ25NWURGSFcta2hmdmh2ZzB1ZGpPRG1hYjNqNU5MN1BvZ0dYci1vb1E1N3JlM2lIMHh6VHVlTmJPOFk3cUpnY1dLT19CUUNnNHA4OEVrT0MxTFliZ1VKekJpZ3dtb3hwbjBFdGhndUhKRHppcFNVbVVaQVN1cWRIME1rdG1ELXZ3NHlDQ01TZEg",
+      "source": "Crux Investor",
+      "domain": "cruxinvestor.com",
+      "tier": 3,
+      "ts_epoch": 1797521015,
+      "published_ist": "17 Dec 2026, 08:53 PM IST",
+      "country": "US",
+      "topic": "FICC",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "f5afba244e0207e5",
+      "origin": "rss",
+      "title": "Oil climbs 3% as tanker attacks in the Middle East threaten supply",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE8zVk55Z0x6emFGcmk4T1lLVzc0S3NkZ0lTLTZaelRuU183SklucWNFLVVvMHljRG4yemk2RzAtYXprSlNYaERBcURySklrZ2FZOFlKRDhPWmdTNXkwX3J4MFBSamQ2R0U5MlpDbWZwYkRTejBW",
+      "source": "Quartz",
+      "domain": "qz.com",
+      "tier": 3,
+      "ts_epoch": 1797520777,
+      "published_ist": "17 Dec 2026, 08:49 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "merged_ids": [
+        "c513298493a2e764",
+        "88afe202a05598f4",
+        "0587927330817584"
+      ],
+      "related_sources": [
+        {
+          "source": "EnergyNow.com",
+          "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQcjR1aUtBdV91OTFsTVMtUDVlTnItN084X0cwdTZqTEN1OFMyUzRKQTR2R1RUSWNGSy1XZGprUGx2MVdacHRPNkxBbGNoY0J2U3RSSFN3MkR4TXhwbmwtOGk4enRLenpoUFBRdHBCS0twUTZlR0JBZHlVNzNVQ1ZSMW5fRXNJbkw5YlotZjNqZUZWblFLRHNsdG5iZXNKakw5bkhzd3BodmlXZHhKeW9QV2dQaXU5YUZ4MEVueDhTWl9haVlYQ3FMX0xIMjAweVpOMzlZRg"
+        },
+        {
+          "source": "Classic Rock 103.5 WIMZ",
+          "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQY1EtVWhnb29KOXZuaUJqOHJRTFFOSHFFNVFDVTJiNjg0dXcwMC1lT25fVnhuMWJTdHFrZnBnX1lUaWV5ZmE3YkxCbkt0QjRqSlJoY1hWMWhQNlZTWnhOSTNkaHQtWEV2NkJidjJITnU5ellFSVhQenNOMVNpWDd6UGM1WEhKS2JITl9zb2FGbUxQWXVmMTU0NnNlZ2Q5dw"
+        },
+        {
+          "source": "Durham Herald Sun",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFByM3c3b3pyeGw1ejZWbTNheXg3X3pwYVdDeDFIVHBsUjhQbnQwSDdNcmR2aVVHa1BydjFNTjJDNTlVV3NSMUtqX3Q0N3VwZUlPb21DTDFSb3VKekUwSGlFdDdJSHNpMHg5aDM4TWtR"
+        }
+      ],
+      "corr": 3,
+      "tags": [],
+      "importance_base": 2,
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "cce96b1261d14b46",
+      "origin": "rss",
+      "title": "Govt to introduce Bill to align public sector bank governance with global standards during Winter Session",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxQMzE0T2IwcF9ISnRGLXM3bURXQlE4NVo1RG5Kb2p0VFVOTHVIQm9ndjhRZy14U1lGZTlyRUhtdlZfQWJCVW5VcnZUMEpFWW1OSGpFTTVYRVpTX3RoRDhPSUpsMHZ0c0Vqay1Kc3NpWmVQcVc4WlpaNjhMMTQxZ2pvanVMdkkzLVJ5R3NfbTVTUE5iVDV0WkpKQ28tRXpVVWdVU19ZVzlxOFFUUzdvOUVLaTRzZGJUWkZsZW9jYVFEQkZqcXNaN0pxYXA3d1Jmc2h6QmRfamFTTVdjZWszLThvVW5HSmdjeTVuUEdFSU5R",
+      "source": "ANI News",
+      "domain": "aninews.in",
+      "tier": 3,
+      "ts_epoch": 1797520740,
+      "published_ist": "17 Dec 2026, 08:49 PM IST",
+      "country": "",
+      "topic": "OTH",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "a9e86110aa35d95f",
+      "origin": "rss",
+      "title": "European Central Bank raises interest rates as Israeli-US war on Iran fuels inflation",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNc1JNb0w5Njl4cHlhc3VGMmlpMjc0cFpfLXpRTkh2alZUZlFDZlNFaF96VnNZZHNnaHg0cDNYREVzNHVBYUN3cHRxLXM4N090MWxqVFdjTWlBc3RPdG9OYU1zNnRqc1JsbWZNN2hPZlRJakpla3pHMXpRQjNfdzAyVTdfRUFFNTE1ZHh4X2VRYV9UbW4xa1BhQ0ZnMzVaWFFKV1BtTzZPNzRaTUFueHBMZTB3MmpTdTk3amRpXzFPakdPTTZk",
+      "source": "Middle East Eye",
+      "domain": "middleeasteye.net",
+      "tier": 3,
+      "ts_epoch": 1797520200,
+      "published_ist": "17 Dec 2026, 08:40 PM IST",
+      "country": "US",
+      "topic": "MACRO",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "d12d8505e462d7e0",
+      "origin": "rss",
+      "title": "ACC to vote on APS rate hike that could raise bills for over a million customers",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOQVRZM2x5MUU2S1RIZXV0R0J1Y0JTQlY0NDlOS3pCSHExYlh0ckxWaktrTFFjQnMzaXRzYkgwMS1wQ1RyWFdVelBNMEJxWlhkY25MM2pVWjNDUk5UZkZIOEFPMmJuZkNPY3B2MHdtcE9aOUdlYlNMY2tNdS1fWUx6dFhhZ0JXekRnTWhRb2k0YlFhT2tNTTNZemJ1ZWpLQjN2OUxPeTNNRDY4MkM1SlhhdXRtTTctS1JHd0o3OTBzd3FFX01lTHQ4aGkwckRzY0FaSTBXYVdUalRkX3MtWkE",
+      "source": "ABC15 Arizona",
+      "domain": "abc15.com",
+      "tier": 3,
+      "ts_epoch": 1797520063,
+      "published_ist": "17 Dec 2026, 08:37 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "d4b2e5ca15e1e5ab",
+      "origin": "rss",
+      "title": "Moody's Maintains AstraZeneca's Ratings on Rhythm Pharmaceuticals Takeover; Outlook Positive",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONWd5dDhMSTRGUGMzNUpLLUVzV3VoTVV5Q1FwZjdObFd1ZmdJOGpHbDhpT3Z1S2x0LS1JNFZQTTB0SkVGSDQ2UXVrQ2tyUWRjN0lZU0dCZ3VGdUdJRTB3Y2ltTjdHX19fOWdoaHpyWWt3YkF0NjNFSlVxSE16d0VMMkQ5S0djZkRrQmR5bnZlcnhoelVVMG5PRFlWeDlEU2g1cE9UT3JhVWlsQTRfbWpPM283blBHSEVvZEZ5TTFYYkNEbkhjOGdHSlpSSGwxQVBfZzFmR2UtRDF0N0R6",
+      "source": "www.marketscreener.com",
+      "domain": "marketscreener.com",
+      "tier": 3,
+      "ts_epoch": 1797520038,
+      "published_ist": "17 Dec 2026, 08:37 PM IST",
+      "country": "",
+      "topic": "CRED",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "5c3dfa35ee6159d6",
+      "origin": "rss",
+      "title": "Treasury Yields Rose As Stocks Found Their Footing",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPNlVVajhlWjFXN1lpb2pwSzRYeDJuaWExZ25kWGhhN0lNTFFDek9zLW9pcFFoRU1oQmgtaloyblB3V1djUl82WS1DR29BNmc0S0U2RS1EVnJsNXloT0tjLVlqM09BRm9Tb19nSnVxeHExajJYdk1FdUgzZFhPY3ZlUWcycE02Zw",
+      "source": "Finimize",
+      "domain": "finimize.com",
+      "tier": 3,
+      "ts_epoch": 1797519570,
+      "published_ist": "17 Dec 2026, 08:29 PM IST",
+      "country": "US",
+      "topic": "FICC",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "ab6bef392069c1fd",
+      "origin": "rss",
+      "title": "ECB raises interest rates again under \"cloud of uncertainty\"",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQTnBEQ3RRT1J5eThPLVExNUYwSkFYVzdOSm5nOHAyTWxXbDRJWmszeTdYM2V2M09JQ0VqYzVZbkZHMTl3S3BHbzNuZ1RpSnIxM3JyWDI3VXJzUHdjYWhZdnE2UE9FN2o1SkhIMUlZZWVxZ0hWZFAzRnVxNHRoSWEwajNLcHphc3diY2Nvbk1IbkJ1VnF1ZHZNWWlUSko1bG80WXJ3SVNnakQ2VXBLOTFMZmtzUmZYaDQ1ZWZQNlF3Mi1zUmNrd2lZWFVIR01WYkdEdDRFcmNMWkVqZ0hEVGt1czJPVlQ0RVlqT1h4dS1VWQ",
+      "source": "The Lufkin Daily News",
+      "domain": "lufkindailynews.com",
+      "tier": 3,
+      "ts_epoch": 1797519019,
+      "published_ist": "17 Dec 2026, 08:20 PM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "4b37446a46d89b0e",
+      "origin": "rss",
+      "title": "Germany May Board Russian Shadow Fleet Vessels to Enforce Sanctions",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNeWVmSFJFS25QMTFUN1hnRW9vdVQxS3RuYUtGY2pYcThndTlmLWhuMzgzVDRsVUg2M1RIdkRJSEVEYjZNM000X2pld3BNR3p3N0hEcW9SaWw1ZEtkUXBGQVBrcjQ3OU9vV2tac3lFTXp1SWhxTC1BNHhBcEZoZGwwYjNOTlJic0x4azN3TmdqaDRCc1JjamxmUTIzSnYwUQ",
+      "source": "Global Banking & Finance Review",
+      "domain": "globalbankingandfinance.com",
+      "tier": 3,
+      "ts_epoch": 1797518815,
+      "published_ist": "17 Dec 2026, 08:16 PM IST",
+      "country": "DE",
+      "topic": "OTH",
+      "region": "EURZ",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "b56e45989aaf9a0a",
+      "origin": "rss",
+      "title": "Oil Market Could be Underpricing Risks, Vitol’s Bahrain Chief Says",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPZ3JtMkF1MW5sZHdwZThHVDV1dFdraGF5TDA1UU9PWEFQYmhjZm51LXVLQWNXYUdIVEwwVjltNGtpT3VQNDZfRXk0ZEFaZk14UTJ5ZGMzVW4tcTRRY2daTlJFNjdJNDh2MERBUFBqVUUyeE5KZkVRMmE4eFNJXzNiNFVBaUQ5Ty13QXlLMFZhMkhxQ1Rtcjdzcmowaw",
+      "source": "EnergyNow.com",
+      "domain": "energynow.com",
+      "tier": 3,
+      "ts_epoch": 1797518000,
+      "published_ist": "17 Dec 2026, 08:03 PM IST",
+      "country": "BH",
+      "topic": "FICC",
+      "region": "MENA",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "4dd971463cd65f88",
+      "origin": "rss",
+      "title": "Global Seaborne Diesel Exports Rebound After Strait of Hormuz and Russian Refinery Disruptions, EIA Data Shows",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNS2dBaW10U29rLU5RalNmYk9sUHZRek1GNnQ0WVFEWG5IbGdFNmlFSW5XYkV3a0stdlIwUVFzbDQ2R3hrTTB2em5JWTNhNmpOd2VFVXY5cGtDSmxYc0llV3B3WldISGNLSDV0Zk04Q0ZjaHQ3TlcwYm5QQ05SWnhHcjNNZ1ljeHVPQ25pZ2ZkOFB1VVd0MHR0MVZrb3VrU2liM3p3dHRaQ0hHd1pCU2VTdHRvZXJEZWw1VERYOVR1YUExbXhZbzZ2cFJ3",
+      "source": "MLQ.ai",
+      "domain": "mlq.ai",
+      "tier": 3,
+      "ts_epoch": 1797517806,
+      "published_ist": "17 Dec 2026, 08:00 PM IST",
+      "country": "IR",
+      "topic": "OTH",
+      "region": "MENA",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "eb4cf2e23a16a62b",
+      "origin": "rss",
+      "title": "Global Markets: Tanker attacks continue in Strait of Hormuz",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPRzdKa2JobFFNT3o0c09fY1BpcFVLREVjakd5QXBBbFZVOWRaT0M2SnViRS01ZlpqcVVZQ1RVeUtSUG1MQTZYVllyY3lyUTNOeVU3VFJialFuM0gxU3FMTm93WWV3b1VrZERubnFTMXlMTlFCNFFVM3BuY2xrekRnLWFWbk5SSldrcXlvTjJ5aF9yZTJtYnNPLW9EdWxvb3M",
+      "source": "The Western Producer",
+      "domain": "producer.com",
+      "tier": 3,
+      "ts_epoch": 1797517593,
+      "published_ist": "17 Dec 2026, 07:56 PM IST",
+      "country": "IR",
+      "topic": "OTH",
+      "region": "MENA",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "d1f6f9a82ac00a59",
       "origin": "rss",
       "title": "Moody’s Lifts Ethiopia’s Credit Rating As USD880m Bond Swap Nears Settlement",
@@ -37343,6 +38132,22 @@
       "_tries": 1
     },
     {
+      "id": "1abea4b2a0f48910",
+      "origin": "rss",
+      "title": "KuCoin Global says it will challenge EU transaction ban tied to Russia sanctions",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9jU2FoUk15Q0pzZThITUNOOEpacDRhVW4wRnJMN29lY0dhdHF0ZEtuQUdxTHlOWFJQU3hqbHRBaWhtczU5VDdSZzliZWFvTmxNRmVJM05KTU5yemNQVHlmLWVINE1qbFZSbkhsVGpETGpiVjBNWlQxeXZ3",
+      "source": "Crypto Briefing",
+      "domain": "cryptobriefing.com",
+      "tier": 3,
+      "ts_epoch": 1797515812,
+      "published_ist": "17 Dec 2026, 07:26 PM IST",
+      "country": "EA",
+      "topic": "OTH",
+      "region": "EURZ",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "9dbb42a889ecdbef",
       "origin": "rss",
       "title": "MoD raises CDS's purchase powers to Rs 1,000 crore",
@@ -37375,6 +38180,22 @@
       "region": "EURZ",
       "queued_ts": 1797520541,
       "_tries": 1
+    },
+    {
+      "id": "2763b41b0391d904",
+      "origin": "rss",
+      "title": "EU lifts sanctions on oil refinery in Georgia",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBkR2E2bkswdW9keHBiT1dWdXczelhqeGU0SDlNUmtJWDZZc2ZramZLaEVxaDEyTHYyUVFvTFg4c25nREotMUhVanJURXpIOXNuT0ZKQi1vemcwMlRnZDVNYVQ3aHJDbzBIcXlMOW9lWExsdzFWd3c",
+      "source": "JAMnews",
+      "domain": "jam-news.net",
+      "tier": 3,
+      "ts_epoch": 1797515588,
+      "published_ist": "17 Dec 2026, 07:23 PM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797523998
     },
     {
       "id": "a8fece9ce9f1070b",
@@ -37443,6 +38264,22 @@
       "region": "NTAM",
       "queued_ts": 1797520541,
       "_tries": 1
+    },
+    {
+      "id": "36bf1251df9714d3",
+      "origin": "rss",
+      "title": "Gold prices rise today despite pressure from rising bond yields and interest rate expectations",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQenVSX1I0UEI1ck1hWkE5ZVk1RFFUUTdNb21xXzN0U2IyS2tYUExwZjVweGtBczNVREJ1NWV0dDZKaUJ1WWpWTVBFM3hxTlFzWDdkVHlKZEhoOENOMFRnYUtuaFdoUlktZ3VZeDFuUWI3QkplbmhPUnczX2tROV9uME9wYXljZFhVMnk1R2VVbmlicUgxaVRPdzl0RExwZGlfcy1GbTZEX2VidEpzdGtZcWRQSUxZY1hXTTZXaE12RE9HcXA5cV95em5NTXREdTdkQy1xdlVkUXNEcS1Ud2Z3dzNJZkY",
+      "source": "المتداول العربي",
+      "domain": "arabictrader.com",
+      "tier": 3,
+      "ts_epoch": 1797515260,
+      "published_ist": "17 Dec 2026, 07:17 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
     },
     {
       "id": "e57a09c6629e94c3",
@@ -37607,6 +38444,22 @@
       "_tries": 1
     },
     {
+      "id": "8a9ee53b4ee13e5e",
+      "origin": "rss",
+      "title": "Why 3 Canadian E&P Stocks Stand Out Amid Industry Headwinds",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxONWhfQlZqQkxpNVJmRXlhd2hGSEJfY3J5Y09jbTZXaHhVeFdkNjFzWDRhRGh6VUdpNW1PdTZzNzN1ekYzeDhzYkw4d3Y1QWVKdEhwMjlkck1XOGxENlNhVzdGT1pKaFVDZGM3eDQ5SVhNNDJzaXJFb3dvVERHZlREd3BuUm03Vk02QmxZdWl4WE9wdWtB",
+      "source": "Nasdaq",
+      "domain": "nasdaq.com",
+      "tier": 3,
+      "ts_epoch": 1797514020,
+      "published_ist": "17 Dec 2026, 06:57 PM IST",
+      "country": "CA",
+      "topic": "EQTY",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "5455ea85d8ad8213",
       "origin": "rss",
       "title": "European Central Bank raises rates by a quarter point to contain inflation from Iran war",
@@ -37627,7 +38480,8 @@
         "f2aaf03e5d6f1832",
         "8e2cdc5c9a3f1e95",
         "192e9f03a3caaf5d",
-        "85530bb1f210ec1e"
+        "85530bb1f210ec1e",
+        "890321cb81d3e26f"
       ],
       "related_sources": [
         {
@@ -37651,7 +38505,7 @@
           "link": "https://news.google.com/rss/articles/CBMikAJBVV95cUxNaWVzS1l4R25WSVBZaThrckZ4Y1dlMU9fMWxiZmRRemp4Q0NlWE5icXNXUGdHMUhiYzk5TmdONWtvMjJoV1pWQlZCUHpNT3o3TUN3WVdlQ2ZPeXlxcHlZYkwzWUxDX095QUtUY25oYWlGTW1ZNUpZVU1hWmRBVkFzQ0UteDFNY2c4dzE1cHhXQ1MzWWt1eDctT1lrdjU2SU1ybGdiTzdHbTBRUzdic2o4YmNWTmR0X0dRRkktQlJkMTgtS0hkVE1GSDFYSDBoLWFYZ1E3ZzVxYkJINXQzbVJGM2tUTEpMOHgycjhhVF9sLTNTYlZuNjBSRVVCNHhNQ1pJbUxTelJRb19LVk9fWnVrOQ"
         }
       ],
-      "corr": 7,
+      "corr": 8,
       "tags": [],
       "importance_base": 2,
       "queued_ts": 1797514456,
@@ -37689,6 +38543,22 @@
       "region": "OTH",
       "queued_ts": 1797514456,
       "_tries": 1
+    },
+    {
+      "id": "cc1099b27456e6b2",
+      "origin": "rss",
+      "title": "How the Hormuz Gas Squeeze Pushed Coal Towards a World Record",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1Ia3hvalpOQW5SQ3haNDk2emJyVUpqTnpPTVdPWkVYVFRaUGNFblcxdnpOcC1ZOUdqRFJaWHNieUV3QkxXLVFSRk9iVnl5STlVbGJ6R1drWHFINXZscUtpYTZhcF9CbjhfVy1iMWtWazM",
+      "source": "houseofsaud.com",
+      "domain": "houseofsaud.com",
+      "tier": 3,
+      "ts_epoch": 1797513032,
+      "published_ist": "17 Dec 2026, 06:40 PM IST",
+      "country": "IR",
+      "topic": "OTH",
+      "region": "MENA",
+      "queued_ts": 1797523998
     },
     {
       "id": "44d90a45077bc159",
@@ -37738,7 +38608,40 @@
       "country": "SA",
       "topic": "FICC",
       "region": "MENA",
-      "queued_ts": 1797520541
+      "queued_ts": 1797520541,
+      "merged_ids": [
+        "8b7d3882ee8b36db",
+        "c88aa04f55abceee"
+      ],
+      "related_sources": [
+        {
+          "source": "Arab News",
+          "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNUktrWkZZaGRTWk9rYmhzQzNST1YzakFwOGJxbjBrUUU2RGh1VGJtMHN1VEEtLWp6elNYXzZSLVIzSnNhWXlxT1hIUkM5VDhuQmN6RGlScG9xWFRWN285MDRMWFNBQWZVbmlGQVRXTTRMX2ZsZjNncnJMbWI1Zi1pZzNIUWpKa2laY0FCOTVHRHpwOTRKOVUtSnRhYklVN1NtUW5GdHp3"
+        },
+        {
+          "source": "Gulf Daily News (Bahrain)",
+          "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPS2lLZ3RyempZSVAwOTZfSDZfZERZRGxkRk9ZOGI2Rjk1R3RjRWZwSkoza1NMQjh1YUlta0RBaUFydjJUZlRJd093MUZTbTJtOU1zYVNHTzFOZmd0ZWwyZW5XN3JjblYwU1liRVlGb3ZmbWFRNGNmcS1WTXM5ZkNoTmVOcEF4V01pZ1ZkUm5fYVZkNkktYVd5R3pGN0o3NWVTclhxV2VqcU9nUEZjekNfMkw0NnJHZ19JSURv"
+        }
+      ],
+      "corr": 2,
+      "tags": [],
+      "importance_base": 2
+    },
+    {
+      "id": "007d9c9bd6ac6b37",
+      "origin": "rss",
+      "title": "WTI Rebounds from $75.00 Support as Analysts Eye $80.50",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPaGdVSHljQ1U1cEg0OEdtbmZZU3g4N01WdWxQQjBWaHBZMzNvSXZyN2N0QURHX3pfMmY3M05IY0x4NVlxaV9fczVnaUFVa016N1Ixb0lmSEllQ3hCR2F5U2VuaWk1VnhlOTBXSElBa3hBX0lmalRNZWJIeVdHV0lsQ1ZfSzBfbXc",
+      "source": "PrimeXBT",
+      "domain": "primexbt.com",
+      "tier": 3,
+      "ts_epoch": 1797512529,
+      "published_ist": "17 Dec 2026, 06:32 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
     },
     {
       "id": "f909f4f012446af7",
@@ -37926,6 +38829,22 @@
       "_tries": 1
     },
     {
+      "id": "27044509a2f16723",
+      "origin": "rss",
+      "title": "Nigerian SMEs Face Export Hurdles As Bureaucracy, High Tariffs Undermine Global Trade – WTC Abuja",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNQUlTOXo0M2R2SUFZNkhldjBERW9Gc0k4R2kwVWRuMU9kX1RYai0tcWtWRDFGQnRCdjFMYnF2MUFROWk1SzRRTWxySFpHYmhIeXRhLXFRbmpoT2FlZkw4OUg1d3BHcndpcl9Bc05LdTBCdDQzbXY5VGF3aTdHM0lucEllZGZxdDNWd3lwZ2YzVkEwMml1VWtnRlNvMldQSFBQbF9VempuZ2s3UGVZbWs4WUFKLVk2em9v",
+      "source": "LEADERSHIP Newspapers",
+      "domain": "leadership.ng",
+      "tier": 3,
+      "ts_epoch": 1797511399,
+      "published_ist": "17 Dec 2026, 06:13 PM IST",
+      "country": "",
+      "topic": "OTH",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "1b17b2772683b0a5",
       "origin": "rss",
       "title": "Fed's Hammack says 'a few more' rate hikes needed",
@@ -37939,7 +38858,19 @@
       "country": "US",
       "topic": "FICC",
       "region": "NTAM",
-      "queued_ts": 1797520541
+      "queued_ts": 1797520541,
+      "merged_ids": [
+        "7a658a6f85aa27dd"
+      ],
+      "related_sources": [
+        {
+          "source": "Miami Herald",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9QejJWeGNxX3NOYU13VTU1QnJ4bTcyeEIzNmRzNTREUDAza0xaNUROR29KMTR4WFhNODdYSTlVX2NGbFc4UjQ2ZFE2dFVINmxGZDVOWXhpY3lqV1lPUXZtLWRKNlFMRllucm81S0FZTmg"
+        }
+      ],
+      "corr": 1,
+      "tags": [],
+      "importance_base": 2
     },
     {
       "id": "609b8cae36fb9674",
@@ -38006,15 +38937,20 @@
       "region": "APAC",
       "queued_ts": 1797514456,
       "merged_ids": [
-        "31e8677d085ab2a5"
+        "31e8677d085ab2a5",
+        "71d75bb453150af5"
       ],
       "related_sources": [
         {
           "source": "Business Standard",
           "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNVWhtczVMbTExV3l3YTZtUGVZVEhkeDdMcjhaVDJXNEEyeGczOS1BWFZseTJVVWlocldtSldjRngxMldsMWlUcVB3NFVYSmdyRDEzX1R4MnJTdFpadDBtcjRvQ0x3aC01ZkJ1T3dFeGVIdnRFb213d1JldWFSLXFfMFlzUFRBazRWb2xjZWRHdkxLNzNfTTE3QzJzOWFJSmdXZ2pvYm9tMVZjLXpoTDJkc1E3b2ZtMWhRd2tfUEdfamtTQV9KSFBsQlp1Vm0wcF9j0gHWAUFVX3lxTFBPWW5ieHIzazZrZGxZNDR4c2tUWEc1ZVE2dktiYUNCNXB3SDEtNVUwNU1SNnp1TDBkaVA4Ykc3M1JNLWppM3pUVzlLWk5FQzl0cGtnbFQwbjBmTEdQY0JDQlpQdE1CSXBsd203elVQVmhOMnJaeEFRejVBaXMwTmp3WVFqSHl2N2xQT0hUT2R3QzNjdTMwREhQRFJqelJkbEVVeFpETnJxRnNZV2NMWWY0V243S2ZsZmhZWlRTYTBTSldWS2FyT2NfRnJOSm42V3NxYU5JQmc"
+        },
+        {
+          "source": "BusinessLine",
+          "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNNlhERWpFRVBrd254UDlkdEtQbXBhaExybEtJRHBHZU5EbGJfekVVOWU5S1ZfeUxtMGJxbnNZNmhfbnBCZm10eHdSV3FaZC1CMUo0ejZSdHRSQWJkaUo2NDBUYTA5S2tmb2JyUWFlekJzQjNlUXRRb0o0TnNOM3p1bzNYRWl5bnZrcWNHQ2VocUxnVllvcExnZUxTbjRLNFlwamZKcE5iTHFCY012bi1nNlR1OHFBa24ycGxkeEVsMkxXV1E0ZFVROXdPcnYtcU5abjZXLXVhb2jSAd8BQVVfeXFMTnBXRjUtcXhMSmlKTU5ocEFEYWZjQlRLTFVwS2NIVFZtMEdXYUU3bXlkZFl5NUZsVVNORTlGWGRCTTNzYWFZeFZPSmxuNV93ZmJxNGVkeUQxNG0yaENCM3V1dWpZS1l1d2tEaWI3N3hxdzU1Qk95SzFPMjVFMnhSazFKWmVxMkZnS2hsSFhrVXplN0FROU5haTJIUjcxNk02VVZQdDdxUTY1Z1RmZ0xENG1FaGdLdE9nYnVhSF92UGpoVEtlVXdJYXJ4TGNwckJCdnlSTG5ycXBncVdIY2xFMA"
         }
       ],
-      "corr": 1,
+      "corr": 2,
       "tags": [],
       "importance_base": 2
     },
@@ -38033,6 +38969,22 @@
       "topic": "MACRO",
       "region": "EURZ",
       "queued_ts": 1797520541
+    },
+    {
+      "id": "a8f62baf65631e96",
+      "origin": "rss",
+      "title": "India-EU Trade Deal lifts D-Street, Sensex, Nifty rebound after early weakness",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOUUNUaDU1b0VTdjlsQ0N4UldHXzFHWjVHYWJKVl9IT0ZlLXE2OXJDajViSmllSHJyMXczV0RsZEtuZXhXRzZ5RXUtU3I1NEVld1RWTFdrMjlaVDFsdlloODB6ejdfNmxYTGNfeXh2ZjFRSWxlN0djdk1YSkc5TkxTT1FoODIyZ3hwTkJTUjZyQ0cyTXlBd3l5RG10dzdtU3pVV1A0MHgzQ2hvQVJlenlSdDdKdVFsMV9NQWVqaVNmcm1wZnh1NnZUZGRR0gHPAUFVX3lxTE84UWt3TEJHQ0RZSlNkX3dnZmtfMkVyWTVQQ1dBUTRwZjg4YWVqY2lSdHRhdUEtYW5lYUxlYXIxMlh5M3RuN2tLbjRYYno0M1J0QXV5LU84eFphV0hwZm9yck5rdlZIS3NjUmRqT3ZncHNGb29ncVVMSVdmeWcxQkRoR3BRMmg4RFNwd3UxMnBVRzZfQXhPVkF5U1JMcmRudWhiM04yQ1FJOEU5YUpPbnczcXVqa05wTGxLVXpxYktMcld3bW50WUEzdWpIUlJ3MA",
+      "source": "The Statesman",
+      "domain": "thestatesman.com",
+      "tier": 3,
+      "ts_epoch": 1797511260,
+      "published_ist": "17 Dec 2026, 06:11 PM IST",
+      "country": "EA",
+      "topic": "EQTY",
+      "region": "EURZ",
+      "queued_ts": 1797523998
     },
     {
       "id": "8c3bb2ead4431463",
@@ -38115,6 +39067,22 @@
       "queued_ts": 1797514456
     },
     {
+      "id": "de9887d2033f0baa",
+      "origin": "rss",
+      "title": "Credit Investors Rattled By Return Of LBO Risk",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQdmhGaEptTFd2RG1sbFRuR3dGVVVoZlF0dDNLalhVQUpaQ1lfZDMzTGRrQ0RjVFFvamVJMzNOMXV5TEx5UWtsVjhNNGtDTUY3ZFNreG0zY3JFaGllSGZDbG9zeDAzSGtmLVYtdkY5ZmdoR2xNYV9ZZjVwcGxWUW01TGFYenhvblpYT0xlLW42NXJxX1Rx",
+      "source": "PEI Private Equity",
+      "domain": "privateequityinternational.com",
+      "tier": 3,
+      "ts_epoch": 1797510120,
+      "published_ist": "17 Dec 2026, 05:52 PM IST",
+      "country": "",
+      "topic": "OTH",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "ab0a7a90f0ac3021",
       "origin": "rss",
       "title": "Ibovespa Logs Fourth Straight Loss on Oil, Wall Street and Copom Minutes—Then Rebounds on Wednesday",
@@ -38129,6 +39097,22 @@
       "topic": "FICC",
       "region": "NTAM",
       "queued_ts": 1797520541
+    },
+    {
+      "id": "28910d8d6318e3ac",
+      "origin": "rss",
+      "title": "Daily: Look beyond Fed hikes to find value in bonds",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPY3lWQ09xU1JLNFp6Y25aSWJuTkNRaDJwZlFzWEptRDYzZHFkekRqbXFUZkZvSnVvM1lCc3l4c3pjdjY0eXpnODlpV0FOVl9NMGFpZHhrdG5BaUtlRVVNTHMtZk1YdXAzeC1Rb0dLMldwSVpJUE54ekRuTXItQTJmT1EybGloQUo0VW92SmtZSDA4dFY0a1c1TWxxQmxzZVpEcng1Nm5ubEV0UEwzYnZpbXVLTnM2OVVkUVlSMHhkdw",
+      "source": "UBS",
+      "domain": "ubs.com",
+      "tier": 3,
+      "ts_epoch": 1797509779,
+      "published_ist": "17 Dec 2026, 05:46 PM IST",
+      "country": "US",
+      "topic": "OTH",
+      "region": "NTAM",
+      "queued_ts": 1797523998
     },
     {
       "id": "6ae4034144cf038f",
@@ -38275,6 +39259,22 @@
       "queued_ts": 1797520541
     },
     {
+      "id": "9f86485e73306d40",
+      "origin": "rss",
+      "title": "Global Economic Growth Expected to Slow to 3.1% in 2026, IMF Outlook Indicates",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9tc3JQWDN0dmN2YzMzOHIxTTE4VERuQnE3YkE1ekt6ZzAtQl9yWTEtcHJRd2JDRDZ1d3JhcDduZTF4RUp4MmIwajEzVnBxOG1LSVozaGpzbDd2d1F5X1REdF8zNGpfdnBxMEwyOUJiTlQ",
+      "source": "LiveChennai",
+      "domain": "livechennai.com",
+      "tier": 3,
+      "ts_epoch": 1797507365,
+      "published_ist": "17 Dec 2026, 05:06 PM IST",
+      "country": "",
+      "topic": "MACRO",
+      "region": "OTH",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "90571c0d86cdd14d",
       "origin": "rss",
       "title": "Roblox RIVALS Joins ENC 2027 With Global Qualifiers | Outlook Respawn",
@@ -38289,6 +39289,22 @@
       "topic": "OTH",
       "region": "OTH",
       "queued_ts": 1797520541
+    },
+    {
+      "id": "60c00fd2d34255e6",
+      "origin": "rss",
+      "title": "Sensex ends flat, Nifty settles below 25,700; IT stocks drag",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQcnZuWjZnOVBfNGREdExnbnhZMVhieWphRzNmN3JyaHE2cFhnWnRqWjVhQ2VDNXhrdVFtY3VMNjZXSkFSWGpFVU5wUkF1eDQtaW5tXzBvQTJSc2J2LThCMFZtM2Y5Z2xITGJJaFNaQWF3WWo0MjZKNHVIdVBTLTJBN3VhSl9HLWtYZldxaXBDcHRZS0EwS08xQkRXeEVqZGJVMXJ3ZjJpbjhuSkFYRUdyQ19sa0pXcjhDLThPV19QSmxuVEQxWjE2cE1NMnI5YWtkSUVlb1FfNXIzNXNxamJv",
+      "source": "Dailyhunt",
+      "domain": "m.dailyhunt.in",
+      "tier": 3,
+      "ts_epoch": 1797506604,
+      "published_ist": "17 Dec 2026, 04:53 PM IST",
+      "country": "IN",
+      "topic": "EQTY",
+      "region": "APAC",
+      "queued_ts": 1797523998
     },
     {
       "id": "052c2e0f3679265f",
@@ -38349,6 +39365,22 @@
       "corr": 1,
       "tags": [],
       "importance_base": 2
+    },
+    {
+      "id": "f2d04ef976bf310d",
+      "origin": "rss",
+      "title": "Trump slaps 100% tariff on some pharmaceutical drugs via executive order",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOVHNjYmZWRzV1Rno1QnBJdlAxR1Jjd1dGLTdTRHlUQnRUQmpCOUFJSDc0cFdCSy1heGE1SUc5R1k3WWJkZGFKZ01vYUQyaTM0bzgxSWJ5R2RVYjdQNjU2NjhVZ2lUZGtUM1Ffa0RQRjFPb2tvOFFCVXN1M1pPUnN1UTYwZVlWdXZWSkppX014QkJPQ0U4VDAzMzJGYnlKRURCemFWMVd6SVZTVGfSAbABQVVfeXFMT3pWWlhKeVJ4NHJNZ3Y4TWNzT0RTYi1UajFQcnJlVDUxLWpOY0N4bTFNWVlRaDVnRjYxaS1tMVVMNkZUYlhmTFJlT1BvSmpEMWVvelhIRXhIeUQtS0d2V2NlZ3ZLTXFpYXlDT0VPQkRLRjA5eXNKZnlzSGRrajJUeEtUUWRYNnhlRHVXYldaU3NBdG1VTVBqcXRtY3ViMHQ1MjJzVlhIRzNFNHhUeVI3dWI",
+      "source": "ABC News - Breaking News, Latest News and Videos",
+      "domain": "abcnews.com",
+      "tier": 3,
+      "ts_epoch": 1797504814,
+      "published_ist": "17 Dec 2026, 04:23 PM IST",
+      "country": "",
+      "topic": "OTH",
+      "region": "OTH",
+      "queued_ts": 1797523998
     },
     {
       "id": "255e07fc3072bce6",
@@ -38431,6 +39463,38 @@
       "queued_ts": 1797514456
     },
     {
+      "id": "5b0ce87b75737ce7",
+      "origin": "rss",
+      "title": "Resource stocks boost TSX",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdWVDRE5YbjF0VzgxT3FaMkdBS3piUGxyMTFaSnk1Z1VjMGdqekttMF9wcFNfQU4yYi04OVZ5ZkNCQ1JfcHF4V0FzRWNSOUZEXzY3MW9jU3dzVE9XUjdoOUJwaERZYXFWRlZRNGNYd2tWN21wUUJtSzllbS1VMUZHN1ZfQ3p6dU0xbWJ4UlB5R2x6QWkxTGljeGN5ZURvNTBjWmFVeXFuVFF5WXpnV1Zic2lSS3c0UlNhVTFsVTJuM2hSaW51V2lDdVBkNExtb195V09rV3E3S1Z3MUZvbWNkbEdxanVoNmM",
+      "source": "The Globe and Mail",
+      "domain": "theglobeandmail.com",
+      "tier": 3,
+      "ts_epoch": 1797502836,
+      "published_ist": "17 Dec 2026, 03:50 PM IST",
+      "country": "CA",
+      "topic": "EQTY",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
+      "id": "4b35b015f3d07780",
+      "origin": "rss",
+      "title": "Kraken Parent Tokenizes 88 Hong Kong Stocks, With South Korea Next",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQdzNtWUVKLThBcnhBWGo0U1dkUjR6NWl3WU01UjM5TFcxS3dJU3EtazlELWtPazVlUVBGRlgwblp6SFZrcUF3Zjk4bklvSVE3Vy1BSDZjc0FQTmdnSzJkRUd2eUNLUUF1Ti11eXhSNkpvck5na2ExcXVrOEZyc1Q3eHBKcTRQRUtXYkhJX3YxZnFVamFPeWYxZThZSWFrcU1aMDNOa0x6cw",
+      "source": "Koin Bülteni",
+      "domain": "koinbulteni.com",
+      "tier": 3,
+      "ts_epoch": 1797502803,
+      "published_ist": "17 Dec 2026, 03:50 PM IST",
+      "country": "KR",
+      "topic": "EQTY",
+      "region": "APAC",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "4d990032796453e6",
       "origin": "rss",
       "title": "Union Bank of India Signs MoU with GUVNL and Six Subsidiaries to Offer Salary Account Benefits to Employees",
@@ -38508,7 +39572,40 @@
       "country": "EA",
       "topic": "FICC",
       "region": "EURZ",
-      "queued_ts": 1797520541
+      "queued_ts": 1797520541,
+      "merged_ids": [
+        "db5f1a569068f83b",
+        "352c600a0c4d0b2b"
+      ],
+      "related_sources": [
+        {
+          "source": "The Economic Times",
+          "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOOVZPR1JjOVgtYy1wRnV2NjBjSFlhY25wMlY2NG9ydjVDNmp1TlN1NmZtZm92ZlFhMjBTWDZ0a0RfcnpRWjROaU9lZ2hwZnVyRHN4ZC1rUjloVGdmQ0RScE9NNW9aVVBmTXhja3F6cjRjTURCem5nMXByc3JQT3FtRkdYcndrWUJySGtqTFhqT1VnZGVJaHlJbE1jQmVELUxEbW1GalJid1FHZ1hyeUI3UTZteVVqd0lDbEhGcjYxWnUtcko0VDVsZFB1eE9TY09TdHJWcHFDV3TSAd4BQVVfeXFMTWFIUDZRNWw1ckRfNlZUNVJOa1gwdHVQUC1IZ29mWjNJNjZnYkd2SHdOcm0yMWVjT25hYm9SZmhYYzdmNnVEVnAyZ2RJTlJ1WlgwUFdGRzFHdVNYV3pqS0hkampBclcxSGpfSENmNVhIcXp6YUlST0VMenRvN1Roa0NxcXNvR3dKNEpWZ1o1STRHYmNfejNickdiMHFCbXhoUS1DdVFLQUNnTEpVb0VnaFZOUllCY0JmX0RaVHRvcE8xTGVKbVNNa2taTFZlcjNBY0EwcjVsdjdYSUxjQzhR"
+        },
+        {
+          "source": "NewsBytes",
+          "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPOXQ0dl9sSjlmS2FHYl9remVJSmRsU1JWd1NUaWNUeENfU0pZVUF1R1NvNWszUlUta0FzX0dJQkVQcXJjTXYzYVpSVm9KbEtZNVk1VmItc1FIV2RGcmVnZ3JPWnpNS0NGS0JOOXN4RTR3aG41YWVEOWxOQUhyRFZRUkZ1VTEybjlRMTlVSU9VNTNCN2NaTWRqRGNTVmZFM21VUnZ3"
+        }
+      ],
+      "corr": 2,
+      "tags": [],
+      "importance_base": 2
+    },
+    {
+      "id": "1833d522d5659998",
+      "origin": "rss",
+      "title": "Indias GDP Growth To Remain Strong At 7.2% In FY28 Despite Inflation Pressures As Further RBI Rate Hike Looms",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNSnlkSlVxdk5LUFRjcnNsR1Z5cTI3aV9RZ1dEU3llSE8tNzdvOUR3MDd3RTZiTUdoTGhYWEEySkJKMFAybU8yRV9Pa1g0VE5IbEJQd2dHV2xqdFQ4YUsxV0pPSUplZkN1Qk55OC15WUw4UzZyQ3JnMXFrZjAyVWhrdDFuS00yNllrOF9JU2x4WVBhSXZhaW1NZ0d6cUV0NXhCSm82aUVXUUlsYWFLaXEwSFExMm9LeWgyc0d5Rkh6YWtkTzY5cjFpTm5rNU9YbGE5dnJJZ2JRV0cwNXdJNGdtRmZR0gHnAUFVX3lxTE1ZRzVtbjByaXNkS1BDaHZscXFfUWxkZXFkd2RONERJaGJPSlIyQ0poNFV5MnRSdlY5eHJZbjl3OHI1RVI5NUJiRUVyaEZTcUNTSUViTkFrV0JuX3JueTdqUHhFdTF2dEowTzdleDNkQUZqdTNzdFRfOTRXbXFYX0k2MFhqTThTRTNpbEZKdE9xYUpCVlU0VjVuTlZFUkxvOTNtZ21mWkZJbjhkRWtkX1VpWmwyMzVPdzRnMnVQQmtoQkRsTG1BWEVGQUk5N3ZGSVJ4bDF6aFdWM2xKZkl1REF0cGU5RktZRQ",
+      "source": "Free Press Journal",
+      "domain": "freepressjournal.in",
+      "tier": 3,
+      "ts_epoch": 1797501252,
+      "published_ist": "17 Dec 2026, 03:24 PM IST",
+      "country": "IN",
+      "topic": "MACRO",
+      "region": "APAC",
+      "queued_ts": 1797523998
     },
     {
       "id": "63514ce649ce1139",
@@ -38573,6 +39670,22 @@
       "topic": "OTH",
       "region": "APAC",
       "queued_ts": 1797520541
+    },
+    {
+      "id": "6ebdbd06066fece6",
+      "origin": "rss",
+      "title": "Afreximbank Backs Dangote Fuel Deal to Reduce Africa's Dollar Demand",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNTkwxdHV5cFQzaVEzb3FTSWRieHFWQXA5UE14MHFmZm1LcTFRX3NuUFpzTmUxTzZPbThESFVZQUVrUVVCYU1XNWNEWS1LQl9jVmRwOVFHLUE4dWtQclB0WVVSOHlxdUZXSTI4R2JGMnktOGstNjRTdzJXT0stQ0lnNzFzM0tVNlFTc01abEdhM25NZ1d2cV9lWmVFRi1TaFk",
+      "source": "https://www.nigeriahousingmarket.com/",
+      "domain": "nigeriahousingmarket.com",
+      "tier": 3,
+      "ts_epoch": 1797492874,
+      "published_ist": "17 Dec 2026, 01:04 PM IST",
+      "country": "",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797523998
     },
     {
       "id": "5cb0adfb8c331667",
@@ -38699,6 +39812,22 @@
       "importance_base": 2
     },
     {
+      "id": "0f7a9bb1b7ee5da3",
+      "origin": "rss",
+      "title": "Nifty below 25,600 in early trade; breadth negative",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMivgJBVV95cUxOUzF3Mm5KelRJSGFMckRCMUtWTklEcG5XX29oQjhOVG8wdy1JR0N3cV9US3MxNEJ5Z2V5VkVKM0VTU3E2YTl4MXpBS0h0V0ZpenZLVXZ4MlctUEY4cksxbnBzeUFYX1dPeU1hSHNEZVRfNXNpWFJZb29mU3VDTXZYMlVOc1g0dlV5aktTY2dRbURsZm4tT3NJUF9OYXRTLUlGT1lyTldGZUJGZmJfZ2VUYUtUY01rRDhQUXZmQUpLSmFzQ1A5YzVELXdncG00Qm90Z2VwcjY1QjdfQlV5TjB3dkR2ZUVWV2U0SDdZd2ZHdC1NSDRxU3AtNWcwVkl0Y0ZEVk9jaEc5YTlqU2dBeGUxRGsyR3hyY1YxMkZPX0dOemlNZS0teTNZcGVnUVJDbXRuUnFsZXo3Ykg5WTRoWlE",
+      "source": "Dailyhunt",
+      "domain": "m.dailyhunt.in",
+      "tier": 3,
+      "ts_epoch": 1797481105,
+      "published_ist": "17 Dec 2026, 09:48 AM IST",
+      "country": "IN",
+      "topic": "EQTY",
+      "region": "APAC",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "52b8c28a7a64e35f",
       "origin": "rss",
       "title": "Apple-Micron Spark Rebound... KOSPI Rises 2%",
@@ -38715,6 +39844,22 @@
       "queued_ts": 1797514456
     },
     {
+      "id": "d30d09ccde7fe851",
+      "origin": "rss",
+      "title": "Govt. loses $ 250 m Bond case to Hamilton Reserve Bank in US court",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQS2FaMEFoM0VwMFhydWxtYkl5MDFsN0Rzd1JyWUw4M1hHWFpaU0d6ZHJ6ZHV2MmhQRVJaT2twQkhXOWMxTG5VY19OOURiWVg3NUZYeWl5UFNkWXRYSlJrdmFlT3JRSXNpUHhvZmxveGQ3RG5PU0xXTGRWazVNUkctQ29CbFh4aENKWUhFT2tsRnptbjZVOXVMcXJkcmZEYWt3Qlgw",
+      "source": "Daily FT",
+      "domain": "ft.lk",
+      "tier": 3,
+      "ts_epoch": 1797469443,
+      "published_ist": "17 Dec 2026, 06:34 AM IST",
+      "country": "US",
+      "topic": "OTH",
+      "region": "NTAM",
+      "queued_ts": 1797523998
+    },
+    {
       "id": "8cafda4e896ace8c",
       "origin": "rss",
       "title": "Good news from the U.S. fuels \"Samsung-Nix is looking good\" sentiment… KOSPI recovers 5,100 level",
@@ -38729,6 +39874,22 @@
       "topic": "EQTY",
       "region": "APAC",
       "queued_ts": 1797514456
+    },
+    {
+      "id": "c840aaffd54b249d",
+      "origin": "rss",
+      "title": "KOSPI Opens Up 2%–3%, Reclaims 5,100 Level... KOSDAQ Also Rises in the 1% Range",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5ld2lsdGh4bjNLYnFScnlKLWJmeF8wQVVFdjBQR2t5eDN5cVludkZvNWNvSlZ5YzNZeHFLT3p5SzczS1FEaWtNbWoxek1UREk",
+      "source": "매일경제",
+      "domain": "mk.co.kr",
+      "tier": 3,
+      "ts_epoch": 1797467185,
+      "published_ist": "17 Dec 2026, 05:56 AM IST",
+      "country": "KR",
+      "topic": "EQTY",
+      "region": "APAC",
+      "queued_ts": 1797523998
     },
     {
       "id": "ed8681c20f94fc83",
@@ -38793,6 +39954,22 @@
       "topic": "OTH",
       "region": "OTH",
       "queued_ts": 1797514456
+    },
+    {
+      "id": "a68685712945eaf9",
+      "origin": "rss",
+      "title": "Budget ambitious amid challenges: economists",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOTG5mTTR4REVhcTdhODlFVWR0dU1tLTNaUUNOcUlnRFFsQ3MwU1M0ZmZoeGRYX2ZxQTVxSWVYUGgzQmN2dEFNbGtVQ1pZOEZaMkw1SmxDbGxKVDNJVndEOTBWZzhvb3dkR2tLRlh0QXY0SW5PQzlLOUxXbnhnSlpZdFdoc1hOVXM",
+      "source": "New Age BD",
+      "domain": "newagebd.net",
+      "tier": 3,
+      "ts_epoch": 1797450994,
+      "published_ist": "17 Dec 2026, 01:26 AM IST",
+      "country": "",
+      "topic": "MACRO",
+      "region": "OTH",
+      "queued_ts": 1797523998
     },
     {
       "id": "708ec7b2e81e9025",
@@ -52242,8 +53419,8 @@
     },
     "window_date": "2026-12-17",
     "window_days": 3,
-    "window_start_ist": "14 Dec 2026, 08:45 PM IST",
-    "updated_ist": "17 Dec 2026, 08:45 PM IST",
+    "window_start_ist": "14 Dec 2026, 09:43 PM IST",
+    "updated_ist": "17 Dec 2026, 09:43 PM IST",
     "order": [
       "consolidation",
       "ust",
