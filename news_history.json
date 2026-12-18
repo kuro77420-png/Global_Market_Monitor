@@ -1,9 +1,9 @@
 {
   "meta": {
-    "rotation": 44,
-    "last_updated_ist": "18 Dec 2026, 11:39 AM IST",
-    "last_updated_utc": "2026-12-18T06:09:08.985695+00:00",
-    "total_items": 1155,
+    "rotation": 45,
+    "last_updated_ist": "18 Dec 2026, 01:10 PM IST",
+    "last_updated_utc": "2026-12-18T07:40:41.518019+00:00",
+    "total_items": 1176,
     "pending_items": 0,
     "schema_version": 6,
     "retention_days": 45,
@@ -273,43 +273,41 @@
     "diagnostics": {
       "seed_history": false,
       "history_overwritten": false,
-      "queries_run": 33,
-      "rss_raw_entries": 1294,
-      "rss_candidates": 739,
+      "queries_run": 31,
+      "rss_raw_entries": 1177,
+      "rss_candidates": 632,
       "per_query_candidates": {
-        "us_rates": 46,
+        "us_rates": 44,
         "cb_global": 47,
-        "eu_uk_yields": 42,
-        "india_macro": 46,
-        "mcx": 20,
-        "ratings_sov": 26,
-        "ratings_agency": 21,
-        "credit_events": 30,
-        "cds_spreads": 16,
-        "gcc_credit": 6,
+        "eu_uk_yields": 40,
+        "india_macro": 43,
+        "mcx": 22,
+        "ratings_sov": 25,
+        "ratings_agency": 22,
+        "credit_events": 28,
+        "cds_spreads": 19,
+        "gcc_credit": 5,
         "gcc_equity": 4,
-        "oil": 37,
-        "metals_gas": 29,
-        "fx": 22,
-        "equities": 37,
-        "macro_data": 37,
+        "oil": 38,
+        "metals_gas": 30,
+        "fx": 16,
         "macro_news": 28,
-        "outlook": 26,
-        "geopolitics": 30,
+        "outlook": 24,
+        "geopolitics": 28,
         "ez_ecb_bund": 0,
         "fr_bonds": 4,
         "it_bonds": 2,
         "es_bonds": 0,
         "gcc_sa": 25,
-        "gcc_ae": 7,
+        "gcc_ae": 8,
         "gcc_qa": 7,
         "gcc_kw": 10,
-        "gcc_om": 11,
-        "gcc_bh": 10,
-        "t3_cn": 15,
-        "t3_jp": 31,
-        "t3_kr": 37,
-        "t3_aunz": 30
+        "gcc_om": 9,
+        "gcc_bh": 13,
+        "t3_ca": 11,
+        "t3_chnose": 28,
+        "t3_ezmembers": 30,
+        "t3_egtr": 22
       },
       "prune": {
         "expired": 0,
@@ -317,29 +315,29 @@
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 540,
-        "merged": 37,
-        "rejected_dup": 72,
-        "accepted": 90
+        "seen": 473,
+        "merged": 27,
+        "rejected_dup": 73,
+        "accepted": 59
       },
       "triage": {
-        "triaged_batches": 6,
-        "kept_from_pending": 32,
+        "triaged_batches": 4,
+        "kept_from_pending": 28,
         "retriaged_kept": 0,
-        "rejected": 58,
+        "rejected": 31,
         "pending_expired": 0,
-        "dedupe_removed": 14,
+        "dedupe_removed": 7,
         "pending_left": 0
       },
       "takeaways": {
-        "sections_regenerated": 6,
-        "policy_regenerated": 4,
+        "sections_regenerated": 1,
+        "policy_regenerated": 7,
         "policy_group_items": {
           "EA": 10,
           "US": 10,
           "CA": 10,
           "DE": 9,
-          "FR": 7,
+          "FR": 9,
           "IT": 10,
           "ES": 6,
           "GB": 10,
@@ -362,8 +360,12 @@
           "BH": 1
         }
       },
-      "errors": [],
-      "elapsed_sec": 74.3
+      "errors": [
+        "RSS equities: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=stocks%20OR%20equities%20Wall%20Street",
+        "RSS macro_data: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=CPI%20OR%20inflation%20OR%20GDP%20OR%2",
+        "RSS t3_ltam: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%28Brazil%20OR%20Mexico%29%20%28Selic%"
+      ],
+      "elapsed_sec": 52.7
     },
     "last_manual_maintenance": {
       "ran_at_ist": "14 Dec 2026, 11:51 PM IST",
@@ -391,6 +393,545 @@
   },
   "items": [
     {
+      "id": "780f640bc6ea868a",
+      "origin": "rss",
+      "title": "CoreWeave CDS spread falls as AI funding worries ease",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQZE9mQ2NBYmtyWEttNXh5aFR0WFhVbnJ6V2xDSUxCSnBLN25oUjJhcEtJS3JmVGQ4TW5Dc3UyWlhnV0dENjluUW4xZ2ZkbmRLNjhIakZ3QVFmZWtraWNkcGp0Njh2dmV6RTUxdUt4bElaZ0E3S1BoamlWck02NmxIN2xGV3FiSmVUY0VEUWNjTG5RMmVJLWp2ZXhDWE9TVHJXVEU4",
+      "source": "NewsBytes",
+      "domain": "newsbytesapp.com",
+      "tier": 3,
+      "ts_epoch": 1797579251,
+      "published_ist": "18 Dec 2026, 01:04 PM IST",
+      "country": "US",
+      "topic": "FICC",
+      "region": "NTAM",
+      "queued_ts": 1797579641,
+      "tags": [
+        "CDS"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "CoreWeave CDS spreads tightened as broader market anxiety regarding AI sector debt funding eased. Improved sentiment toward tech credit risk helped narrow credit default swap spreads across related infrastructure issuers.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "04b36e8422814c24",
+      "origin": "rss",
+      "title": "Bank Of France Trims Growth Outlook As Inflation Runs Hotter",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPZ1JPX3FkdGxiOVVYbndja3BmUDRzblJUbjZRNUsxNUF5TlNadjRLVFhvYlVYb0M4cU81R3lSZV94WGswYnA0N0ZQVlppMkJJUHhvY2VLekNHMWprMDlzeHdybzBDOXhwOTg4S210dldxa001d2QyNS1Ed2VsVHpNQlBoMUtmUEtFbm5oSzFGb2FxTjg",
+      "source": "Finimize",
+      "domain": "finimize.com",
+      "tier": 3,
+      "ts_epoch": 1797578671,
+      "published_ist": "18 Dec 2026, 12:54 PM IST",
+      "country": "FR",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Growth",
+        "Inflation",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Bank of France trimmed its economic growth outlook as domestic inflation proved more persistent than anticipated. The downward revision highlights ongoing growth headwinds across the Eurozone's major economies amid elevated price pressures.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "8e740b2ade58c958",
+      "origin": "rss",
+      "title": "CoreWeave CDS spread plunges 105 bps as AI debt concerns ease; Oracle, Nvidia spreads decline- Moneycontrol.com",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPSlBwUy1vMFR6azdaV3lNcWY1U0ZKbnRkRmIwaEFsVjN4RXRsOFRhbUxWM083OGZJMmpfS3pHWG5yelZRUi1rdXlYUnNvQ29kU1A2bmJ2MnRVQ1BNQjFQMy1NLS1KVHVuSnFocnIyVFdQdXowN1M0S2t1ZGVIOWdTZWxsenNYVVQwTGJDSG55ZXFlSlR5clI1OTZUYmNaMXpidDN3NllRMnczc1k5TGRLVGtCdzFXckQzRlpScw",
+      "source": "LinkedIn",
+      "domain": "linkedin.com",
+      "tier": 3,
+      "ts_epoch": 1797578490,
+      "published_ist": "18 Dec 2026, 12:51 PM IST",
+      "country": "US",
+      "topic": "FICC",
+      "region": "NTAM",
+      "queued_ts": 1797579641,
+      "tags": [
+        "CDS"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "CoreWeave CDS spreads plunged 105 bps alongside tighter spreads for Oracle and Nvidia as AI debt concerns moderated. The sharp narrowing reflects a temporary easing of credit risk perceptions across high-yield technology infrastructure borrowers.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "4f667c55b32afecc",
+      "origin": "rss",
+      "title": "ECB rates are still 'very moderate' after hikes, Moulin says",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQQkc3WmkxNnFydkt1OC1sLWx3bHlhaUpyRFJMTTBDODh6ZThLQ3pNTzhLMVV1Q0hlejRxcWlyMjFZc0d6MnMxQS0tWUVtdzl5MkFPaGtTV0pIT1M3V3ZMMkYtNTFTSDVscHJSbWxrQ3VSMm44ZS1wdHdjYURPajdwNEpDUEVWMjdaMUV1VmVXQ2hFOGhvbXdVWXVJVmJIRWg2",
+      "source": "Reuters",
+      "domain": "reuters.com",
+      "tier": 1,
+      "ts_epoch": 1797578267,
+      "published_ist": "18 Dec 2026, 12:47 PM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Policy Rate",
+        "Outlook",
+        "FX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "ECB official Moulin noted that current policy rates remain very moderate following recent hikes, signalling scope for further tightening if inflation persists. This rhetoric reinforces expectations of a higher terminal rate, keeping upward pressure on euro-zone sovereign yields.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "ECB",
+      "commodity": null,
+      "v": 6,
+      "merged_ids": [
+        "7e6740958d03a0f2"
+      ],
+      "related_sources": [
+        {
+          "source": "FXStreet",
+          "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPRnd2YU9nb29zeGVWQjlXRVVtY094a3lyWlZpUFVFdnh6ZG9VR1BLamMtcFVnRGhPY28yQkJldmRvVDI0c25zT2puaXJYWTVuRGV0dHBlV2pITElLZklwdFhVRHNNeVJqem1oUmpLa1ZHcmxMM01mRFdKV0w1eE9qa254ZTF6VmNyOUZYXzl6UEx4eUw0LVN2STlKVlVPSjNodGhFU0k1UkRKVFdTZ0NZTXByMkJTbUU"
+        }
+      ]
+    },
+    {
+      "id": "3a38d29d1dc80585",
+      "origin": "rss",
+      "title": "French economic recovery on hold as central bank downgrades outlook",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQWjdZRmFWMEtWMW16TWxTMnFvZDFibVBHSWoyUkxUcFRmaE4tRHF1clEteU9TWXIzUTdBNGNGQ3FpZ3NUT3FoQzBGaFgzeGM0S08tQTVWVkNDNUhZNHlWUWVTNFRxNUtyd3VOOFl1a2Y5SktxMWkzR21mMnZXQXdJQjc3T3hDSHN2b0xYWEFEamRjQ1Y4Vk9vZ2ZJcU5tSElEMFUxWg",
+      "source": "Yahoo Finance",
+      "domain": "finance.yahoo.com",
+      "tier": 2,
+      "ts_epoch": 1797577800,
+      "published_ist": "18 Dec 2026, 12:40 PM IST",
+      "country": "FR",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "merged_ids": [
+        "0fc6ba8667fc8e1e"
+      ],
+      "related_sources": [
+        {
+          "source": "The Mighty 790 KFGO",
+          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPckZTTkhWcVctSUdkdmVmUTBaN212cWpjc20zbUtPODJPX2NYNThjVFVXU0NDWjFqX0RzTHhhckctRUplcFVSYmlUR2dQUXZPVkpCNUxBZWtHRnhaRVl3M3lrSDQ0eVhCdU91djVTT0p6QzJPT0RBTEhyWDJ1Q0xjY2lRYlRCTXdqZlhTbW5mUUtDWXRkbW9WczhQbUI"
+        }
+      ],
+      "corr": 1,
+      "tags": [
+        "Growth",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "queued_ts": 1797579641,
+      "importance": 2,
+      "summary": "The French central bank downgraded its economic outlook, signaling that the broader domestic recovery is temporarily on hold. Tighter credit conditions and softer external demand are weighing on industrial activity and investment.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "20275f0301f3bc20",
+      "origin": "rss",
+      "title": "France: the Banque de France raises its 2027 inflation forecast to 2.9% from 1.9% previously",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOakRucnEyckJkalNvTmlDODR1R1pQVkNQNkgzcU0tUkFQU1JRb1BKbDNJSWRBTGxLUFIzQ3JhZ3M1TXczUXpXXzNmMGkxWng4NnlVb3BzVkVCNEd1Vkt6Z0RUUExGUUd2RHdPeEp3UnIyZ3NQMWxmRjFHLUlxcWZBbHJ2NTRHd1phckVPWm5ENG9nQVJwbzM0LXdkOTlZTVlKcURkMEhCOGFCVEtfcUY1VEdPc2NIVUliY21xNV9sT0tZYk5fcjRqalpvRWJaLXNVV1BZMnY4ODVPQQ",
+      "source": "marketscreener.com",
+      "domain": "marketscreener.com",
+      "tier": 3,
+      "ts_epoch": 1797577564,
+      "published_ist": "18 Dec 2026, 12:36 PM IST",
+      "country": "FR",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Inflation",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Banque de France raised its 2027 inflation forecast to 2.9% from 1.9% previously. This upward revision reflects persistent price pressures, likely signaling a more hawkish policy stance and keeping upward pressure on European government yields.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "253e4a0fafd97bea",
+      "origin": "rss",
+      "title": "Asia FX: Tech rebound offers support despite strong Dollar - MUFG",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQMzZDTEJ0NFhna0otOG0wZGtXNGU2bV9QYzcyOW5BendpS3liODJ1QVV2akp2NGEzVVRlUWxzZHBmLUNiaFMyY3kzdUFGX2FNTWo2aExpU19JRFZQTXFVTEhIRHc0VTZza2VFVWoxbU4xWTRoYXQyUUxlSjIzRU1BbG5uQ01yOWZ5bEo1VHBHYlI1dVlORmhJQkcydUpNczNtNU5BUW82RUc",
+      "source": "FXStreet",
+      "domain": "fxstreet.com",
+      "tier": 2,
+      "ts_epoch": 1797577488,
+      "published_ist": "18 Dec 2026, 12:34 PM IST",
+      "country": "GLOBAL",
+      "topic": "FICC",
+      "region": "OTH",
+      "queued_ts": 1797579641,
+      "tags": [
+        "FX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Asian foreign exchange markets found support from a regional technology sector rebound despite broader strength in the US dollar. Currency resilience in tech-heavy economies reflects selective capital inflows offsetting broader Federal Reserve policy tightening.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "306f9aacdcc8328e",
+      "origin": "rss",
+      "title": "Bank of France Slashes Growth Forecast as Uncertainty Weighs",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQcER1MDFOOXJjVXB1MTdPeDVDZEMtN09MdEVsVjRzY19UVW9YN1FnRDBtQ25PazlPb0h1YzRaRWlhS0lWbkVQQXgtX3ZCYnlJNzBvUEdndWhDSmZ0SWlOTC1MZVYxNEZVaUNvcFlac3JMZHB0X2hpQjdrOHMtWWh5QXZYaHUwOHFWMmtnVFNSQWxUdnJSanR5TWZ0QVVKRWJfbjk3Y21NX2c4dElDcEZVRQ",
+      "source": "Bloomberg",
+      "domain": "bloomberg.com",
+      "tier": 1,
+      "ts_epoch": 1797577200,
+      "published_ist": "18 Dec 2026, 12:30 PM IST",
+      "country": "FR",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Growth",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Bank of France sharply downgraded its economic growth forecast due to mounting macro uncertainty and tighter financial conditions. The cooling domestic outlook aligns with broader euro-zone deceleration, complicating fiscal consolidation plans.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "b175369d2260b229",
+      "origin": "rss",
+      "title": "Swiss Franc rises against US Dollar despite wide rate differentials",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPWExoZDgyeVY3dFkxQW40akRBdXpObHZZTWRTalNMV2xVcWI5dUNwNlV0YTNsckE0X1lGQ1VBXzZKbS0yZnNmVWJfNFRKSmphNlJYNnhnZk9GQ2V3cUl1OUNPZUZ5YzBtS0VsM3lWVEIxTXZROVA2OUFnVS01T2RQejYzRlh2Z2dxVUkzblJZb1BGcEpRR1BMVmlMaXpXR0pUUDI0Wk9yeUl5RXFpQzlv",
+      "source": "FXStreet",
+      "domain": "fxstreet.com",
+      "tier": 2,
+      "ts_epoch": 1797577096,
+      "published_ist": "18 Dec 2026, 12:28 PM IST",
+      "country": "CH",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "FX",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Swiss franc strengthened against the US dollar despite wide nominal interest rate differentials between the two jurisdictions. Safe-haven demand typically overrides yield disadvantages for the franc during periods of global macro uncertainty.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "5f12819dcbc61c64",
+      "origin": "rss",
+      "title": "BoE rate pause, ECB's cautious outlook signal global central bank policy divergence in 2027",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxOSnFOeDhTRklJc0JuTTEzUjIwYzFCVFh4cnF0TnBBU2R3eUpGTDBBNURralQzMzlMMXZmN1pqVTZiV2Vla1htczV6Q2ZHdWFYMkNMbDdmM1RROVZtY19zRjA2Yms5MkljdmE5czhSXzMwZE1TYWNXWUY0NFFPa1pXT0lfR0JPcEVCNlRNVkxpR0d3QUZPRnNyd3YzWjc4Xzh3UExFeDVEeFJKZksxcWloWWI0bEpxZFBaY3hvbHFWcWNGWnB2eE1ZWEdScVp3c2NvNnVFY0FfdURkNGFuY0I2MW1MU1JuS0s3NWY5SjU4Rl9EWFdfTHAzUzJEb3NRQzRROGpLbnVMRG9IMGvSAZACQVVfeXFMTi10TEprejVCa1JBRF9zdWxueUVrNHNtMEpTcnJIa3YxTFJVRTFPMVpmaldWUXBaaW1qLXcyMHZpZEdmeThySFRleHYyYm9vLVZCSkNyRHlsTTNqdXJNdmF6N1dSTlg3WmdoTWxFY0VyN0dBa1hSd0JTSmIxRnFSSGlRa0RjVzdPbzNzN2FCcWhMMU1FOFQwRmotU1otYmhIWFZfdDhJbjlXb08xc2FGcmNGQXhRYU1Dc3JNVlB5WXlhdDZ3enZJd283aFoyTW9FbUpJQ3ExZkJjQUg2aF9FZlNiRUloQzhLVzJISXV3bUpaT3JKMU1STGpTbmdOTFEyaHVLWXZTN21rNVNRVnU0VXc",
+      "source": "The Economic Times",
+      "domain": "m.economictimes.com",
+      "tier": 2,
+      "ts_epoch": 1797576729,
+      "published_ist": "18 Dec 2026, 12:22 PM IST",
+      "country": "EA",
+      "topic": "OTLK",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Policy Rate",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "A policy pause by the Bank of England alongside the European Central Bank's cautious stance highlights a growing divergence in global central bank cycles for 2027. Diverging domestic inflation dynamics are driving distinct policy paths across major developed economies.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "ECB",
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "3105bbe447e16182",
+      "origin": "rss",
+      "title": "SBI, Union Bank: NIFTY PSU Bank index jumps over 2% amid report on possible hike in foreign investment cap",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPcEx6NUI4WGZCYlV3VVdiWlNvUHFuUVVIekxIdFU3VHNEcV9HY293SHFDMTAyZHVMT2ZuTHVSaDJlVF90eHFUWmdVWnY2TlJmWkRjN3U1OVhYQ0ZwdldzRVNYT2RKUnZMbHBQZzNrVGRWQXNCLXlPY19SME5udlU0dk1TRmk2X3RRZXA5OGhmcTNya0FnVTVWaGFtQVZ4VEV4Vl90WVJKbjJYMHA2MGdWemJ5V0VmdkVSZWpFd0R2YUhZZFdra1g4aFlPSHNnRERINkhsZ0RwWUowRnFGZTV5YlpudGFtV2s",
+      "source": "Upstox",
+      "domain": "upstox.com",
+      "tier": 3,
+      "ts_epoch": 1797576458,
+      "published_ist": "18 Dec 2026, 12:17 PM IST",
+      "country": "IN",
+      "topic": "EQTY",
+      "region": "APAC",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Index"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Nifty PSU Bank index jumped over 2% amid reports of a potential hike in the foreign investment cap. The regulatory shift typically drives foreign inflows into state-owned lenders, lifting sector valuations.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "cc52187365973df5",
+      "origin": "rss",
+      "title": "ECB’s Kaasik Sees More Worrying Outlook as Inflation Worsens",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQWkFyLW91Wmw3cnhqY1VQTVVqMEQzY3pYcWJCYUc1QVhRSHBTWEx3MHEzWFhRM3MxX1ByT2x6cDByTGZzUHhndXBpb0pkNUJGZzhHMHhndW5GVEo4eF9sbXVTSlJSMk92dDhNdExQcHBOOWpQSjk2MUpVQ3g2ZFQwbUs0aGZ6eG5WWTVSdmtvbWo2akc1M0c3cFFIV1Z4XzhraXhsaERrRDdKaWIyLVFkWA",
+      "source": "Bloomberg",
+      "domain": "bloomberg.com",
+      "tier": 1,
+      "ts_epoch": 1797575580,
+      "published_ist": "18 Dec 2026, 12:03 PM IST",
+      "country": "EA",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Inflation",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "ECB governing council member Kaasik warned of an increasingly worrying inflation outlook, pointing to persistent price pressures. This hawkish commentary underscores the risk of prolonged policy restriction across the euro area.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "ECB",
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "0481564d51f8166f",
+      "origin": "rss",
+      "title": "Canadian Dollar strengthens despite rising odds of BoC rate hike pause",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPTlZCN0VLYjVVdHpUUGlxYmF4M1hsUUNnNTJQX0J2c2Z3UVplc2dIX1BlWHlEZlpWNXhWeGRyanFwU2xSeE9IWTc3cGxpZklaTlpPTFVqSlhOZV94Qko5dzVHbjN0V0lnN2R2TXpqNmNGVGFNUHVUMmRrZXlVWHNVbi12S3E3Y3hYMGl0T1AwbHhvNHN3NzE1NGdweERoMkU2OTFNRWw2dlVuZzU4OXY2dkJPOA",
+      "source": "FXStreet",
+      "domain": "fxstreet.com",
+      "tier": 2,
+      "ts_epoch": 1797575494,
+      "published_ist": "18 Dec 2026, 12:01 PM IST",
+      "country": "CA",
+      "topic": "FICC",
+      "region": "NTAM",
+      "queued_ts": 1797579641,
+      "tags": [
+        "FX",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Canadian dollar strengthened despite rising market expectations that the Bank of Canada will pause its rate hiking cycle. Domestic currency resilience reflects firm commodity terms of trade and sticky core inflation prints.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "BoC",
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "791ee9bf086ccc2f",
+      "origin": "rss",
+      "title": "France adopts 2027 budget with new cap on tax-free severance pay",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNalc4RXVjeWdkTUJHT1YxM2NtdXRYMHZVX2RPYW1NbE1rSGRpeXQ1eGptb3B0WklORjZVZ0RadjZacXpjMFMxVnFsbHRteWdLbHpkc3lWQjl0SXg0M2RnRjdMT2MybkJ5LVplclZCR1FOUWJ3a1lneHdua2k5NjljMlUyb2lpc3I5ZEVpRmNfdTdSalFOaXZqWDlYY0t5Z2s",
+      "source": "Daily Voice Of Asia",
+      "domain": "dailyvoa.com",
+      "tier": 3,
+      "ts_epoch": 1797575072,
+      "published_ist": "18 Dec 2026, 11:54 AM IST",
+      "country": "FR",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Fiscal"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "France adopted its 2027 budget featuring a new cap on tax-free severance pay. The fiscal tightening aims to rein in the country's deficit, though it may weigh on consumer sentiment and domestic growth.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "70577464ecd5e565",
+      "origin": "rss",
+      "title": "Is Wall Street Underestimating The US Fed? Jefferies Sounds Alarm Over Rising Rate Risks In 2027",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQV21MeHFJcmJ2cU5SdndFVFFrSlpKZk9zTXJodHBMVFN4SENNUGQ5TWFZd2tJVkQ5cERySnpYa1lEaGRjR01KRm40emtNYjFGYnFIQ0I5WDcwb2NzQnJMcWlmTEhHVTlzb2U1RzZzRUtXMXMxakdJY2RDM0NBdXZPMUJQVDdROEdxSkhQTmlwMXpGclF3OFVqbXZra19ZSHZlNEpmMUY3aFo0YlZfeUZJUjR3TU1aV3QwUVhPbUY2UlhBRkVsdnYyVG9VZFdydkFqTlHSAdcBQVVfeXFMTmY2WFJZZG5UM1dodzNkb2RrTE54bTN0R2R6S1pjRThWZGpYUzZjMnkzRlR4QzJPcG1IUDROcW54SlVhMDZEbjNRaHlzTmtKSEZqV2xIM3RlMzhzek14cndmMG5DNFowREVWSU4wa05xemQwSW9vN2otNmhPTEJERnJZbkR1TVBxVHBTT0JFRVZFbXBibWVqZWFhdWJ4a0c1dUVoZEJ2RHRSbVhTME81VXdCQjE2NG9IRFRtN1R0UzRsZ0lPbmJzQ0ttaTAzTzk5Z25sWC1BcEU",
+      "source": "Free Press Journal",
+      "domain": "freepressjournal.in",
+      "tier": 3,
+      "ts_epoch": 1797574823,
+      "published_ist": "18 Dec 2026, 11:50 AM IST",
+      "country": "US",
+      "topic": "OTLK",
+      "region": "NTAM",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Policy Rate",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Jefferies warned that Wall Street is underestimating the risk of further Federal Reserve rate hikes in 2027. Persistent inflation dynamics could force policymakers to maintain a restrictive policy stance, keeping UST yields elevated.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "8b67b4dae52c6e7a",
+      "origin": "rss",
+      "title": "Why South Korea’s central bank is staring at a potential strike for the first time in 76 years",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBhbHJmUWRNTlRBZGI4WGd2R0pTS0lrU1ZfRlF1Y1ZpMm9mNFdpb1M5bmNNZndPVW1TR2xIUzZVUGQ5Z29YeTZ1cDN4MDJicDFKQWJnVHFWVi0wQ2FfOFZxQ1ZYWDVsOEhDTWVYNTMwTzVKSGkxbm9ZdmNkWW_SAYIBQVVfeXFMT3lJRVBGbmUyUGpYNW01b3VHWUFZUjU5V2tXOWZxTXJkandmS3lnTzQ3dURyM1lMWnl1X053dlBuWEYxbDR6X3BsNk01TU8zd2JoTndVR1lCLTZjbmpUa2Qza2hHeTNLSk51SC11ZzYwUFhoelI5dGh5RnZBQlJ0bFp1Zw",
+      "source": "CNBC",
+      "domain": "cnbc.com",
+      "tier": 1,
+      "ts_epoch": 1797574768,
+      "published_ist": "18 Dec 2026, 11:49 AM IST",
+      "country": "KR",
+      "topic": "MACRO",
+      "region": "APAC",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Labour",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "South Korea's central bank faces a potential staff strike for the first time in its history amid ongoing policy disputes and compensation demands. Such labor disruptions threaten institutional continuity during a delicate phase of monetary management.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "93f768fb58875402",
+      "origin": "rss",
+      "title": "Gold Falls Rs 1,273, Silver Drops Rs 2,712 in MCX Trade",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxONEF0Y1ZFQlltMDZNMjNUQzRrSU0yOXpSUWE1UDFBNFpqM2JHU05NNGZpbUM1bWFoVEJScnhaSU4xZWJXdDlNZFJsQmpQNi1XYjJZZEJtZlMtYnN2Y29lOXBwM2Vzby1mYVdDU1I3QXpya3hhbFZoeV9XV1dJcHBiVGQxM1JUQk5pT1JWSU1KMm1XLXJ0Z3JFQl9NcmVtcXVpcUZRRHRsdFhVRWRuZEs5Q9IBtgFBVV95cUxOejJEZnQyb19qMGdHa2ZaZFRsQWlEUHN4eTdNbnBOZVo2bzBVcFljbC1QWUJQc3FlUDAzNTZxRThYMnd1V3hXaG1CNnNXZmQwQThiTlFhMHYtQW9YbWtVOGp3dUlhSjcwWVUxNXpRbWlvWUhwYVZLU0FlQkllTHpMXzM4SGxSc095dXFja05BYzloRzZpOTFpWjRKTTB2bzdYbkxqT3E1S05uSV92VTRLYmRvbThEdw",
+      "source": "Deccan Chronicle",
+      "domain": "deccanchronicle.com",
+      "tier": 3,
+      "ts_epoch": 1797574629,
+      "published_ist": "18 Dec 2026, 11:47 AM IST",
+      "country": "IN",
+      "topic": "FICC",
+      "region": "APAC",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Gold",
+        "Silver",
+        "MCX"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "MCX gold fell by Rs 1,273 and silver dropped by Rs 2,712 amid broader profit-taking. Stronger macroeconomic data and shifting global rate expectations reduced safe-haven demand for precious metals.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "MCX Silver",
+      "v": 6
+    },
+    {
+      "id": "18b25358aca55f63",
+      "origin": "rss",
+      "title": "The Fed Is Getting More Hawkish. Europe Doesn’t Need To Follow",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQb0NyeVB1V2UtUFpFS0ZiVTBQY2p2ejBNMjFKUWFha1Z6OExXcjl2OGp3eVRTd0lsNkdmamxCVTJxZ2twZWxMT0ZOd2YzbVB3enpScC02VVlTYllGcGtubmpYUUVib3RkZDNZSTQ1ZVpLYlN6U0N4Z0ZsRFZqOGIzWVl0cl9sR0ZhaTBwUE5ldmM1OGVuZkdFVlQ3ajhYaUU",
+      "source": "InsuranceNewsNet",
+      "domain": "insurancenewsnet.com",
+      "tier": 3,
+      "ts_epoch": 1797574466,
+      "published_ist": "18 Dec 2026, 11:44 AM IST",
+      "country": "US",
+      "topic": "OTLK",
+      "region": "NTAM",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Policy Rate",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "As the Fed adopts a more hawkish posture to combat sticky price pressures, European central bankers face diverging economic conditions. This policy divergence typically widens transatlantic yield spreads and influences EUR/USD exchange rates.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": "Fed",
+      "commodity": null,
+      "v": 6
+    },
+    {
       "id": "366e8969e6995f72",
       "origin": "rss",
       "title": "Indian Rupee edges up as US Dollar’s rally hits a pause",
@@ -417,7 +958,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "c7a26346437f93fb",
@@ -439,7 +982,12 @@
         "8df9bf3852e4ecca",
         "bea4df53a40e0762",
         "5839fae8ed424d51",
-        "70abe9dada3d63f7"
+        "70abe9dada3d63f7",
+        "e2ce71e7553580f2",
+        "086bf50431e80119",
+        "961fe0b455c6f558",
+        "40020e361ebda7ef",
+        "048b1ed94df96eb4"
       ],
       "related_sources": [
         {
@@ -463,7 +1011,7 @@
           "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUUp1Vy12NDdlYWpxOEl4UVo4eEJMWEJNMEVvWFhwczFFZVh2RDVmS2F6NEd6bVMyVkpfTVJCSGk5Y3hkQUJ1U2RXTUJBVTBubmRUSUExajQ4VldsNW5mOThGN3g1UWhFbXlVeUVvaU1RQ1lqUkdBeU1BaDJVbzEwaXZGaXRQRjc1eEM1RnBQcVozdnR1c3R0dTFOWkxKdEViUGFRZUktNVhMQUdp"
         }
       ],
-      "corr": 1,
+      "corr": 2,
       "tags": [
         "Oil",
         "War",
@@ -478,6 +1026,35 @@
       "rule_only": false,
       "bank": null,
       "commodity": "Oil",
+      "v": 6
+    },
+    {
+      "id": "304b55287b7d54ed",
+      "origin": "rss",
+      "title": "Italy’s Budget Tweaks Its Exit Tax As Debt Worries Grow",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNY0x4ekN3X3ZGMy1ybTNzdTZTZmFWMXE1Q1NsUnEydlVGdEVyQm9oRzE4UklER0cyVzE2alNvMEUzMkYyQ3RDSVJyMnMxcTlHMnNVQXljWTJkUG5tZDdETEloLXI5ekpjWUx5bjVYM2tiV2Nrd3pkX0hHNGZtQTRlUUtmWDFzUTduejVF",
+      "source": "Finimize",
+      "domain": "finimize.com",
+      "tier": 3,
+      "ts_epoch": 1797572778,
+      "published_ist": "18 Dec 2026, 11:16 AM IST",
+      "country": "IT",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Fiscal",
+        "Sovereign Rating"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Italy tweaked its exit tax within the latest budget amendments amid mounting debt sustainability worries. The fiscal adjustments aim to protect public revenues, closely watched by rating agencies monitoring Italian sovereign credit risk.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
       "v": 6
     },
     {
@@ -507,7 +1084,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "93b10b7c6c8fd5e1",
@@ -537,7 +1116,9 @@
       "rule_only": false,
       "bank": "RBA",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "90a17af3606610d9",
@@ -566,7 +1147,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "58165de41b916682",
@@ -595,7 +1178,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "7af9ddfb63b2e303",
@@ -624,7 +1209,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": "MCX Silver",
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "2c83395fa3b4045f",
@@ -653,7 +1240,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "b103959f10c5259d",
@@ -682,7 +1271,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "34f339ae8267d2ab",
@@ -710,7 +1301,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "2116d8b5e37ec1fe",
@@ -738,7 +1331,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "9ad75dedb680fa11",
@@ -767,7 +1362,9 @@
       "rule_only": false,
       "bank": "RBA",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "ee524d07036a0053",
@@ -796,7 +1393,9 @@
       "rule_only": false,
       "bank": "RBI",
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "f5e411719dff03a4",
@@ -825,7 +1424,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "55bfbb72c21eb074",
@@ -854,7 +1455,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "bb83bdbbd7a92889",
@@ -919,7 +1522,8 @@
       "merged_ids": [
         "4d56857bdb8b3471",
         "f43b5b986ecb1b4d",
-        "def2f7f698f29377"
+        "def2f7f698f29377",
+        "a791481ab8ad92e5"
       ],
       "related_sources": [
         {
@@ -933,9 +1537,42 @@
         {
           "source": "marketscreener.com",
           "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZ0YyaXFjeDlBUWpWYVgtREFqRnQ1MFo2ZVQzdlhQQWhlNERRdDhTTkJXY3RCUU5vZERtZzJRUkZPV0Mzb0x0a0FfNlJMcGIzZXpTcHRNUU1GRWJLdXlIU25rLTRhRUtHVng5eFpzVG9Vbl81cHA3MXNrWG9EVnA0d2ZMSXFQNk1mMUN1dU9FZ0hXbmVUMkl0enBBZ3M0UmpESGRJcXZVS1liclZoX2gteXlsSGJqUVBRRHRPMg"
+        },
+        {
+          "source": "KELO-AM",
+          "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQbXB4aW5HTGNBRFNhLUdQZlpWVjJ3eEJzSm1oaTVyMndQbnJEM2tsdDhIaU9raWhiRVM2b0pVbkp6MURDTFh4N3QxMmxQZ0dHNThva1BHZDBpUU5ianJDdUVyV3pjYkcxSWFPYnVoUV9JMEhwVGdWYUVTRHY5SFNOa0tRbFJMNGpmUGVyR21B"
         }
       ],
       "corr": 3
+    },
+    {
+      "id": "3578188f12c13a40",
+      "origin": "rss",
+      "title": "Credit card decision from the Central Bank: Interest thresholds raised",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQLUhHdHRwNUIyWmktMV8wQmhvQTJ6VlBiN2JOam5wdG52Ql9WX1VJb3ZyNDc1R2NhMXRTS05NYi1JS1ZRSnB2MEdJQUFQUWdjOXljMEgzYWg2dTdfemlWRl9BdTZEZWRxRzN3bXNHUmRMeXV5UUh3aGJXbHVMVjZzVw",
+      "source": "Haberler.com",
+      "domain": "en.haberler.com",
+      "tier": 3,
+      "ts_epoch": 1797566086,
+      "published_ist": "18 Dec 2026, 09:24 AM IST",
+      "country": "TR",
+      "topic": "FICC",
+      "region": "MENA",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Policy Rate",
+        "Bank"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The central bank raised credit card interest thresholds in a move to cool domestic demand and curb inflationary pressures. Tighter credit conditions typically slow retail lending growth and support monetary stabilization efforts.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "9328808fb052325a",
@@ -989,7 +1626,8 @@
           "source": "The Globe and Mail",
           "link": "https://news.google.com/rss/articles/CBMikgJBVV95cUxPV0djdFc2YVJZNWVzdUhNSDJlNm5TMWh1QW5Xb1ZQdTZmZW9QNy1nWWp0U3JGdVVKYmstWUZWOGFMRHhES3QwS3Nqal8tWEtkc0ZERjVuZ2xsak5uaWFrLVVoQ0JMa2F3bVNYYy1vYVUwTTR3SzBJcnBlRWNjeU5kZFgwX2s4X29yRlZLMjJfbmZDbG9aRUNDamxqb1c0UTJ0Y2o2WG9FQnhxODZzZ1hVbEc1cmFrM1l1YkhUUFVhUXN3RjNMWndpSEhsMGJxT3JQVVRoNDU1aGxkQ2VUam0yVEpTbm9MRU1kM3Zfa2xpWGxjQzNxbTRMUVZBQ2JTaW9mU0I4NzE2Sm1lcm82ME1OeTh3"
         }
-      ]
+      ],
+      "corr": 4
     },
     {
       "id": "8b432af814e55b06",
@@ -1056,7 +1694,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "0de3a77acdf7265b",
@@ -1117,7 +1757,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": "Copper",
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "d08d074359ac6735",
@@ -1224,11 +1866,16 @@
         {
           "source": "Nippon.com",
           "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE55Z25IUUdSQWtnMWdjSEdtVGc1VGtzSzJlV1ZCYnRzd085eTZXVmRXcGNfNlFfdHdhSWpXdzFpeXNMMjJ5SlZsWDR2UFUyYjVDbEEwdQ"
+        },
+        {
+          "source": "China Daily",
+          "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9RMU5YTmNpUmZHdENkRDNPbkIzaTh3RGZnUW1jaW5MLXc5WE9vOGRZd29rTU1JOG5TYjRYUkZ4THZBX0pkQ1BFSGJoTGZpTXplcWxkY08zOWw0YUdyaFgteF9ac3g1R2JPNnZDNUFPOXIwcUNyU3hXeVdZLWpnZw"
         }
       ],
-      "corr": 0,
+      "corr": 1,
       "merged_ids": [
-        "4845577efa7b19fe"
+        "4845577efa7b19fe",
+        "a03533eacf2df2ca"
       ]
     },
     {
@@ -1264,7 +1911,8 @@
         "7b86d63b1bd03503",
         "2466014e876fee3a",
         "0c47d2eaa37edcd2",
-        "80609e1c4b937b14"
+        "80609e1c4b937b14",
+        "167574c19677f305"
       ],
       "related_sources": [
         {
@@ -1288,7 +1936,7 @@
           "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOZFBjcEdQNXpsTDdabDBWWXQ3WlpKNTdJY0JlSmRZWkNmUy13aUhNcWdQTDk0eWZHY1U3YzJES0tiNFlhRGFzdzJWWW5zcTZzUkhVYVZ0UlN3Vy1McUVoMUpic2JaRGN4OWlLRnJueW96NDdxOG5FTFNMTUFxNnVUTEhuNlV1M1R0MUdiMm9kZGtjYVlrc0JsbnlPdUlNcG1RbU1YM1pXdTJmb3FwUDRvUU5B"
         }
       ],
-      "corr": 15,
+      "corr": 16,
       "tags": [
         "Policy Rate",
         "Yields",
@@ -1431,7 +2079,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "a6693819a52d0e1f",
@@ -1761,37 +2411,6 @@
       "corr": 0
     },
     {
-      "id": "7e6740958d03a0f2",
-      "origin": "rss",
-      "title": "Euro extends hawkish ECB-inspired recovery from YTD low vs retreating USD",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPRnd2YU9nb29zeGVWQjlXRVVtY094a3lyWlZpUFVFdnh6ZG9VR1BLamMtcFVnRGhPY28yQkJldmRvVDI0c25zT2puaXJYWTVuRGV0dHBlV2pITElLZklwdFhVRHNNeVJqem1oUmpLa1ZHcmxMM01mRFdKV0w1eE9qa254ZTF6VmNyOUZYXzl6UEx4eUw0LVN2STlKVlVPSjNodGhFU0k1UkRKVFdTZ0NZTXByMkJTbUU",
-      "source": "FXStreet",
-      "domain": "fxstreet.com",
-      "tier": 2,
-      "ts_epoch": 1797556962,
-      "published_ist": "18 Dec 2026, 06:52 AM IST",
-      "country": "EA",
-      "topic": "FICC",
-      "region": "EURZ",
-      "queued_ts": 1797563738,
-      "tags": [
-        "FX",
-        "Policy Rate"
-      ],
-      "importance_base": 2,
-      "importance": 2,
-      "summary": "The euro extended its recovery from year-to-date lows against the retreating US dollar, supported by the European Central Bank's hawkish policy shift. Higher rate expectations across the currency bloc bolstered cross-asset yield appeal and helped lift the single currency.",
-      "summarized": true,
-      "corporate": false,
-      "rule_only": false,
-      "bank": "ECB",
-      "commodity": null,
-      "v": 6,
-      "related_sources": [],
-      "corr": 0
-    },
-    {
       "id": "fb8ed5fe7cfe47b0",
       "origin": "rss",
       "title": "Japan Inflation Surges to 12-Month High in November, Fueling Rate Hike Bets",
@@ -1890,7 +2509,8 @@
         "ba1a2e2a171fcec0",
         "b82c28198dbb67b1",
         "5ea6e4b92d91b2f2",
-        "1817b86bd4088f96"
+        "1817b86bd4088f96",
+        "fa1e9068b2d6c945"
       ],
       "related_sources": [
         {
@@ -1914,7 +2534,7 @@
           "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPSlI1b0puZFpuQ1dsQTFlMmdkaXN3UWxLeVR0ZHFyVi0yc0ZScmhRSFJmRjJZYzRHWkY2T0RWd3hOc21heUFQblhlNFFiX2wwMWQwTFB1XzZrbHhPNkdDQmVZcWJWSDI5dTJHSm1NY3otMEtUM01FWHpfRXF0RVl0VTEwRVZtZFk5dk1ESVVpRQ"
         }
       ],
-      "corr": 4
+      "corr": 5
     },
     {
       "id": "6f6d38d3eacdc9df",
@@ -2302,11 +2922,16 @@
         {
           "source": "Yahoo Finance",
           "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOd1FrQ3RvYi01LXFyTlloRHRfTXNvUHI1cHU1YmdhYTRwS2k1YnFhMkVsaGpUSTVZd2ZfVzRfdW1EaVpjQU9XZ1ZUT0R0MGI2ajVBRXRpUjB3aUU0N0Jtc1Y2ck9fYTVNbnl0WWlMY2hSeWowZWRVcWZMWjdlRjMzQ2c5R0RzY2ExcS1MR2lXeFN4QkhBV3E3blJkc2x1Y0REUU5OSGF0Q3R5dUF6TEhaazFxbnQ"
+        },
+        {
+          "source": "Yahoo Finance",
+          "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNUGxXX3RtXzlxOWh1a05kX2UtNTN3QmxEclp5U3ZhOHYxeHJYUmNLbU5KOGxQSmRkb0dwVldnX1VBUXAtZm5QZU9ZeUY5ek5KTTM3eUxDQmtWR05hdTd2eEh4eXdGbDc4WUJLZHl3ck1iTHJ2Y1ZXYmN1QkdCelE4R0N6RE9Pb2IwdFBRd1oxYWQ3akR6T2Rj"
         }
       ],
       "corr": 1,
       "merged_ids": [
-        "9fca9c309f9ec14f"
+        "9fca9c309f9ec14f",
+        "3953bcc89c5893e4"
       ]
     },
     {
@@ -3105,6 +3730,35 @@
       "corr": 0
     },
     {
+      "id": "547af36ed70d258f",
+      "origin": "rss",
+      "title": "IBN: Moody's assigns ICICI Bank a first-time Baa3.xg XG Issuer rating",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxORVo2bDkwVkgzLTQ3ZU14UlliLXUzTXFSQnBDMTFfSHNzczZWUFVPeEJiWDc3Mk5XWFhMSlNHZ2ZpbU8xZTBxYnRfckd3MHA4LV9KblhMb1BqNDlSeHNBYXg5V3NOU0xjdllSR28ydmxvTW1Udk1JVDNXNlc5QmsyX19zWGRHeFNTX3Nr",
+      "source": "Quantisnow",
+      "domain": "quantisnow.com",
+      "tier": 3,
+      "ts_epoch": 1797541761,
+      "published_ist": "18 Dec 2026, 02:39 AM IST",
+      "country": "IN",
+      "topic": "CRED",
+      "region": "APAC",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Corp Rating",
+        "Bank"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Moody's assigned ICICI Bank a first-time Baa3 issuer rating. The investment-grade rating reflects the bank's robust capital buffers and stable domestic franchise, supporting its wholesale funding access.",
+      "summarized": true,
+      "corporate": true,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
       "id": "97220c3504bad288",
       "origin": "rss",
       "title": "Loan Rates Top 5%, Distressed Firms Hit 17-Year High as Strong Dollar Puts South Korea's Economy on Alert",
@@ -3801,6 +4455,38 @@
       "rule_only": false,
       "bank": "BoE",
       "commodity": null,
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
+    },
+    {
+      "id": "34eeff692cd8da21",
+      "origin": "rss",
+      "title": "Turkey election pledges foretell bigger budget deficit / Mustafa Sonmez",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNVm1mUEtpN0M5ZUVWdjdZOU9xc3FwVnlQeE5FNlhwVlBLcnpZNVhZS3JWbklYMU9JV1g5UHJGaFgtSWxkaGJkamRTdXBFLVlKVW5KWTJRNmlENHdxNzV0UFV1WXJzSktFT1Q5RGtIRUhnNlE0NllPSUVoQzd0QnVXTF80bWpTemdrVUJNNVh3bDIxZjg1WExZMmpEM2k0WENMNmxBTENNaUdOZGNrazJF",
+      "source": "کردپرس",
+      "domain": "kurdpress.com",
+      "tier": 3,
+      "ts_epoch": 1797529593,
+      "published_ist": "17 Dec 2026, 11:16 PM IST",
+      "country": "TR",
+      "topic": "MACRO",
+      "region": "MENA",
+      "queued_ts": 1797579641,
+      "tags": [
+        "Fiscal",
+        "Growth",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Recent election pledges in Turkey point to an expanding budget deficit amid fiscal easing. This expansionary stance threatens to reignite inflation pressures and complicates the central bank's monetary tightening trajectory.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
       "v": 6
     },
     {
@@ -4012,7 +4698,8 @@
       "queued_ts": 1797560010,
       "tags": [
         "Default/Distress",
-        "Corp Rating"
+        "Corp Rating",
+        "Outlook"
       ],
       "importance_base": 2,
       "importance": 2,
@@ -4023,8 +4710,16 @@
       "bank": null,
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "The Business Times",
+          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNQWhfMU1CX05IWlc1R2ZjeVczV1hURzFmVzNYbnE1Tkh0UzNMV3VWaXVCZm4xRHI0eWdIRTU2VURMeVV0OElZYmd2SFpCdllnTzFNQUJBRll0MEc5RnhQRkVubHlZRUE5Z3hsZHNSQWFRMHlOa3NSQy0wQTJnamh6X3NBOHlVaUZsdWpEdTVQTnljVlhmalhKY0gwWDdub0lQRzgtd1ZyMA"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "1d1f0f81f58c8e31"
+      ]
     },
     {
       "id": "cd210ff980e37ca6",
@@ -4951,12 +5646,27 @@
         {
           "source": "Taipei Times",
           "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE03dXo3amhuRS1RdFZ1cF9pWDZXUV9zNDZ4OUlhTjUtaE96M2xUWHhkRF9rbnNCY1lzZVhRUDFObmtkX2tqZUZSbURRWkdTbWR4b3RmcGZpSENFZjVJNElxX0Fyb1dGS0JtNE1LOVViUFlNZ2tpY3NGeA"
+        },
+        {
+          "source": "Voice of Nigeria",
+          "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR2hHX05WcHk1OWRVdWtnQ0JlLUhQaEtBOUVtWV9Sa1BVb2prRFVTMTBlR1RCNWhxWjlJVTdEN0N2RjZtT192SlJzNHVsNkpoRWZpSHljX1ZOeU5ZaGVyV3BVNmhkUzJqS1ctTGlBcDVTTDJZalhadmJOSFBoRDctRVhpdDY3SEFKOXVOYw"
+        },
+        {
+          "source": "EnterpriseAM",
+          "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPUzk0RXZ1cGxsYU03eldRVk10S0xFbUR6VnBrWl9leHdnVDZGcmJhQUZ5ZjJVUWlhYjRoeTA3VjRZb1cxYzJtdld5aUtCWm4yQ044Y0trdnJFUkRGazdHQjRtMnFYb21uSmVVODV0WTVUV0g3Z1R5dUtRQ2xsN3NNclkwd0c1TVU"
+        },
+        {
+          "source": "IntelliNews",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQTTlyd0lDMTVCVl9GWFJSdVV2UG1rX2d2VzBLQjB2a3FNc2oySlJIVTY0QTlaUEx0R2p4OXdUOU5UU1NnT1c2MlpjQ2M5R3JBQVFTYW5KczNUUDd0cGt0dDl1NDRqRkR5Mk9wTHp3UVZBSDNFckp5bmdrd21TQ19zVVJZU3ROMWRCMnBIWVp1WjBWRVotSmstT010RDhKS3pMNWF1ZXpxNzRfa3NKS3ZndjdoSXI3NWNaS2dPRw"
         }
       ],
-      "corr": 2,
+      "corr": 5,
       "merged_ids": [
         "e544f3985050db87",
-        "be231211426bb2a1"
+        "be231211426bb2a1",
+        "4c5acfe97c27d29c",
+        "51b4297aca33449e",
+        "2ae906c4b84d77cc"
       ]
     },
     {
@@ -5406,7 +6116,8 @@
       "queued_ts": 1797520541,
       "merged_ids": [
         "4dd1bdd91485ab29",
-        "a9da6f27e286724d"
+        "a9da6f27e286724d",
+        "ac272b748462aa13"
       ],
       "related_sources": [
         {
@@ -5416,6 +6127,10 @@
         {
           "source": "ANSA",
           "link": "https://news.google.com/rss/articles/CBMiigJBVV95cUxPVHBHa0pPX3ZXQm5UaXd3dUtxTXdraG1IaEpHX1BoWDZDc0lEVjBlUWlQaVJXYXVXc1NLYXh5YjI0MTdtbk0xTHpGal9pcE04WkVHM2x5M18zWGFPU3NQcXRVREdZMjNoZlNDakkzV182SWhldjlfYTVQN0F0U3JWcnBJaVpwV21KVXF3WDFpWFp0b0Q2T09iTS1jRlVoYnNEN3VZMDl2QWJFeG9rclNENElZRFB6S3UzZXJKTlhqYm5JRTU0TnptTnpRamJ3SEE4WVF2aUpwUjVVVER6QVE1YnYxbHFMYzR4NWxjVnhHS3BqbHhoRkFxT2Zxek9fSUlqQUdXVGVNdHJqZ9IBjwJBVV95cUxQOF9mQmNSRWh1MjBvQ2lDdFBqOTc5VUlJM0FkM004LV9iR0ZMNldFeTVmbmRya0xRTDVocWR1S0RfeVh3Vkx5eTRsenIzWHJGaUhKcGMzMjZnUDlhTmw3SnJtWEFJMWdwMEl3RXdMLVgyVWtyZWZ2Nk1FbXZpWDRuQnlTRDREU2NJMGJPTzBiVHJyR1BkUE9NNVE1bkhEQWZnWFBqUUt0aUYzM2U1MUpkclgxZTg5Ylhiam1UenJyTUlKeTI2Q2VhOHhwYl9XS1UtQmRLWHoydkxCeTdHRldleHNZWkJrZHVWV0hLdXhNU3BJMWRia2JrR05UN0NPSHVqZFhNTkpHandNVWM1LVln"
+        },
+        {
+          "source": "ANSA",
+          "link": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxPR245TkpkRkNjR1pLaEtoMmFSZElNX2d0T2RQVUZzMEpXUTY5OTlaRXdWMWpkTVlGMWdEdnpJZFE5c1pYanF6WmZSblRPbVI3YS1kMzE5emtodmRCVGc5V1lsXzFXSjlwa3BmU0JqZE1qRzJXamVuR3U0XzBKZ1hwdnlsRllCeGNkU2pfTXBPb1M5LTdvdC02WlZRODV4NDlfNnplWXBvaVdrU1NaR1dmTkpVaXVWQzVRM0o1NVlEaVJsSGQ5dGN6YzM0clE3RG5lX3ctb0VXQW1jRTNnSjU1clFvM29wRThjdkplWnNfVm5YUGduNFZxb3h3SnhIWGwxOHV0VWdueDEwdnfSAZACQVVfeXFMTnFZbUFVeHl2dVRKeEFDbVZZZ09fd2UwWnVxdkhUWVBydF82cXlfdlZ4QmV3U01FMm40Z0s3QWFkOUtNZnl3dU1wREhsZ3Nwc1JrV1FIQmxiZ3NiM0hqSndGeVRVX2kzdFlMdS1vajNldU5idXdEQXprYS1MV3o3UXdReGphbkwzcEZieTl6dEp6SlRBcHEzeGZQUVh1MjlzTDVpbEJ1OXRUd3IwN3BoZF9BeUhJSGs0bFEtRjJtQ0s4bDRtcXFoaWRMc3hjUUhPRkhPYWwweEx3aU56NGVhMXQ4NVRrcUc3ZWVQTWJ3d0NGem9veVJZVzdCM2w1MGh0VDNXY3FmX1I4bHJfRUtXNTQ"
         }
       ],
       "corr": 0,
@@ -5733,14 +6448,19 @@
         {
           "source": "Free Press Journal",
           "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPWHZKREJtVnNpTWtFY21BWnFxcHktekJoaHM0MDlsb0kzd0tLbFI1Y3VaTWJPN1ZXOGxETGVSSVZnS0JxQ1lmdWtUcE12dnFfcC00Ml85blo3anlza1R3dy1ybWV2b0Nya01LTzYxZzJVSzVKbDZrM1FYcFBDOW9SRW1mRWRqUEhqNi1EU2J0R3RYSTc3MmhLNTh2SlpDcjJlZTZWREdLVlFSSVRSNFpyd0hmSFRFdnoyTGlrTktEWWF6RV9DcnNkeNIBzgFBVV95cUxQM3dIMzVPUVV1WkZuYmdwTnA3dnRnMVQ5M0Y5TGI1SjFnclR0UF9HV1g3NnRMNWRELWtLdFlwVXFpdmRoR2YzeUg3ZzRWdGI2ZnRWZGVORmNfZmdmVXk4MUQteTUxenVnS0dvUkkzYXlPMjFvU0RlNnZRVmQyQVVSczlXMTRVQ0VMd2QxSHpzaDRmQ2ttV1pqa1FtOG5SMXRCN3Z4NkxNTWY0N0VrRmZ6dkdCc1ZsTUtfbjhXa1g4Y1ViNVVxdWw5RVNWeW40dw"
+        },
+        {
+          "source": "Lokmat Times",
+          "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPdHNWRFJSODhOQkRrWVhicy04TzJqeUJreFZnMTRITk5uSmhEUlgwVGE3cS1jUHY3dVVlbVNZV0MwSml0TGxGbDdMVEZ6VzE3dGN6TEFTZlROR3FiZkNsdFZ0VnphQVVpUVhwTVhqYUdCWDYwZzg3NEtiMHpMQ3d1RzU0a09QZU5uOWFvRlh5WXZQYmticndVMzNxNUxGb3czZ0FfWWp2WHg5bEZseUVSc19CS25fUnllZ0JaN3d1UFJJZHhnR3VvX2J30gHPAUFVX3lxTE9oeFpUU1RNbzlhV1hzUGxQaVBlZ3VLbHBHY1ozeXlvNmJqUXVIajVvRnFyV1ZwZ3h6MEZGTW9BbUZORzdhdjNva2p0LXpfd2UzU0ltM2I0Nmhfc1kzNmp4b3oxZ1U2QWhXQUlSaWpYTWc3UWhYUTFoMHRqNzR3MnZfV0ZoRWlOQ01ZRUFRM0JKUkZSUjNBUl90OHBHSjJjeHQyN2Y1T2FVU2g5dmVJN0NjSHVvRkRCYTF4cXU0OFZDbmhydGJFSGdkbTlvUUN2Yw"
         }
       ],
-      "corr": 4,
+      "corr": 5,
       "merged_ids": [
         "78594ab479c9c861",
         "9a7dc0baafd9a8bc",
         "3b2d5388bc6ee4af",
-        "9fedcf8b24635134"
+        "9fedcf8b24635134",
+        "7442c3180ae5427e"
       ]
     },
     {
@@ -6055,7 +6775,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "88019498474c2335",
@@ -6092,12 +6814,28 @@
         {
           "source": "آراب فاينانس",
           "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPRlMwWGluMnNBS19SdU96S3JNblR3dHBuZktRYldTRnZkTHd5V1lVMk9Xck1yQnB1Z3FyeDEtdXZlSTJwOUtsdTVPM3lLaWpndXNVMG9pWGRwZVVud0YxS3dHc0tTRnpGNHd0N1RuRFFNNzF1dUozR01LZjZXM0dKRWZDUFJpMkI3b0dieVRPZVYxZFBVNUVORmVkTld1d2NqTklzNHppbEZUMnc"
+        },
+        {
+          "source": "Ahram Online",
+          "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOdEVCRUZRUzREc3J3Nl9HOFZ2aEFmdGVlUlVqcURNTnJqbFRoemlHZzJIX3d4ZEFXXzVKWUZXMUQwZDZZb3RMWDBuUGlwSzNjamtPOGFYOUxWVjJaUExBMlhuVzhQWG9lNGYtUjRYS2ZDb1dsWnBlNEtDRDhtbnFUMmJJR1JXU0JZV2pKR2l3V1ZhS0tQeWhQNU0xOTdPcXZXMWtEV052OVhSb0h1aUxBdkpKWUZ3ak5vU1dnLUNhODhvYzg"
+        },
+        {
+          "source": "Ahram Online",
+          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOV3VFR1JyOTdOdF81UlRIRV9xMzdkcUYzMXZQT0RsdDJXWkQtSHRXR2lrVnV2a09USk9Rc2EzZGVMclRob0RJNGJNQm0tX0drT2FBY01YRklETExNZW11QVlBTENkTHFnWS1DbWxYWHZLUXVTMk9DZ0N6MV9kSkxvNHdieXhCWS1LbWtFZ21MZEpGRTNKTGQwdncxaFE2NFNFM1ZWVldGamF5MWZtX20xYmR3QW9kUQ"
+        },
+        {
+          "source": "Business Today Egypt",
+          "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQQjlpU3NoMUF4WmRibFJKeVBjQTBEOG1hamtoMHU5UGtJbHBQaEROS1pmMWVQREN1NExfbGFvbThNZE9mTUlKNm9TVXJ6VDNtXzFVVXhXYWVNUFE1VlZsVGx4Q0lpemhsRW12VHlaQVE1TXktOWJzTldPVldmVk50TXIwR3FmS2ZOVzJsUVZ0aUR2eGNZRlhYZGtwYmdmTUJEWm1mYVh5X21EVUgz"
         }
       ],
-      "corr": 2,
+      "corr": 3,
       "merged_ids": [
         "9002eb579b043ce8",
-        "ab2b3b5bbfc260ac"
+        "ab2b3b5bbfc260ac",
+        "a0502655dae5fdf0",
+        "fce2ff554b8939cb",
+        "ccbd5a254aaf4ed3",
+        "9db25c0a196126de"
       ]
     },
     {
@@ -6304,7 +7042,8 @@
         "06211ea60272e0d5",
         "1436703957e9e3c9",
         "14737e3831e6ec3a",
-        "c317668ffa443337"
+        "c317668ffa443337",
+        "994be55a505c6aae"
       ],
       "related_sources": [
         {
@@ -6328,7 +7067,7 @@
           "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPUHFoMWxHV09mSWhhVGlVTXVPOFRobG92VjYya2l4VkxHMVdsUHFwOTZaVUpFT2M4MDlxRnE5U1ByQ3czbWdYcU9nZUNMVUh5RTZnbWhOYjc1bDZSU05oaTJ0VXQ3WGlMb3JRYVhhbnJLRXQxM2ZYbHI0cTRRdndTeVFOZjJ2Ql9iR3Q5QUU1SGFqMnVSb3VOYmFBOTFKQQ"
         }
       ],
-      "corr": 3
+      "corr": 4
     },
     {
       "id": "d0fabed67f3b5d1f",
@@ -7348,7 +8087,8 @@
         "10cca817b753bfd6",
         "dfbfa7dccf32e72d",
         "419ec7390f7001b2",
-        "5e683f9c95262667"
+        "5e683f9c95262667",
+        "9f97879cb892f589"
       ],
       "related_sources": [
         {
@@ -7372,7 +8112,7 @@
           "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQdDAtNEN2TjAzSWowV2NvODJVTC1rZS1WYUVXU3NvVXpOb2F6T3oxTW14TDFJeG9sakNkSkNHR0FUdXVyM3FTZzQ3VU1SVXJhbHNOOF82V012Qk9XYUF3MS1CREdtWnZVNjU5MUszdTN1WXhpUGkyVk14QUtsZlAxc2RBSVlPQVVfUURWRzFFaWhYcHAy"
         }
       ],
-      "corr": 5
+      "corr": 6
     },
     {
       "id": "26ea68b4ae0a389b",
@@ -9702,7 +10442,8 @@
       "merged_ids": [
         "74e6d3ffc6fe27be",
         "7feb440ad80bff7e",
-        "e7c98971e7149ea3"
+        "e7c98971e7149ea3",
+        "eed0aab39c16daeb"
       ],
       "related_sources": [
         {
@@ -9716,6 +10457,10 @@
         {
           "source": "Moneycontrol.com",
           "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNQS0xMUVmZk1oQmxKUWZkVlZqRXI0TWFWcDZtUTh6Vk1sb3RUNE5WUmxQdVotNUVuV3BSaXd6VWJrZEZWQWpib3ExdTljWTNlX3BIbXJvTEEtdUZhZjY1ckZ6TlJLWTluMmhQZzh1LWRWTnlvV21sQ2FYdHplSzN6bF94R2gtLXRqNURwS2VuNjRoYzNvQVdxVVNyXzlRMjdPWUZGbENUTG5IVk1NeVk5b3AwNE1ua05QNnRTVnpwb0ZUTW5kZ3NHZXYtUHpUMV9WUGdrOVNDeUNrSjVGOVlNdUpRWl9mdnJta1hVd3NBeUR2QlYzZ3fSAfsBQVVfeXFMTTh2dG5tR2J1elpmY0R4N1BRRjJvMGtDaHdneHRmTWRkOTFuNnhucGtzd0hiTDk4bmNwQ3JjMXgwVlVEcTkzWjNWVTVfMkxrRmUxSUFWTDE1bzlrZGlCam5qSEFJMDViNWhrWmZRUnYwNkdTNGJZeDFkS2J0XzUxQ3JMd2tGMGZuZGpvTWhRQnMzcERWOUhScDI3VjZqOS1FUHkwNlNaQ2VITmltb0VJcUNBbHBvMHlfdDR6NlA4dGRiN28xbkhFXzl1ZDNNY0hvRGpTdl9vN0poYUJmN3NYRDJfcE1IX0RtU1d0V0RGWGxPRGJDekYyaUkyVzg"
+        },
+        {
+          "source": "Moneycontrol.com",
+          "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNQS0xMUVmZk1oQmxKUWZkVlZqRXI0TWFWcDZtUTh6Vk1sb3RUNE5WUmxQdVotNUVuV3BSaXd6VWJrZEZWQWpib3ExdTljWTNlX3BIbXJvTEEtdUZhZjY1ckZ6TlJLWTluMmhQZzh1LWRWTnlvV21sQ2FYdHplSzN6bF94R2gtLXRqNURwS2VuNjRoYzNvQVdxVVNyXzlRMjdPWUZGbENUTG5IVk1NeVk5b3AwNE1ua05QNnRTVnpwb0ZUTW5kZ3NHZXYtUHpUMV9WUGdrOVNDeUNrSjVGOVlNdUpRWl9mdnJta1hVd3NBeUR2QlYzZ3c"
         }
       ],
       "corr": 2
@@ -11098,7 +11843,7 @@
         "Outlook"
       ],
       "importance_base": 2,
-      "importance": 2,
+      "importance": 3,
       "summary": "Egypt's central bank faces divided forecasts ahead of its final policy rate decision for 2026 amid ongoing inflation pressures. Analysts remain split on whether policymakers will hold rates or adjust policy to support economic stability. This decision will guide domestic fixed-income sentiment and yield expectations.",
       "summarized": true,
       "corporate": false,
@@ -11110,11 +11855,16 @@
         {
           "source": "Norges Bank",
           "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQaWpTV0hILXgxZWUzMV9PS1hMSUlCa2pKS0I5MXJuZ2dPcnBpRTZkWXctTWV6Tll4SUR6aWxSR2x2QXhfR3BFX3dOZzJIV2dQUE9HZ2hBUHN2MXBMcUVaSVprcm5yLVVqUVpXXzdwb0ZnUFY3QUNORXBMVzAxc0dsS1ZnTS1IQVJyMkgzdm9TaE9oUEZaUHJ0UGhSY2VEQQ"
+        },
+        {
+          "source": "Egypt Independent",
+          "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOSmFLSDNITTloelZMbjN1YmZCbXJTYU9TNXhVa0l4Yjg2NV94YWJNREdKY2RxcnkyTVlzNG1SME5jUzFSY2ZvOVh4ejNpUUhQamZQVWFWbWtvNW5WT3ZDbXRVbi1pbFBmT21oUS1MTEZYdFBDNmc2Q3pDbTNfR0ZmNWE0MmhlZUFzZGZQZ01zN3Y0d2RDSXhpbTcxdjFXZWQtSm53WXQyS25xTWM2MWxJWDE3ejdxbHhUUW5mcm02Ulg"
         }
       ],
-      "corr": 1,
+      "corr": 2,
       "merged_ids": [
-        "cf42972746256902"
+        "cf42972746256902",
+        "843ab45d9cafd998"
       ]
     },
     {
@@ -15389,8 +16139,16 @@
       "bank": null,
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "AD HOC NEWS",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPTElldWRxQkY5TlVOZTRPV1didURDNWhwU0t2UGl0cEpieFNUelVNTU1PQ1FEV0N1MmFDMXZIejltclVkUnhzQkVZSlU3VFhCQVo0N2V2UllUdmMtSzNRWkxJRnNKdm1JaW52NzZocWpZU1FzVERhVzhmQThXSEV1UGpYVWVvQWZQN1lTY2lXOEhZRC1uRGxHMXM5ZlB4a0xYWklDekFJS3RrSW1CU2JuYVpJLW5VQ0hNOU1RQw"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "fea15747d73c2f7b"
+      ]
     },
     {
       "id": "72216949d545854a",
@@ -19946,8 +20704,16 @@
       "bank": null,
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "Moneycontrol.com",
+          "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQcFN1YzloQnBwallKMTJfcmVncEI1UWN2V1lGVVMzcy1jaXRRVkRPa2tZbUZHUDNCSXlEY2tWVktMcHVtYlhEcTZjMDBlaTJlZE1pcHdDN1A4MXphSFlERnZEYjJKOExfZmJTbXN1SmhOUExXd3pJUjZjbGt2Q29qdG5GRFF4U2w0WkxJNmotWUd5d1N6aVFJcHUwY3Y1aHkxMzFVZElEYmpyOEhWb2JvcnA3UWFfaHl3RDhVUkc0NlFhUDB3VFNRZy1TZWFrTENhWjdRM0JfdzVzeE9GeVZkdmlxdWZKam9lM3dYVg"
+        }
+      ],
+      "corr": 0,
+      "merged_ids": [
+        "f3987a1370779743"
+      ]
     },
     {
       "id": "5935e287b6d98295",
@@ -21339,8 +22105,16 @@
       "bank": "BoJ",
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "FXStreet",
+          "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOOXpNTVEyNmV3bzJhY1NYX1pCZE84Smp1OWFPNjlRQm0tQnlDXzFITHpyMkFiM1dqU3llZ0p5ckJ5TmFyOU1KcERxaHVUTDFhY2pyQkdRUlU3Rmo0bEJzcDk3ZzU4b3R1R3JzNktaOS1TcWFxLTdYZXAzNVBxTnVIa0V3SEFxU2U0SnJKOW1wVW1XNnhNc1M2UWdoa01hY0t2NTRtX2tLSFhOZ2VjMDlQUTAzLTFERnZLdGcwMWprelNKYW9Ya2c0"
+        }
+      ],
+      "corr": 0,
+      "merged_ids": [
+        "ecbf0f98d2edb8cf"
+      ]
     },
     {
       "id": "592d98050bb42524",
@@ -58220,6 +58994,223 @@
       "ts_epoch": 1797489463,
       "reason": "noise",
       "at": 1797574148
+    },
+    {
+      "id": "cf111f9e6690e925",
+      "title": "South African rand under pressure as oil gains, year-end caution looms",
+      "ts_epoch": 1797577958,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "3436c89ec0797ecb",
+      "title": "Italy’s stance on climate reforms may risk EU budget talks, Sweden warns",
+      "ts_epoch": 1797573602,
+      "reason": "minor",
+      "at": 1797579641
+    },
+    {
+      "id": "8c6b0471af285c44",
+      "title": "What Higher Oil Prices Mean for Nissan, EVs and Auto Demand",
+      "ts_epoch": 1797559952,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "647b0602b0f9415c",
+      "title": "Home loan EMIs rise after RBI rate hikes: 3 key tax relief measures experts suggest for homebuyers in Union Budget 2027",
+      "ts_epoch": 1797578947,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "3c34a0e6c384dcbc",
+      "title": "UAE fintech Fuze Finance secures Central Bank approval to expand into payments",
+      "ts_epoch": 1797575111,
+      "reason": "minor",
+      "at": 1797579641
+    },
+    {
+      "id": "a865d1de70aab747",
+      "title": "Wesdome Gold Mines (TSX:WDO) Stock May Be Below Fair Value After Mishi Drill Results",
+      "ts_epoch": 1797574620,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "1ee4677cf5e8eaa5",
+      "title": "Sensex, Nifty recovery falls short of pushing market into green in 2026. Can a Santa rally rescue investor",
+      "ts_epoch": 1797574145,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "f24036bee3dd9233",
+      "title": "Orezone Gold (TSX:ORE) Stock May Be Undervalued After Casa Berardi Drill Results",
+      "ts_epoch": 1797570900,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "a3e6e62b937000a9",
+      "title": "Gold price in India: Rates on December 18",
+      "ts_epoch": 1797568762,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "a05e6909836714da",
+      "title": "Gold, silver outlook December 2026: Bullion rebounds as dollar rally stalls - Can precious metals end the year in green?",
+      "ts_epoch": 1797515616,
+      "reason": "dup",
+      "at": 1797579641
+    },
+    {
+      "id": "ae58a1cc755accec",
+      "title": "Gold, silver prices fall: Should investors buy the dip or wait for further correction - CNBC TV18",
+      "ts_epoch": 1797578517,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "67267b25ba628037",
+      "title": "Arizona Corporation Commission passes APS rate hike after marathon meeting",
+      "ts_epoch": 1797578110,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "656ca9a88021befd",
+      "title": "Has inflation taken the sparkle out of Germany's Christmas spirit?",
+      "ts_epoch": 1797577860,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "30a90f302fb5eff6",
+      "title": "RBI Imposes ₹6 Lakh Penalty on Sai Sanjivani Cooperative Bank",
+      "ts_epoch": 1797577420,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "d4f983d63bc1676d",
+      "title": "Oil prices edge lower after two days of sharp gains",
+      "ts_epoch": 1797577391,
+      "reason": "dup",
+      "at": 1797579641
+    },
+    {
+      "id": "4a427eba7a5348c5",
+      "title": "Last day before BSE SENSEX rejig: Shriram Finance to replace Trent among top 30 stocks next week on December 21",
+      "ts_epoch": 1797574028,
+      "reason": "minor",
+      "at": 1797579641
+    },
+    {
+      "id": "bffe9742223df322",
+      "title": "Market Rebounds After Early Volatility: Sensex Jumps 650 Points From Day's Low, Nifty Rises Above 25,750",
+      "ts_epoch": 1797572862,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "876229c9b269569d",
+      "title": "Disconnected: Marathon County faces nearly $350,000 payment tied to Bug Tussel loan default",
+      "ts_epoch": 1797568860,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "584ebbef0c8da588",
+      "title": "Sensex declines 383.74 points in early trade; Nifty down 101.25 points",
+      "ts_epoch": 1797567651,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "f11880f17e7c44f0",
+      "title": "Currency Exchange Rates in Pakistan Today – US Dollar, Euro, Dirham, Riyal, Pound Update - 18 December 2026",
+      "ts_epoch": 1797565394,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "2c1acfc425072aea",
+      "title": "FCX vs. SCCO: Which Copper Mining Giant Is a Better Pick Now?",
+      "ts_epoch": 1797561162,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "07bba8142a744378",
+      "title": "JAPAN-ECONOMY-BOJ-BENCHMARK INTEREST RATE-RAISING",
+      "ts_epoch": 1797559680,
+      "reason": "dup",
+      "at": 1797579641
+    },
+    {
+      "id": "6c946271a32ceccf",
+      "title": "Baltimore residents speak out against BGE rate hike at City Council hearing: 'Enough is enough'",
+      "ts_epoch": 1797558409,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "2aecdd59e5695aaf",
+      "title": "WA governor unveils budget proposal with focus on housing",
+      "ts_epoch": 1797558394,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "608268e57b229b58",
+      "title": "PSO rate change amended after company’s financial outlook downgraded",
+      "ts_epoch": 1797547740,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "00cb9895bbde5e01",
+      "title": "Montenegro’s employment rises 3.4% y/y in Q3, unemployment falls",
+      "ts_epoch": 1797534714,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "df2e583cfbedf72f",
+      "title": "Egypt’s Central Bank Held Rates At 20%-21% After Inflation Picked Up",
+      "ts_epoch": 1797532249,
+      "reason": "dup",
+      "at": 1797579641
+    },
+    {
+      "id": "4fd20dca0e762775",
+      "title": "Gold Producer Backed by Ethiopia’s Sovereign Wealth Fund Struggles With Gold-Linked Debt as Cash Reserves Shrink",
+      "ts_epoch": 1797524435,
+      "reason": "scope",
+      "at": 1797579641
+    },
+    {
+      "id": "aaf58efd6f167e21",
+      "title": "FM Nirmala Sitharaman holds pre-budget interaction with BJP workers",
+      "ts_epoch": 1797519120,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "3c10063ee9b7e3d8",
+      "title": "Gold Rebounds Modestly: Can It Regain Balance by Year's End?",
+      "ts_epoch": 1797516151,
+      "reason": "noise",
+      "at": 1797579641
+    },
+    {
+      "id": "2110d5dd7424e730",
+      "title": "Abu Dhabi enables business bank account activation within minutes through TAMM, supporting Speed of Doing Business programme",
+      "ts_epoch": 1797487256,
+      "reason": "noise",
+      "at": 1797579641
     }
   ],
   "takeaways": {
@@ -58244,9 +59235,9 @@
       },
       "spreads": {
         "title": "Spreads",
-        "text": "Sri Lanka lost a USD 370 million bond default lawsuit in a New York court on 18-Dec-2026, while Moody's revised Colombia's sovereign rating outlook to negative. These developments increased legal hurdles and fiscal concerns, which typically heighten borrowing costs and test broader credit resilience.",
+        "text": "Sri Lanka lost a USD 370 million bond default lawsuit in a New York court on 18-Dec-2026, while Moody's revised Colombia's rating outlook to negative and Oman launched RO 100 million of development bonds via auction. These developments increase legal hurdles and borrowing costs for sovereigns while testing ongoing debt restructuring efforts.",
         "n_items": 12,
-        "updated_ist": "18 Dec 2026, 11:39 AM IST"
+        "updated_ist": "18 Dec 2026, 01:10 PM IST"
       },
       "equity": {
         "title": "Equity",
@@ -58278,15 +59269,27 @@
         "cb": "ECB",
         "mode": "policy",
         "stance": "HAWKISH",
-        "text": "The European Central Bank raised interest rates by 25 bps on 17-Dec-2026 and sees 2027 inflation at 3.1%, while signaling further tightening due to persistent energy shocks. This deepening debt squeeze pushed eurozone yields higher as the euro strengthened against the dollar.",
+        "text": "The European Central Bank raised its key interest rates by 25 bps on 17-Dec-2026 and revised its 2027 inflation forecast up to 3.1%, which keeps upward pressure on euro-zone sovereign yields. Officials signaled scope for further tightening if inflation persists, reinforcing expectations of a higher terminal rate.",
         "n_items": 10,
-        "updated_ist": "18 Dec 2026, 09:47 AM IST",
+        "updated_ist": "18 Dec 2026, 01:10 PM IST",
         "sources": [
           {
-            "title": "Euro extends hawkish ECB-inspired recovery from YTD low vs retreating USD",
-            "source": "FXStreet",
-            "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPRnd2YU9nb29zeGVWQjlXRVVtY094a3lyWlZpUFVFdnh6ZG9VR1BLamMtcFVnRGhPY28yQkJldmRvVDI0c25zT2puaXJYWTVuRGV0dHBlV2pITElLZklwdFhVRHNNeVJqem1oUmpLa1ZHcmxMM01mRFdKV0w1eE9qa254ZTF6VmNyOUZYXzl6UEx4eUw0LVN2STlKVlVPSjNodGhFU0k1UkRKVFdTZ0NZTXByMkJTbUU",
-            "when": "18 Dec 2026, 06:52 AM IST"
+            "title": "ECB rates are still 'very moderate' after hikes, Moulin says",
+            "source": "Reuters",
+            "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQQkc3WmkxNnFydkt1OC1sLWx3bHlhaUpyRFJMTTBDODh6ZThLQ3pNTzhLMVV1Q0hlejRxcWlyMjFZc0d6MnMxQS0tWUVtdzl5MkFPaGtTV0pIT1M3V3ZMMkYtNTFTSDVscHJSbWxrQ3VSMm44ZS1wdHdjYURPajdwNEpDUEVWMjdaMUV1VmVXQ2hFOGhvbXdVWXVJVmJIRWg2",
+            "when": "18 Dec 2026, 12:47 PM IST"
+          },
+          {
+            "title": "BoE rate pause, ECB's cautious outlook signal global central bank policy divergence in 2027",
+            "source": "The Economic Times",
+            "link": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxOSnFOeDhTRklJc0JuTTEzUjIwYzFCVFh4cnF0TnBBU2R3eUpGTDBBNURralQzMzlMMXZmN1pqVTZiV2Vla1htczV6Q2ZHdWFYMkNMbDdmM1RROVZtY19zRjA2Yms5MkljdmE5czhSXzMwZE1TYWNXWUY0NFFPa1pXT0lfR0JPcEVCNlRNVkxpR0d3QUZPRnNyd3YzWjc4Xzh3UExFeDVEeFJKZksxcWloWWI0bEpxZFBaY3hvbHFWcWNGWnB2eE1ZWEdScVp3c2NvNnVFY0FfdURkNGFuY0I2MW1MU1JuS0s3NWY5SjU4Rl9EWFdfTHAzUzJEb3NRQzRROGpLbnVMRG9IMGvSAZACQVVfeXFMTi10TEprejVCa1JBRF9zdWxueUVrNHNtMEpTcnJIa3YxTFJVRTFPMVpmaldWUXBaaW1qLXcyMHZpZEdmeThySFRleHYyYm9vLVZCSkNyRHlsTTNqdXJNdmF6N1dSTlg3WmdoTWxFY0VyN0dBa1hSd0JTSmIxRnFSSGlRa0RjVzdPbzNzN2FCcWhMMU1FOFQwRmotU1otYmhIWFZfdDhJbjlXb08xc2FGcmNGQXhRYU1Dc3JNVlB5WXlhdDZ3enZJd283aFoyTW9FbUpJQ3ExZkJjQUg2aF9FZlNiRUloQzhLVzJISXV3bUpaT3JKMU1STGpTbmdOTFEyaHVLWXZTN21rNVNRVnU0VXc",
+            "when": "18 Dec 2026, 12:22 PM IST"
+          },
+          {
+            "title": "ECB’s Kaasik Sees More Worrying Outlook as Inflation Worsens",
+            "source": "Bloomberg",
+            "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQWkFyLW91Wmw3cnhqY1VQTVVqMEQzY3pYcWJCYUc1QVhRSHBTWEx3MHEzWFhRM3MxX1ByT2x6cDByTGZzUHhndXBpb0pkNUJGZzhHMHhndW5GVEo4eF9sbXVTSlJSMk92dDhNdExQcHBOOWpQSjk2MUpVQ3g2ZFQwbUs0aGZ6eG5WWTVSdmtvbWo2akc1M0c3cFFIV1Z4XzhraXhsaERrRDdKaWIyLVFkWA",
+            "when": "18 Dec 2026, 12:03 PM IST"
           },
           {
             "title": "BoE rate pause, ECB hike open door to possible policy divergence from Fed",
@@ -58299,18 +59302,6 @@
             "source": "FXStreet",
             "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNdmtYa0QtYWFWZ2M0aUxCOVJ5TmNLY2xxR2tNcXlkbUFwLWcwZ2lnV3laOGl1NmtVUFNYM1kzbEZfN1Y2Q09ISEJJT1haQklIS0tKa3VmV2MyXzkyanVSRlM5LS16QnhPT1FMTDliN2hWR0JfYUNCZkdtLVMwVEVvNHI0V0RJbHFoQnFLaVJpbEx4OUZWOGh4RmkwRkdEUHROZFVRNWpLZ1E3SG5IZTVPVA",
             "when": "18 Dec 2026, 04:15 AM IST"
-          },
-          {
-            "title": "Europe’s Debt Squeeze Deepens as ECB Raises Rates Again",
-            "source": "Bloomberg",
-            "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQT0FKNENzc1FpT0s0UnZCMnZVUDdhb18wbGZ5bkMyQXc3dlFCcUFvcElHb3NxUThhNTdFVHNsZjRKY0pFMXpmNF9OUEY2Y0lTNERXSFpiaGlFeGFmWEt1U3JXQm9YSTF6TDhndUhodHFoUEF0STVIRFM3TDhnYlZqSjdfMkxuMWd1bldGeFhNVloyMDdLYWtKMmlMdzVicUJIUjhPTlNnX1FUMV9FdWc",
-            "when": "17 Dec 2026, 10:30 PM IST"
-          },
-          {
-            "title": "ECB Lifts Rates By 25 Basis Points, Sees 2027 Inflation At 3.1%",
-            "source": "Forbes Middle East",
-            "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPUW9WU3Z4cjg3b0YyOHFocDNUcFNLWjFEd0taR3JTM2R3aFBZLWp4bW1SekxicEZXdmtYaWtBQ2M0bVc2M0lCM2dIa0liYlVSZms2VDdyWUhCM2hsWFQxYlE0LWpKQkx5RTdQekMtanh0TTd5al9ENmdxY2JoeGpfRFJtVm5ZZEVYQkZ5UkJWUFo3a3BVQkhBbXRZU1JjUWh2WlZwdHFxV21LOWMtVXkyNlJsNjBRRDJmQ1ZnN3pyU2dGYnIx",
-            "when": "17 Dec 2026, 09:40 PM IST"
           }
         ]
       },
@@ -58318,10 +59309,22 @@
         "cb": "Fed",
         "mode": "policy",
         "stance": "HAWKISH",
-        "text": "Strategists suggest one more Fed rate hike may suffice to tame remaining inflation pressures, while Chicago Fed President Goolsbee warned that AI data center construction poses a dangerous inflation threat. This dynamic keeps UST yields elevated as markets navigate shifting terminal rate expectations.",
+        "text": "The Federal Reserve faces rising rate risks in 2027 as persistent inflation dynamics and AI data center construction threaten a more persistent price cycle, keeping UST yields elevated. Strategists note that additional tightening could exert a limited impact on longer-dated yields due to shifting term premia.",
         "n_items": 10,
-        "updated_ist": "18 Dec 2026, 10:44 AM IST",
+        "updated_ist": "18 Dec 2026, 01:10 PM IST",
         "sources": [
+          {
+            "title": "Is Wall Street Underestimating The US Fed? Jefferies Sounds Alarm Over Rising Rate Risks In 2027",
+            "source": "Free Press Journal",
+            "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQV21MeHFJcmJ2cU5SdndFVFFrSlpKZk9zTXJodHBMVFN4SENNUGQ5TWFZd2tJVkQ5cERySnpYa1lEaGRjR01KRm40emtNYjFGYnFIQ0I5WDcwb2NzQnJMcWlmTEhHVTlzb2U1RzZzRUtXMXMxakdJY2RDM0NBdXZPMUJQVDdROEdxSkhQTmlwMXpGclF3OFVqbXZra19ZSHZlNEpmMUY3aFo0YlZfeUZJUjR3TU1aV3QwUVhPbUY2UlhBRkVsdnYyVG9VZFdydkFqTlHSAdcBQVVfeXFMTmY2WFJZZG5UM1dodzNkb2RrTE54bTN0R2R6S1pjRThWZGpYUzZjMnkzRlR4QzJPcG1IUDROcW54SlVhMDZEbjNRaHlzTmtKSEZqV2xIM3RlMzhzek14cndmMG5DNFowREVWSU4wa05xemQwSW9vN2otNmhPTEJERnJZbkR1TVBxVHBTT0JFRVZFbXBibWVqZWFhdWJ4a0c1dUVoZEJ2RHRSbVhTME81VXdCQjE2NG9IRFRtN1R0UzRsZ0lPbmJzQ0ttaTAzTzk5Z25sWC1BcEU",
+            "when": "18 Dec 2026, 11:50 AM IST"
+          },
+          {
+            "title": "The Fed Is Getting More Hawkish. Europe Doesn’t Need To Follow",
+            "source": "InsuranceNewsNet",
+            "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQb0NyeVB1V2UtUFpFS0ZiVTBQY2p2ejBNMjFKUWFha1Z6OExXcjl2OGp3eVRTd0lsNkdmamxCVTJxZ2twZWxMT0ZOd2YzbVB3enpScC02VVlTYllGcGtubmpYUUVib3RkZDNZSTQ1ZVpLYlN6U0N4Z0ZsRFZqOGIzWVl0cl9sR0ZhaTBwUE5ldmM1OGVuZkdFVlQ3ajhYaUU",
+            "when": "18 Dec 2026, 11:44 AM IST"
+          },
           {
             "title": "Yardeni Says 1 More Fed Rate Hike May Be Enough, but Does the Fed Agree?",
             "source": "Yahoo Finance",
@@ -58339,18 +59342,6 @@
             "source": "Reuters",
             "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeUh4SGdqRjJuanZJczF1eUVYcllTbmRRdk9qREZDeTJOSWoxNWM2QlV1aHFpMHY4S2FaYmtnR2l3MEFxNWFiSnFPWElDdFJob29YWFlyQmZOZnhiOG9BOVRjVGNnX2g2ZktybnVZZ0NqaFpEaE1OcUUtWVdZeWhHaDc4R1JPTmdGeXlRNzlPYi1odzh6UlQwZ3k0cEpUazUwTTRR",
             "when": "18 Dec 2026, 06:33 AM IST"
-          },
-          {
-            "title": "Trump takes swipe at Fed chief Kevin Warsh for first time for not cutting rates: ‘Disappointed’",
-            "source": "New York Post",
-            "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxObEREM0RCNmpLYnN0dkdQYm5NVWlpdzlzZ081dzMxYkdTZlExYjlMeG5MS1N4N0tkM1Y1MGItNjNqSEs1UVR0QXdzbmNXWXJsSkJKZC15R3Z6bmY1WnlHOUV6ZWhyZzBNTVBfR0NPYmxCb3l0cXRiU2p6ckNtOGxTd3pieFNWNnJzNEZDelZjUmxRUTZLT3U5SU1vMWNZWVlMdE9VaXJJUzV4ZFc3WVhDc2kwazU1OHM2MEhmeDRjaHEza21fbTRfWDRoVWQ",
-            "when": "18 Dec 2026, 05:42 AM IST"
-          },
-          {
-            "title": "Trump 'disappointed so far' with Fed's Warsh, says rate cuts could help pay down debt",
-            "source": "Yahoo Finance Singapore",
-            "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPY1E0dE1wYTBjUmNid3duRlR1UVhnWEJ2S1FzWTh3aEhudlJJUTVXTEFXS1NVbEt1bl9pa1haUmF5MDZzUm5jd3BLc3ZVcXVCN1BRX3F0a0Vza3g2ZVd5aDFySmhUVnpJbVlTdzNhZ1ZhUFBwX3c4cWhNTElFajU0QmpSbUJ4OHlRdHc",
-            "when": "18 Dec 2026, 01:57 AM IST"
           }
         ]
       },
@@ -58358,10 +59349,16 @@
         "cb": "BoC",
         "mode": "policy",
         "stance": "DOVISH",
-        "text": "Bank of Canada Governor Macklem noted on 16-Dec-2026 that lower fuel costs have significantly reduced overall inflation risks, providing greater flexibility regarding future policy adjustments. Soft inflation prints trimmed rate hike bets and pressured the Canadian Dollar.",
+        "text": "Bank of Canada Governor Macklem noted on 16-Dec-2026 that lower fuel costs have significantly reduced overall inflation risks, providing greater flexibility for future rate adjustments. Soft inflation prints have led markets to scale back expectations for further policy rate hikes, triggering a dovish repricing across domestic curves.",
         "n_items": 10,
-        "updated_ist": "18 Dec 2026, 08:45 AM IST",
+        "updated_ist": "18 Dec 2026, 01:10 PM IST",
         "sources": [
+          {
+            "title": "Canadian Dollar strengthens despite rising odds of BoC rate hike pause",
+            "source": "FXStreet",
+            "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPTlZCN0VLYjVVdHpUUGlxYmF4M1hsUUNnNTJQX0J2c2Z3UVplc2dIX1BlWHlEZlpWNXhWeGRyanFwU2xSeE9IWTc3cGxpZklaTlpPTFVqSlhOZV94Qko5dzVHbjN0V0lnN2R2TXpqNmNGVGFNUHVUMmRrZXlVWHNVbi12S3E3Y3hYMGl0T1AwbHhvNHN3NzE1NGdweERoMkU2OTFNRWw2dlVuZzU4OXY2dkJPOA",
+            "when": "18 Dec 2026, 12:01 PM IST"
+          },
           {
             "title": "Why the Bank of Canada changed its preferred measures of core inflation and what it means for Canadians",
             "source": "Yahoo! Finance Canada",
@@ -58385,12 +59382,6 @@
             "source": "FXStreet",
             "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOc2RPSFVRWlJDSnlvY1dYeUJkcXF3eHRzOTM3OWRKQ2pZajBhc1Z6ZkVQNEpvN1MzYzg0ci1ackdyajJfMHJsaS1Rb19ZNDNtYy1WS3dBZDhEWFN6QW12bTl2dlZZLW9KMVVlcmozWl8zRmpEenpaaG8xcVFYTm9iRGYwRDYzMVJkVE0zMnFDOEwwaUxMc2ZjMVJsN1ZjYnp6TEFhRmRRNG1ac0pvX3c",
             "when": "16 Dec 2026, 06:25 PM IST"
-          },
-          {
-            "title": "Trumpflation forces Bank of Canada to slow the country’s struggling economy",
-            "source": "The Hill Times",
-            "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOakl2YVk4d2l1cE5BbHBoZzVJLTBiaUdvbG1KQ0NMNWRVcThqNDVBU0owYkVIQkZ4Z0NDLWpkMXBQRndqbWZPX0NBZzZNajUtOWpZb3VfVm4xLVpKNkF0dFBjVjJYeERGSGFmd19TUV85VHBFaXNHdHZfY1RBVE11clpMV2Z1VWJxVkxBVVB1aEF5VHFrQjFrWmtlcVYzVjdFVVlWZ3pwblM3M01iTXJ3R2NhZ3hKaHRsLWZR",
-            "when": "16 Dec 2026, 11:32 AM IST"
           }
         ]
       },
@@ -58438,10 +59429,22 @@
         "cb": "ECB",
         "mode": "spread",
         "stance": "NEUTRAL",
-        "text": "French sovereign yields rose sharply as the ECB raised key rates by 25 bps on 17-Dec-2026, while French annual inflation slowed to 2.8% in November. This moderation in domestic price pressures supported broader eurozone disinflation trends while tightening household borrowing conditions.",
-        "n_items": 7,
-        "updated_ist": "18 Dec 2026, 09:47 AM IST",
+        "text": "French sovereign yields have risen sharply while the Banque de France raised its 2027 inflation forecast to 2.9% from 1.9% previously, keeping upward pressure on European government yields. French November consumer prices fell 0.7% monthly and rose 2.8% yearly, while political uncertainty around budget debates widened OAT-Bund spreads.",
+        "n_items": 9,
+        "updated_ist": "18 Dec 2026, 01:10 PM IST",
         "sources": [
+          {
+            "title": "Bank Of France Trims Growth Outlook As Inflation Runs Hotter",
+            "source": "Finimize",
+            "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPZ1JPX3FkdGxiOVVYbndja3BmUDRzblJUbjZRNUsxNUF5TlNadjRLVFhvYlVYb0M4cU81R3lSZV94WGswYnA0N0ZQVlppMkJJUHhvY2VLekNHMWprMDlzeHdybzBDOXhwOTg4S210dldxa001d2QyNS1Ed2VsVHpNQlBoMUtmUEtFbm5oSzFGb2FxTjg",
+            "when": "18 Dec 2026, 12:54 PM IST"
+          },
+          {
+            "title": "France: the Banque de France raises its 2027 inflation forecast to 2.9% from 1.9% previously",
+            "source": "marketscreener.com",
+            "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOakRucnEyckJkalNvTmlDODR1R1pQVkNQNkgzcU0tUkFQU1JRb1BKbDNJSWRBTGxLUFIzQ3JhZ3M1TXczUXpXXzNmMGkxWng4NnlVb3BzVkVCNEd1Vkt6Z0RUUExGUUd2RHdPeEp3UnIyZ3NQMWxmRjFHLUlxcWZBbHJ2NTRHd1phckVPWm5ENG9nQVJwbzM0LXdkOTlZTVlKcURkMEhCOGFCVEtfcUY1VEdPc2NIVUliY21xNV9sT0tZYk5fcjRqalpvRWJaLXNVV1BZMnY4ODVPQQ",
+            "when": "18 Dec 2026, 12:36 PM IST"
+          },
           {
             "title": "Europe’s Debt Squeeze Deepens as ECB Raises Rates Again",
             "source": "Bloomberg",
@@ -58459,18 +59462,6 @@
             "source": "Reuters",
             "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPWUNTZzRCSUxEQnA1WVZtMlNSMnZuU2xPaDNWanZBYmRQWHVReHQwRC0zbHA5NWhkQ3lEUnVFODBXbm9wY2hJcVhQVmhWS242bHV4THV5MTI2S3JhUG5vVU5KZ3h4eENNSlZaaEJUWU5YN1hjV1U4TjNkcGNJbndfUDJRMm5OUDYwX0ZscW1felRFQQ",
             "when": "17 Dec 2026, 07:40 PM IST"
-          },
-          {
-            "title": "How the Rise in French Sovereign Rates Impacts the Mortgage Market",
-            "source": "Idéal Investisseur",
-            "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQYldKbkpMcVJvU09rLWRvRFFLRncxLXVJNUNESjFtYkdiM1FLWVRicXZRdGF0Y2tQWkVYTlp0UndqTEFBcDFlbE9sM180dGdQNjZIcUxpb01zbjhpQ0VjcERXeF9mUDFIYXlHei10WUk0YzU4ZVBYaEVsYVRtWGFralZPTm82VXVvc05oVWZRQmpYcW01T2k4R0hXTm44NXNvZ1VCNDV4cmszWGxoRDdCcVFmR1pCUXVLMmpRM21XWVF2UEZy",
-            "when": "17 Dec 2026, 06:13 PM IST"
-          },
-          {
-            "title": "France November inflation falls 0.7% monthly, rises 2.8% yearly By Investing.com",
-            "source": "Investing.com India",
-            "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOaVVoU1U0LTkycERVS040dW56SXNsb0lndl90UnFpaTJEd2w1S2IwZjRJTnVYeXNhcDJQZmZ6TVlUMkpjTkM4bDFKeTNGNm1wc3lrbXdjbllBb1NrVFVhanJqc0xyem02OFVPWWU4VGFGYXRLamdnU3k4alNJQWVjWE9PdkJZby1JaThqb2s2Vy1qOWFUQXNMeEVWazFkd1g1S1g1RFZ1TUhneDFrM1NKRXJEeURsbTFaUlIw",
-            "when": "11 Dec 2026, 02:41 PM IST"
           }
         ]
       },
@@ -58558,10 +59549,16 @@
         "cb": "SNB",
         "mode": "policy",
         "stance": "DOVISH",
-        "text": "The Swiss National Bank kept its policy rate unchanged at 0% on 15-Dec-2026 while upgrading its inflation forecast. This accommodative monetary stance persists as domestic inflation pressures remain contained relative to broader European dynamics.",
+        "text": "The Swiss National Bank kept its policy rate unchanged at 0% during its decision on 15-Dec-2026 while upgrading its inflation forecast, mirroring mounting price pressures and a hot PPI print. Markets continue to price in accommodative monetary policy as domestic inflation pressures remain contained relative to broader European dynamics.",
         "n_items": 10,
-        "updated_ist": "18 Dec 2026, 07:43 AM IST",
+        "updated_ist": "18 Dec 2026, 01:10 PM IST",
         "sources": [
+          {
+            "title": "Swiss Franc rises against US Dollar despite wide rate differentials",
+            "source": "FXStreet",
+            "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPWExoZDgyeVY3dFkxQW40akRBdXpObHZZTWRTalNMV2xVcWI5dUNwNlV0YTNsckE0X1lGQ1VBXzZKbS0yZnNmVWJfNFRKSmphNlJYNnhnZk9GQ2V3cUl1OUNPZUZ5YzBtS0VsM3lWVEIxTXZROVA2OUFnVS01T2RQejYzRlh2Z2dxVUkzblJZb1BGcEpRR1BMVmlMaXpXR0pUUDI0Wk9yeUl5RXFpQzlv",
+            "when": "18 Dec 2026, 12:28 PM IST"
+          },
           {
             "title": "Swiss Franc gains as US Dollar eases, Fed-SNB policy divergence limits upside",
             "source": "FXStreet",
@@ -58585,12 +59582,6 @@
             "source": "Breakingthenews.net",
             "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNajZTUkVqWkF4dlVzc3o3V2lMaWV3cEthdXhHT2psb1ZzZHV0UklLdVZfYW5maEhidk5FMzJlQVhtUUcyci1Tc0hvZTRyZUh2VlJBN1c1cjlzeFVadEE0MW9UMk5JeHdnZjA4bngyVnNiZjlFdGFaV2p2cG1TTU5qbVNHeWQ",
             "when": "16 Dec 2026, 07:32 PM IST"
-          },
-          {
-            "title": "CHF Stabilizes as Hot PPI Fails to Shift Dovish SNB",
-            "source": "TradingPedia",
-            "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPb0lRUWtmdTlMYkdRQlhtNlQ5NmZFME5Mby1aUWQ5UWxGYmthd2tQZjE2N2oxYkdNc0s2UjlMRzRvdmwzMmFISHJDNnN4aEJyOTRHclk3UXVtT0psNFk1NVhsdkJUdklEY19ZNC1uM2h0M1JFVHR5Q2hiOVRlZUt1X2E5WW1Wb2FGcFRzeWVOZElWQjBFcW5F",
-            "when": "15 Dec 2026, 06:30 PM IST"
           }
         ]
       },
@@ -58958,10 +59949,16 @@
         "cb": "BoK",
         "mode": "policy",
         "stance": "HAWKISH",
-        "text": "South Korean inflation is projected to remain above target through 2027, prompting the Bank of Korea to maintain a cautious policy stance with subdued rate cut expectations. Prolonged high interest rates tightened corporate credit conditions, causing financially distressed firms to surge 39%.",
+        "text": "South Korean inflation is projected to remain above the central bank's target through 2027, keeping rate cut expectations subdued and supporting a prolonged restrictive policy stance. Prolonged high interest rates have caused financially distressed firms to surge 39% while loan rates breached 5% under strong dollar pressures.",
         "n_items": 10,
-        "updated_ist": "18 Dec 2026, 08:45 AM IST",
+        "updated_ist": "18 Dec 2026, 01:10 PM IST",
         "sources": [
+          {
+            "title": "Why South Korea’s central bank is staring at a potential strike for the first time in 76 years",
+            "source": "CNBC",
+            "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBhbHJmUWRNTlRBZGI4WGd2R0pTS0lrU1ZfRlF1Y1ZpMm9mNFdpb1M5bmNNZndPVW1TR2xIUzZVUGQ5Z29YeTZ1cDN4MDJicDFKQWJnVHFWVi0wQ2FfOFZxQ1ZYWDVsOEhDTWVYNTMwTzVKSGkxbm9ZdmNkWW_SAYIBQVVfeXFMT3lJRVBGbmUyUGpYNW01b3VHWUFZUjU5V2tXOWZxTXJkandmS3lnTzQ3dURyM1lMWnl1X053dlBuWEYxbDR6X3BsNk01TU8zd2JoTndVR1lCLTZjbmpUa2Qza2hHeTNLSk51SC11ZzYwUFhoelI5dGh5RnZBQlJ0bFp1Zw",
+            "when": "18 Dec 2026, 11:49 AM IST"
+          },
           {
             "title": "Korea's revised inflation index raises rent growth to 1.4%",
             "source": "Chosunbiz",
@@ -58979,12 +59976,6 @@
             "source": "뉴스1",
             "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9BUGR0cHM3OTRzVXRFZVo2QldyTGN4RE1ZYXJ0RVUxc0JMdzNEZndrdXBRUE1ZM3VaY0RHWWVzcGFjemFiVTZXazgwdE5iZEx3eThwTg",
             "when": "18 Dec 2026, 02:36 AM IST"
-          },
-          {
-            "title": "Seoul stocks soar over 2% on renewed AI trade optimism",
-            "source": "The Korea Times",
-            "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQdi1CRUkxTUpBSS1UNXFaSW9HSzUxN2JMSGxqZk5WeGJicTAyaG9hUjNtRFZFNmI2NERhbUh6NnZXTlJfRlUtbjB3X25rLVRQZmE5QllYOEhzWjFPLWdUZ0Jvc05EYzRVdjdhOEN3M1pDOS0zRFBmRV9yNUhHR21xaXNRYXdxQ05ZYlZCcjVybVB2YzFSMGlCTEM4N0lTTFFO0gGmAUFVX3lxTE9XMi1Qang2RzBLaU1ab3hzcXB0YThwbUVienNEaGo5YmFkMkNUdUZDX25jc0k2eGJBVlJmTVNOQnprajJmeWpVM3UyOE9uWnJPbWMzOWJvWWFUZnltbEVsb2gtcFZ3OEVueHpUXzRONzd0NUh4SUtsQmdVWU54R2JhdmdFUklNSk9kTExfcFRMa3dvdlhjSExEdkFwWEhUWlU4N2NrWkE",
-            "when": "17 Dec 2026, 12:19 PM IST"
           },
           {
             "title": "BOK Governor Warns Relocation Risks Central Bank’s Independence",
@@ -59150,10 +60141,16 @@
         "cb": "ECB",
         "mode": "spread",
         "stance": "NEUTRAL",
-        "text": "No yield or spread move reported in the last 15 days, while Italy's annual inflation eased to 5.4% in Nov-2026 from 5.5% in the prior month. This cooling aligns with broader euro-area disinflation trends, potentially easing ECB policy pressure.",
+        "text": "The European Central Bank raised interest rates by 25 bps on 17-Dec-2026 and revised its 2027 inflation forecast to 3.1%, pushing government bond yields higher alongside mounting debt sustainability worries. Italy's annual inflation rate eased to 5.4% on 16-Dec-2026 from 5.5% previously, aligning with broader euro-area disinflation trends.",
         "n_items": 10,
-        "updated_ist": "18 Dec 2026, 08:45 AM IST",
+        "updated_ist": "18 Dec 2026, 01:10 PM IST",
         "sources": [
+          {
+            "title": "Italy’s Budget Tweaks Its Exit Tax As Debt Worries Grow",
+            "source": "Finimize",
+            "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNY0x4ekN3X3ZGMy1ybTNzdTZTZmFWMXE1Q1NsUnEydlVGdEVyQm9oRzE4UklER0cyVzE2alNvMEUzMkYyQ3RDSVJyMnMxcTlHMnNVQXljWTJkUG5tZDdETEloLXI5ekpjWUx5bjVYM2tiV2Nrd3pkX0hHNGZtQTRlUUtmWDFzUTduejVF",
+            "when": "18 Dec 2026, 11:16 AM IST"
+          },
           {
             "title": "Greece Among DBRS’s Top Four – How Close Is It to the “A” Rating Category?",
             "source": "Sofokleous10.gr",
@@ -59177,12 +60174,6 @@
             "source": "Forbes Middle East",
             "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPUW9WU3Z4cjg3b0YyOHFocDNUcFNLWjFEd0taR3JTM2R3aFBZLWp4bW1SekxicEZXdmtYaWtBQ2M0bVc2M0lCM2dIa0liYlVSZms2VDdyWUhCM2hsWFQxYlE0LWpKQkx5RTdQekMtanh0TTd5al9ENmdxY2JoeGpfRFJtVm5ZZEVYQkZ5UkJWUFo3a3BVQkhBbXRZU1JjUWh2WlZwdHFxV21LOWMtVXkyNlJsNjBRRDJmQ1ZnN3pyU2dGYnIx",
             "when": "17 Dec 2026, 09:40 PM IST"
-          },
-          {
-            "title": "Lagarde comments at ECB press conference",
-            "source": "Reuters",
-            "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPWUNTZzRCSUxEQnA1WVZtMlNSMnZuU2xPaDNWanZBYmRQWHVReHQwRC0zbHA5NWhkQ3lEUnVFODBXbm9wY2hJcVhQVmhWS242bHV4THV5MTI2S3JhUG5vVU5KZ3h4eENNSlZaaEJUWU5YN1hjV1U4TjNkcGNJbndfUDJRMm5OUDYwX0ZscW1felRFQQ",
-            "when": "17 Dec 2026, 07:40 PM IST"
           }
         ]
       },
@@ -59229,8 +60220,8 @@
     },
     "window_date": "2026-12-18",
     "window_days": 3,
-    "window_start_ist": "15 Dec 2026, 11:39 AM IST",
-    "updated_ist": "18 Dec 2026, 11:39 AM IST",
+    "window_start_ist": "15 Dec 2026, 01:10 PM IST",
+    "updated_ist": "18 Dec 2026, 01:10 PM IST",
     "order": [
       "consolidation",
       "ust",
@@ -59244,10 +60235,10 @@
     "policy_missing": []
   },
   "takeaway_sigs": {
-    "pol:CA": "018db0c6b9353478",
+    "pol:CA": "08ffc21bcd87d133",
     "pol:SE": "6b13ec8f109af7eb",
     "pol:NZ": "0ea18440acb6e6e0",
-    "pol:KR": "8ef03c0f02caa8ea",
+    "pol:KR": "db479fceb5409339",
     "pol:JP": "cc81c8a56cd40ca8",
     "pol:CN": "2cac309424e844c5",
     "pol:IN": "faaf230e11278dbb",
@@ -59256,7 +60247,7 @@
     "pol:QA": "c7ce77b45ea0b5a1",
     "pol:KW": "9da9c93d88049745",
     "pol:BH": "5f91a0c49b1b7930",
-    "sec:spreads": "6b0372183cdb5e06",
+    "sec:spreads": "0cc900252ee0547e",
     "sec:equity": "e85b3153d771d655",
     "sec:consolidation": "71e9a4f944102ebe",
     "sec:ust": "1d641f0b455f35ff",
@@ -59266,15 +60257,15 @@
     "sec:policy_rates": "dbd638c1a21b8e6c",
     "pol:AU": "06625c02d5719128",
     "pol:SA": "5ef31df12396d0e2",
-    "pol:EA": "6c5257a1cc3d5543",
-    "pol:US": "64deeb81f458ed5a",
+    "pol:EA": "76b15103da90a455",
+    "pol:US": "3fc37e753f21085f",
     "pol:DE": "8cac700cdb0d7a04",
-    "pol:FR": "9ca3b6f4eadbba80",
-    "pol:IT": "f8873b9e0955346b",
+    "pol:FR": "165006fca351b54e",
+    "pol:IT": "23a25545f9985d74",
     "pol:ES": "413f6bf9f4d80f23",
     "pol:GB": "529a92612568eda3",
     "pol:NO": "937b3b438741a73e",
-    "pol:CH": "5705924e109dfe94",
+    "pol:CH": "2fd14ff34fe8fe60",
     "pol:AE": "b3047fda879ec877",
     "pol:OM": "ebcb40d69954b546"
   }
