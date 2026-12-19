@@ -25,28 +25,7 @@ NEWS_REGIONS = ["NTAM", "LTAM", "MENA", "EURO", "APAC", "OTH"]
 SOV_REGION_ORDER = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
 SHORT_TENORS = ["1M", "3M", "6M", "1Y"]
 CURVE_TENORS = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
-NEWS_REGIONS = ["NTAM", "LTAM", "MENA", "EURZ", "APAC", "OTH"]
 NEWS_TOPICS = ["ALL", "MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"]
-
-LEGACY_REGION_MAP = {
-    "N.AM": "NTAM",
-    "NAM": "NTAM",
-    "NA": "NTAM",
-    "NORTH AMERICA": "NTAM",
-    "L.AM": "LTAM",
-    "LAM": "LTAM",
-    "LATAM": "LTAM",
-    "LATIN AMERICA": "LTAM",
-    "EURO": "EURO",
-    "EURZ": "EURO",
-    "EU": "EURO",
-    "EA": "EURO",
-    "EMEA": "EURO",
-    "EUROPE": "EURO",
-    "GCC": "MENA",
-    "OTHER": "OTH",
-    "GLOBAL": "OTH",
-}
 
 LEGACY_TOPIC_MAP = {
     "RATC": "CRED",
@@ -275,13 +254,13 @@ def classify_sov_region(country_code: str, raw_region: object = "") -> str:
     if cc in {"BR", "MX", "CL", "CO", "AR", "PE"}:
         return "Latin America"
     if cc in {"EA", "DE", "FR", "IT", "ES", "GB", "CH", "SE", "NO"}:
-        return "EURO"
+        return "Europe"
     reg = clean_txt(raw_region)
     if reg in ("GCC", "MENA"):
         return "MENA"
     if reg in ("LATAM", "LTAM", "Latin America"):
         return "Latin America"
-    if reg in ("EURO", "Europe"):
+    if reg in ("EURO", "EURZ", "Europe"):
         return "Europe"
     if reg in ("NTAM", "North America"):
         return "North America"
@@ -297,7 +276,7 @@ def normalize_region_code(val: object, country_code: str = "") -> str:
     if cc in {"US", "CA"}:
         return "NTAM"
     if cc in {"EA", "DE", "FR", "IT", "ES", "GB", "CH", "SE", "NO"}:
-        return "EURZ"
+        return "EURO"
     if cc in {"IN", "JP", "AU", "NZ", "CN", "KR"}:
         return "APAC"
     if cc in {"BR", "MX"}:
@@ -305,7 +284,7 @@ def normalize_region_code(val: object, country_code: str = "") -> str:
     reg = clean_txt(val).upper()
     if reg in NEWS_REGIONS:
         return reg
-    return LEGACY_REGION_MAP.get(reg, "OTH")
+    return "OTH"
 
 
 def normalize_topic_code(val: object, title: str = "", summary: str = "") -> str:
@@ -363,9 +342,14 @@ def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
             code = resolve_country_code(k)
             if isinstance(v, dict) and isinstance(v.get("sources"), list):
                 out[code] = [
-                    {"title": clean_txt(x.get("title")), "source": clean_txt(x.get("source")),
-                     "link": clean_txt(x.get("link")), "when": clean_txt(x.get("when"))}
-                    for x in v["sources"] if isinstance(x, dict) and clean_txt(x.get("link"))
+                    {
+                        "title": clean_txt(x.get("title")),
+                        "source": clean_txt(x.get("source")),
+                        "link": clean_txt(x.get("link")),
+                        "when": clean_txt(x.get("when")),
+                    }
+                    for x in v["sources"]
+                    if isinstance(x, dict) and clean_txt(x.get("link"))
                 ]
     return out
 
