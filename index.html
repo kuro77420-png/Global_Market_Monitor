@@ -662,8 +662,8 @@
               <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
             </div>
           </div>
-          <div class="filter-row" id="calTierTypeFilters"></div>
-          <div class="filter-row" id="calRegionFilters"></div>
+          <div class="filter-row" id="calTypeFilters"></div>
+          <div class="filter-row" id="calTierRegionFilters"></div>
           <div class="filter-row" id="calCountryFilters"></div>
         </div>
         <div class="tbl-wrap"><table>
@@ -993,8 +993,8 @@
       return out;
     }
     function renderCalendarFilters(groups) {
-      const ttWrap = document.getElementById("calTierTypeFilters");
-      const regWrap = document.getElementById("calRegionFilters");
+      const typeWrap = document.getElementById("calTypeFilters");
+      const trWrap = document.getElementById("calTierRegionFilters");
       const ctryWrap = document.getElementById("calCountryFilters");
       const allEv = REGION_GROUPS.flatMap(g => groups[g] || []);
 
@@ -1006,21 +1006,28 @@
       if (STATE.calActiveRegion !== "ALL" && !availRegions.includes(STATE.calActiveRegion)) STATE.calActiveRegion = "ALL";
 
       const regScoped = tierScoped.filter(ev => STATE.calActiveRegion === "ALL" || ev.region_group === STATE.calActiveRegion);
-      const availCountries = [...new Set(regScoped.map(ev => String(ev.country || "").trim().toUpperCase()).filter(c => c && c !== "--"))].sort((a, b) => (SOV_IMPORTANCE_RANK[a] || 999) - (SOV_IMPORTANCE_RANK[b] || 999) || a.localeCompare(b));
+      const availCountries = [...new Set(
+        regScoped.map(ev => String(ev.country || "").trim().toUpperCase()).filter(c => c && c !== "--")
+      )].sort((a, b) => (SOV_IMPORTANCE_RANK[a] || 999) - (SOV_IMPORTANCE_RANK[b] || 999) || a.localeCompare(b));
       if (STATE.calActiveCountry !== "ALL" && !availCountries.includes(STATE.calActiveCountry)) STATE.calActiveCountry = "ALL";
 
-      ttWrap.innerHTML =
-        `<span class="filter-label">Tier:</span>` +
-        [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) => `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`).join("") +
-        `<span class="filter-label" style="margin-left:8px;">Type:</span>` +
+      typeWrap.innerHTML =
+        `<span class="filter-label">Type:</span>` +
         ["ALL", ...CAL_TYPES].map(t => `<button type="button" class="chip ${STATE.calActiveType === t ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
 
-      regWrap.innerHTML = `<span class="filter-label">Region:</span>` + ["ALL", ...availRegions].map(r => `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("");
-      ctryWrap.innerHTML = `<span class="filter-label">Country:</span>` + ["ALL", ...availCountries].map(c => `<button type="button" class="chip ${STATE.calActiveCountry === c ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+      trWrap.innerHTML =
+        `<span class="filter-label">Tier:</span>` +
+        [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) => `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`).join("") +
+        `<span class="filter-label" style="margin-left:10px;">Region:</span>` +
+        ["ALL", ...availRegions].map(r => `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("");
 
-      ttWrap.querySelectorAll("[data-caltier]").forEach(b => b.addEventListener("click", () => { STATE.calActiveTier = b.getAttribute("data-caltier"); STATE.calActiveRegion = "ALL"; STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
-      ttWrap.querySelectorAll("[data-caltype]").forEach(b => b.addEventListener("click", () => { STATE.calActiveType = b.getAttribute("data-caltype"); renderCalendar(STATE.viewData); }));
-      regWrap.querySelectorAll("[data-calreg]").forEach(b => b.addEventListener("click", () => { STATE.calActiveRegion = b.getAttribute("data-calreg"); STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
+      ctryWrap.innerHTML =
+        `<span class="filter-label">Country:</span>` +
+        ["ALL", ...availCountries].map(c => `<button type="button" class="chip ${STATE.calActiveCountry === c ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+
+      typeWrap.querySelectorAll("[data-caltype]").forEach(b => b.addEventListener("click", () => { STATE.calActiveType = b.getAttribute("data-caltype"); renderCalendar(STATE.viewData); }));
+      trWrap.querySelectorAll("[data-caltier]").forEach(b => b.addEventListener("click", () => { STATE.calActiveTier = b.getAttribute("data-caltier"); STATE.calActiveRegion = "ALL"; STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
+      trWrap.querySelectorAll("[data-calreg]").forEach(b => b.addEventListener("click", () => { STATE.calActiveRegion = b.getAttribute("data-calreg"); STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
       ctryWrap.querySelectorAll("[data-calctry]").forEach(b => b.addEventListener("click", () => { STATE.calActiveCountry = b.getAttribute("data-calctry"); renderCalendar(STATE.viewData); }));
       syncStickyOffsets();
     }
