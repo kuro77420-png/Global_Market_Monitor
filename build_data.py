@@ -525,6 +525,7 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
             "currency": clean_txt(ev.get("currency")) or "--",
             "region_group": reg,
             "indicator": indicator,
+            "type": clean_txt(ev.get("type")) or "Others",
             "actual": "--" if is_future else (clean_txt(ev.get("actual")) or "--"),
             "forecast": clean_txt(ev.get("forecast")) or "--",
             "prior": clean_txt(ev.get("prior")) or "--",
