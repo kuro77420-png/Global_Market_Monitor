@@ -57,9 +57,9 @@ SOV_IMPORTANCE_RANK = {
     "IT": 6,
     "ES": 7,
     "GB": 8,
-    "NO": 9,
+    "CH": 9,
     "SE": 10,
-    "CH": 11,
+    "NO": 11,
     "AU": 12,
     "NZ": 13,
     "KR": 14,
@@ -139,6 +139,7 @@ BIS_DEFAULT_REGION = {
     "US": "North America",
     "CA": "North America",
     "EA": "Europe",
+    "EU": "Europe",
     "DE": "Europe",
     "FR": "Europe",
     "IT": "Europe",
@@ -240,7 +241,7 @@ def resolve_country_code(raw_code: object, raw_name: object = "") -> str:
     if c == "XM" and n == "germany":
         return "DE"
     if c in ("EU", "XM", "EURO", "ECB", "EA"):
-        return "EA"
+        return "EU"
     if c == "UK":
         return "GB"
     if c in CODE_TO_CANONICAL_COUNTRY:
