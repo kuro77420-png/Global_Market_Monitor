@@ -14,7 +14,7 @@ on:
       overwrite_on_seed:
         description: "Only used when seed_history=true: DELETE existing news_history.json content (items, pending, takeaways) before seeding"
         required: false
-        default: "true"
+        default: "false"
         type: choice
         options:
           - "true"
