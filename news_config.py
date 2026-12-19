@@ -937,7 +937,7 @@ def merge_related(target: dict, donor: dict, corroborate: bool = True) -> bool:
     """
     t_ts = int(target.get("ts_epoch") or 0)
     d_ts = int(donor.get("ts_epoch") or 0)
-    if d_ts > 0 and (t_ts <= 0 or d_ts < t_ts):
+    if d_ts > 0 and (t_ts <= 0 or d_ts > t_ts):
         target["ts_epoch"] = d_ts
         if donor.get("published_ist"):
             target["published_ist"] = donor["published_ist"]
