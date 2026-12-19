@@ -24,7 +24,7 @@ HTTP_SLEEP_SEC = 0.15
 
 TIER_1_COUNTRIES = {"US"}
 TIER_2_COUNTRIES = {
-    "EA", "GB", "IN", "AE", "SA",
+    "EU", "GB", "IN", "AE", "SA",
     "CA", "AU", "CN", "JP", "NZ", "CH", "DE", "ES", "FR", "IT",
     "NO", "SE", "KR", "BR", "MX", "EG", "TR",
 }
