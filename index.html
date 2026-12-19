@@ -2258,7 +2258,7 @@
         `<button type="button" class="chip ${activeCountry === "ALL" ? "active" : ""}" data-calctry="ALL">ALL</button>` +
         countryCodes.map(c => {
           const isAct = activeCountry === c;
-          const fullLbl = countryFullName(c);
+          const fullLbl = c;
           return `<button type="button" class="chip ${isAct ? "active" : ""}" data-calctry="${escapeHtml(c)}" title="${escapeHtml(c)}">${escapeHtml(fullLbl)}</button>`;
         }).join("");
 
