@@ -35,6 +35,8 @@
       --c-1m: #7c3aed;
       --c-3m: #0369a1;
       --c-1y: #be123c;
+      --top-chrome-h: 112px;
+      --cal-head-h: 156px;
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -287,7 +289,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .card h2 {
       margin: 0;
@@ -300,41 +302,43 @@
       font-size: calc(13px * var(--tab-scale));
       margin-bottom: 9px;
     }
-    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .filter-row:last-child { margin-bottom: 0; }
     .filter-label {
       color: var(--muted);
       font-size: calc(12.5px * var(--tab-scale));
       font-weight: 600;
       margin-right: 2px;
-    }
-    .cal-country-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 8px;
-      margin-bottom: 2px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      min-width: 62px;
     }
 
-    /* Sticky Calendar Controls + Column Header */
+    /* Sticky Calendar Controls + Table Column Header */
     .cal-sticky-head {
       position: sticky;
-      top: 112px;
-      z-index: 30;
+      top: var(--top-chrome-h);
+      z-index: 32;
       background: var(--panel);
-      padding-bottom: 6px;
+      padding-top: 2px;
+      padding-bottom: 8px;
+      margin-bottom: 0;
       border-bottom: 1px solid var(--border);
     }
     #tab-calendar .tbl-wrap {
       overflow: visible;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      border-top: none;
     }
     #tab-calendar thead th {
       position: sticky;
-      top: 244px;
-      z-index: 25;
+      top: calc(var(--top-chrome-h) + var(--cal-head-h));
+      z-index: 30;
       background: var(--panel-2);
       box-shadow: 0 1px 0 var(--border);
     }
@@ -374,7 +378,7 @@
     /* Sticky News Header + Footer */
     .news-sticky-head {
       position: sticky;
-      top: 112px;
+      top: var(--top-chrome-h);
       z-index: 30;
       background: var(--panel);
       padding-bottom: 6px;
@@ -458,7 +462,7 @@
     }
     .exp-item strong { color: var(--text); }
 
-    /* Uniform Standard Tables (No Horizontal Scroll, No Sticky Columns) */
+    /* Uniform Standard Tables */
     .tbl-wrap {
       width: 100%;
       border: 1px solid var(--border);
@@ -505,7 +509,7 @@
       background: var(--cal-country-bg);
       color: var(--text);
       border-top: 1px solid var(--border);
-      padding-left: 10px;
+      padding-left: 12px;
     }
     tr.sub-row td:first-child { padding-left: 14px; color: var(--muted); }
     tr.cal-act td { background: var(--panel-alt); }
@@ -517,7 +521,7 @@
       background: var(--tint-soft);
     }
 
-    /* Rates Main Table: ONLY Table With Horizontal Scroll & Sticky Columns */
+    /* Rates Main Table */
     #tab-rates .scroll-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -618,7 +622,7 @@
     }
     .src-bracket:hover { text-decoration: underline; }
 
-    /* Charts (Fit Screen Width, No Horizontal Scroll) */
+    /* Charts */
     .chart-controls {
       display: flex;
       flex-wrap: wrap;
@@ -745,7 +749,7 @@
 </head>
 <body>
   <div class="container" id="appContainer">
-    <div class="sticky-header-wrap">
+    <div class="sticky-header-wrap" id="topStickyWrap">
       <header class="topbar">
         <div class="topbar-row-1">
           <h1>Global Monitor</h1>
@@ -956,7 +960,7 @@
     <!-- TAB 3: CALENDAR -->
     <section id="tab-calendar" class="tab-panel">
       <div class="card">
-        <div class="cal-sticky-head">
+        <div class="cal-sticky-head" id="calStickyHead">
           <div class="card-title-row">
             <h2>Economic Calendar</h2>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -967,8 +971,8 @@
             </div>
           </div>
           <div class="filter-row" id="calRegionFilters"></div>
+          <div class="filter-row" id="calCountryFilters"></div>
           <div class="filter-row" id="calTypeFilters"></div>
-          <div class="cal-country-box" id="calCountryFilters"></div>
         </div>
         <div class="tbl-wrap">
           <table>
@@ -1035,6 +1039,14 @@
   <script>
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
+    const REGION_NAMES = {
+      NTAM: "North America",
+      EURO: "Europe",
+      MENA: "Middle East & North Africa",
+      APAC: "Asia-Pacific",
+      LTAM: "Latin America",
+      OTH: "Other",
+    };
     const CAL_TYPES = ["GDP", "Inflation", "Labor", "Policy Rate", "Sentiment", "Others"];
     const COUNTRY_NAMES = {
       US: "United States",
@@ -1119,8 +1131,8 @@
       ustMulti: false,
       sovMulti: false,
       calActiveRegion: "ALL",
+      calActiveCountry: "ALL",
       calActiveType: "ALL",
-      calUnselectedCountries: new Set(),
       calExtraPastWeeks: 0,
       calExtraFutureWeeks: 0,
       inspectedTenor: null,
@@ -1129,6 +1141,14 @@
       sovInspectedTenor: null,
       histCache: { fed: null, yf: null, bq: null, news: null, wgb: null }
     };
+
+    function syncStickyOffsets() {
+      const topWrap = document.getElementById("topStickyWrap");
+      const calHead = document.getElementById("calStickyHead");
+      const root = document.documentElement;
+      if (topWrap) root.style.setProperty("--top-chrome-h", `${Math.ceil(topWrap.getBoundingClientRect().height)}px`);
+      if (calHead) root.style.setProperty("--cal-head-h", `${Math.ceil(calHead.getBoundingClientRect().height)}px`);
+    }
 
     function fmtNum(v, decimals = 2, suffix = "") {
       if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
@@ -1184,6 +1204,11 @@
         .replace(/"/g, "&quot;");
     }
 
+    function regionFullName(code) {
+      const r = String(code || "").trim().toUpperCase();
+      return REGION_NAMES[r] || r || "Other";
+    }
+
     function countryFullName(code) {
       const c = String(code || "").trim().toUpperCase();
       if (!c || c === "--") return "Other";
@@ -1230,6 +1255,7 @@
       document.getElementById("marketsSubbar").classList.toggle("active", target === "markets");
       document.getElementById("newsFrozenFooter").classList.toggle("active", target === "news");
       window.scrollTo({ top: 0 });
+      syncStickyOffsets();
       if (STATE.viewData) { try { redrawCharts(); } catch (e) { console.error(e); } }
     }
 
@@ -2202,9 +2228,9 @@
 
     function renderCalendarFilters(groups) {
       const regWrap = document.getElementById("calRegionFilters");
-      const typeWrap = document.getElementById("calTypeFilters");
       const ctryWrap = document.getElementById("calCountryFilters");
-      if (!regWrap || !typeWrap || !ctryWrap) return;
+      const typeWrap = document.getElementById("calTypeFilters");
+      if (!regWrap || !ctryWrap || !typeWrap) return;
 
       const activeReg = STATE.calActiveRegion || "ALL";
       regWrap.innerHTML =
@@ -2212,14 +2238,6 @@
         ["ALL", ...REGION_GROUPS].map(reg => {
           const isAct = activeReg === reg;
           return `<button type="button" class="chip ${isAct ? "active" : ""}" data-calreg="${escapeHtml(reg)}">${escapeHtml(reg)}</button>`;
-        }).join("");
-
-      const activeType = STATE.calActiveType || "ALL";
-      typeWrap.innerHTML =
-        `<span class="filter-label">Type:</span>` +
-        ["ALL", ...CAL_TYPES].map(t => {
-          const isAct = activeType === t;
-          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
         }).join("");
 
       const targetRegions = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
@@ -2230,23 +2248,39 @@
             .filter(c => c && c !== "--")
         )
       )];
-
-      if (!countryCodes.length) {
-        ctryWrap.innerHTML = `<span class="filter-label">Country:</span><span class="muted">No countries in selected region</span>`;
-      } else {
-        ctryWrap.innerHTML =
-          `<span class="filter-label">Country (${escapeHtml(activeReg)}):</span>` +
-          countryCodes.map(c => {
-            const isSel = !STATE.calUnselectedCountries.has(c);
-            const fullLbl = countryFullName(c);
-            return `<button type="button" class="chip cal-ctry-chip ${isSel ? "active" : ""}" data-calctry="${escapeHtml(c)}" title="${escapeHtml(c)}">${escapeHtml(fullLbl)}</button>`;
-          }).join("");
+      if (STATE.calActiveCountry !== "ALL" && !countryCodes.includes(STATE.calActiveCountry)) {
+        STATE.calActiveCountry = "ALL";
       }
+
+      const activeCountry = STATE.calActiveCountry || "ALL";
+      ctryWrap.innerHTML =
+        `<span class="filter-label">Country:</span>` +
+        `<button type="button" class="chip ${activeCountry === "ALL" ? "active" : ""}" data-calctry="ALL">ALL</button>` +
+        countryCodes.map(c => {
+          const isAct = activeCountry === c;
+          const fullLbl = countryFullName(c);
+          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-calctry="${escapeHtml(c)}" title="${escapeHtml(c)}">${escapeHtml(fullLbl)}</button>`;
+        }).join("");
+
+      const activeType = STATE.calActiveType || "ALL";
+      typeWrap.innerHTML =
+        `<span class="filter-label">Type:</span>` +
+        ["ALL", ...CAL_TYPES].map(t => {
+          const isAct = activeType === t;
+          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
+        }).join("");
 
       regWrap.querySelectorAll("[data-calreg]").forEach(btn => {
         btn.addEventListener("click", () => {
           STATE.calActiveRegion = btn.getAttribute("data-calreg") || "ALL";
-          STATE.calUnselectedCountries.clear();
+          STATE.calActiveCountry = "ALL";
+          if (STATE.viewData) renderCalendar(STATE.viewData);
+        });
+      });
+
+      ctryWrap.querySelectorAll("[data-calctry]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          STATE.calActiveCountry = btn.getAttribute("data-calctry") || "ALL";
           if (STATE.viewData) renderCalendar(STATE.viewData);
         });
       });
@@ -2258,15 +2292,7 @@
         });
       });
 
-      ctryWrap.querySelectorAll(".cal-ctry-chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const c = btn.getAttribute("data-calctry");
-          if (!c) return;
-          if (STATE.calUnselectedCountries.has(c)) STATE.calUnselectedCountries.delete(c);
-          else STATE.calUnselectedCountries.add(c);
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        });
-      });
+      syncStickyOffsets();
     }
 
     function renderCalendar(d) {
@@ -2286,6 +2312,7 @@
       document.getElementById("calWindowDesc").textContent = `${pastDays}d past · today · ${futureDays}d ahead`;
 
       const activeReg = STATE.calActiveRegion || "ALL";
+      const activeCountry = STATE.calActiveCountry || "ALL";
       const activeType = STATE.calActiveType || "ALL";
       const shown = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
       const rows = [];
@@ -2296,12 +2323,13 @@
           const ts = Number(ev.ts_epoch || 0);
           if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
           const cc = String(ev.country || "").trim().toUpperCase();
-          if (cc && cc !== "--" && STATE.calUnselectedCountries.has(cc)) return false;
+          if (activeCountry !== "ALL" && cc !== activeCountry) return false;
           if (activeType !== "ALL" && String(ev.type || "Others") !== activeType) return false;
           return true;
         });
 
-        rows.push(`<tr class="grp-row"><td colspan="6">${escapeHtml(grp)} (${list.length})</td></tr>`);
+        const regName = regionFullName(grp);
+        rows.push(`<tr class="grp-row"><td colspan="6">${escapeHtml(regName)} (${list.length})</td></tr>`);
         if (!list.length) {
           rows.push(`<tr><td colspan="6" class="muted">No events in window</td></tr>`);
           continue;
@@ -2337,6 +2365,7 @@
       }
       document.getElementById("calendarBody").innerHTML = rows.join("");
       setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (7d past, today, 7d ahead; step in 7d increments).");
+      syncStickyOffsets();
     }
 
     async function loadOlderCalendarWeek() {
@@ -2359,8 +2388,8 @@
 
     function resetCalendarWindow() {
       STATE.calActiveRegion = "ALL";
+      STATE.calActiveCountry = "ALL";
       STATE.calActiveType = "ALL";
-      STATE.calUnselectedCountries.clear();
       STATE.calExtraPastWeeks = 0;
       STATE.calExtraFutureWeeks = 0;
       if (STATE.viewData) renderCalendar(STATE.viewData);
@@ -2704,6 +2733,7 @@
       if (failed.length) {
         metaEl.textContent += ` · Render warning (${failed.join("; ")})`;
       }
+      syncStickyOffsets();
     }
 
     async function loadData(showAlert = false) {
@@ -2784,9 +2814,18 @@
 
     let resizeTimer = null;
     window.addEventListener("resize", () => {
+      syncStickyOffsets();
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 150);
     });
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => syncStickyOffsets());
+      const topWrap = document.getElementById("topStickyWrap");
+      const calHead = document.getElementById("calStickyHead");
+      if (topWrap) ro.observe(topWrap);
+      if (calHead) ro.observe(calHead);
+    }
 
     document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
     document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);
@@ -2802,12 +2841,17 @@
       });
       document.getElementById("zoomLbl").textContent = `${zoomPct}%`;
       try { localStorage.setItem(ZOOM_KEY, String(zoomPct)); } catch (e) {}
-      setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 120);
+      syncStickyOffsets();
+      setTimeout(() => {
+        syncStickyOffsets();
+        if (STATE.viewData) { try { redrawCharts(); } catch (e) {} }
+      }, 120);
     }
     document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomPct + 2));
     document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomPct - 2));
     try { applyZoom(Number(localStorage.getItem(ZOOM_KEY)) || 100); } catch (e) { applyZoom(100); }
 
+    syncStickyOffsets();
     loadData(false);
   </script>
 </body>
