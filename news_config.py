@@ -19,73 +19,61 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 FIXED_TRIAGE_BATCHES = 10
 TRIAGE_BATCH_SIZE = 15
-TRIAGE_MAX_OUTPUT_TOKENS = 3600
+TRIAGE_MAX_OUTPUT_TOKENS = 3800
 BATCH_SLEEP_SEC = 3.5
 MIN_KEEP_IMPORTANCE = 2
-SCHEMA_VERSION = 6   # bump => old items are re-summarised in the new crisp format when RETAG_DAYS > 0
+SCHEMA_VERSION = 7
 
 WINDOW_RETENTION_DAYS = 45
-MAX_SAME_DAY_PER_CLUSTER = 2        # market-move stories per (theme, country/commodity, IST day)
-MAX_SAME_DAY_PER_CLUSTER_HI = 4     # importance-3 stories may exceed the normal cap up to this
-MAX_SAME_DAY_PER_COMMODITY = MAX_SAME_DAY_PER_CLUSTER  # backward-compatible alias
-SIM_THRESHOLD = 0.6                 # title-token overlap => same story
-REJECT_SIM_THRESHOLD = 0.72         # new item this similar to a recently rejected one => skip Gemini
+FETCH_MERGE_LOOKBACK_DAYS = 10
+MARKET_MERGE_WINDOW_SEC = 24 * 3600
+MAX_RELATED_SOURCES = 4
+MAX_SAME_DAY_PER_CLUSTER = 2
+MAX_SAME_DAY_PER_CLUSTER_HI = 4
+SIM_THRESHOLD = 0.60
+REJECT_SIM_THRESHOLD = 0.72
 DEDUPE_WINDOW_SEC = 72 * 3600
-PENDING_EXPIRE_HOURS = 72           # un-triaged items older than this are dropped (never admitted without a Gemini summary)
+PENDING_EXPIRE_HOURS = 72
 PENDING_MAX_TRIES = 6
 PENDING_MAX = 600
 REJECT_LOG_DAYS = 7
 REJECT_LOG_MAX = 2500
 RECENT_TITLES_FOR_TRIAGE = 30
 
-REGIONS = ["NTAM", "LTAM", "MENA", "EURZ", "APAC", "OTH"]
+REGIONS = ["NTAM", "LTAM", "MENA", "EURO", "APAC", "OTH"]
 REGION_LABELS = {
     "NTAM": "North America",
     "LTAM": "Latin America",
     "MENA": "Middle East & North Africa",
-    "EURZ": "Europe & Eurozone",
+    "EURO": "Europe",
     "APAC": "Asia & Pacific",
     "OTH": "Other / Global",
 }
-REGION_ALIASES = {
-    "N.AM": "NTAM",
-    "NA": "NTAM",
-    "NORTH AMERICA": "NTAM",
-    "L.AM": "LTAM",
-    "LAM": "LTAM",
-    "LATAM": "LTAM",
-    "LATIN AMERICA": "LTAM",
-    "EURO": "EURZ",
-    "EU": "EURZ",
-    "EA": "EURZ",
-    "EMEA": "EURZ",
-    "EUROPE": "EURZ",
-    "GCC": "MENA",
-    "OTHER": "OTH",
-    "GLOBAL": "OTH",
-}
 
-TOPICS = ["ALL", "MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"]
-FEED_TOPICS = ["MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"]
+TOPICS = ["ALL", "MACRO", "RATE", "BOND", "CRCY", "CMDY", "CRED", "EQTY", "OTLK", "OTH"]
+FEED_TOPICS = ["MACRO", "RATE", "BOND", "CRCY", "CMDY", "CRED", "EQTY", "OTLK", "OTH"]
+MARKET_MOVE_TOPICS = {"RATE", "BOND", "CRCY", "CMDY", "EQTY"}
+TIER_STRICT_TOPICS = {"MACRO", "RATE", "BOND", "CRCY", "EQTY"}
+
 TOPIC_LABELS = {
     "ALL": "All Topics",
-    "MACRO": "Macro Data & News",
-    "FICC": "Rates, Curve, Spreads, CDS, FX & Commodities",
-    "CRED": "Ratings & Credit",
-    "EQTY": "Equities",
-    "OTLK": "Outlook",
-    "OTH": "Geopolitics & Global",
-}
-TOPIC_ALIASES = {
-    "RATC": "CRED",
-    "CREDIT": "CRED",
+    "MACRO": "Inflation, Growth, Labour, PMI, Trade & Fiscal",
+    "RATE": "Central Bank Decisions, Guidance & Policy Rates",
+    "BOND": "Sovereign/MENA Issuance, Yields, Curve, Spreads, CDS & Repo",
+    "CRCY": "FX Moves, Intervention, Reserves & Forecasts",
+    "CMDY": "Global Commodities & MCX Gold/Silver",
+    "CRED": "Ratings, Agency Research, Defaults & Distress",
+    "EQTY": "Equity Indices & Market Structure",
+    "OTLK": "Global, Sector & Country Outlooks",
+    "OTH": "Geopolitics, Wars, Elections & Sanctions/Tariffs",
 }
 
 TAGS = [
-    "Policy Rate", "Yields", "Curve", "Spreads", "CDS", "FX",
+    "Policy Rate", "Yields", "Curve", "Spreads", "CDS", "Sukuk/Issuance", "Repo/Funding",
+    "FX", "Reserves",
     "Oil", "Gas", "Gold", "Silver", "Copper", "MCX",
     "Inflation", "Growth", "Labour", "PMI", "Trade", "Fiscal",
-    "Sovereign Rating", "Corp Rating", "Default/Distress", "Bank", "Sukuk/Issuance",
+    "Sovereign Rating", "Corp Rating", "Default/Distress", "Bank",
     "Index", "War", "Election", "Sanctions/Trade", "Outlook",
 ]
 
@@ -110,14 +98,13 @@ def _c(code, name, region, tier, cb, pattern, cs=None):
 
 
 COUNTRIES: list[Country] = [
-    # Tier 1 + Tier 2 + Tier 3 calendar countries + all GCC countries
     _c("US", "United States", "NTAM", "1", "Fed",
        r"u\.s\.|united states|american|fed|fomc|federal reserve|powell|warsh|treasur(?:y|ies)|wall street|s&p 500|nasdaq|dow jones|white house|washington",
        r"\bUS\b"),
-    _c("EA", "Euro Area", "EURZ", "2", "ECB",
-       r"ecb|european central bank|lagarde|euro\s*area|eurozone|euro-zone|eurz|eurostat|european commission|euro\s*stoxx|eu|ea",
-       r"\b(?:EU|EA|EURZ|ECB)\b"),
-    _c("GB", "United Kingdom", "EURZ", "2", "BoE",
+    _c("EU", "Euro Area", "EURO", "2", "ECB",
+       r"ecb|european central bank|lagarde|euro\s*area|eurozone|euro-zone|eurostat|european commission|euro\s*stoxx|eu",
+       r"\b(?:EU|ECB)\b"),
+    _c("GB", "United Kingdom", "EURO", "2", "BoE",
        r"u\.k\.|britain|british|united kingdom|bank of england|boe|gilts?|sterling|ftse 100|downing street|england",
        r"\bUK\b"),
     _c("IN", "India", "APAC", "2", "RBI",
@@ -126,98 +113,77 @@ COUNTRIES: list[Country] = [
        r"uae|united arab emirates|emirates|dubai|abu dhabi|cbuae|adnoc|adx|dfm"),
     _c("SA", "Saudi Arabia", "MENA", "2", "SAMA",
        r"saudi|saudi arabia|riyadh|sama|tadawul|aramco|saudi central bank"),
-    # GCC countries (full coverage across GCC macro, rates, spreads, CDS, FX, outlook)
-    _c("QA", "Qatar", "MENA", "GCC", "QCB", r"qatar|qatari|doha|qatarenergy|qia"),
-    _c("KW", "Kuwait", "MENA", "GCC", "CBK", r"kuwait|kuwaiti"),
-    _c("OM", "Oman", "MENA", "GCC", "CBO", r"oman|omani|muscat"),
-    _c("BH", "Bahrain", "MENA", "GCC", "CBB", r"bahrain|bahraini|manama"),
-    # Tier 3 calendar countries
+    _c("QA", "Qatar", "MENA", "2", "QCB", r"qatar|qatari|doha|qatarenergy|qia"),
+    _c("KW", "Kuwait", "MENA", "2", "CBK", r"kuwait|kuwaiti"),
+    _c("OM", "Oman", "MENA", "2", "CBO", r"oman|omani|muscat"),
+    _c("BH", "Bahrain", "MENA", "2", "CBB", r"bahrain|bahraini|manama"),
     _c("CA", "Canada", "NTAM", "3", "BoC", r"canada|canadian|bank of canada|boc|macklem|loonie|toronto|tsx|ottawa"),
     _c("AU", "Australia", "APAC", "3", "RBA", r"australia|australian|rba|reserve bank of australia|aussie|asx|sydney|canberra"),
     _c("CN", "China", "APAC", "3", "PBoC", r"china|chinese|pboc|people's bank of china|yuan|renminbi|rmb|beijing|shanghai|csi 300|shenzhen"),
     _c("JP", "Japan", "APAC", "3", "BoJ", r"japan|japanese|boj|bank of japan|jgbs?|yen|nikkei|tokyo|topix|ueda"),
     _c("NZ", "New Zealand", "APAC", "3", "RBNZ", r"new zealand|rbnz|kiwi|nzd|wellington"),
-    _c("CH", "Switzerland", "EURZ", "3", "SNB", r"switzerland|swiss|snb|zurich|swiss national bank|swiss franc"),
-    _c("DE", "Germany", "EURZ", "3", "ECB", r"germany|german|bund|bunds|bundesbank|dax|berlin|bundestag"),
-    _c("ES", "Spain", "EURZ", "3", "ECB", r"spain|spanish|ibex|madrid"),
-    _c("FR", "France", "EURZ", "3", "ECB", r"france|french|oat|paris|cac 40|banque de france|élysée|elysee"),
-    _c("IT", "Italy", "EURZ", "3", "ECB", r"italy|italian|btp|rome|ftse mib|banca d'italia"),
-    _c("NO", "Norway", "EURZ", "3", "Norges Bank", r"norway|norwegian|norges bank|krone|oslo"),
-    _c("SE", "Sweden", "EURZ", "3", "Riksbank", r"sweden|swedish|riksbank|krona|stockholm"),
+    _c("CH", "Switzerland", "EURO", "3", "SNB", r"switzerland|swiss|snb|zurich|swiss national bank|swiss franc"),
+    _c("DE", "Germany", "EURO", "3", "ECB", r"germany|german|bund|bunds|bundesbank|dax|berlin|bundestag"),
+    _c("ES", "Spain", "EURO", "3", "ECB", r"spain|spanish|ibex|madrid"),
+    _c("FR", "France", "EURO", "3", "ECB", r"france|french|oat|paris|cac 40|banque de france|élysée|elysee"),
+    _c("IT", "Italy", "EURO", "3", "ECB", r"italy|italian|btp|rome|ftse mib|banca d'italia"),
+    _c("NO", "Norway", "EURO", "3", "Norges Bank", r"norway|norwegian|norges bank|krone|oslo"),
+    _c("SE", "Sweden", "EURO", "3", "Riksbank", r"sweden|swedish|riksbank|krona|stockholm"),
     _c("KR", "South Korea", "APAC", "3", "BoK", r"south korea|south korean|korea|korean|bank of korea|kospi|seoul"),
     _c("BR", "Brazil", "LTAM", "3", "BCB", r"brazil|brazilian|bcb|banco central do brasil|selic|bovespa|ibovespa|brasilia|brazilian real", r"\bBRL\b"),
     _c("MX", "Mexico", "LTAM", "3", "Banxico", r"mexico|mexican|banxico|mexican peso"),
     _c("EG", "Egypt", "MENA", "3", "CBE", r"egypt|egyptian|cairo|egyptian pound"),
     _c("TR", "Turkey", "MENA", "3", "CBRT", r"turkey|türkiye|turkiye|turkish|lira|cbrt|istanbul|ankara"),
-    # Geopolitics / global watch countries
     _c("IR", "Iran", "MENA", "G", "-", r"iran|iranian|tehran|hormuz|strait of hormuz|houthis?|red sea"),
-    _c("RU", "Russia", "EURZ", "G", "CBR", r"russia|russian|kremlin|moscow|ruble"),
-    _c("UA", "Ukraine", "EURZ", "G", "NBU", r"ukraine|ukrainian|kyiv|kiev"),
+    _c("RU", "Russia", "EURO", "G", "CBR", r"russia|russian|kremlin|moscow|ruble"),
+    _c("UA", "Ukraine", "EURO", "G", "NBU", r"ukraine|ukrainian|kyiv|kiev"),
 ]
 
 COUNTRY_BY_CODE = {c.code: c for c in COUNTRIES}
-CALENDAR_OR_GCC_CODES = {c.code for c in COUNTRIES if c.tier in ("1", "2", "3", "GCC")}
-TIER_1_2_GCC_CODES = {c.code for c in COUNTRIES if c.tier in ("1", "2", "GCC")}
+TIER_1_2_CODES = {c.code for c in COUNTRIES if c.tier in ("1", "2")}
+TIERED_COUNTRY_CODES = {c.code for c in COUNTRIES if c.tier in ("1", "2", "3")}
 EURO_MEMBER_CODES = {"DE", "FR", "IT", "ES"}
 SPECIAL_CODES = {"GLOBAL", "OTHER"}
 VALID_COUNTRY_CODES = set(COUNTRY_BY_CODE) | SPECIAL_CODES
-
-RATES_TAB_CODES = [
-    "US", "CA", "DE", "FR", "IT", "ES", "GB", "NO", "SE", "CH",
-    "AU", "NZ", "KR", "JP", "CN", "IN", "MX", "BR",
-]
-GCC_POLICY_CODES = ["SA", "AE", "QA", "KW", "OM", "BH"]
-POLICY_TAKEAWAY_CODES = RATES_TAB_CODES + GCC_POLICY_CODES
 CB_BY_CODE = {c.code: c.cb for c in COUNTRIES}
-
-CAL_COUNTRY_MAP = {"EU": "EA", "XM": "EA", "UK": "GB"}
 
 SOURCE_TIER_RULES = [
     (1,
      ["reuters", "bloomberg", "financial times", "ft.com", "wall street journal", "wsj", "cnbc",
       "federal reserve", "european central bank", "reserve bank of india", "bank of england",
-      "bank of japan", "u.s. treasury", "moody", "fitch", "s&p global", "dbrs", "associated press",
+      "bank of japan", "u.s. treasury", "moody", "fitch", "s&p global", "associated press",
       "marketwatch", "barron", "economist", "imf", "bank for international settlements", "world bank",
       "oecd", "european commission", "bank of canada", "reserve bank of australia", "people's bank of china",
       "saudi central bank", "central bank of the uae", "pib india"],
      ["reuters.com", "bloomberg.com", "ft.com", "wsj.com", "cnbc.com", "apnews.com", "economist.com",
       "marketwatch.com", "barrons.com", "federalreserve.gov", "ecb.europa.eu", "rbi.org.in", "bankofengland.co.uk",
       "boj.or.jp", "treasury.gov", "imf.org", "bis.org", "worldbank.org", "moodys.com", "fitchratings.com",
-      "spglobal.com", "dbrsmorningstar.com", "oecd.org", "ec.europa.eu", "bankofcanada.ca", "rba.gov.au",
-      "pbc.gov.cn", "sama.gov.sa", "centralbank.ae", "pib.gov.in"]),
+      "spglobal.com", "oecd.org", "ec.europa.eu", "bankofcanada.ca", "rba.gov.au", "pbc.gov.cn",
+      "sama.gov.sa", "centralbank.ae", "pib.gov.in"]),
     (2,
      ["economic times", "business standard", "mint", "livemint", "moneycontrol", "hindu businessline",
       "financial express", "ndtv profit", "arab news", "zawya", "the national", "gulf news",
       "argaam", "al arabiya", "asharq", "khaleej times", "gulf times", "times of oman",
-      "oman observer", "kuwait times", "nikkei", "south china morning post", "scmp", "caixin",
-      "korea herald", "korea times", "straits times", "channel newsasia", "the guardian",
-      "investing.com", "fxstreet", "yahoo finance", "forbes", "axios", "politico", "fortune",
-      "morningstar", "kitco", "oilprice", "mining.com", "business insider", "the hindu",
-      "saudi gazette", "gulf business", "arabian business", "emirates news agency", "qatar news agency",
-      "kuwait news agency", "bahrain news agency", "saudi press agency", "oman news agency", "the peninsula",
-      "gulf today", "al-monitor", "ahram", "daily news egypt", "hurriyet daily news", "daily sabah",
-      "business recorder", "dawn", "bangkok post", "jakarta post", "mexico news daily", "bnamericas"],
+      "nikkei", "south china morning post", "scmp", "caixin", "the guardian", "investing.com",
+      "fxstreet", "yahoo finance", "forbes", "axios", "politico", "fortune", "kitco", "oilprice",
+      "le monde", "il sole 24 ore", "financial post"],
      ["economictimes.indiatimes.com", "business-standard.com", "livemint.com", "moneycontrol.com",
       "thehindubusinessline.com", "financialexpress.com", "ndtvprofit.com", "arabnews.com",
       "zawya.com", "thenationalnews.com", "gulfnews.com", "argaam.com", "alarabiya.net", "asharq.com",
-      "nikkei.com", "scmp.com", "caixinglobal.com", "straitstimes.com", "theguardian.com",
-      "investing.com", "fxstreet.com", "finance.yahoo.com", "forbes.com", "axios.com", "politico.com",
-      "fortune.com", "morningstar.com", "kitco.com", "oilprice.com", "mining.com", "businessinsider.com",
-      "saudigazette.com.sa", "gulfbusiness.com", "arabianbusiness.com", "wam.ae", "qna.org.qa", "kuna.net.kw",
-      "bna.bh", "spa.gov.sa", "omannews.gov.om", "thepeninsulaqatar.com", "gulftoday.ae", "al-monitor.com"]),
+      "nikkei.com", "scmp.com", "caixinglobal.com", "theguardian.com", "investing.com", "fxstreet.com",
+      "finance.yahoo.com", "forbes.com", "axios.com", "politico.com", "fortune.com", "kitco.com",
+      "oilprice.com", "lemonde.fr", "ilsole24ore.com", "financialpost.com"]),
 ]
 
 SOURCE_BLOCK = [
     "tmgm", "pocketoption", "exness", "fxpro", "iforex", "xm.com", "stockhouse", "benzinga", "motley fool",
     "seeking alpha", "zerohedge", "tipranks", "marketbeat", "stocktwits", "pinterest", "youtube", "reddit",
     "medium.com", "tradingview", "traders union", "tradersunion", "moomoo", "invezz", "biggo", "ceo magazyn",
-    "ig.com", "london stock exchange", "londonstockexchange", "beincrypto", "coindesk", "cointelegraph",
-    "vallarta daily", "fxempire", "dailyforex", "forex.com", "cmcmarkets", "capital.com", "plus500",
-    "tickmill", "octafx", "roboforex", "fbs.com", "easymarkets", "blackbull", "pepperstone", "vantage",
-    "hfm.com", "axiory", "icmarkets", "admiralmarkets", "etoro", "finty", "bitget", "binance", "kucoin",
+    "ig.com", "beincrypto", "coindesk", "cointelegraph", "fxempire", "dailyforex", "forex.com", "cmcmarkets",
+    "capital.com", "plus500", "tickmill", "octafx", "roboforex", "fbs.com", "etoro", "binance", "kucoin",
     "coinmarketcap", "globenewswire", "prnewswire", "businesswire", "einpresswire", "openpr", "accesswire",
     "fool.com", "seekingalpha.com", "benzinga.com", "zerohedge.com", "investorplace.com", "247wallst",
-    "gurufocus", "simplywall.st", "stockstory", "wallstreetpit", "forexlive", "babypips",
+    "gurufocus", "simplywall.st", "stockstory", "wallstreetpit", "forexlive", "babypips", "ua.news",
 ]
 
 EXCLUDE_TITLE_RE = re.compile(
@@ -242,42 +208,12 @@ STRUCTURED_NOISE_RE = re.compile(
     re.I,
 )
 SOV_BANK_RE = re.compile(r"\b(?:sovereign|government|republic|kingdom|emirate|country|nation|central bank)\b", re.I)
-
-CDS_SPREAD_RE = re.compile(
-    r"\b(?:cds|credit default swaps?|credit spreads?|oas|yield spread|sovereign spread|corporate spread|gcc spreads?)\b",
-    re.I,
-)
 MCX_RE = re.compile(r"\b(?:mcx|multi commodity exchange)\b", re.I)
-
-MACRO_NARRATIVE_RE = re.compile(
-    r"\b(?:inflation|disinflation|stagflation|cpi|pce|ppi|gdp|economic growth|slowdown|recession|soft landing|"
-    r"consumer spending|household spending|capital spending|capex|wage growth|labou?r market|unemployment|"
-    r"jobless|payrolls?|jobs report|pmi|ism|retail sales|industrial output|production|trade balance|"
-    r"trade deficit|trade surplus|current account|fiscal policy|budget deficit|public debt|government spending|"
-    r"stimulus|economists?|central bank|monetary policy|imf|oecd|world bank)\b",
-    re.I,
-)
-
-MACRO_FINANCE_RE = re.compile(
-    r"\b(fed|fomc|powell|warsh|treasur(?:y|ies)|yields?|curve|bonds?|spreads?|oas|cds|credit default|"
-    r"credit|ratings?|downgrades?|upgrades?|moody'?s|fitch|s&p|dbrs|sukuk|sovereign|inflation|disinflation|"
-    r"stagflation|cpi|pce|gdp|pmi|ism|unemployment|payrolls?|wage growth|consumer spending|slowdown|recession|"
-    r"rates?|rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|sama|cbuae|qcb|cbk|cbo|cbb|"
-    r"opec\+?|brent|wti|crude|oil|gold|silver|copper|natural gas|xau|xag|mcx|rupee|inr|dollar|euro|yen|nifty|"
-    r"sensex|kospi|s&p 500|nasdaq|stocks|equities|banks?|liquidity|repo|g-sec|bund|gilts?|jgbs?|default|issuance|"
-    r"private credit|fedwatch|central bank|monetary|fiscal|budget|imf|world bank|outlook|tariffs?|sanctions?)\b",
-    re.I,
-)
-GEO_RE = re.compile(
-    r"\b(war|ceasefire|cease-fire|sanctions?|tariffs?|embargo|invasion|missile|strike|attack|escalat\w+|"
-    r"election|coalition|referendum|coup|government collapse|trade deal|trade war|hormuz|red sea|shutdown)\b",
-    re.I,
-)
 
 ALLOWED_RATING_AGENCY_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:S&P Global Ratings|S&P Ratings|"
     r"S&P(?!\s*(?:500|400|600|/|index|indices|futures|e-?mini|\d)|\s+Global\s+(?:PMI|Market Intelligence|Commodity|Platts|Mobility))|"
-    r"Moody'?s(?! Analytics)|Fitch(?: Ratings| Solutions)?|DBRS(?: Morningstar)?)(?![A-Za-z0-9])",
+    r"Moody'?s(?! Analytics)|Fitch(?: Ratings| Solutions)?)(?![A-Za-z0-9])",
     re.I,
 )
 RATING_STRONG_RE = re.compile(
@@ -287,12 +223,6 @@ RATING_STRONG_RE = re.compile(
     r"sector\s+outlook|special\s+report|junk|investment[- ]grade)\b",
     re.I,
 )
-RATING_WEAK_RE = re.compile(
-    r"\b(?:commentary|sovereign|issuer|sukuk|bonds?|issuance|default|banks?|debt|credit|forecasts?|"
-    r"expects?|says|warns?|sees|projects?|report|outlook)\b",
-    re.I,
-)
-RATING_ACTION_WORDS_RE = re.compile(RATING_STRONG_RE.pattern + "|" + RATING_WEAK_RE.pattern, re.I)
 RATING_CHANGE_RE = re.compile(
     r"\b(?:downgrad\w*|upgrad\w*|affirm\w*|outlook|credit\s*watch|rating\s+watch|revises?|assigns?|withdraws?|"
     r"cuts?|raises?|lowers?)\b",
@@ -328,7 +258,6 @@ OUTLOOK_RE = re.compile(
     r"research\s+(?:report|note)|house\s+view|strategists\s+(?:see|expect|forecast)\b|world economic outlook",
     re.I,
 )
-
 SUB_BB_RATING_RE = re.compile(
     r"(?i:\b(?:to|at|from|rated|rating|affirms?|affirmed|assigns?|assigned|cuts?|lowers?|raises?|"
     r"upgrades?|downgrades?|withdraws?)\s+(?:its\s+|the\s+)?['\"\u2018\u201c]?(?:long-term\s+)?)"
@@ -336,6 +265,22 @@ SUB_BB_RATING_RE = re.compile(
 )
 INVESTABLE_RATING_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:BB[+-]?|BBB[+-]?|AA[+-]?|AAA|A[+-]|Ba[1-3]|Baa[1-3]|Aa[1-3]|Aaa|A[1-3])(?![A-Za-z0-9+\-])"
+)
+
+MACRO_FINANCE_RE = re.compile(
+    r"\b(fed|fomc|powell|warsh|treasur(?:y|ies)|yields?|curve|bonds?|spreads?|oas|cds|credit default|"
+    r"credit|ratings?|downgrades?|upgrades?|moody'?s|fitch|s&p|sukuk|sovereign|inflation|disinflation|"
+    r"stagflation|cpi|pce|gdp|pmi|ism|unemployment|payrolls?|wage growth|consumer spending|slowdown|recession|"
+    r"rates?|rbi|ecb|boe|boj|snb|boc|rba|rbnz|riksbank|sama|cbuae|qcb|cbk|cbo|cbb|"
+    r"opec\+?|brent|wti|crude|oil|gold|silver|copper|natural gas|xau|xag|mcx|rupee|inr|dollar|euro|yen|nifty|"
+    r"sensex|kospi|s&p 500|nasdaq|stocks|equities|banks?|liquidity|repo|g-sec|bund|gilts?|jgbs?|default|issuance|"
+    r"central bank|monetary|fiscal|budget|imf|world bank|outlook|tariffs?|sanctions?)\b",
+    re.I,
+)
+GEO_RE = re.compile(
+    r"\b(war|ceasefire|cease-fire|sanctions?|tariffs?|embargo|invasion|missile|strike|attack|escalat\w+|"
+    r"election|coalition|referendum|coup|government collapse|trade deal|trade war|hormuz|red sea|shutdown)\b",
+    re.I,
 )
 
 BANK_KEYS = {
@@ -353,7 +298,6 @@ BANK_KEYS = {
     "SAMA": re.compile(r"\b(?:SAMA|Saudi Central Bank)\b", re.I),
     "CBUAE": re.compile(r"\b(?:CBUAE|UAE Central Bank)\b", re.I),
 }
-
 COMMODITY_KEYS = {
     "Oil": re.compile(r"\b(?:Brent|WTI|crude|oil|OPEC\+?)\b", re.I),
     "Gold": re.compile(r"\b(?:gold|XAU|bullion|MCX\s+gold)\b", re.I),
@@ -361,21 +305,17 @@ COMMODITY_KEYS = {
     "Copper": re.compile(r"\bcopper\b", re.I),
     "Nat Gas": re.compile(r"\bnatural gas\b", re.I),
 }
-
 TAG_RULES = [
-    ("Policy Rate", re.compile(r"\b(?:rate\s+(?:cut|hike|decision|hold|path)s?|policy\s+rates?|repo\s+rate|interest\s+rates?|"
-                               r"(?:cuts?|raises?|hikes?|holds?|keeps?|leaves?|lowers?)\s+(?:its\s+|the\s+)?(?:benchmark\s+|key\s+|policy\s+|interest\s+)?rates?|"
-                               r"fomc|mpc|monetary\s+policy|central\s+bank|fedwatch)\b", re.I)),
+    ("Policy Rate", re.compile(r"\b(?:rate\s+(?:cut|hike|decision|hold|path)s?|policy\s+rates?|repo\s+rate|interest\s+rates?|fomc|mpc|monetary\s+policy|central\s+bank)\b", re.I)),
     ("CDS", re.compile(r"\b(?:cds|credit default swaps?)\b", re.I)),
-    ("Spreads", CDS_SPREAD_RE),
+    ("Spreads", re.compile(r"\b(?:cds|credit default swaps?|credit spreads?|oas|yield spread|sovereign spread|corporate spread|gcc spreads?)\b", re.I)),
     ("Curve", re.compile(r"\b(?:yield curve|curve flattening|curve steepening|2s10s|2s/10s)\b", re.I)),
     ("Yields", re.compile(r"\b(?:yields?|treasur(?:y|ies)|bunds?|gilts?|jgbs?|g-sec|auctions?)\b", re.I)),
-    ("Sovereign Rating", re.compile(r"\bsovereign\b.*\b(?:rating|downgrad\w*|upgrad\w*|outlook|affirm\w*)\b|"
-                                    r"\b(?:rating|downgrad\w*|upgrad\w*|affirm\w*)\b.*\bsovereign\b", re.I)),
-    ("Corp Rating", re.compile(r"\b(?:moody'?s|fitch|s&p|dbrs)\b.*\b(?:downgrad\w*|upgrad\w*|affirm\w*|outlook|rating)\b", re.I)),
+    ("Sukuk/Issuance", re.compile(r"\b(?:sukuk|bond sale|issuance|eurobonds?|debt sale|panda bond)\b", re.I)),
+    ("Repo/Funding", re.compile(r"\b(?:repo|sofr|funding|liquidity)\b", re.I)),
+    ("Sovereign Rating", re.compile(r"\bsovereign\b.*\b(?:rating|downgrad\w*|upgrad\w*|outlook|affirm\w*)\b", re.I)),
+    ("Corp Rating", re.compile(r"\b(?:moody'?s|fitch|s&p)\b.*\b(?:downgrad\w*|upgrad\w*|affirm\w*|outlook|rating)\b", re.I)),
     ("Default/Distress", CREDIT_EVENT_RE),
-    ("Bank", re.compile(r"\b(?:bank (?:failure|run|collapse|rescue|bailout)|lender collapse|deposit outflows)\b", re.I)),
-    ("Sukuk/Issuance", re.compile(r"\b(?:sukuk|bond sale|issuance|eurobonds?|debt sale)\b", re.I)),
     ("Inflation", re.compile(r"\b(?:inflation|disinflation|stagflation|cpi|pce|ppi)\b", re.I)),
     ("Labour", re.compile(r"\b(?:payrolls?|unemployment|jobless|jobs report|employment|labou?r market|wage growth)\b", re.I)),
     ("Growth", re.compile(r"\b(?:gdp|recession|economic growth|slowdown|consumer spending|soft landing)\b", re.I)),
@@ -388,6 +328,7 @@ TAG_RULES = [
     ("Gold", re.compile(r"\b(?:gold|xau|bullion)\b", re.I)),
     ("Silver", re.compile(r"\b(?:silver|xag)\b", re.I)),
     ("Copper", re.compile(r"\bcopper\b", re.I)),
+    ("Reserves", re.compile(r"\b(?:forex reserves|fx reserves|foreign exchange reserves)\b", re.I)),
     ("FX", re.compile(r"\b(?:dollar|dxy|euro|yen|rupee|yuan|pound|sterling|franc|peso|riyal|dirham|currency|currencies|fx|forex)\b", re.I)),
     ("Index", re.compile(r"\b(?:stocks?|equities|index|s&p 500|nasdaq|nifty|sensex|kospi|nikkei|dax|ftse|hang seng|shares)\b", re.I)),
     ("War", re.compile(r"\b(?:war|ceasefire|cease-fire|missile|invasion|conflict|airstrikes?)\b", re.I)),
@@ -417,13 +358,13 @@ def clean_txt(val: object) -> str:
 
 def norm_region(val: object, default: str = "OTH") -> str:
     r = str(val or "").strip().upper()
-    r = REGION_ALIASES.get(r, r)
     return r if r in REGIONS else default
 
 
 def norm_topic(val: object, default: str = "OTH") -> str:
     t = str(val or "").strip().upper()
-    t = TOPIC_ALIASES.get(t, t)
+    if t == "FICC":
+        return "RATE"
     return t if t in FEED_TOPICS else default
 
 
@@ -513,10 +454,6 @@ def is_rating_story(title: str, summary: str = "") -> bool:
     if ANALYST_NOISE_RE.search(title or ""):
         return False
     combined = f"{title or ''} {summary or ''}"
-    if ALLOWED_RATING_AGENCY_RE.search(title or "") and (
-        RATING_STRONG_RE.search(combined) or RATING_WEAK_RE.search(title or "")
-    ):
-        return True
     return bool(ALLOWED_RATING_AGENCY_RE.search(combined) and RATING_STRONG_RE.search(combined))
 
 
@@ -531,11 +468,7 @@ def is_agency_research(title: str, summary: str = "") -> bool:
 
 def is_structured_rating_noise(title: str) -> bool:
     t = title or ""
-    return bool(
-        STRUCTURED_NOISE_RE.search(t)
-        and not SOV_BANK_RE.search(t)
-        and ALLOWED_RATING_AGENCY_RE.search(t)
-    )
+    return bool(STRUCTURED_NOISE_RE.search(t) and not SOV_BANK_RE.search(t) and ALLOWED_RATING_AGENCY_RE.search(t))
 
 
 def is_sovereign_rating_action(title: str, summary: str = "") -> bool:
@@ -544,9 +477,7 @@ def is_sovereign_rating_action(title: str, summary: str = "") -> bool:
     combined = f"{title or ''} {summary or ''}"
     if not RATING_CHANGE_RE.search(combined) or STRUCTURED_NOISE_RE.search(title or ""):
         return False
-    if SOVEREIGN_HINT_RE.search(combined):
-        return True
-    return not CORP_SUFFIX_RE.search(title or "")
+    return bool(SOVEREIGN_HINT_RE.search(combined) or not CORP_SUFFIX_RE.search(title or ""))
 
 
 def passes_rating_scope(country: str, title: str, summary: str = "") -> bool:
@@ -555,7 +486,7 @@ def passes_rating_scope(country: str, title: str, summary: str = "") -> bool:
     combined = f"{title or ''} {summary or ''}"
     has_event = bool(CREDIT_EVENT_RE.search(combined))
     if is_sovereign_rating_action(title, summary):
-        if country in CALENDAR_OR_GCC_CODES:
+        if country in TIERED_COUNTRY_CODES:
             return True
         if SUB_BB_RATING_RE.search(combined) and not INVESTABLE_RATING_RE.search(combined) and not has_event:
             return False
@@ -599,8 +530,6 @@ def commodity_key(text: str) -> str | None:
             return "MCX Silver"
         if COMMODITY_KEYS["Gold"].search(t):
             return "MCX Gold"
-        if COMMODITY_KEYS["Oil"].search(t):
-            return "Oil"
         return "MCX"
     return next((k for k, rx in COMMODITY_KEYS.items() if rx.search(t)), None)
 
@@ -613,12 +542,6 @@ def commodity_from_tags(tags) -> str | None:
         if tag in t:
             return key
     return None
-
-
-def commodity_group(key: str | None) -> str | None:
-    if not key:
-        return None
-    return key[4:] if key.startswith("MCX ") else key
 
 
 def rule_tags(title: str, snippet: str = "", topic: str = "") -> list[str]:
@@ -639,35 +562,24 @@ def rule_tags(title: str, snippet: str = "", topic: str = "") -> list[str]:
 
 
 def rule_topic(title: str, snippet: str, fallback: str = "OTH") -> str:
-    if is_credit_story(title, snippet):
+    t = title or ""
+    hay = f"{t} {snippet}".lower()
+    if is_credit_story(t, snippet):
         return "CRED"
-    if OUTLOOK_RE.search(title or ""):
-        return "OTLK"
-    title_txt = title or ""
-    hay = f"{title or ''} {snippet}".lower()
-    is_pure_market_move = bool(
-        re.search(
-            r"\b(?:yields?|curve|2s10s|2s/10s|spreads?|oas|cds|credit default|fx|forex|dxy|rupee|yen|yuan|"
-            r"brent|wti|crude|opec\+?|mcx|gold|silver|copper|natural gas|sukuk|stocks?|equities|nifty|sensex|nasdaq|s&p 500)\b",
-            title_txt,
-            re.I,
-        )
-    )
-    if MACRO_NARRATIVE_RE.search(title_txt) and not is_pure_market_move:
+    if re.search(r"\b(?:rate\s+(?:cut|hike|decision|hold|path)s?|policy\s+rates?|repo\s+rate|fomc|mpc|dot plot|central bank)\b", hay):
+        return "RATE"
+    if re.search(r"\b(?:sukuk|bond sale|issuance|eurobonds?|yields?|curve|2s10s|spreads?|oas|cds|credit default|repo|sofr|bunds?|gilts?|jgbs?|g-sec)\b", hay):
+        return "BOND"
+    if re.search(r"\b(?:fx|forex|dxy|dollar|rupee|yen|yuan|sterling|euro|currency|currencies|forex reserves)\b", hay):
+        return "CRCY"
+    if re.search(r"\b(?:brent|wti|crude|opec\+?|mcx|gold|silver|copper|natural gas|lng)\b", hay):
+        return "CMDY"
+    if re.search(r"\b(?:cpi|pce|ppi|inflation|disinflation|stagflation|gdp|recession|payrolls?|unemployment|pmi|ism|fiscal|budget|deficit|trade balance)\b", hay):
         return "MACRO"
-    if TAG_RULES[0][1].search(title_txt):
-        return "FICC"
-    if re.search(
-        r"\b(yield|curve|treasury|fomc|fedwatch|rate cut|rate hike|repo|bund|gilt|jgb|g-sec|central bank|"
-        r"policy rate|spread|oas|cds|credit default|dollar|dxy|yen|rupee|sterling|currency|oil|brent|wti|opec|"
-        r"gold|silver|copper|mcx|sukuk)\b",
-        hay,
-    ):
-        return "FICC"
-    if re.search(r"\b(stocks|equities|nifty|sensex|nasdaq|s&p 500|kospi|nikkei|ftse|dax|shares|index)\b", hay):
+    if re.search(r"\b(?:stocks?|equities|index|s&p 500|nasdaq|nifty|sensex|kospi|nikkei|dax|ftse)\b", hay):
         return "EQTY"
-    if re.search(r"\b(cpi|pce|inflation|gdp|pmi|ism|unemployment|payrolls|jobs|budget|fiscal|slowdown|recession)\b", hay):
-        return "MACRO"
+    if OUTLOOK_RE.search(t):
+        return "OTLK"
     if GEO_RE.search(hay):
         return "OTH"
     return norm_topic(fallback, "OTH")
@@ -699,27 +611,20 @@ def detect_country(title: str, snippet: str = "") -> str | None:
 def tier_allows(code: str, topic: str, importance: int = 2, title: str = "", summary: str = "") -> bool:
     if title and not passes_rating_scope(code, title, summary):
         return False
-    if code == "GLOBAL":
+    if topic in ("CRED", "OTLK", "OTH"):
         return True
-    if code == "OTHER":
-        if topic == "CRED" and title and is_sovereign_rating_action(title, summary):
-            return True
-        return importance >= 3 and topic in {"CRED", "OTH", "FICC"}
-    c = COUNTRY_BY_CODE.get(code)
-    if not c:
-        return False
-    if c.tier in ("1", "2", "3", "GCC"):
-        return True
-    return topic == "OTH" or (importance >= 3 and topic in {"CRED", "FICC"})
+    if topic == "CMDY":
+        return code in ("GLOBAL", "OTHER") or code in TIER_1_2_CODES
+    if topic in TIER_STRICT_TOPICS:
+        return code in TIER_1_2_CODES
+    return False
 
 
 def is_noise_item(it: dict) -> bool:
     title = it.get("title", "")
     if is_blocked_source(it.get("source", ""), it.get("link", ""), it.get("domain", "")):
         return True
-    if is_noise_title(title):
-        return True
-    if is_structured_rating_noise(title):
+    if is_noise_title(title) or is_structured_rating_noise(title):
         return True
     return not passes_rating_scope(it.get("country", ""), title, it.get("summary") or it.get("snippet", ""))
 
@@ -729,12 +634,10 @@ def country_catalog_text() -> str:
         return ", ".join(f"{c.code}={c.name}" for c in COUNTRIES if c.tier == tier)
     return (
         f"TIER 1: {grp('1')}\n"
-        f"TIER 2: {grp('2')}\n"
-        f"GCC (all GCC countries): {grp('GCC')}\n"
+        f"TIER 2 (includes GCC): {grp('2')}\n"
         f"TIER 3: {grp('3')}\n"
-        f"GEOPOLITICS/WATCH: {grp('G')}\n"
-        "GLOBAL = multi-region / global macro / commodities / OPEC / IMF / global credit.\n"
-        "OTHER = any other country."
+        f"WATCH/GEO: {grp('G')}\n"
+        "GLOBAL = cross-border / global commodities / global macro. OTHER = any other country."
     )
 
 
@@ -818,50 +721,36 @@ def gemini_json(
     return None, "Gemini retries exhausted"
 
 
-TRIAGE_RUBRIC = f"""You are the editor of a curated news feed for a fixed-income, sovereign-credit, and cross-asset analyst. PRECISION beats volume, but NEVER drop something genuinely market-moving: when unsure about a Tier 1/Tier 2/GCC item from a tier 1-2 source, keep it with importance 2.
+TRIAGE_RUBRIC = f"""You are the editor of a curated news feed for a fixed-income, sovereign-credit, and cross-asset analyst.
+Each input item includes a pre-assigned 4-level tag (region, country, topic, tags). Rectify any wrong tag, confirm keep/drop, and write a crisp summary.
 
 Return ONLY a JSON array with one object per input item:
-{{"idx": int, "keep": bool, "drop_reason": "noise"|"scope"|"dup"|"minor" (only when keep=false), "country": code, "region": code, "topic": code, "tags": [..], "importance": 1-3, "corporate": bool, "summary": str}}
+{{"idx": int, "keep": bool, "drop_reason": "noise"|"scope"|"dup"|"minor" (only when keep=false), "country": code, "region": code, "topic": code, "tags": [..], "importance": 1-3, "corporate": bool, "event_date": "dd-mmm or ''", "summary": str}}
 
-COUNTRY CODES
+REGIONS: NTAM, EURO, MENA, APAC, LTAM, OTH.
+COUNTRY CODES:
 {country_catalog_text()}
-Pick the country the story is PRIMARILY about (central bank / issuer / market). ECB or euro-area-wide stories = EA.
+Use EU for Euro Area / ECB.
 
-REGION (derived from country; for GLOBAL use OTH):
-NTAM = North America, LTAM = Latin America, MENA = Middle East & North Africa, EURZ = Europe & Eurozone, APAC = Asia & Pacific, OTH = Other / Global.
+TOPIC PRIORITY (first match wins):
+ 1. CRED  = Sovereign/corporate rating actions/outlooks (Moody's, S&P, Fitch), agency research/commentary, defaults/distress. Tiered countries bypass BB- sovereign floor; non-tiered sovereigns require BB-/Ba3+ unless distress/default.
+ 2. RATE  = Central bank decisions, guidance, policy rates, dot plots/minutes.
+ 3. BOND  = Sovereign bond/sukuk issuance (all tiered countries), significant MENA/corporate bond/sukuk issuance (~$500M+ eq when stated), yields, curve, spreads/OAS, CDS, repo/funding.
+ 4. CRCY  = FX moves, intervention, reserves, FX forecasts.
+ 5. CMDY  = Global commodities (oil, gas, gold, silver, copper) & MCX gold/silver moves.
+ 6. MACRO = Inflation, growth, labour, PMI, trade, fiscal (Tier 1-2).
+ 7. EQTY  = Equity index moves & market structure (Tier 1-2).
+ 8. OTLK  = Global/sector/country outlooks (not rating actions).
+ 9. OTH   = Geopolitics, wars, elections, sanctions/tariffs.
 
-TOPIC (pick one, first match wins):
- OTLK  = sector, country, GCC, or global market/macro/fixed-income/credit outlook, house views, strategist or IMF/OECD/BIS/World Bank reports (emphasize Tier 1, Tier 2, GCC, and global outlook)
- CRED  = sovereign rating actions/outlooks; major corporate/financial rating actions for calendar/GCC countries; defaults, restructurings, credit distress; ANY research/commentary/outlook published by S&P, Moody's, Fitch or DBRS
- FICC  = central-bank decisions & rate expectations, government yields/curve, credit/GCC spreads, CDS, FX, and commodities (Oil, Gas, Gold, Silver, Copper, MCX Gold/Silver)
- EQTY  = equity index moves and market wraps for major/calendar/GCC markets
- MACRO = reported macro data releases AND substantive macroeconomic news/analysis for calendar & GCC countries (inflation dynamics, GDP/growth/slowdown/demand, labor/wages, fiscal/budget/debt stance, and economist/policy commentary)
- OTH   = significant geopolitics, war, sanctions, tariffs, or political shifts affecting global markets
+TAGS (0-3 from): {", ".join(TAGS)}
+DROP: retail gold/silver rates, crypto/meme coins, stock tips, structured/muni noise, duplicates of RECENTLY KEPT.
+CORPORATE: true for single-company stories, false for sovereign/macro/market-wide.
 
-TAGS (0-3, only from this list): {", ".join(TAGS)}
-
-RATINGS SCOPE
-- Sovereign actions/outlooks: keep if rated BB-/Ba3 or higher (BB category and all investment grade). ALWAYS keep sovereign actions for calendar countries (Tier 1/2/3) and every GCC country, even Egypt/Turkey-type sub-BB- names. For other countries, sub-BB- (B+ and below) sovereign rating noise => keep=false (drop_reason "scope") unless there is a default, restructuring or distress event.
-- Corporates/financials: keep only major or systemic issuers (large banks, insurers, energy/telecom/sovereign-linked issuers, large bond/sukuk programmes) in calendar or GCC countries. Small, routine, structured-finance, municipal, health, education => keep=false ("scope").
-- Agency commentary, outlook reports and special reports from S&P/Moody's/Fitch/DBRS => keep (topic CRED or OTLK), importance >= 2.
-
-DUPLICATES / REPETITION
-The "RECENTLY KEPT" list below shows headlines already in the feed. If an item reports the SAME development with no new decision, figure, rating, magnitude or escalation => keep=false, drop_reason "dup". If it adds something genuinely new (actual print, decision outcome, bigger move, new official statement) => keep it.
-Price/commodity notes: one note per commodity per day is enough. Keep further ones only for a notable move (roughly >1.5%), a policy/supply/geopolitical driver (OPEC, sanctions, outages), or an MCX gold/silver move for India. Generic technical-analysis, price-prediction and retail "rate today" pieces => keep=false ("noise").
-
-IMPORTANCE:
- 3 = market-moving: central-bank decision/guidance shift; sovereign/major rating move or default/CDS/spread shock; macro surprise; war/sanction/tariff shock; major index/yield/FX/commodity move.
- 2 = useful context for calendar/GCC/market coverage: in-line data, macro news/analysis, policy expectations, sovereign/GCC spreads or sukuk/issuance, agency/house outlook, major bank/insurer/corporate rating or commodity/MCX move.
- 1 = background, retail fluff, sub-BB- sovereign rating noise without distress/default, minor/local/structured/routine items -> set keep=false ("minor").
-
-CORPORATE FLAG: corporate=true when the story is mainly about ONE company or issuer (earnings, deals, single-stock moves, company bond/loan/rating actions, company-specific news). corporate=false for sovereign, central-bank, macro, market-wide (index/yield/FX/commodity), sector-wide, GCC/government, and agency outlooks on countries or systems.
-
-SUMMARY (only when keep=true; written by you, never copied from the snippet): 2 to 3 crisp sentences, MAX 60 words in total, as one flowing passage: WHAT happened (event, print, decision or move) and WHY/HOW it happened (the driver), then the IMPACT (market, rate or policy implication).
-- Use dd-mmm dates for occurred events (such as policy decisions or meetings) and mmm-yy for data releases whenever stated in the input; never invent dates.
-- Use standard worldwide abbreviations (such as CPI, Inflation, GDP, PMI, FOMC, ECB, RBI, BoE, BoJ, UST, CDS, OAS, FX) instead of spelling out full terms (use CPI, not consumer price inflation), and write in clear, everyday plain English rather than overly dense jargon.
-- Include the key data points given in the input (levels, % or bp moves, prints vs forecast/prior, rating/outlook). Never invent numbers, names, quotes or events.
-- If the input does not state the driver or the impact, give the standard market logic in hedged wording ("likely", "typically") rather than padding or saying the source is silent.
-- Plain prose, no bullets, no labels like "What happened:", no repetition of the headline wording, no source names, no filler.
+SUMMARY (only when keep=true): 2-3 crisp sentences, MAX 60 words, plain prose, NO URLs, NO source names.
+- Use dd-mmm ONLY for the actual occurred event date stated in the text (never copy article publish date or guess from "today/yesterday").
+- Use mmm-yy for data releases.
+- Use standard abbreviations (CPI, Inflation, GDP, PMI, FOMC, ECB, RBI, BoE, BoJ, UST, CDS, OAS, FX) and plain English.
 """
 
 
@@ -872,17 +761,21 @@ def build_triage_prompt(batch: list[dict], recent_titles: list[str] | None = Non
             "source": it.get("source") or "News",
             "tier": it.get("tier") or source_tier(it.get("source"), it.get("domain", "")),
             "published_ist": it.get("published_ist") or "--",
-            "country_hint": it.get("country") or "",
-            "topic_hint": it.get("topic") or "",
+            "pre_tags": {
+                "region": it.get("region") or "OTH",
+                "country": it.get("country") or "GLOBAL",
+                "topic": it.get("topic") or "OTH",
+                "tags": it.get("tags") or [],
+            },
             "title": it.get("title") or "",
-            "snippet": (it.get("snippet") or "")[:450],
+            "snippet": (it.get("snippet") or "")[:400],
         }
         for i, it in enumerate(batch)
     ]
     recent = ""
     if recent_titles:
         lines = "\n".join(f"- {clean_txt(t)[:110]}" for t in recent_titles[:RECENT_TITLES_FOR_TRIAGE])
-        recent = f"RECENTLY KEPT (last 24h; for duplicate checks only, never output them):\n{lines}\n\n"
+        recent = f"RECENTLY KEPT (duplicate check only):\n{lines}\n\n"
     return f"{TRIAGE_RUBRIC}\n{recent}Items:\n{json.dumps(payload, ensure_ascii=False)}"
 
 
@@ -913,21 +806,21 @@ def apply_decision(item: dict, dec: dict) -> bool:
         return False
 
     code = str(dec.get("country") or "").strip().upper()
-    if code in ("EU", "XM", "EURO", "ECB"):
-        code = "EA"
+    if code in ("EA", "XM", "EURO", "ECB"):
+        code = "EU"
     elif code == "UK":
         code = "GB"
     if code not in VALID_COUNTRY_CODES:
         code = item.get("country") if item.get("country") in VALID_COUNTRY_CODES else (detect_country(title, snippet) or "GLOBAL")
+
     topic = norm_topic(dec.get("topic"), norm_topic(item.get("topic"), "OTH"))
     try:
-        imp = int(dec.get("importance"))
+        imp = max(1, min(3, int(dec.get("importance"))))
     except Exception:
         imp = 2
-    imp = max(1, min(3, imp))
 
     if topic == "CRED" and not is_credit_story(title, summary):
-        topic = "FICC"
+        topic = rule_topic(title, snippet, "RATE")
     if imp < MIN_KEEP_IMPORTANCE:
         item["_drop"] = "minor"
         return False
@@ -940,17 +833,18 @@ def apply_decision(item: dict, dec: dict) -> bool:
 
     item.update({
         "country": code,
-        "region": region_of(code, str(dec.get("region") or "OTH").upper()),
+        "region": region_of(code, norm_region(dec.get("region"), "OTH")),
         "topic": topic,
         "tags": tags,
         "importance_base": imp,
         "importance": imp,
+        "event_date": clean_txt(dec.get("event_date"))[:16],
         "summary": summary,
         "summarized": True,
         "corporate": dec.get("corporate") is True,
-        "rule_only": False,
         "bank": bank_key(hay),
         "commodity": commodity_key(title) or commodity_from_tags(tags),
+        "triage_flag": "done",
         "v": SCHEMA_VERSION,
     })
     item.pop("_tries", None)
@@ -966,10 +860,7 @@ def run_triage(
     min_time: float = 25.0,
     recent_titles: list[str] | None = None,
 ) -> dict:
-    kept: list[dict] = []
-    remaining: list[dict] = []
-    rejected: list[tuple[dict, str]] = []
-    errors: list[str] = []
+    kept, remaining, rejected, errors = [], [], [], []
     batches = 0
     stop = False
     for start in range(0, len(items), TRIAGE_BATCH_SIZE):
@@ -1002,10 +893,7 @@ def run_triage(
                 kept.append(it)
             else:
                 rejected.append((it, it.pop("_drop", "triage")))
-    return {
-        "kept": kept, "rejected": rejected, "dropped": len(rejected),
-        "remaining": remaining, "errors": errors, "batches": batches,
-    }
+    return {"kept": kept, "rejected": rejected, "dropped": len(rejected), "remaining": remaining, "errors": errors, "batches": batches}
 
 
 def normalize_stored_item(it: dict) -> dict:
@@ -1015,12 +903,12 @@ def normalize_stored_item(it: dict) -> dict:
     it["title"], it["snippet"] = title, snippet
     it["summary"] = clean_txt(it.get("summary"))
     cc = str(it.get("country") or "").strip().upper()
-    if cc in ("EU", "XM", "EURO", "ECB"):
-        cc = "EA"
+    if cc in ("EA", "XM", "EURO", "ECB"):
+        cc = "EU"
     elif cc == "UK":
         cc = "GB"
     it["country"] = cc if cc in VALID_COUNTRY_CODES else (detect_country(title, snippet) or "GLOBAL")
-    it["region"] = region_of(it["country"], it.get("region", "OTH"))
+    it["region"] = region_of(it["country"], norm_region(it.get("region"), "OTH"))
     tags = norm_tags(it.get("tags"))
     it["tags"] = tags or rule_tags(title, snippet, it["topic"])
     try:
@@ -1028,8 +916,8 @@ def normalize_stored_item(it: dict) -> dict:
     except Exception:
         it["importance"] = 2
     it.setdefault("importance_base", it["importance"])
-    it.setdefault("related_sources", [])
-    it.setdefault("v", 1)
+    it["related_sources"] = [r for r in (it.get("related_sources") or []) if isinstance(r, dict)][:MAX_RELATED_SOURCES]
+    it.setdefault("v", SCHEMA_VERSION)
     if "commodity" not in it:
         it["commodity"] = commodity_key(title)
     if "bank" not in it:
@@ -1043,56 +931,69 @@ def _src_key(r: dict) -> tuple[str, str]:
     return (clean_txt(r.get("source")), normalize_link(r.get("link") or ""))
 
 
-def merge_related(target: dict, donor: dict, corroborate: bool = True) -> None:
+def merge_related(target: dict, donor: dict, corroborate: bool = True) -> bool:
+    """Merge donor into target, keeping oldest ts_epoch and up to MAX_RELATED_SOURCES links.
+    Returns True if a higher-tier outlet joined a lower-tier target.
+    """
+    t_ts = int(target.get("ts_epoch") or 0)
+    d_ts = int(donor.get("ts_epoch") or 0)
+    if d_ts > 0 and (t_ts <= 0 or d_ts < t_ts):
+        target["ts_epoch"] = d_ts
+        if donor.get("published_ist"):
+            target["published_ist"] = donor["published_ist"]
+
     rel = [r for r in (target.get("related_sources") or []) if isinstance(r, dict)]
     seen = {_src_key(r) for r in rel}
     names = {k[0].lower() for k in seen}
     own = (clean_txt(target.get("source")), normalize_link(target.get("link") or ""))
     seen.add(own)
     names.add(own[0].lower())
+
     cands = list(donor.get("related_sources") or []) + [
-        {"source": clean_txt(donor.get("source")) or "News", "link": normalize_link(donor.get("link") or "")}
+        {"source": clean_txt(donor.get("source")) or "News", "link": normalize_link(donor.get("link") or ""),
+         "tier": donor.get("tier") or source_tier(donor.get("source"), donor.get("domain", ""))}
     ]
+    cands.sort(key=lambda r: int(r.get("tier") or 3))
+
     if donor.get("id"):
         mids = list(target.get("merged_ids") or [])
         for x in list(donor.get("merged_ids") or []) + [donor["id"]]:
             if x not in mids:
                 mids.append(x)
-        target["merged_ids"] = mids[-40:]
+        target["merged_ids"] = mids[-20:]
+
     new_outlets = 0
+    upgraded_tier = False
+    target_tier = int(target.get("tier") or source_tier(target.get("source"), target.get("domain", "")))
     for r in cands:
-        if not isinstance(r, dict):
-            continue
         k = _src_key(r)
-        if k[0] and k not in seen:
+        r_tier = int(r.get("tier") or 3)
+        if r_tier < target_tier:
+            upgraded_tier = True
+        if k[0] and k not in seen and len(rel) < MAX_RELATED_SOURCES:
             seen.add(k)
             rel.append({"source": k[0], "link": k[1]})
             if k[0].lower() not in names:
                 names.add(k[0].lower())
                 new_outlets += 1
-    target["related_sources"] = rel[:5]
+    target["related_sources"] = rel[:MAX_RELATED_SOURCES]
     if corroborate:
         target["corr"] = int(target.get("corr") or 0) + new_outlets
     for key in ("summary", "snippet"):
         if not clean_txt(target.get(key)) and clean_txt(donor.get(key)):
             target[key] = clean_txt(donor.get(key))
-    if donor.get("summarized") and not target.get("summarized") and not clean_txt(target.get("summary")):
-        target["summarized"] = True
-    target["tags"] = (
-        norm_tags(target.get("tags"))
-        + [t for t in norm_tags(donor.get("tags")) if t not in (target.get("tags") or [])]
-    )[:3]
-    base = max(
-        int(target.get("importance_base") or target.get("importance") or 2),
-        int(donor.get("importance_base") or donor.get("importance") or 2),
-    )
+    target["tags"] = (norm_tags(target.get("tags")) + [t for t in norm_tags(donor.get("tags")) if t not in (target.get("tags") or [])])[:3]
+    base = max(int(target.get("importance_base") or target.get("importance") or 2), int(donor.get("importance_base") or donor.get("importance") or 2))
     target["importance_base"] = base
+    return upgraded_tier
 
 
 def finalize_importance(it: dict) -> None:
     base = int(it.get("importance_base") or it.get("importance") or 2)
-    corr = int(it["corr"]) if it.get("corr") is not None else len(it.get("related_sources") or [])
-    it["importance"] = max(1, min(3, base + (1 if corr >= 2 else 0)))
+    corr = int(it.get("corr") or 0)
+    tier = int(it.get("tier") or source_tier(it.get("source"), it.get("domain", "")))
+    boost = 1 if (corr >= 2 and tier <= 2) else 0
+    it["importance"] = max(1, min(3, base + boost))
 
 
 def _countries_conflict(a: dict, b: dict) -> bool:
@@ -1117,29 +1018,22 @@ def cluster_key(it: dict) -> str | None:
     tags = set(it.get("tags") or [])
     country = it.get("country") or "GLOBAL"
     cm = clean_txt(it.get("commodity")) or commodity_from_tags(tags)
-    if cm:
-        return f"cm:{cm}"
+    if topic == "CMDY" or cm:
+        return f"cm:{cm or 'GLOBAL'}"
     if topic == "OTH":
         return f"geo:{country}"
     if topic == "EQTY":
         return f"eq:{country}"
-    if topic == "FICC":
-        if "Policy Rate" in tags:
-            return f"pol:{it.get('bank') or country}"
-        if tags & {"CDS", "Spreads"}:
-            return f"spr:{country}"
-        if tags & {"Curve", "Yields"}:
-            return f"yld:{country}"
-        if "FX" in tags:
-            return f"fx:{country}"
+    if topic == "RATE":
+        return f"pol:{it.get('bank') or country}"
+    if topic == "BOND":
+        return f"bnd:{country}"
+    if topic == "CRCY":
+        return f"fx:{country}"
     return None
 
 
-def cap_clusters(
-    items: list[dict],
-    cap: int = MAX_SAME_DAY_PER_CLUSTER,
-    cap_hi: int = MAX_SAME_DAY_PER_CLUSTER_HI,
-) -> tuple[list[dict], int]:
+def cap_clusters(items: list[dict], cap: int = MAX_SAME_DAY_PER_CLUSTER, cap_hi: int = MAX_SAME_DAY_PER_CLUSTER_HI) -> tuple[list[dict], int]:
     if cap <= 0:
         return items, 0
     groups: dict[tuple[str, str], list[dict]] = {}
@@ -1152,11 +1046,7 @@ def cap_clusters(
     for g in groups.values():
         if len(g) <= cap:
             continue
-        g.sort(key=lambda x: (
-            -int(x.get("importance_base") or x.get("importance") or 2),
-            source_tier(x.get("source"), x.get("domain", "")),
-            -int(x.get("ts_epoch") or 0),
-        ))
+        g.sort(key=lambda x: (-int(x.get("importance_base") or x.get("importance") or 2), source_tier(x.get("source"), x.get("domain", "")), -int(x.get("ts_epoch") or 0)))
         keep: list[dict] = []
         for it in g:
             imp = int(it.get("importance_base") or it.get("importance") or 2)
@@ -1168,25 +1058,13 @@ def cap_clusters(
     return [it for it in items if id(it) not in drop], len(drop)
 
 
-def deduplicate(
-    items: list[dict],
-    sim_threshold: float = SIM_THRESHOLD,
-    window_sec: int = DEDUPE_WINDOW_SEC,
-    max_same_day_commodity: int = MAX_SAME_DAY_PER_CLUSTER,
-) -> tuple[list[dict], int]:
-    srt = sorted(
-        (dict(it) for it in items if isinstance(it, dict) and clean_txt(it.get("title"))),
-        key=lambda x: -int(x.get("ts_epoch") or 0),
-    )
+def deduplicate(items: list[dict], sim_threshold: float = SIM_THRESHOLD, window_sec: int = DEDUPE_WINDOW_SEC) -> tuple[list[dict], int]:
+    srt = sorted((dict(it) for it in items if isinstance(it, dict) and clean_txt(it.get("title"))), key=lambda x: int(x.get("ts_epoch") or 0))
     removed = 0
     by_key: dict[str, dict] = {}
     for it in srt:
         it["link"] = normalize_link(it.get("link") or "") or clean_txt(it.get("link"))
-        key = (
-            clean_txt(it.get("id"))
-            if it.get("origin") == "calendar"
-            else (it["link"] or clean_txt(it.get("id")) or it["title"].lower())
-        )
+        key = clean_txt(it.get("id")) if it.get("origin") == "calendar" else (it["link"] or clean_txt(it.get("id")) or it["title"].lower())
         if key in by_key:
             ex = by_key[key]
             removed += 1
@@ -1200,7 +1078,7 @@ def deduplicate(
         else:
             by_key[key] = it
 
-    uniq = sorted(by_key.values(), key=lambda x: -int(x.get("ts_epoch") or 0))
+    uniq = sorted(by_key.values(), key=lambda x: int(x.get("ts_epoch") or 0))
     kept: list[dict] = []
     toks: list[set[str]] = []
     for it in uniq:
@@ -1213,9 +1091,12 @@ def deduplicate(
         match_i = None
         for i in range(len(kept) - 1, -1, -1):
             other = kept[i]
-            if int(other.get("ts_epoch") or 0) - ts > window_sec:
-                break
-            if other.get("origin") == "calendar" or _countries_conflict(it, other):
+            gap = abs(ts - int(other.get("ts_epoch") or 0))
+            if gap > window_sec:
+                continue
+            if it.get("topic") in MARKET_MOVE_TOPICS and gap > MARKET_MERGE_WINDOW_SEC:
+                continue
+            if _countries_conflict(it, other):
                 continue
             if token_similarity(t, toks[i]) >= sim_threshold:
                 match_i = i
@@ -1233,7 +1114,7 @@ def deduplicate(
         else:
             merge_related(parent, it)
 
-    kept, capped = cap_clusters(kept, cap=max_same_day_commodity)
+    kept, capped = cap_clusters(kept)
     removed += capped
     for it in kept:
         finalize_importance(it)
@@ -1265,33 +1146,34 @@ def prune_store(store: dict, now_ts: int) -> dict:
         it = normalize_stored_item(it)
         text = it.get("summary") or it.get("snippet", "")
         if it["topic"] == "CRED" and not is_credit_story(it["title"], text):
-            it["topic"] = "FICC"
+            it["topic"] = rule_topic(it["title"], text, "RATE")
         if is_noise_item(it) or not tier_allows(it["country"], it["topic"], it["importance"], it["title"], text):
             pruned += 1
             continue
         items.append(it)
     store["items"] = items
-    store["pending"] = [
-        p for p in (store.get("pending") or [])
-        if isinstance(p, dict) and int(p.get("ts_epoch") or 0) >= cutoff
-    ]
+    store["pending"] = [p for p in (store.get("pending") or []) if isinstance(p, dict) and int(p.get("ts_epoch") or 0) >= cutoff]
     rej_cut = now_ts - REJECT_LOG_DAYS * 86400
-    rej = [r for r in (store.get("rejected") or []) if isinstance(r, dict) and int(r.get("at") or 0) >= rej_cut]
-    store["rejected"] = rej[-REJECT_LOG_MAX:]
+    store["rejected"] = [r for r in (store.get("rejected") or []) if isinstance(r, dict) and int(r.get("at") or 0) >= rej_cut][-REJECT_LOG_MAX:]
     return {"expired": expired, "pruned": pruned, "calendar_purged": calendar_purged}
 
 
-def prefilter_new(cands: list[dict], store: dict, now_ts: int) -> tuple[list[dict], dict]:
-    stats = {"seen": 0, "merged": 0, "rejected_dup": 0, "accepted": 0}
+def prefilter_and_merge_fetch(cands: list[dict], store: dict, now_ts: int) -> tuple[list[dict], dict]:
+    """Merge duplicates against the last 10 days of items + pending (keeping oldest ts_epoch, up to 4 links).
+    Flags surviving items as 'new' or 'merged_refresh'.
+    """
+    stats = {"seen": 0, "merged_silent": 0, "merged_refresh": 0, "rejected_dup": 0, "accepted": 0}
     items = [it for it in (store.get("items") or []) if it.get("origin") != "calendar"]
     pend = store.get("pending") or []
     rej = store.get("rejected") or []
     known = {x.get("id") for x in items + pend + rej if x.get("id")}
     for x in items + pend:
         known.update(x.get("merged_ids") or [])
-    cutoff = now_ts - DEDUPE_WINDOW_SEC
-    pool = [(title_tokens(x.get("title", "")), x) for x in items + pend if int(x.get("ts_epoch") or 0) >= cutoff]
-    rej_pool = [title_tokens(r.get("title", "")) for r in rej if int(r.get("ts_epoch") or 0) >= cutoff]
+
+    lookback_cut = now_ts - FETCH_MERGE_LOOKBACK_DAYS * 86400
+    pool = [(title_tokens(x.get("title", "")), x) for x in items + pend if int(x.get("ts_epoch") or 0) >= lookback_cut]
+    rej_pool = [title_tokens(r.get("title", "")) for r in rej if int(r.get("ts_epoch") or 0) >= now_ts - DEDUPE_WINDOW_SEC]
+
     accepted: list[dict] = []
     ordered = sorted(cands, key=lambda c: (source_tier(c.get("source"), c.get("domain", "")), -int(c.get("ts_epoch") or 0)))
     for c in ordered:
@@ -1299,19 +1181,31 @@ def prefilter_new(cands: list[dict], store: dict, now_ts: int) -> tuple[list[dic
             stats["seen"] += 1
             continue
         t = title_tokens(c.get("title", ""))
-        parent = next(
-            (p for pt, p in pool if not _countries_conflict(c, p) and token_similarity(t, pt) >= SIM_THRESHOLD),
-            None,
-        )
+        parent = None
+        for pt, p in pool:
+            if _countries_conflict(c, p):
+                continue
+            gap = abs(int(c.get("ts_epoch") or 0) - int(p.get("ts_epoch") or 0))
+            if c.get("topic") in MARKET_MOVE_TOPICS and gap > MARKET_MERGE_WINDOW_SEC:
+                continue
+            if token_similarity(t, pt) >= SIM_THRESHOLD:
+                parent = p
+                break
         if parent is not None:
-            merge_related(parent, c)
+            upgraded = merge_related(parent, c)
             known.add(c["id"])
-            stats["merged"] += 1
+            if upgraded and parent.get("summarized"):
+                parent["triage_flag"] = "merged_refresh"
+                parent["summarized"] = False
+                stats["merged_refresh"] += 1
+            else:
+                stats["merged_silent"] += 1
             continue
         if any(token_similarity(t, rt) >= REJECT_SIM_THRESHOLD for rt in rej_pool):
             known.add(c["id"])
             stats["rejected_dup"] += 1
             continue
+        c["triage_flag"] = "new"
         accepted.append(c)
         pool.append((t, c))
         known.add(c["id"])
@@ -1339,6 +1233,7 @@ def triage_and_dedupe(
         it for it in items
         if it.get("origin") != "calendar" and (
             resummarize_all
+            or it.get("triage_flag") == "merged_refresh"
             or (not it.get("summarized") or not clean_txt(it.get("summary")))
             or (retag_days > 0 and int(it.get("v") or 1) < SCHEMA_VERSION and int(it.get("ts_epoch") or 0) >= retag_cut)
         )
@@ -1349,8 +1244,7 @@ def triage_and_dedupe(
     reproc_ids = {id(r) for r in reproc}
 
     recent = sorted(
-        (it for it in items
-         if it.get("origin") != "calendar" and int(it.get("ts_epoch") or 0) >= now_ts - 86400 and id(it) not in reproc_ids),
+        (it for it in items if it.get("origin") != "calendar" and int(it.get("ts_epoch") or 0) >= now_ts - 86400 and id(it) not in reproc_ids),
         key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)),
     )
     recent_titles = [it.get("title", "") for it in recent[:RECENT_TITLES_FOR_TRIAGE]]
@@ -1359,7 +1253,7 @@ def triage_and_dedupe(
     if queue and api_key and max_batches > 0:
         res = run_triage(queue, api_key, max_batches, time_left=time_left, min_time=min_time, recent_titles=recent_titles)
     elif queue and not api_key:
-        errors.append("GEMINI_API_KEY not set; triage skipped (items stay pending; no fallback summaries)")
+        errors.append("GEMINI_API_KEY not set; triage skipped")
     errors.extend(res["errors"])
 
     rejected_reproc: set[int] = set()
@@ -1370,8 +1264,8 @@ def triage_and_dedupe(
     items = [it for it in items if id(it) not in rejected_reproc]
     items.extend(it for it in res["kept"] if id(it) in pend_ids)
 
-    expired_pending = 0
     next_pending: list[dict] = []
+    expired_pending = 0
     for p in res["remaining"]:
         if id(p) not in pend_ids:
             continue
@@ -1409,10 +1303,8 @@ def taxonomy_meta() -> dict:
         "feed_topic_codes": FEED_TOPICS,
         "tags": TAGS,
         "retention_days": WINDOW_RETENTION_DAYS,
-        "countries": [{"code": c.code, "name": c.name, "region": c.region, "tier": c.tier} for c in COUNTRIES],
         "min_keep_importance": MIN_KEEP_IMPORTANCE,
         "schema_version": SCHEMA_VERSION,
-        "cluster_cap": {"normal": MAX_SAME_DAY_PER_CLUSTER, "importance_3": MAX_SAME_DAY_PER_CLUSTER_HI},
     }
 
 
