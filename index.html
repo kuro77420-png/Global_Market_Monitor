@@ -8,6 +8,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Global Monitor</title>
   <style>
+    /* ======================================================================
+       1.0 COMMON STYLES (Tokens, Layout, Top Chrome, Tables, Charts)
+       ====================================================================== */
     :root {
       --bg: #2b303a;
       --chrome: #232730;
@@ -36,7 +39,7 @@
       --c-3m: #0369a1;
       --c-1y: #be123c;
       --top-chrome-h: 112px;
-      --cal-head-h: 156px;
+      --cal-head-h: 176px;
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -49,23 +52,12 @@
       font-size: 15px;
       line-height: 1.46;
     }
-    .container {
-      width: 100%;
-      margin: 0 auto;
-    }
+    .container { width: 100%; margin: 0 auto; }
     @media (max-width: 768px) {
-      body {
-        padding: 8px 10px 56px;
-        min-width: 760px;
-      }
-      .container,
-      .news-frozen-footer-inner {
-        width: 744px;
-        max-width: 744px;
-      }
+      body { padding: 8px 10px 56px; min-width: 760px; }
+      .container, .news-frozen-footer-inner { width: 744px; max-width: 744px; }
     }
 
-    /* Sticky Top Chrome */
     .sticky-header-wrap {
       position: sticky;
       top: 0;
@@ -82,8 +74,7 @@
       padding: 9px 12px;
       margin-bottom: 6px;
     }
-    .topbar-row-1,
-    .topbar-row-2 {
+    .topbar-row-1, .topbar-row-2 {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -118,7 +109,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .zoom-btn:active { filter: brightness(1.15); }
     .zoom-lbl {
       min-width: 40px;
       text-align: center;
@@ -139,7 +129,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Main Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -163,67 +152,6 @@
       border-color: var(--accent);
     }
 
-    /* Markets Sub-bar */
-    .markets-subbar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 2px 0 4px;
-    }
-    .markets-subbar.active { display: flex; }
-    .jump-chips {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-    }
-    .jump-chips .chip {
-      flex: 0 0 auto;
-      background: var(--chrome);
-      color: var(--panel);
-      border-color: var(--chrome-edge);
-      font-size: 13.5px;
-      padding: 4px 10px;
-      min-height: 31px;
-    }
-    .asof-bar {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--panel);
-      font-size: 13px;
-      flex-shrink: 0;
-    }
-    .asof-bar label {
-      font-weight: 600;
-      color: var(--chrome-text);
-      white-space: nowrap;
-    }
-    .asof-bar input {
-      min-height: 30px;
-      border-radius: 7px;
-      border: 1px solid var(--chrome-edge);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 2px 6px;
-      font-size: 13px;
-      width: 122px;
-    }
-    .asof-bar button {
-      min-height: 30px;
-      border-radius: 7px;
-      border: 1px solid var(--chrome-edge);
-      background: var(--chrome-btn);
-      color: var(--panel-alt);
-      padding: 4px 9px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .asof-bar button:active { background: var(--accent); border-color: var(--accent); }
-
-    /* Buttons, Chips & Selects */
     .chip, .slicer-select {
       min-height: 28px;
       padding: 3px 10px;
@@ -234,10 +162,7 @@
       border: 1px solid var(--border);
       cursor: pointer;
     }
-    .slicer-select {
-      border-radius: 7px;
-      min-width: 140px;
-    }
+    .slicer-select { border-radius: 7px; min-width: 140px; }
     .chip.active {
       background: var(--accent);
       color: var(--panel-alt);
@@ -266,18 +191,18 @@
       border-color: var(--border);
       font-weight: 600;
     }
-    .action-btn:active { filter: brightness(1.1); }
 
-    /* Panels & Cards */
     .tab-panel {
       display: none;
       --tab-scale: 1;
+      --tab-accent: var(--accent);
       font-size: calc(15px * var(--tab-scale));
     }
     .tab-panel.active { display: block; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--tab-accent);
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
@@ -297,11 +222,7 @@
       font-weight: 700;
       color: var(--text);
     }
-    .sec-desc {
-      color: var(--muted);
-      font-size: calc(13px * var(--tab-scale));
-      margin-bottom: 9px;
-    }
+    .sec-desc { color: var(--muted); font-size: calc(13px * var(--tab-scale)); margin-bottom: 9px; }
     .filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -318,151 +239,6 @@
       min-width: 62px;
     }
 
-    /* Sticky Calendar Controls + Table Column Header */
-    .cal-sticky-head {
-      position: sticky;
-      top: var(--top-chrome-h);
-      z-index: 32;
-      background: var(--panel);
-      padding-top: 2px;
-      padding-bottom: 8px;
-      margin-bottom: 0;
-      border-bottom: 1px solid var(--border);
-    }
-    #tab-calendar .tbl-wrap {
-      overflow: visible;
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-      border-top: none;
-    }
-    #tab-calendar thead th {
-      position: sticky;
-      top: calc(var(--top-chrome-h) + var(--cal-head-h));
-      z-index: 30;
-      background: var(--panel-2);
-      box-shadow: 0 1px 0 var(--border);
-    }
-
-    .lead-synthesis-box,
-    .expectations-panel {
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .lead-synthesis-box { border-left: 4px solid var(--accent); }
-    .expectations-panel { margin-top: 12px; margin-bottom: 0; border-radius: 8px; }
-    .lead-synthesis-title,
-    .expectations-panel-title {
-      font-weight: 700;
-      font-size: calc(13.5px * var(--tab-scale));
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-    .expectations-panel-title { margin-bottom: 6px; }
-    .lead-synthesis-body {
-      font-size: calc(14px * var(--tab-scale));
-      line-height: 1.5;
-      color: var(--text);
-    }
-    .expectations-note {
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
-      font-size: calc(12px * var(--tab-scale));
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    /* Sticky News Header + Footer */
-    .news-sticky-head {
-      position: sticky;
-      top: var(--top-chrome-h);
-      z-index: 30;
-      background: var(--panel);
-      padding-bottom: 6px;
-      margin-bottom: 4px;
-      border-bottom: 1px solid var(--border);
-    }
-    .news-filters-wrap {
-      display: flex;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .news-filters-rows {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .news-filters-rows .filter-row:last-child { margin-bottom: 0; }
-    .load-more-side-btn {
-      flex: 0 0 auto;
-      min-width: 84px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: var(--panel-alt);
-      font-size: calc(12.5px * var(--tab-scale));
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      line-height: 1.25;
-    }
-    .load-more-side-btn:active { filter: brightness(1.12); }
-
-    .news-frozen-footer {
-      display: none;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
-      background: var(--chrome);
-      color: var(--chrome-text);
-      border-top: 1px solid var(--chrome-border);
-      padding: 7px 14px;
-      font-size: 12px;
-      line-height: 1.35;
-    }
-    .news-frozen-footer.active { display: block; }
-    .news-frozen-footer-inner {
-      width: 100%;
-      margin: 0 auto;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sec-footer {
-      margin-top: 9px;
-      padding-top: 7px;
-      border-top: 1px dashed var(--border);
-      font-size: calc(11.8px * var(--tab-scale));
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .expectations-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px 12px;
-    }
-    .exp-item {
-      font-size: calc(12.5px * var(--tab-scale));
-      line-height: 1.38;
-      padding: 5px 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-    .exp-item strong { color: var(--text); }
-
-    /* Uniform Standard Tables */
     .tbl-wrap {
       width: 100%;
       border: 1px solid var(--border);
@@ -484,19 +260,11 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    th {
-      color: var(--muted);
-      font-weight: 700;
-      background: var(--panel-2);
-    }
+    th { color: var(--muted); font-weight: 700; background: var(--panel-2); }
     td { font-variant-numeric: tabular-nums; }
     th:first-child, td:first-child { text-align: left; padding-left: 6px; }
 
-    tr.grp-row td {
-      background: var(--panel-2);
-      font-weight: 700;
-      text-align: left;
-    }
+    tr.grp-row td { background: var(--panel-2); font-weight: 700; text-align: left; }
     tr.sub-grp-row td {
       background: var(--panel-alt);
       color: var(--text);
@@ -505,156 +273,81 @@
       text-align: left;
       padding-left: 10px;
     }
-    #tab-calendar tr.sub-grp-row td {
-      background: var(--cal-country-bg);
-      color: var(--text);
-      border-top: 1px solid var(--border);
-      padding-left: 12px;
-    }
     tr.sub-row td:first-child { padding-left: 14px; color: var(--muted); }
-    tr.cal-act td { background: var(--panel-alt); }
-    tr.cal-up td { background: var(--tint-soft); }
-    tr.hy-ig-row td,
-    tr.avg-row td,
-    tr.regime-row td {
-      font-weight: 400;
-      background: var(--tint-soft);
-    }
-
-    /* Rates Main Table */
-    #tab-rates .scroll-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-    #tab-rates .scroll-table-wrap table {
-      min-width: 1540px;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: calc(13.5px * var(--tab-scale));
-    }
-    #tab-rates .scroll-table-wrap th,
-    #tab-rates .scroll-table-wrap td {
-      border-right: 1px solid var(--border);
-      padding: 6px 8px;
-      min-width: 88px;
-      white-space: nowrap;
-      overflow-wrap: normal;
-      word-break: normal;
-      font-size: calc(13.5px * var(--tab-scale));
-    }
-    th.group-hdr {
-      text-align: center;
-      letter-spacing: 0.02em;
-      background: var(--panel-2);
-      color: var(--text);
-      border-left: 1px solid var(--border);
-    }
-    td.col-even { background-color: var(--panel); }
-    td.col-odd { background-color: var(--panel-alt); }
-    td.col-even:first-of-type,
-    td.col-odd:first-of-type,
-    th.sub-even-start,
-    th.sub-odd-start {
-      border-left: 1px solid var(--border);
-    }
-    #tab-rates .scroll-table-wrap th.sticky-col-1,
-    #tab-rates .scroll-table-wrap td.sticky-col-1 {
-      position: sticky;
-      left: 0;
-      z-index: 3;
-      width: 205px;
-      min-width: 205px;
-      max-width: 205px;
-      background: var(--panel);
-    }
-    #tab-rates .scroll-table-wrap th.sticky-col-2,
-    #tab-rates .scroll-table-wrap td.sticky-col-2 {
-      position: sticky;
-      left: 205px;
-      z-index: 3;
-      width: 90px;
-      min-width: 90px;
-      max-width: 90px;
-      background: var(--panel);
-      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
-    }
-    #tab-rates .scroll-table-wrap th.sticky-col-1,
-    #tab-rates .scroll-table-wrap th.sticky-col-2 {
-      background: var(--panel-2);
-      z-index: 4;
-    }
-    #tab-rates .scroll-table-wrap tr.grp-row td { background: var(--panel-2); }
-
+    tr.hy-ig-row td, tr.avg-row td, tr.regime-row td { font-weight: 400; background: var(--tint-soft); }
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
     .muted { color: var(--muted); }
 
-    /* Takeaways */
-    .takeaway-box {
-      background: var(--panel-2);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      padding: 8px 11px;
+    .sec-footer {
       margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      font-size: calc(11.8px * var(--tab-scale));
+      color: var(--muted);
+      line-height: 1.4;
     }
-    .takeaway-box:empty { display: none; }
-    .takeaway-title {
-      font-weight: 700;
-      font-size: calc(12.5px * var(--tab-scale));
-      margin-bottom: 2px;
-      color: var(--accent);
-    }
-    .takeaway-body {
-      color: var(--text);
-      font-size: calc(13.2px * var(--tab-scale));
-      line-height: 1.44;
-    }
-    .src-bracket {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: calc(12px * var(--tab-scale));
-      margin-left: 4px;
-      white-space: nowrap;
-    }
-    .src-bracket:hover { text-decoration: underline; }
 
-    /* Charts */
-    .chart-controls {
-      display: flex;
-      flex-wrap: wrap;
+    /* 2.0 MARKETS TAB STYLES */
+    #tab-markets { --tab-accent: #b45309; }
+    .markets-subbar {
+      display: none;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-top: 4px;
-      margin-bottom: 6px;
+      padding: 2px 0 4px;
     }
-    .chart-controls .filter-row { margin-bottom: 0; }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 14px;
-      font-size: calc(13px * var(--tab-scale));
-      color: var(--muted);
-      align-items: center;
-      margin-bottom: 6px;
+    .markets-subbar.active { display: flex; }
+    .jump-chips { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .jump-chips .chip {
+      flex: 0 0 auto;
+      background: var(--chrome);
+      color: var(--panel);
+      border-color: var(--chrome-edge);
+      font-size: 13.5px;
+      padding: 4px 10px;
+      min-height: 31px;
     }
-    .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
-    .chart-box {
-      width: 100%;
+    .asof-bar { display: flex; align-items: center; gap: 5px; color: var(--panel); font-size: 13px; flex-shrink: 0; }
+    .asof-bar label { font-weight: 600; color: var(--chrome-text); white-space: nowrap; }
+    .asof-bar input {
+      min-height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--chrome-edge);
       background: var(--panel-2);
+      color: var(--text);
+      padding: 2px 6px;
+      font-size: 13px;
+      width: 122px;
+    }
+    .asof-bar button {
+      min-height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--chrome-edge);
+      background: var(--chrome-btn);
+      color: var(--panel-alt);
+      padding: 4px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lead-synthesis-box {
+      background: var(--panel-alt);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+      border-left: 4px solid var(--tab-accent);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
+    .lead-synthesis-title { font-weight: 700; font-size: calc(13.5px * var(--tab-scale)); color: var(--tab-accent); margin-bottom: 4px; }
+    .lead-synthesis-body { font-size: calc(14px * var(--tab-scale)); line-height: 1.5; color: var(--text); }
+    .chart-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; margin-bottom: 6px; }
+    .chart-controls .filter-row { margin-bottom: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: calc(13px * var(--tab-scale)); color: var(--muted); align-items: center; margin-bottom: 6px; }
+    .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
+    .chart-box { width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .chart-box svg { display: block; width: 100%; height: auto; }
-    .chart-hint {
-      font-size: calc(12.5px * var(--tab-scale));
-      color: var(--muted);
-      margin: 5px 2px 7px;
-    }
+    .chart-hint { font-size: calc(12.5px * var(--tab-scale)); color: var(--muted); margin: 5px 2px 7px; }
     .inspect-bar {
       font-size: calc(13.5px * var(--tab-scale));
       color: var(--text);
@@ -665,112 +358,154 @@
       line-height: 1.45;
       min-height: 32px;
     }
+    .takeaway-box { background: var(--panel-2); border-left: 3px solid var(--tab-accent); border-radius: 8px; padding: 8px 11px; margin-top: 9px; }
+    .takeaway-box:empty { display: none; }
+    .takeaway-title { font-weight: 700; font-size: calc(12.5px * var(--tab-scale)); margin-bottom: 2px; color: var(--tab-accent); }
+    .takeaway-body { color: var(--text); font-size: calc(13.2px * var(--tab-scale)); line-height: 1.44; }
+    .src-bracket { color: var(--tab-accent); text-decoration: none; font-weight: 600; font-size: calc(12px * var(--tab-scale)); margin-left: 4px; white-space: nowrap; }
 
-    /* News */
-    .news-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
-    .news-item:last-child { border-bottom: none; }
-    .news-head {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 4px;
-      font-size: calc(12.5px * var(--tab-scale));
+    /* 3.0 RATES TAB STYLES */
+    #tab-rates { --tab-accent: #0f766e; }
+    #tab-rates .scroll-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
+    #tab-rates .scroll-table-wrap table { min-width: 1540px; border-collapse: separate; border-spacing: 0; font-size: calc(13.5px * var(--tab-scale)); }
+    #tab-rates .scroll-table-wrap th, #tab-rates .scroll-table-wrap td {
+      border-right: 1px solid var(--border);
+      padding: 6px 8px;
+      min-width: 88px;
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
+      font-size: calc(13.5px * var(--tab-scale));
     }
-    .badge {
+    th.group-hdr { text-align: center; letter-spacing: 0.02em; background: var(--panel-2); color: var(--text); border-left: 1px solid var(--border); }
+    td.col-even { background-color: var(--panel); }
+    td.col-odd { background-color: var(--panel-alt); }
+    #tab-rates .scroll-table-wrap th.sticky-col-1, #tab-rates .scroll-table-wrap td.sticky-col-1 {
+      position: sticky; left: 0; z-index: 3; width: 205px; min-width: 205px; max-width: 205px; background: var(--panel);
+    }
+    #tab-rates .scroll-table-wrap th.sticky-col-2, #tab-rates .scroll-table-wrap td.sticky-col-2 {
+      position: sticky; left: 205px; z-index: 3; width: 90px; min-width: 90px; max-width: 90px; background: var(--panel); box-shadow: 2px 0 4px rgba(0,0,0,0.08);
+    }
+    #tab-rates .scroll-table-wrap th.sticky-col-1, #tab-rates .scroll-table-wrap th.sticky-col-2 { background: var(--panel-2); z-index: 4; }
+    #tab-rates .scroll-table-wrap tr.grp-row td { background: var(--panel-2); }
+    .expectations-panel { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+    .expectations-panel-title { font-weight: 700; font-size: calc(13.5px * var(--tab-scale)); color: var(--tab-accent); margin-bottom: 6px; }
+    .expectations-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; }
+    .exp-item { font-size: calc(12.5px * var(--tab-scale)); line-height: 1.38; padding: 5px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
+    .expectations-note { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: calc(12px * var(--tab-scale)); color: var(--muted); }
+
+    /* 4.0 CALENDAR TAB STYLES */
+    #tab-calendar { --tab-accent: #0369a1; }
+    #tab-calendar .chip.active { background: var(--tab-accent); border-color: var(--tab-accent); }
+    #tab-calendar .action-btn { background: var(--tab-accent); border-color: var(--tab-accent); }
+    .cal-sticky-head {
+      position: sticky;
+      top: var(--top-chrome-h);
+      z-index: 32;
+      background: var(--panel);
+      padding-top: 2px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    #tab-calendar .tbl-wrap { overflow: visible; border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; }
+    #tab-calendar thead th {
+      position: sticky;
+      top: calc(var(--top-chrome-h) + var(--cal-head-h));
+      z-index: 30;
       background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: calc(11.5px * var(--tab-scale));
-      font-weight: 700;
-      color: var(--accent);
+      box-shadow: 0 1px 0 var(--border);
     }
-    .news-title {
-      font-weight: 600;
-      font-size: calc(15px * var(--tab-scale));
-      line-height: 1.4;
-      color: var(--text);
-      text-decoration: none;
-      display: block;
+    #tab-calendar tr.tier-row td { background: var(--panel-2); color: var(--tab-accent); font-weight: 700; text-align: left; }
+    #tab-calendar tr.sub-grp-row td { background: var(--cal-country-bg); color: var(--text); border-top: 1px solid var(--border); padding-left: 12px; }
+    #tab-calendar tr.cal-act td { background: var(--panel-alt); }
+    #tab-calendar tr.cal-up td { background: var(--tint-soft); }
+
+    /* 5.0 NEWS TAB STYLES */
+    #tab-news { --tab-accent: #7c3aed; }
+    #tab-news .chip.active { background: var(--tab-accent); border-color: var(--tab-accent); }
+    .news-sticky-head {
+      position: sticky;
+      top: var(--top-chrome-h);
+      z-index: 30;
+      background: var(--panel);
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
     }
-    .news-title:hover { text-decoration: underline; }
-    .news-summary {
-      color: var(--muted);
-      font-size: calc(14px * var(--tab-scale));
-      line-height: 1.46;
-      margin-top: 3px;
-    }
-    .news-rel {
+    .news-filters-wrap { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; }
+    .news-filters-rows { flex: 1 1 auto; min-width: 0; }
+    .load-more-side-btn {
+      flex: 0 0 auto;
+      min-width: 84px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--tab-accent);
+      background: var(--tab-accent);
+      color: var(--panel-alt);
       font-size: calc(12.5px * var(--tab-scale));
-      color: var(--muted);
-      margin-top: 4px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .news-rel a { color: var(--accent); text-decoration: none; padding: 2px 0; }
+    .news-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .news-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; font-size: calc(12.5px * var(--tab-scale)); }
+    .badge { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: calc(11.5px * var(--tab-scale)); font-weight: 700; color: var(--tab-accent); }
+    .news-title { font-weight: 600; font-size: calc(15px * var(--tab-scale)); line-height: 1.4; color: var(--text); text-decoration: none; display: block; }
+    .news-summary { color: var(--muted); font-size: calc(14px * var(--tab-scale)); line-height: 1.46; margin-top: 3px; }
+    .news-rel { font-size: calc(12.5px * var(--tab-scale)); color: var(--muted); margin-top: 4px; }
+    .news-rel a { color: var(--tab-accent); text-decoration: none; }
+    .news-frozen-footer {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 50;
+      background: var(--chrome);
+      color: var(--chrome-text);
+      border-top: 1px solid var(--chrome-border);
+      padding: 7px 14px;
+      font-size: 12px;
+    }
+    .news-frozen-footer.active { display: block; }
+    .news-frozen-footer-inner { width: 100%; margin: 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Side Tab Buttons & Toast */
     .side-nav {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 60;
-      width: 42px;
-      height: 58px;
-      border: 1px solid var(--chrome-border);
-      background: var(--chrome);
-      color: var(--panel-alt);
-      font-size: 24px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 0 2px;
+      position: fixed; top: 50%; transform: translateY(-50%); z-index: 60;
+      width: 42px; height: 58px; border: 1px solid var(--chrome-border);
+      background: var(--chrome); color: var(--panel-alt); font-size: 24px; cursor: pointer;
     }
     .side-nav.prev { right: 48px; border-radius: 10px 0 0 10px; }
     .side-nav.next { right: 4px; border-radius: 0 10px 10px 0; }
-    .side-nav:active { background: var(--accent); }
-
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--chrome-deep);
-      color: var(--panel-alt);
-      padding: 9px 16px;
-      border-radius: 9px;
-      font-size: 13.5px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all .25s;
-      z-index: 100;
-      max-width: 90%;
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+      background: var(--chrome-deep); color: var(--panel-alt); padding: 9px 16px;
+      border-radius: 9px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 100;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div class="container" id="appContainer">
+    <!-- 1.0 COMMON TOP CHROME -->
     <div class="sticky-header-wrap" id="topStickyWrap">
       <header class="topbar">
         <div class="topbar-row-1">
           <h1>Global Monitor</h1>
           <div class="zoom-group" aria-label="Font size zoom">
-            <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Decrease font size">A&minus;</button>
+            <button type="button" class="zoom-btn" id="zoomOutBtn">A&minus;</button>
             <span class="zoom-lbl" id="zoomLbl">100%</span>
-            <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Increase font size">A+</button>
+            <button type="button" class="zoom-btn" id="zoomInBtn">A+</button>
           </div>
         </div>
         <div class="topbar-row-2">
           <div class="submeta" id="topMeta">Loading data.json...</div>
         </div>
       </header>
-
       <nav class="tabs" id="tabBar">
         <button type="button" class="tab-btn active" data-tab="markets">Markets</button>
         <button type="button" class="tab-btn" data-tab="rates">Rates</button>
         <button type="button" class="tab-btn" data-tab="calendar">Calendar</button>
         <button type="button" class="tab-btn" data-tab="news">News</button>
       </nav>
-
       <div class="markets-subbar active" id="marketsSubbar">
         <div class="jump-chips" id="marketsJump">
           <button type="button" class="chip" data-jump="sec-curve">Curve</button>
@@ -789,16 +524,15 @@
       </div>
     </div>
 
-    <!-- TAB 1: MARKETS -->
+    <!-- 2.0 MARKETS TAB -->
     <section id="tab-markets" class="tab-panel active">
       <div class="lead-synthesis-box" id="marketsLeadSynthesis"></div>
-
       <div class="card" id="sec-curve">
         <h2 id="ustCurveTitle">Curve</h2>
         <div class="chart-controls">
           <button type="button" class="chip multi-toggle" id="ustMultiBtn" aria-pressed="false">Multi-select: OFF</button>
           <div class="filter-row" id="ustCurveButtons">
-            <span class="filter-label">Compare to</span>
+            <span class="filter-label">Compare</span>
             <button type="button" class="chip active" data-horizon="chg_1d">&Delta; 1D</button>
             <button type="button" class="chip" data-horizon="chg_1w">&Delta; 1W</button>
             <button type="button" class="chip" data-horizon="chg_1m">&Delta; 1M</button>
@@ -806,95 +540,58 @@
             <button type="button" class="chip" data-horizon="chg_1y">&Delta; 1Y</button>
           </div>
         </div>
-        <div class="legend" id="curveLegend"><span><i style="background:var(--accent);"></i>Latest</span></div>
+        <div class="legend" id="curveLegend"></div>
         <div class="chart-box"><svg id="ustCurveSvg"></svg></div>
         <div class="chart-hint">Tap any filled dot for latest yield, or a hollow dot on a dashed line to inspect prior values.</div>
-        <div class="inspect-bar" id="curveInspectBar">Tap any filled dot on the curve to inspect yield &amp; period shifts.</div>
+        <div class="inspect-bar" id="curveInspectBar"></div>
         <div class="takeaway-box" id="ustExpectationsTakeawayBox"></div>
         <div class="sec-footer" id="footer-curve"></div>
       </div>
-
       <div class="card" id="sec-ust">
         <h2 id="ustUnifiedTitle">UST</h2>
-        <div class="sec-desc">Benchmark par yields, curve movement, key spreads, and SOFR / TIPS breakevens &amp; real yield.</div>
         <div class="tbl-wrap"><table>
-          <colgroup>
-            <col style="width: 28%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>UST</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th>
-            </tr>
-          </thead>
+          <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
+          <thead><tr><th>UST</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
           <tbody id="ustUnifiedBody"></tbody>
         </table></div>
         <div class="takeaway-box" id="ustTakeawayBox"></div>
         <div class="sec-footer" id="footer-ust"></div>
       </div>
-
       <div class="card" id="sec-credit">
         <h2 id="oasTitle">OAS</h2>
-        <div class="sec-desc">Option-adjusted spreads in bps. Latest data lags by 2 working days.</div>
         <div class="tbl-wrap"><table>
-          <colgroup>
-            <col style="width: 28%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>OAS</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th>
-            </tr>
-          </thead>
+          <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
+          <thead><tr><th>OAS</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
           <tbody id="oasBody"></tbody>
         </table></div>
         <div class="takeaway-box" id="creditTakeawayBox"></div>
         <div class="sec-footer" id="footer-credit"></div>
       </div>
-
       <div class="card" id="sec-equity">
         <h2 id="eqTitle">Equity</h2>
         <div class="tbl-wrap"><table>
-          <colgroup>
-            <col style="width: 28%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Equity</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th>
-            </tr>
-          </thead>
+          <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
+          <thead><tr><th>Equity</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
           <tbody id="eqBody"></tbody>
         </table></div>
         <div class="takeaway-box" id="equitiesTakeawayBox"></div>
         <div class="sec-footer" id="footer-equity"></div>
       </div>
-
       <div class="card" id="sec-fx">
         <h2 id="fxTitle">FX</h2>
         <div class="tbl-wrap"><table>
-          <colgroup>
-            <col style="width: 28%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>FX</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th>
-            </tr>
-          </thead>
+          <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
+          <thead><tr><th>FX</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
           <tbody id="fxBody"></tbody>
         </table></div>
         <div class="takeaway-box" id="fxTakeawayBox"></div>
         <div class="sec-footer" id="footer-fx"></div>
       </div>
-
       <div class="card" id="sec-comm">
         <h2 id="commTitle">Commodity</h2>
         <div class="tbl-wrap"><table>
-          <colgroup>
-            <col style="width: 28%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Commodity</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th>
-            </tr>
-          </thead>
+          <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
+          <thead><tr><th>Commodity</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
           <tbody id="commBody"></tbody>
         </table></div>
         <div class="takeaway-box" id="commoditiesTakeawayBox"></div>
@@ -902,38 +599,34 @@
       </div>
     </section>
 
-    <!-- TAB 2: RATES -->
+    <!-- 3.0 RATES TAB -->
     <section id="tab-rates" class="tab-panel">
       <div class="card" id="sec-policy">
         <h2 id="policyTableTitle">Policy Rates, Sovereign 10Y Yields &amp; 5Y CDS</h2>
-        <div class="scroll-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="sticky-col-1" style="text-align:left; border-right:none;">Sovereign</th>
-                <th class="sticky-col-2"></th>
-                <th colspan="5" class="group-hdr">Policy Rate (BIS)</th>
-                <th colspan="4" class="group-hdr">&Delta; Policy Gap (bps)</th>
-                <th colspan="4" class="group-hdr">&Delta; Sovereign 10Y Yield (WGB)</th>
-                <th colspan="4" class="group-hdr">&Delta; 5Y CDS &amp; PD (WGB)</th>
-              </tr>
-              <tr>
-                <th class="sticky-col-1">Economy</th>
-                <th class="sticky-col-2">Rating</th>
-                <th>Policy</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 6M</th><th>&Delta; 1Y</th>
-                <th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 6M</th><th>&Delta; 1Y</th>
-                <th>10Y</th><th>&Delta; 1M</th><th>&Delta; 6M</th><th>&Delta; 1Y</th>
-                <th>5Y CDS</th><th>&Delta; 1M</th><th>&Delta; 6M</th><th>PD</th>
-              </tr>
-            </thead>
-            <tbody id="policyYieldBody"></tbody>
-          </table>
-        </div>
+        <div class="scroll-table-wrap"><table>
+          <thead>
+            <tr>
+              <th class="sticky-col-1" style="text-align:left;border-right:none;">Sovereign</th>
+              <th class="sticky-col-2"></th>
+              <th colspan="5" class="group-hdr">Policy Rate (BIS)</th>
+              <th colspan="4" class="group-hdr">&Delta; Policy Gap (bps)</th>
+              <th colspan="4" class="group-hdr">&Delta; Sovereign 10Y Yield (WGB)</th>
+              <th colspan="4" class="group-hdr">&Delta; 5Y CDS &amp; PD (WGB)</th>
+            </tr>
+            <tr>
+              <th class="sticky-col-1">Economy</th><th class="sticky-col-2">Rating</th>
+              <th>Policy</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 6M</th><th>&Delta; 1Y</th>
+              <th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 6M</th><th>&Delta; 1Y</th>
+              <th>10Y</th><th>&Delta; 1M</th><th>&Delta; 6M</th><th>&Delta; 1Y</th>
+              <th>5Y CDS</th><th>&Delta; 1M</th><th>&Delta; 6M</th><th>PD</th>
+            </tr>
+          </thead>
+          <tbody id="policyYieldBody"></tbody>
+        </table></div>
         <div class="takeaway-box" id="ratesTakeawayBox"></div>
         <div class="expectations-panel" id="ratesExpectationsPanel"></div>
         <div class="sec-footer" id="footer-rates-table"></div>
       </div>
-
       <div class="card" id="sec-sovcurve">
         <h2 id="sovCurveTitle">Curve</h2>
         <div class="chart-controls">
@@ -943,55 +636,52 @@
           </div>
           <button type="button" class="chip multi-toggle" id="sovMultiBtn" aria-pressed="false">Multi-select: OFF</button>
           <div class="filter-row" id="sovCurveButtons">
-            <span class="filter-label">Compare to</span>
+            <span class="filter-label">Compare</span>
             <button type="button" class="chip active" data-shorizon="chg_1m_bp">&Delta; 1M</button>
             <button type="button" class="chip" data-shorizon="chg_6m_bp">&Delta; 6M</button>
             <button type="button" class="chip" data-shorizon="chg_12m_bp">&Delta; 1Y</button>
           </div>
         </div>
-        <div class="legend" id="sovCurveLegend"><span><i style="background:var(--accent);"></i>Latest</span></div>
+        <div class="legend" id="sovCurveLegend"></div>
         <div class="chart-box"><svg id="sovCurveSvg"></svg></div>
-        <div class="chart-hint">Tap any filled dot for latest yield, or a hollow dot on a dashed line to inspect prior values. Tenors plotted: 3M, 6M, 1Y, 3Y, 5Y, 7Y, 10Y, 20Y.</div>
-        <div class="inspect-bar" id="sovCurveInspectBar">Select a country and tap any filled dot to inspect yield &amp; changes.</div>
+        <div class="inspect-bar" id="sovCurveInspectBar"></div>
         <div class="sec-footer" id="footer-sov-curve"></div>
       </div>
     </section>
 
-    <!-- TAB 3: CALENDAR -->
+    <!-- 4.0 CALENDAR TAB -->
     <section id="tab-calendar" class="tab-panel">
       <div class="card">
         <div class="cal-sticky-head" id="calStickyHead">
           <div class="card-title-row">
             <h2>Economic Calendar</h2>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span class="sec-desc" id="calWindowDesc" style="margin:0;">7d past · today · 7d ahead</span>
               <button type="button" class="action-btn" id="calOlderWeekBtn">Load -7d</button>
               <button type="button" class="action-btn" id="calNewerWeekBtn">Load +7d</button>
               <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
             </div>
           </div>
+          <div class="filter-row" id="calTierTypeFilters"></div>
           <div class="filter-row" id="calRegionFilters"></div>
           <div class="filter-row" id="calCountryFilters"></div>
-          <div class="filter-row" id="calTypeFilters"></div>
         </div>
-        <div class="tbl-wrap">
-          <table>
-            <colgroup>
-              <col style="width: 36%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 13.33%;" /><col style="width: 13.33%;" /><col style="width: 13.34%;" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Indicator</th><th>Date</th><th>Time</th><th>Act</th><th>Fcst</th><th>Prior</th>
-              </tr>
-            </thead>
-            <tbody id="calendarBody"></tbody>
-          </table>
-        </div>
+        <div class="tbl-wrap"><table>
+          <colgroup>
+            <col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Indicator</th><th>Country</th><th>Date</th><th>Time</th><th>Actual</th><th>Forecast</th><th>Prior</th>
+            </tr>
+          </thead>
+          <tbody id="calendarBody"></tbody>
+        </table></div>
         <div class="sec-footer" id="footer-calendar"></div>
       </div>
     </section>
 
-    <!-- TAB 4: NEWS -->
+    <!-- 5.0 NEWS TAB -->
     <section id="tab-news" class="tab-panel">
       <div class="card">
         <div class="news-sticky-head">
@@ -1031,12 +721,14 @@
   <footer class="news-frozen-footer" id="newsFrozenFooter">
     <div class="news-frozen-footer-inner" id="newsFrozenFooterText">Sources: Google News RSS + Gemini triage.</div>
   </footer>
-
-  <button type="button" class="side-nav prev" id="prevTabBtn" title="Previous tab" aria-label="Previous tab">&#8249;</button>
-  <button type="button" class="side-nav next" id="nextTabBtn" title="Next tab" aria-label="Next tab">&#8250;</button>
+  <button type="button" class="side-nav prev" id="prevTabBtn" aria-label="Previous tab">&#8249;</button>
+  <button type="button" class="side-nav next" id="nextTabBtn" aria-label="Next tab">&#8250;</button>
   <div class="toast" id="toast" role="status"></div>
 
   <script>
+    // ========================================================================
+    // 1.0 COMMON AREA
+    // ========================================================================
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
     const REGION_NAMES = {
@@ -1047,33 +739,12 @@
       LTAM: "Latin America",
       OTH: "Other",
     };
-    const CAL_TYPES = ["GDP", "Inflation", "Labor", "Policy Rate", "Sentiment", "Others"];
-    const COUNTRY_NAMES = {
-      US: "United States",
-      CA: "Canada",
-      EA: "Euro Area",
-      EU: "Euro Area",
-      GB: "United Kingdom",
-      DE: "Germany",
-      FR: "France",
-      IT: "Italy",
-      ES: "Spain",
-      CH: "Switzerland",
-      NO: "Norway",
-      SE: "Sweden",
-      IN: "India",
-      JP: "Japan",
-      AU: "Australia",
-      NZ: "New Zealand",
-      CN: "China",
-      KR: "South Korea",
-      BR: "Brazil",
-      MX: "Mexico",
-      SA: "Saudi Arabia",
-      AE: "United Arab Emirates",
-      EG: "Egypt",
-      TR: "Turkey",
+    const SOV_IMPORTANCE_RANK = {
+      US: 1, CA: 2, EA: 3, DE: 4, FR: 5, IT: 6, ES: 7, GB: 8, NO: 9, SE: 10,
+      CH: 11, AU: 12, NZ: 13, KR: 14, JP: 15, CN: 16, IN: 17, MX: 18, BR: 19,
+      SA: 20, AE: 21, EG: 22, TR: 23,
     };
+    const CAL_TYPES = ["GDP", "Inflation", "Labor", "Policy Rate", "Sentiment", "Others"];
     const SOV_REGIONS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
@@ -1083,170 +754,360 @@
     const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
     const SOV_CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"];
 
-    function cssVar(name, fallback) {
-      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-      return val || fallback;
-    }
-
-    const HORIZON_COLORS = {
-      "chg_1d": cssVar("--c-1d", "#475569"),
-      "chg_1w": cssVar("--c-1w", "#0f766e"),
-      "chg_1m": cssVar("--c-1m", "#7c3aed"),
-      "chg_3m": cssVar("--c-3m", "#0369a1"),
-      "chg_1y": cssVar("--c-1y", "#be123c"),
-      "chg_1m_bp": cssVar("--c-1m", "#7c3aed"),
-      "chg_6m_bp": cssVar("--c-3m", "#0369a1"),
-      "chg_12m_bp": cssVar("--c-1y", "#be123c")
-    };
-
-    const CREDIT_SID_TO_KEY = {
-      "BAMLC0A0CM": "us_ig_oas",
-      "BAMLC0A1CAAA": "us_aaa_oas",
-      "BAMLC0A2CAA": "us_aa_oas",
-      "BAMLC0A3CA": "us_a_oas",
-      "BAMLC0A4CBBB": "us_bbb_oas",
-      "BAMLH0A0HYM2": "us_hy_oas",
-      "BAMLH0A1HYBB": "us_bb_oas",
-      "BAMLH0A2HYB": "us_b_oas",
-      "BAMLH0A3HYC": "us_ccc_oas",
-      "BAMLHE00EHYIOAS": "euro_hy_oas",
-      "BAMLEMCBPIOAS": "em_corp_oas",
-      "BAMLEMIBHGCRPIOAS": "em_hg_corp_oas",
-      "BAMLEMHBHYCRPIOAS": "em_hy_corp_oas",
-      "BAMLEMEBCRPIEOAS": "euro_em_corp_oas",
-      "BAMLEMRECRPIEMEAOAS": "emea_em_corp_oas",
-      "BAMLEMRACRPIASIAOAS": "asia_em_corp_oas",
-      "BAMLEMRLCRPILAOAS": "latam_em_corp_oas"
-    };
-
     const STATE = {
-      data: null,
-      viewData: null,
-      activeAsOf: null,
-      tab: "markets",
-      region: "ALL",
-      topic: "ALL",
-      newsStep: 1,
-      ustHorizons: ["chg_1d"],
-      ustMulti: false,
-      sovMulti: false,
-      calActiveRegion: "ALL",
-      calActiveCountry: "ALL",
-      calActiveType: "ALL",
-      calExtraPastWeeks: 0,
-      calExtraFutureWeeks: 0,
-      inspectedTenor: null,
-      sovCountry: null,
-      sovHorizons: ["chg_1m_bp"],
-      sovInspectedTenor: null,
+      data: null, viewData: null, activeAsOf: null, tab: "markets",
+      region: "ALL", topic: "ALL", newsStep: 1,
+      ustHorizons: ["chg_1d"], ustMulti: false, sovMulti: false,
+      calActiveTier: "ALL", calActiveType: "ALL", calActiveRegion: "ALL", calActiveCountry: "ALL",
+      calExtraPastWeeks: 0, calExtraFutureWeeks: 0,
+      inspectedTenor: null, sovCountry: null, sovHorizons: ["chg_1m_bp"], sovInspectedTenor: null,
       histCache: { fed: null, yf: null, bq: null, news: null, wgb: null }
     };
 
-    function syncStickyOffsets() {
-      const topWrap = document.getElementById("topStickyWrap");
-      const calHead = document.getElementById("calStickyHead");
-      const root = document.documentElement;
-      if (topWrap) root.style.setProperty("--top-chrome-h", `${Math.ceil(topWrap.getBoundingClientRect().height)}px`);
-      if (calHead) root.style.setProperty("--cal-head-h", `${Math.ceil(calHead.getBoundingClientRect().height)}px`);
-    }
+    const cssVar = (n, f) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || f;
+    const HORIZON_COLORS = {
+      chg_1d: cssVar("--c-1d", "#475569"), chg_1w: cssVar("--c-1w", "#0f766e"),
+      chg_1m: cssVar("--c-1m", "#7c3aed"), chg_3m: cssVar("--c-3m", "#0369a1"),
+      chg_1y: cssVar("--c-1y", "#be123c"), chg_1m_bp: cssVar("--c-1m", "#7c3aed"),
+      chg_6m_bp: cssVar("--c-3m", "#0369a1"), chg_12m_bp: cssVar("--c-1y", "#be123c")
+    };
+    const CREDIT_SID_TO_KEY = {
+      BAMLC0A0CM: "us_ig_oas", BAMLC0A1CAAA: "us_aaa_oas", BAMLC0A2CAA: "us_aa_oas",
+      BAMLC0A3CA: "us_a_oas", BAMLC0A4CBBB: "us_bbb_oas", BAMLH0A0HYM2: "us_hy_oas",
+      BAMLH0A1HYBB: "us_bb_oas", BAMLH0A2HYB: "us_b_oas", BAMLH0A3HYC: "us_ccc_oas",
+      BAMLHE00EHYIOAS: "euro_hy_oas", BAMLEMCBPIOAS: "em_corp_oas",
+      BAMLEMIBHGCRPIOAS: "em_hg_corp_oas", BAMLEMHBHYCRPIOAS: "em_hy_corp_oas",
+      BAMLEMEBCRPIEOAS: "euro_em_corp_oas", BAMLEMRECRPIEMEAOAS: "emea_em_corp_oas",
+      BAMLEMRACRPIASIAOAS: "asia_em_corp_oas", BAMLEMRLCRPILAOAS: "latam_em_corp_oas"
+    };
 
-    function fmtNum(v, decimals = 2, suffix = "") {
-      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
-      return `${Number(v).toFixed(decimals)}${suffix}`;
-    }
-
-    function fmtComma(v, decimals = 0, suffix = "") {
-      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
-      return `${Number(v).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
-    }
+    const escapeHtml = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmtNum = (v, d = 2, s = "") => (v == null || v === "" || Number.isNaN(Number(v))) ? "--" : `${Number(v).toFixed(d)}${s}`;
+    const fmtComma = (v, d = 0, s = "") => (v == null || v === "" || Number.isNaN(Number(v))) ? "--" : `${Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}${s}`;
+    const setSectionFooter = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
 
     let toastTimer = null;
     function toast(msg) {
       const t = document.getElementById("toast");
       if (!t) return;
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
     }
 
-    function fmtSigned(v, decimals = 1, suffix = "", invertColor = false, skipZeroPct = false) {
-      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
+    function fmtSigned(v, dec = 1, suffix = "", inv = false, skipZero = false) {
+      if (v == null || v === "" || Number.isNaN(Number(v))) return "--";
       const n = Number(v);
-      if ((suffix === "%" || skipZeroPct) && Math.abs(n) < 1e-9) return "--";
-      const dec = (suffix === "%") ? ((Math.abs(n) >= 0.01 && Math.abs(n) < 0.1) ? 2 : 1) : decimals;
-      const sign = n > 0 ? "+" : "";
-      let cls = "";
-      if (n !== 0) {
-        const isGood = invertColor ? n < 0 : n > 0;
-        cls = isGood ? "pos" : "neg";
-      }
-      return `<span class="${cls}">${sign}${n.toFixed(dec)}${suffix}</span>`;
+      if ((suffix === "%" || skipZero) && Math.abs(n) < 1e-9) return "--";
+      const d = suffix === "%" ? ((Math.abs(n) >= 0.01 && Math.abs(n) < 0.1) ? 2 : 1) : dec;
+      const cls = n === 0 ? "" : ((inv ? n < 0 : n > 0) ? "pos" : "neg");
+      return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(d)}${suffix}</span>`;
     }
 
-    function fmtBpsInt(v, invertColor = true) {
-      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "--";
+    function fmtBpsInt(v, inv = true) {
+      if (v == null || v === "" || Number.isNaN(Number(v))) return "--";
       const n = Math.round(Number(v));
-      const sign = n > 0 ? "+" : "";
-      let cls = "";
-      if (n !== 0) {
-        const isGood = invertColor ? n < 0 : n > 0;
-        cls = isGood ? "pos" : "neg";
-      }
-      return `<span class="${cls}">${sign}${n} bps</span>`;
+      const cls = n === 0 ? "" : ((inv ? n < 0 : n > 0) ? "pos" : "neg");
+      return `<span class="${cls}">${n > 0 ? "+" : ""}${n} bps</span>`;
     }
 
-    function escapeHtml(s) {
-      return String(s == null ? "" : s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function syncStickyOffsets() {
+      const topWrap = document.getElementById("topStickyWrap");
+      const calHead = document.getElementById("calStickyHead");
+      if (topWrap) document.documentElement.style.setProperty("--top-chrome-h", `${Math.ceil(topWrap.getBoundingClientRect().height)}px`);
+      if (calHead) document.documentElement.style.setProperty("--cal-head-h", `${Math.ceil(calHead.getBoundingClientRect().height)}px`);
     }
 
-    function regionFullName(code) {
-      const r = String(code || "").trim().toUpperCase();
-      return REGION_NAMES[r] || r || "Other";
+    async function ensureStore(key, filename) {
+      if (STATE.histCache[key]) return STATE.histCache[key];
+      const resp = await fetch(`${filename}?ts=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} (${filename})`);
+      return (STATE.histCache[key] = await resp.json());
     }
 
-    function countryFullName(code) {
-      const c = String(code || "").trim().toUpperCase();
-      if (!c || c === "--") return "Other";
-      return COUNTRY_NAMES[c] || c;
-    }
-
+    // ========================================================================
+    // 2.0 MARKETS SECTION
+    // ========================================================================
+    const CHART_ARGS = {}, POPUP = {};
     function splitSentencesSafe(txt) {
-      const clean = String(txt || "").replace(/\s+/g, " ").trim();
-      if (!clean) return [];
-      const protectedStr = clean
-        .replace(/\bU\.S\./gi, "US_ABBR")
-        .replace(/\bU\.K\./gi, "UK_ABBR")
-        .replace(/\bNo\./gi, "NO_ABBR")
-        .replace(/(\d)\.(\d)/g, "$1_DOT_$2");
-      const rawParts = protectedStr.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [protectedStr];
-      return rawParts
-        .map(s =>
-          s
-            .replace(/US_ABBR/g, "U.S.")
-            .replace(/UK_ABBR/g, "U.K.")
-            .replace(/NO_ABBR/g, "No.")
-            .replace(/_DOT_/g, ".")
-            .trim()
-        )
-        .filter(Boolean);
+      const c = String(txt || "").replace(/\s+/g, " ").trim();
+      if (!c) return [];
+      const p = c.replace(/\bU\.S\./gi, "US_A").replace(/\bU\.K\./gi, "UK_A").replace(/(\d)\.(\d)/g, "$1_D_$2");
+      return (p.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [p]).map(s => s.replace(/US_A/g, "U.S.").replace(/UK_A/g, "U.K.").replace(/_D_/g, ".").trim()).filter(Boolean);
     }
-
-    function formatStaleLabel(labelText, itemAsOf, headerAsOf) {
-      if (!itemAsOf || itemAsOf === "--" || !headerAsOf || headerAsOf === "--" || String(itemAsOf) === String(headerAsOf)) {
-        return labelText;
+    function getNormalizedTakeaways(d) {
+      const raw = d && (d.takeaways !== undefined ? d.takeaways : d.takeaway);
+      if (Array.isArray(raw)) return raw.filter(x => x && typeof x === "object");
+      if (raw && typeof raw === "object") {
+        const sec = (raw.sections && typeof raw.sections === "object") ? raw.sections : raw;
+        return Object.entries(sec).filter(([, v]) => v && typeof v.text === "string").map(([k, v]) => ({ key: k, theme: v.title || k, text: v.text, links: v.links || [] }));
       }
-      const dt = new Date(`${itemAsOf}T00:00:00Z`);
-      const tag = !Number.isNaN(dt.getTime())
-        ? dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" })
-        : String(itemAsOf);
-      return `${labelText} (${tag})`;
+      return [];
+    }
+    function renderLeadSynthesis(d) {
+      const box = document.getElementById("marketsLeadSynthesis");
+      const cons = getNormalizedTakeaways(d).find(t => ["consolidation", "market consolidation"].includes(String(t.key || t.theme || "").trim().toLowerCase()));
+      if (!cons || !cons.text) { box.innerHTML = ""; return; }
+      const links = (cons.links || []).slice(0, 5).map(l => `<a class="src-bracket" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">[${escapeHtml(l.source || "Source")}]</a>`).join(" ");
+      box.innerHTML = `<div class="lead-synthesis-title">${escapeHtml(cons.theme || "Consolidated Cross-Asset Synthesis")}</div><div class="lead-synthesis-body">${escapeHtml(splitSentencesSafe(cons.text).slice(0, 6).join(" "))}${links ? " " + links : ""}</div>`;
+    }
+    function renderTakeawayBox(id, d, keys) {
+      const el = document.getElementById(id);
+      const lowered = (keys || []).map(k => k.toLowerCase());
+      const f = getNormalizedTakeaways(d).find(t => lowered.includes(String(t.key || "").toLowerCase()) || lowered.includes(String(t.theme || "").toLowerCase()));
+      if (!f || !f.text) { el.innerHTML = ""; return; }
+      const links = (f.links || []).slice(0, 3).map(l => `<a class="src-bracket" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">[${escapeHtml(l.source || "Source")}]</a>`).join(" ");
+      el.innerHTML = `${f.theme ? `<div class="takeaway-title">${escapeHtml(f.theme)}</div>` : ""}<div class="takeaway-body">${escapeHtml(splitSentencesSafe(f.text).slice(0, 3).join(" "))}${links ? " " + links : ""}</div>`;
+    }
+    function updateInspectBar(map, tenor, prefix, barId) {
+      const bar = document.getElementById(barId);
+      if (!tenor || !map || !map[tenor]) { bar.innerHTML = "Tap any filled dot on the curve to inspect."; return; }
+      const c = map[tenor];
+      if (prefix === "UST") {
+        const fb = v => (v == null || Number.isNaN(Number(v))) ? "--" : `${Number(v) * 100 >= 0 ? "+" : ""}${Math.round(Number(v) * 100)} bps`;
+        bar.innerHTML = `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · 1D: ${fb(c.chg_1d)} · 1W: ${fb(c.chg_1w)} · 1M: ${fb(c.chg_1m)} · 3M: ${fb(c.chg_3m)} · 1Y: ${fb(c.chg_1y)}`;
+      } else {
+        const fb = v => (v == null || Number.isNaN(Number(v))) ? "--" : `${Number(v) >= 0 ? "+" : ""}${Math.round(Number(v))} bps`;
+        bar.innerHTML = `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · 1M: ${fb(c.chg_1m_bp)} · 6M: ${fb(c.chg_6m_bp)} · 1Y: ${fb(c.chg_12m_bp)}`;
+      }
+    }
+    function renderCurveSvg(args) {
+      const { svgId, legendId, points, activeHorizons, horizonLabels, inspectedTenor, onSelectTenor, emptyMsg } = args;
+      CHART_ARGS[svgId] = args;
+      const horizons = (activeHorizons && activeHorizons.length) ? activeHorizons : [Object.keys(horizonLabels)[0]];
+      const accentCol = cssVar("--tab-accent", "#b45309"), fallbackCol = cssVar("--muted", "#5a6475"), gridCol = cssVar("--grid-line", "#c6cedb"), panelCol = cssVar("--panel", "#e9ecf1"), chromeCol = cssVar("--chrome", "#232730"), textCol = cssVar("--text", "#1f242d"), lightCol = cssVar("--panel-alt", "#f3f5f8");
+      const leg = document.getElementById(legendId);
+      if (leg) leg.innerHTML = `<span><i style="background:${accentCol};"></i>Latest</span>` + horizons.map(hk => `<span><i style="background:${HORIZON_COLORS[hk] || fallbackCol};"></i>${horizonLabels[hk] || hk} ago</span>`).join("");
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const W = Math.max(svg.parentElement.clientWidth || 0, 560), H = 240;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      if (!points || points.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${fallbackCol}" font-size="13">${escapeHtml(emptyMsg || "Curve pending")}</text>`; return; }
+      const vals = points.flatMap(p => [p.val, ...Object.entries(p.priors || {}).filter(([k, v]) => horizons.includes(k) && v != null).map(([, v]) => v)]);
+      const minV = Math.floor(Math.min(...vals) * 20) / 20, maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...vals) * 20) / 20), span = maxV - minV;
+      const padL = 56, padR = 20, padT = 22, padB = 28, w = W - padL - padR, h = H - padT - padB;
+      const yCoord = v => padT + (1 - (v - minV) / span) * h;
+      let grid = "";
+      for (let i = 0; i <= 4; i++) { const tv = minV + (span * i) / 4, ty = yCoord(tv); grid += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="${gridCol}" stroke-width="1" /><text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="${fallbackCol}" font-size="11.5">${tv.toFixed(2)}%</text>`; }
+      const coords = points.map((p, i) => ({ ...p, x: padL + (i / Math.max(1, points.length - 1)) * w, y: yCoord(p.val) }));
+      const priorPoly = horizons.map(hk => { const col = HORIZON_COLORS[hk] || fallbackCol; const pPts = coords.filter(c => c.priors && c.priors[hk] != null); return pPts.length >= 2 ? `<polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5,4" points="${pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ")}" />` : ""; }).join("");
+      const dots = coords.map(c => `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${inspectedTenor === c.tenor ? 6 : 4.5}" fill="${inspectedTenor === c.tenor ? textCol : accentCol}"></circle><circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`).join("");
+      const ticks = coords.map(c => `<text x="${c.x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${fallbackCol}" font-size="11.5">${escapeHtml(c.tenor)}</text>`).join("");
+      svg.innerHTML = `${grid}${priorPoly}<polyline fill="none" stroke="${accentCol}" stroke-width="2.6" points="${coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")}" />${dots}${ticks}`;
+      svg.querySelectorAll(".svg-pt").forEach(dot => dot.addEventListener("click", ev => { ev.stopPropagation(); onSelectTenor(dot.getAttribute("data-tenor")); }));
+    }
+    function renderUstCurveChart(curveMap, activeHorizons) {
+      const pts = CHART_TENORS.map(t => { const o = (curveMap && curveMap[t]) || {}; if (o.close == null) return null; const priors = {}; ["chg_1d","chg_1w","chg_1m","chg_3m","chg_1y"].forEach(hk => { if (o[hk] != null) priors[hk] = Number((Number(o.close) - Number(o[hk])).toFixed(4)); }); return { tenor: t, val: Number(o.close), priors }; }).filter(Boolean);
+      renderCurveSvg({ svgId: "ustCurveSvg", legendId: "curveLegend", points: pts, activeHorizons, horizonLabels: { chg_1d: "1D", chg_1w: "1W", chg_1m: "1M", chg_3m: "3M", chg_1y: "1Y" }, inspectedTenor: STATE.inspectedTenor, onSelectTenor: t => { STATE.inspectedTenor = t; renderUstCurveChart(curveMap, STATE.ustHorizons); updateInspectBar(curveMap, t, "UST", "curveInspectBar"); } });
+    }
+    function renderMarkets(d, isBackdated) {
+      const curve = (d && d.ust_curve) || {}, spreads = (d && d.yield_spreads) || {}, move = (d && d.curve_movement) || {}, asOf = (d && d.as_of) || {};
+      const ustAsOf = (isBackdated && STATE.activeAsOf) || asOf.ust_par || "--";
+      document.getElementById("ustCurveTitle").textContent = `Curve — As of ${ustAsOf}`;
+      document.getElementById("ustUnifiedTitle").textContent = `UST — As of ${ustAsOf}`;
+      document.getElementById("oasTitle").textContent = `OAS — As of ${(isBackdated && STATE.activeAsOf) || asOf.credit_oas || "--"}`;
+      document.getElementById("eqTitle").textContent = `Equity — As of ${(isBackdated && STATE.activeAsOf) || asOf.equities || "--"}`;
+      document.getElementById("fxTitle").textContent = `FX — As of ${(isBackdated && STATE.activeAsOf) || asOf.fx || "--"}`;
+      document.getElementById("commTitle").textContent = `Commodity — As of ${(isBackdated && STATE.activeAsOf) || asOf.commodities || "--"}`;
+      renderLeadSynthesis(d); renderUstCurveChart(curve, STATE.ustHorizons); updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
+      renderTakeawayBox("ustExpectationsTakeawayBox", d, ["ust expectations"]);
+      const toBps = v => (v == null || Number.isNaN(Number(v))) ? null : Math.round(Number(v) * 100);
+      const hs = ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"];
+      const ustRows = [`<tr class="grp-row"><td colspan="7">Yield</td></tr>`, ...TABLE_TENORS.map(t => { const c = curve[t] || {}; return `<tr><td>UST ${t}</td><td>${fmtNum(c.close, 2, "%")}</td>${hs.map(h => `<td>${fmtSigned(toBps(c[h]), 0, " bps", true)}</td>`).join("")}</tr>`; })];
+      document.getElementById("ustUnifiedBody").innerHTML = ustRows.join("");
+      const oas = (d && d.credit_oas) || {};
+      document.getElementById("oasBody").innerHTML = Object.entries(oas).map(([k, it]) => `<tr><td>${escapeHtml(it.label || k)}</td><td>${fmtNum(toBps(it.close), 0, " bps")}</td>${hs.map(h => `<td>${fmtSigned(toBps(it[h]), 0, " bps", true)}</td>`).join("")}</tr>`).join("");
+      const renderAsset = (id, rows, dec) => { document.getElementById(id).innerHTML = (rows || []).map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${fmtComma(r.current, dec)}</td><td>${fmtSigned(r.pct_1d, 1, "%")}</td><td>${fmtSigned(r.pct_1w, 1, "%")}</td><td>${fmtSigned(r.pct_1m, 1, "%")}</td><td>${fmtSigned(r.pct_3m, 1, "%")}</td><td>${fmtSigned(r.pct_1y, 1, "%")}</td></tr>`).join(""); };
+      renderAsset("eqBody", d && d.equities, 0); renderAsset("fxBody", d && d.fx, 2); renderAsset("commBody", d && d.commodities, 2);
+      renderTakeawayBox("ustTakeawayBox", d, ["ust"]); renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
+      renderTakeawayBox("equitiesTakeawayBox", d, ["equity"]); renderTakeawayBox("fxTakeawayBox", d, ["fx"]); renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
     }
 
+    // ========================================================================
+    // 3.0 RATES SECTION
+    // ========================================================================
+    function renderSovereignCurveChart(d) {
+      const map = (d && d.sovereign_curves) || {}, names = Object.keys(map).filter(n => !/^euro area/i.test(n)).sort();
+      const sel = document.getElementById("sovCountrySelect");
+      if (!names.length) { sel.innerHTML = `<option value="">--</option>`; return; }
+      if (!STATE.sovCountry || !map[STATE.sovCountry]) STATE.sovCountry = map.Germany ? "Germany" : names[0];
+      sel.innerHTML = names.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      sel.value = STATE.sovCountry;
+      const byT = {}; (map[STATE.sovCountry] || []).forEach(r => { if (r && r.tenor) byT[String(r.tenor).toUpperCase()] = r; });
+      const pts = SOV_CURVE_TENORS.map(t => byT[t]).filter(r => r && r.yield_pct != null).map(r => { const y = Number(r.yield_pct), priors = {}; ["chg_1m_bp","chg_6m_bp","chg_12m_bp"].forEach(hk => { if (r[hk] != null) priors[hk] = Number((y - Number(r[hk]) / 100).toFixed(4)); }); return { tenor: String(r.tenor).toUpperCase(), val: y, priors }; });
+      document.getElementById("sovCurveTitle").textContent = `${STATE.sovCountry} Curve`;
+      renderCurveSvg({ svgId: "sovCurveSvg", legendId: "sovCurveLegend", points: pts, activeHorizons: STATE.sovHorizons, horizonLabels: { chg_1m_bp: "1M", chg_6m_bp: "6M", chg_12m_bp: "1Y" }, inspectedTenor: STATE.sovInspectedTenor, onSelectTenor: t => { STATE.sovInspectedTenor = t; renderSovereignCurveChart(d); updateInspectBar(byT, t, STATE.sovCountry, "sovCurveInspectBar"); } });
+    }
+    function renderPolicyYields(d) {
+      const rows = ((d && d.sovereign_rates) || []).filter(it => it && String(it.code || "").toUpperCase() !== "SA");
+      document.getElementById("policyTableTitle").textContent = `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${(d && d.as_of && d.as_of.wgb_rates) || "--"}`;
+      const body = document.getElementById("policyYieldBody");
+      if (!rows.length) { body.innerHTML = `<tr><td colspan="19" class="muted">No data</td></tr>`; return; }
+      const grouped = {}; SOV_REGIONS.forEach(r => grouped[r] = []);
+      rows.forEach(it => (grouped[SOV_REGIONS.includes(it.region) ? it.region : "Other"]).push(it));
+      const html = [];
+      SOV_REGIONS.forEach(reg => {
+        const list = grouped[reg] || []; if (!list.length) return;
+        html.push(`<tr class="grp-row"><td class="sticky-col-1">${escapeHtml(reg)} (${list.length})</td><td colspan="18"></td></tr>`);
+        list.forEach(it => {
+          const codeU = String(it.code || "").toUpperCase(), noGap = NO_POLICY_GAP_CODES.has(codeU);
+          const gaps = [it.policy_gap_1m_bps, it.policy_gap_3m_bps, it.policy_gap_6m_bps, it.policy_gap_1y_bps].map(g => (!noGap && g != null) ? fmtBpsInt(g, true) : "<span class='muted'>--</span>").join("</td><td class='col-even'>");
+          html.push(`<tr><td class="sticky-col-1">${escapeHtml(it.country)}</td><td class="sticky-col-2">${escapeHtml(it.rating || "--")}</td><td class="col-odd">${fmtNum(it.policy_rate, 2, "%")}</td><td class="col-odd">${fmtSigned(it.policy_chg_1m_bps, 0, " bps", true)}</td><td class="col-odd">${fmtSigned(it.policy_chg_3m_bps, 0, " bps", true)}</td><td class="col-odd">${fmtSigned(it.policy_chg_6m_bps, 0, " bps", true)}</td><td class="col-odd">${fmtSigned(it.policy_chg_1y_bps, 0, " bps", true)}</td><td class="col-even">${gaps}</td><td class="col-odd">${fmtNum(it.yield_10y, 2, "%")}</td><td class="col-odd">${fmtSigned(it.y10_chg_1m_bps, 0, " bps", true)}</td><td class="col-odd">${fmtSigned(it.y10_chg_6m_bps, 0, " bps", true)}</td><td class="col-odd">${fmtSigned(it.y10_chg_1y_bps, 0, " bps", true)}</td><td class="col-even">${fmtNum(it.cds_5y_bp, 0, " bps")}</td><td class="col-even">${fmtSigned(it.cds_chg_1m, 1, "%", true, true)}</td><td class="col-even">${fmtSigned(it.cds_chg_6m, 1, "%", true, true)}</td><td class="col-even">${fmtNum(it.cds_pd_pct, 1, "%")}</td></tr>`);
+        });
+      });
+      body.innerHTML = html.join("");
+      renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
+      const exp = (d && d.country_policy_expectations) || {};
+      const cards = Object.entries(exp).filter(([k, v]) => k !== "_missing_countries" && v && v.policy_summary).map(([k, v]) => `<div class="exp-item"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v.policy_summary)}</div>`);
+      document.getElementById("ratesExpectationsPanel").innerHTML = `<div class="expectations-panel-title">Current Policy Expectations</div><div class="expectations-grid">${cards.join("")}</div>`;
+      renderSovereignCurveChart(d);
+    }
+
+    // ========================================================================
+    // 4.0 CALENDAR SECTION
+    // ========================================================================
+    function splitDateTimeCompact(s) {
+      const str = String(s || "").trim();
+      if (!str || str === "--") return { datePart: "--", timePart: "--" };
+      const i = str.indexOf(",");
+      return { datePart: (i !== -1 ? str.slice(0, i) : str).replace(/\s+\d{4}$/, "").trim() || "--", timePart: (i !== -1 ? str.slice(i + 1) : "--").replace(/\s+IST$/i, "").trim() || "--" };
+    }
+    function fmtCalVal(v, mult, isFut) {
+      if (isFut) return "--";
+      const s = String(v == null ? "" : v).trim();
+      if (!s || s === "--") return "--";
+      const m = String(mult == null ? "" : mult).trim();
+      return (!m || m === "--" || new RegExp(`${m}$`, "i").test(s)) ? s : `${s}${m}`;
+    }
+    function getCalTier(ev, cc) {
+      if (cc === "US") return 1;
+      const t = Number(ev && ev.tier);
+      return (t === 1 || t === 2) ? t : 2;
+    }
+    function normalizeCalendarGroups(raw) {
+      const out = {}; REGION_GROUPS.forEach(g => out[g] = []);
+      if (!raw || typeof raw !== "object") return out;
+      Object.entries(raw).forEach(([k, arr]) => {
+        const reg = String(k || "").trim().toUpperCase();
+        if (REGION_GROUPS.includes(reg) && Array.isArray(arr)) arr.filter(Boolean).forEach(ev => out[reg].push({ ...ev, region_group: reg }));
+      });
+      return out;
+    }
+    function renderCalendarFilters(groups) {
+      const ttWrap = document.getElementById("calTierTypeFilters");
+      const regWrap = document.getElementById("calRegionFilters");
+      const ctryWrap = document.getElementById("calCountryFilters");
+      const allEv = REGION_GROUPS.flatMap(g => groups[g] || []);
+
+      const tierScoped = allEv.filter(ev => {
+        const cc = String(ev.country || "").trim().toUpperCase();
+        return STATE.calActiveTier === "ALL" || String(getCalTier(ev, cc)) === STATE.calActiveTier;
+      });
+      const availRegions = REGION_GROUPS.filter(g => tierScoped.some(ev => (ev.region_group || g) === g));
+      if (STATE.calActiveRegion !== "ALL" && !availRegions.includes(STATE.calActiveRegion)) STATE.calActiveRegion = "ALL";
+
+      const regScoped = tierScoped.filter(ev => STATE.calActiveRegion === "ALL" || ev.region_group === STATE.calActiveRegion);
+      const availCountries = [...new Set(regScoped.map(ev => String(ev.country || "").trim().toUpperCase()).filter(c => c && c !== "--"))].sort((a, b) => (SOV_IMPORTANCE_RANK[a] || 999) - (SOV_IMPORTANCE_RANK[b] || 999) || a.localeCompare(b));
+      if (STATE.calActiveCountry !== "ALL" && !availCountries.includes(STATE.calActiveCountry)) STATE.calActiveCountry = "ALL";
+
+      ttWrap.innerHTML =
+        `<span class="filter-label">Tier:</span>` +
+        [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) => `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`).join("") +
+        `<span class="filter-label" style="margin-left:8px;">Type:</span>` +
+        ["ALL", ...CAL_TYPES].map(t => `<button type="button" class="chip ${STATE.calActiveType === t ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
+
+      regWrap.innerHTML = `<span class="filter-label">Region:</span>` + ["ALL", ...availRegions].map(r => `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("");
+      ctryWrap.innerHTML = `<span class="filter-label">Country:</span>` + ["ALL", ...availCountries].map(c => `<button type="button" class="chip ${STATE.calActiveCountry === c ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+
+      ttWrap.querySelectorAll("[data-caltier]").forEach(b => b.addEventListener("click", () => { STATE.calActiveTier = b.getAttribute("data-caltier"); STATE.calActiveRegion = "ALL"; STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
+      ttWrap.querySelectorAll("[data-caltype]").forEach(b => b.addEventListener("click", () => { STATE.calActiveType = b.getAttribute("data-caltype"); renderCalendar(STATE.viewData); }));
+      regWrap.querySelectorAll("[data-calreg]").forEach(b => b.addEventListener("click", () => { STATE.calActiveRegion = b.getAttribute("data-calreg"); STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
+      ctryWrap.querySelectorAll("[data-calctry]").forEach(b => b.addEventListener("click", () => { STATE.calActiveCountry = b.getAttribute("data-calctry"); renderCalendar(STATE.viewData); }));
+      syncStickyOffsets();
+    }
+    function renderCalendar(d) {
+      let rawGroups = (d && d.calendar_groups) || {};
+      if (STATE.histCache.bq && STATE.histCache.bq.groups) rawGroups = STATE.histCache.bq.groups;
+      const groups = normalizeCalendarGroups(rawGroups);
+      renderCalendarFilters(groups);
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const pastDays = 7 + (STATE.calExtraPastWeeks || 0) * 7;
+      const futureDays = 7 + (STATE.calExtraFutureWeeks || 0) * 7;
+      const minTs = nowSec - pastDays * 86400, maxTs = nowSec + futureDays * 86400;
+      document.getElementById("calWindowDesc").textContent = `${pastDays}d past · today · ${futureDays}d ahead`;
+
+      const filtered = [];
+      for (const grp of REGION_GROUPS) {
+        if (STATE.calActiveRegion !== "ALL" && grp !== STATE.calActiveRegion) continue;
+        for (const ev of (groups[grp] || [])) {
+          if (!ev) continue;
+          const ts = Number(ev.ts_epoch || 0);
+          if (ts > 0 && (ts < minTs || ts > maxTs)) continue;
+          const cc = String(ev.country || "").trim().toUpperCase();
+          const tier = getCalTier(ev, cc);
+          if (STATE.calActiveTier !== "ALL" && String(tier) !== STATE.calActiveTier) continue;
+          if (STATE.calActiveCountry !== "ALL" && cc !== STATE.calActiveCountry) continue;
+          if (STATE.calActiveType !== "ALL" && String(ev.type || "Others") !== STATE.calActiveType) continue;
+          filtered.push({ ...ev, country: cc || "--", region_group: grp, tier });
+        }
+      }
+
+      const sortEvents = arr => arr.sort((a, b) =>
+        REGION_GROUPS.indexOf(a.region_group) - REGION_GROUPS.indexOf(b.region_group) ||
+        (SOV_IMPORTANCE_RANK[a.country] || 999) - (SOV_IMPORTANCE_RANK[b.country] || 999) ||
+        Number(a.ts_epoch || 0) - Number(b.ts_epoch || 0) ||
+        String(a.indicator || "").localeCompare(String(b.indicator || ""))
+      );
+
+      const renderEventRow = ev => {
+        const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
+        const ind = ev.unit && ev.unit !== "--" ? `${ev.indicator} (${ev.unit})` : ev.indicator;
+        return `<tr class="${ev.is_future ? "cal-up" : "cal-act"}"><td title="${escapeHtml(ind)}">${escapeHtml(ind)}</td><td>${escapeHtml(ev.country)}</td><td>${escapeHtml(datePart)}</td><td>${escapeHtml(timePart)}</td><td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, ev.is_future))}</td><td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td><td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td></tr>`;
+      };
+
+      const rows = [];
+      const tier1 = sortEvents(filtered.filter(ev => ev.tier === 1));
+      const tier2 = sortEvents(filtered.filter(ev => ev.tier !== 1));
+
+      if (STATE.calActiveTier !== "2") {
+        rows.push(`<tr class="tier-row"><td colspan="7">United States of America (${tier1.length})</td></tr>`);
+        rows.push(tier1.length ? tier1.map(renderEventRow).join("") : `<tr><td colspan="7" class="muted">No events in window</td></tr>`);
+      }
+
+      if (STATE.calActiveTier !== "1") {
+        rows.push(`<tr class="tier-row"><td colspan="7">Rest of the World (${tier2.length})</td></tr>`);
+        if (!tier2.length) {
+          rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
+        } else {
+          for (const grp of REGION_GROUPS) {
+            const regList = sortEvents(tier2.filter(ev => ev.region_group === grp));
+            if (!regList.length) continue;
+            rows.push(`<tr class="sub-grp-row"><td colspan="7">${escapeHtml(REGION_NAMES[grp] || grp)} (${regList.length})</td></tr>`);
+            rows.push(...regList.map(renderEventRow));
+          }
+        }
+      }
+
+      document.getElementById("calendarBody").innerHTML = rows.join("");
+      setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (sorted by Region, Country importance, Date & Time, Indicator).");
+      syncStickyOffsets();
+    }
+
+    // ========================================================================
+    // 5.0 NEWS SECTION
+    // ========================================================================
+    function renderNews(d) {
+      const src = (STATE.histCache.news && STATE.histCache.news.items) || (d && d.news) || [];
+      const sorted = [...src].sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
+      const filtered = sorted.filter(it => (STATE.region === "ALL" || it.region === STATE.region) && (STATE.topic === "ALL" || it.topic === STATE.topic));
+      const visible = filtered.slice(0, 15 * STATE.newsStep);
+      document.getElementById("newsDesc").textContent = `Showing ${visible.length} of ${filtered.length} items`;
+      document.getElementById("newsList").innerHTML = visible.length ? visible.map(it => `<div class="news-item"><div class="news-head"><span class="badge">${escapeHtml(it.region)}</span><span class="badge">${escapeHtml(it.topic)}</span><span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span></div><a class="news-title" href="${escapeHtml(it.link || "#")}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}</div>`).join("") : `<div class="muted">No items match the selected filter.</div>`;
+    }
+
+    // ========================================================================
+    // 6.0 APP SHELL, NAVIGATION & INIT
+    // ========================================================================
     function activateTab(target) {
       if (!TAB_ORDER.includes(target)) return;
       STATE.tab = target;
@@ -1254,1603 +1115,43 @@
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
       document.getElementById("marketsSubbar").classList.toggle("active", target === "markets");
       document.getElementById("newsFrozenFooter").classList.toggle("active", target === "news");
-      window.scrollTo({ top: 0 });
-      syncStickyOffsets();
-      if (STATE.viewData) { try { redrawCharts(); } catch (e) { console.error(e); } }
+      window.scrollTo({ top: 0 }); syncStickyOffsets();
+      if (STATE.viewData) { if (target === "markets") renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons); if (target === "rates") renderSovereignCurveChart(STATE.viewData); }
     }
-
-    function redrawCharts() {
-      if (STATE.tab === "markets") renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons);
-      if (STATE.tab === "rates") renderSovereignCurveChart(STATE.viewData);
-    }
-
-    function stepTab(delta) {
-      const idx = TAB_ORDER.indexOf(STATE.tab);
-      const nextIdx = (idx + delta + TAB_ORDER.length) % TAB_ORDER.length;
-      activateTab(TAB_ORDER[nextIdx]);
-    }
-
-    async function ensureStore(key, filename) {
-      if (STATE.histCache[key]) return STATE.histCache[key];
-      const resp = await fetch(`${filename}?ts=${Date.now()}`, { cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} (${filename})`);
-      const json = await resp.json();
-      STATE.histCache[key] = json;
-      return json;
-    }
-
-    function valueOnOrBefore(seriesObj, targetIso) {
-      const entries = Object.entries(seriesObj || {})
-        .filter(([d, v]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= targetIso && typeof v === "number" && !Number.isNaN(v))
-        .sort((a, b) => a[0].localeCompare(b[0]));
-      return entries.length ? entries[entries.length - 1] : null;
-    }
-
-    function computeObsStats(obsMap, chosenIso, isPctReturn) {
-      const anchor = valueOnOrBefore(obsMap, chosenIso);
-      if (!anchor) return null;
-      const [anchorDate, anchorVal] = anchor;
-      const anchorMs = Date.parse(`${anchorDate}T00:00:00Z`);
-
-      const prevHit = valueOnOrBefore(obsMap, new Date(anchorMs - 86400000).toISOString().slice(0, 10));
-      const prior1d = prevHit ? prevHit[1] : null;
-
-      const backVal = days => {
-        const iso = new Date(anchorMs - days * 86400000).toISOString().slice(0, 10);
-        const hit = valueOnOrBefore(obsMap, iso);
-        return hit ? hit[1] : null;
-      };
-
-      const calcDelta = ref => {
-        if (ref === null || ref === undefined) return null;
-        if (isPctReturn) return ref !== 0 ? Number((((anchorVal - ref) / ref) * 100).toFixed(2)) : null;
-        return Number((anchorVal - ref).toFixed(4));
-      };
-
-      return {
-        close: Number(anchorVal.toFixed(4)),
-        current: Number(anchorVal.toFixed(2)),
-        as_of: anchorDate,
-        chg_1d: calcDelta(prior1d),
-        chg_1w: calcDelta(backVal(7)),
-        chg_1m: calcDelta(backVal(30)),
-        chg_3m: calcDelta(backVal(91)),
-        chg_1y: calcDelta(backVal(365)),
-        pct_1d: calcDelta(prior1d),
-        pct_1w: calcDelta(backVal(7)),
-        pct_1m: calcDelta(backVal(30)),
-        pct_3m: calcDelta(backVal(91)),
-        pct_1y: calcDelta(backVal(365))
-      };
-    }
-
-    function applyAsOfToView(raw, asOfIso) {
-      const clone = JSON.parse(JSON.stringify(raw || {}));
-      if (!asOfIso) return clone;
-
-      const fedStore = STATE.histCache.fed;
-      if (fedStore) {
-        const tenorsStore = (fedStore.ust_par && fedStore.ust_par.tenors) || {};
-        clone.ust_curve = clone.ust_curve || {};
-        const ustDates = [];
-
-        CHART_TENORS.forEach(t => {
-          const obs = (tenorsStore[t] && tenorsStore[t].observations) || {};
-          const st = computeObsStats(obs, asOfIso, false);
-          if (st) {
-            clone.ust_curve[t] = Object.assign({}, clone.ust_curve[t] || {}, st);
-            ustDates.push(st.as_of);
-          }
-        });
-
-        const spreadDefs = [
-          ["2s10s_bps", "2Y", "10Y"],
-          ["5s10s_bps", "5Y", "10Y"],
-          ["2s30s_bps", "2Y", "30Y"]
-        ];
-        clone.yield_spreads = clone.yield_spreads || {};
-        spreadDefs.forEach(([spKey, sT, lT]) => {
-          const sObs = (tenorsStore[sT] && tenorsStore[sT].observations) || {};
-          const lObs = (tenorsStore[lT] && tenorsStore[lT].observations) || {};
-          const common = {};
-          Object.keys(lObs).forEach(d => {
-            if (d in sObs && typeof lObs[d] === "number" && typeof sObs[d] === "number") {
-              common[d] = lObs[d] - sObs[d];
-            }
-          });
-          const hit = valueOnOrBefore(common, asOfIso);
-          if (hit) {
-            const [aDt, aVal] = hit;
-            const aMs = Date.parse(`${aDt}T00:00:00Z`);
-            const backBps = days => {
-              const iso = new Date(aMs - days * 86400000).toISOString().slice(0, 10);
-              const h = valueOnOrBefore(common, iso);
-              return h ? Math.round((aVal - h[1]) * 100) : null;
-            };
-            const prevH = valueOnOrBefore(common, new Date(aMs - 86400000).toISOString().slice(0, 10));
-            clone.yield_spreads[spKey] = {
-              close: Number(aVal.toFixed(4)),
-              as_of: aDt,
-              chg_1d: prevH ? Math.round((aVal - prevH[1]) * 100) : null,
-              chg_1w: backBps(7),
-              chg_1m: backBps(30),
-              chg_3m: backBps(91),
-              chg_1y: backBps(365)
-            };
-          }
-        });
-
-        clone.curve_movement = {};
-        ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"].forEach(hk => {
-          const vals = TABLE_TENORS
-            .map(t => (clone.ust_curve[t] && clone.ust_curve[t][hk]))
-            .filter(v => typeof v === "number" && !Number.isNaN(v))
-            .map(v => v * 100);
-          clone.curve_movement[hk] = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
-        });
-
-        const fredSeries = (fedStore.fred && fedStore.fred.series) || {};
-        clone.credit_oas = clone.credit_oas || {};
-        const oasDates = [];
-        Object.entries(fredSeries).forEach(([sid, entry]) => {
-          const key = CREDIT_SID_TO_KEY[sid];
-          if (!key) return;
-          const st = computeObsStats((entry && entry.observations) || {}, asOfIso, false);
-          if (st) {
-            const existing = clone.credit_oas[key] || {};
-            clone.credit_oas[key] = Object.assign({}, existing, st, { label: existing.label || key });
-            oasDates.push(st.as_of);
-          }
-        });
-
-        const igObs = (fredSeries["BAMLC0A0CM"] && fredSeries["BAMLC0A0CM"].observations) || {};
-        const hyObs = (fredSeries["BAMLH0A0HYM2"] && fredSeries["BAMLH0A0HYM2"].observations) || {};
-        const hyIgCommon = {};
-        Object.keys(hyObs).forEach(d => {
-          if (d in igObs && typeof hyObs[d] === "number" && typeof igObs[d] === "number") {
-            hyIgCommon[d] = hyObs[d] - igObs[d];
-          }
-        });
-        const hyIgSt = computeObsStats(hyIgCommon, asOfIso, false);
-        if (hyIgSt) {
-          const existing = clone.credit_oas["us_hy_ig_spread"] || {};
-          clone.credit_oas["us_hy_ig_spread"] = Object.assign({}, existing, hyIgSt, { label: existing.label || "US HY − IG Spread" });
-        }
-
-        clone.funding_and_breakevens = clone.funding_and_breakevens || {};
-        [
-          ["sofr", "SOFR", "SOFR (Overnight Repo)"],
-          ["breakeven_5y", "T5YIE", "5-Year Breakeven Inflation Rate"],
-          ["breakeven_10y", "T10YIE", "10-Year Breakeven Inflation Rate"],
-          ["real_10y", "DFII10", "10-Year TIPS Real Yield"]
-        ].forEach(([dk, sid, lbl]) => {
-          const st = computeObsStats(((fredSeries[sid] && fredSeries[sid].observations) || {}), asOfIso, false);
-          if (st) {
-            clone.funding_and_breakevens[dk] = Object.assign({}, clone.funding_and_breakevens[dk] || {}, st, { label: lbl });
-          }
-        });
-
-        clone.as_of = clone.as_of || {};
-        if (ustDates.length) clone.as_of.ust_par = ustDates.sort().slice(-1)[0];
-        if (oasDates.length) clone.as_of.credit_oas = oasDates.sort().slice(-1)[0];
-      }
-
-      const yfStore = STATE.histCache.yf;
-      if (yfStore && yfStore.tickers) {
-        clone.as_of = clone.as_of || {};
-        ["equities", "commodities", "fx"].forEach(cat => {
-          const catDates = [];
-          (clone[cat] || []).forEach(row => {
-            if (!row || !row.symbol) return;
-            const lookupSym = yfStore.tickers[row.symbol] ? row.symbol : `^${row.symbol}`;
-            const tObj = yfStore.tickers[lookupSym];
-            if (!tObj || !tObj.prices) return;
-            const st = computeObsStats(tObj.prices, asOfIso, true);
-            if (st) {
-              row.current = st.current;
-              row.as_of = st.as_of;
-              row.pct_1d = st.pct_1d;
-              row.pct_1w = st.pct_1w;
-              row.pct_1m = st.pct_1m;
-              row.pct_3m = st.pct_3m;
-              row.pct_1y = st.pct_1y;
-              catDates.push(st.as_of);
-            }
-          });
-          if (catDates.length) {
-            clone.as_of[cat] = catDates.sort().slice(-1)[0];
-          }
-        });
-      }
-
-      const wgbStore = STATE.histCache.wgb;
-      if (wgbStore && wgbStore.bis_merged && wgbStore.bis_merged.series) {
-        const seriesMap = wgbStore.bis_merged.series;
-        (clone.sovereign_rates || []).forEach(row => {
-          const sObj = seriesMap[row.code];
-          if (!sObj || !Array.isArray(sObj.series_new_to_old)) return;
-          const pts = sObj.series_new_to_old
-            .filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.date <= asOfIso && typeof p.value === "number")
-            .sort((a, b) => a.date.localeCompare(b.date));
-          if (!pts.length) return;
-          const [latDt, latVal] = [pts[pts.length - 1].date, pts[pts.length - 1].value];
-          const latMs = Date.parse(`${latDt}T00:00:00Z`);
-          const backDiffBps = days => {
-            const iso = new Date(latMs - days * 86400000).toISOString().slice(0, 10);
-            const hit = [...pts].reverse().find(x => x.date <= iso);
-            return hit ? Math.round((latVal - hit.value) * 100) : null;
-          };
-          row.policy_rate = latVal;
-          row.policy_chg_1m_bps = backDiffBps(30);
-          row.policy_chg_3m_bps = backDiffBps(91);
-          row.policy_chg_6m_bps = backDiffBps(182);
-          row.policy_chg_1y_bps = backDiffBps(365);
-        });
-      }
-
-      return clone;
-    }
-
-    async function applyAsOfSelection() {
-      const val = document.getElementById("asOfDate").value;
-      if (!val) return;
-      STATE.activeAsOf = val;
-      document.getElementById("topMeta").textContent = `Loading historical stores for As Of ${val}...`;
-      try {
-        await Promise.all([
-          ensureStore("fed", "fed_history.json"),
-          ensureStore("yf", "yfinance_history.json"),
-          ensureStore("wgb", "wgb_history.json")
-        ]);
-      } catch (err) {
-        document.getElementById("topMeta").textContent = `History load warning: ${err.message}`;
-      }
-      if (STATE.data) {
-        STATE.viewData = applyAsOfToView(STATE.data, STATE.activeAsOf);
-        renderAll(STATE.viewData, true);
-      }
-    }
-
-    function resetToLatest() {
-      STATE.activeAsOf = null;
-      document.getElementById("asOfDate").value = "";
-      if (STATE.data) {
-        STATE.viewData = JSON.parse(JSON.stringify(STATE.data));
-        renderAll(STATE.viewData, false);
-      }
-    }
-
-    function getNormalizedTakeaways(d) {
-      if (!d || typeof d !== "object") return [];
-      const raw = d.takeaways !== undefined ? d.takeaways : d.takeaway;
-
-      if (Array.isArray(raw)) {
-        return raw.filter(item => item && typeof item === "object");
-      }
-
-      if (raw && typeof raw === "object") {
-        const sections = (raw.sections && typeof raw.sections === "object") ? raw.sections : raw;
-        return Object.entries(sections)
-          .filter(([, val]) => val && typeof val === "object" && typeof val.text === "string")
-          .map(([key, val]) => ({
-            key,
-            theme: val.title || key.replace(/_/g, " "),
-            text: val.text,
-            links: Array.isArray(val.links) ? val.links : []
-          }));
-      }
-      return [];
-    }
-
-    function renderLeadSynthesis(d) {
-      const box = document.getElementById("marketsLeadSynthesis");
-      if (!box) return;
-      const list = getNormalizedTakeaways(d);
-      if (!list.length) {
-        box.innerHTML = "";
-        return;
-      }
-
-      const cons = list.find(t =>
-        ["consolidation", "market consolidation"].includes(String(t.key || t.theme || "").trim().toLowerCase())
-      );
-
-      let sents = [];
-      const seenLinks = new Set();
-      const links = [];
-
-      if (cons && cons.text) {
-        sents = splitSentencesSafe(cons.text).slice(0, 6);
-        (Array.isArray(cons.links) ? cons.links : []).forEach(l => {
-          const u = l && (l.link || l.url);
-          if (!u || seenLinks.has(u) || links.length >= 5) return;
-          seenLinks.add(u);
-          links.push(l);
-        });
-      }
-
-      if (!sents.length) {
-        box.innerHTML = "";
-        return;
-      }
-
-      const linksHtml = links.length
-        ? " " + links.map(l =>
-            `<a class="src-bracket" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">[${escapeHtml(l.source || "Source")}]</a>`
-          ).join(" ")
-        : "";
-
-      box.innerHTML =
-        `<div class="lead-synthesis-title">${escapeHtml((cons && cons.theme) || "Consolidated Cross-Asset Synthesis")}</div>` +
-        `<div class="lead-synthesis-body">${escapeHtml(sents.join(" "))}${linksHtml}</div>`;
-    }
-
-    function renderTakeawayBox(boxElId, d, keys) {
-      const el = document.getElementById(boxElId);
-      if (!el) return;
-      const list = getNormalizedTakeaways(d);
-      const lowered = (keys || []).map(k => String(k || "").trim().toLowerCase());
-      const found = list.find(t =>
-        lowered.includes(String(t.key || "").trim().toLowerCase()) ||
-        lowered.includes(String(t.theme || t.title || "").trim().toLowerCase())
-      );
-      if (!found || !found.text) {
-        el.innerHTML = "";
-        return;
-      }
-
-      const title = String(found.theme || found.title || "").trim();
-      const conciseSents = splitSentencesSafe(found.text).slice(0, 3).join(" ");
-      const rawLinks = Array.isArray(found.links) ? found.links : [];
-      const seenLinks = new Set();
-      const links = rawLinks.filter(l => {
-        const u = l && (l.link || l.url);
-        if (!u || seenLinks.has(u)) return false;
-        seenLinks.add(u);
-        return true;
-      }).slice(0, 3);
-
-      const inlineLinksHtml = links.length
-        ? " " + links.map(l =>
-            `<a class="src-bracket" href="${escapeHtml(l.link || l.url)}" target="_blank" rel="noopener">[${escapeHtml(l.source || "Source")}]</a>`
-          ).join(" ")
-        : "";
-
-      el.innerHTML =
-        `${title ? `<div class="takeaway-title">${escapeHtml(title)}</div>` : ""}` +
-        `<div class="takeaway-body">${escapeHtml(conciseSents)}${inlineLinksHtml}</div>`;
-    }
-
-    function setSectionFooter(id, htmlText) {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = htmlText;
-    }
-
-    function updateInspectBar(curveMap, tenor, prefix = "UST", barId = "curveInspectBar") {
-      const bar = document.getElementById(barId);
-      if (!bar) return;
-      if (!tenor || !curveMap || !curveMap[tenor]) {
-        bar.innerHTML = prefix === "UST"
-          ? "Tap any filled dot on the curve to inspect yield &amp; period shifts."
-          : "Select a country and tap any filled dot to inspect yield &amp; changes.";
-        return;
-      }
-      const c = curveMap[tenor];
-      if (prefix === "UST") {
-        const fmtBpsShift = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
-          ? `${Number(v) * 100 >= 0 ? "+" : ""}${Math.round(Number(v) * 100)} bps`
-          : "--";
-        bar.innerHTML =
-          `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · ` +
-          `1D: ${fmtBpsShift(c.chg_1d)} · 1W: ${fmtBpsShift(c.chg_1w)} · 1M: ${fmtBpsShift(c.chg_1m)} · 3M: ${fmtBpsShift(c.chg_3m)} · 1Y: ${fmtBpsShift(c.chg_1y)}`;
-      } else {
-        const fmtBp = v => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
-          ? `${Number(v) >= 0 ? "+" : ""}${Math.round(Number(v))} bps`
-          : "--";
-        bar.innerHTML =
-          `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · ` +
-          `1M: ${fmtBp(c.chg_1m_bp)} · 6M: ${fmtBp(c.chg_6m_bp)} · 1Y: ${fmtBp(c.chg_12m_bp)}`;
-      }
-    }
-
-    const CHART_ARGS = {};
-    const POPUP = {};
-
-    function renderCurveSvg(args) {
-      const { svgId, legendId, points, activeHorizons, horizonLabels, inspectedTenor, onSelectTenor, emptyMsg } = args;
-      CHART_ARGS[svgId] = args;
-      const horizons = (Array.isArray(activeHorizons) && activeHorizons.length) ? activeHorizons : [Object.keys(horizonLabels)[0]];
-      const accentCol = cssVar("--accent", "#b45309");
-      const fallbackCol = cssVar("--muted", "#5a6475");
-      const gridCol = cssVar("--grid-line", "#c6cedb");
-      const panelCol = cssVar("--panel", "#e9ecf1");
-      const chromeCol = cssVar("--chrome", "#232730");
-      const textCol = cssVar("--text", "#1f242d");
-      const lightTextCol = cssVar("--panel-alt", "#f3f5f8");
-      const subLightCol = cssVar("--chrome-text", "#b4bccb");
-
-      const legendEl = document.getElementById(legendId);
-      if (legendEl) {
-        legendEl.innerHTML =
-          `<span><i style="background:${accentCol};"></i>Latest</span>` +
-          horizons.map(hk =>
-            `<span><i style="background:${HORIZON_COLORS[hk] || fallbackCol};"></i>${horizonLabels[hk] || hk} ago</span>`
-          ).join("");
-      }
-
-      const svg = document.getElementById(svgId);
-      if (!svg) return;
-      const box = svg.parentElement;
-      const W = Math.max(box.clientWidth || 0, 560);
-      const H = 240;
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
-      if (!points || points.length < 2) {
-        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${fallbackCol}" font-size="13">${escapeHtml(emptyMsg || "Curve data pending")}</text>`;
-        return;
-      }
-
-      const allVals = points.flatMap(p => [p.val, ...Object.entries(p.priors || {}).filter(([k, v]) => horizons.includes(k) && v !== null && v !== undefined).map(([, v]) => v)]);
-      const minV = Math.floor(Math.min(...allVals) * 20) / 20;
-      const maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...allVals) * 20) / 20);
-      const span = maxV - minV;
-
-      const padL = 56, padR = 20, padT = 22, padB = 28;
-      const w = W - padL - padR;
-      const h = H - padT - padB;
-      const yCoord = v => padT + (1 - (v - minV) / span) * h;
-
-      const stepCount = Math.min(5, Math.max(2, Math.round(span / 0.05)));
-      let gridLines = "";
-      for (let i = 0; i <= stepCount; i++) {
-        const tv = minV + (span * i) / stepCount;
-        const ty = yCoord(tv);
-        gridLines += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="${gridCol}" stroke-width="1" stroke-dasharray="${i === 0 ? "none" : "2,3"}" />`;
-        gridLines += `<text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="${fallbackCol}" font-size="11.5">${tv.toFixed(2)}%</text>`;
-      }
-
-      const coords = points.map((p, i) => ({
-        ...p,
-        x: padL + (i / Math.max(1, points.length - 1)) * w,
-        y: yCoord(p.val)
-      }));
-
-      let priorLayer = "";
-      let priorDots = "";
-      horizons.forEach(hk => {
-        const col = HORIZON_COLORS[hk] || fallbackCol;
-        const pPts = coords.filter(c => c.priors && c.priors[hk] !== null && c.priors[hk] !== undefined);
-        if (pPts.length >= 2) {
-          const polyStr = pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ");
-          priorLayer += `<polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5,4" points="${polyStr}" />`;
-        }
-        pPts.forEach(c => {
-          const py = yCoord(c.priors[hk]).toFixed(1);
-          const sel = POPUP[svgId] && POPUP[svgId].hk === hk && POPUP[svgId].tenor === c.tenor;
-          priorDots += `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="${sel ? 6 : 4.2}" fill="${sel ? col : panelCol}" stroke="${col}" stroke-width="2"></circle>` +
-            `<circle class="prior-pt" data-hk="${hk}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py}" r="13" fill="transparent" style="cursor:pointer;"></circle>`;
-        });
-      });
-
-      const latestPoly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-      const tickLabels = coords.map(c =>
-        `<text x="${c.x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${fallbackCol}" font-size="11.5">${escapeHtml(c.tenor)}</text>`
-      ).join("");
-      const latestDots = coords.map(c => {
-        const isSel = inspectedTenor === c.tenor;
-        return `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? "6" : "4.5"}" fill="${isSel ? textCol : accentCol}"></circle>` +
-          `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`;
-      }).join("");
-
-      let popup = "";
-      const pu = POPUP[svgId];
-      if (pu) {
-        const c = coords.find(q => q.tenor === pu.tenor);
-        if (c && pu.hk === "latest") {
-          const l1 = `${c.tenor} · Latest: ${c.val.toFixed(2)}%`;
-          const bw = 164, bh = 28;
-          const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
-          let by = c.y - bh - 12;
-          if (by < 2) by = c.y + 14;
-          popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="7" fill="${chromeCol}" opacity="0.95"></rect>` +
-            `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="${lightTextCol}" font-size="12">${escapeHtml(l1)}</text></g>`;
-        } else if (c && horizons.includes(pu.hk)) {
-          const pv = c.priors ? c.priors[pu.hk] : null;
-          if (pv !== null && pv !== undefined) {
-            const chg = Math.round((c.val - pv) * 100);
-            const l1 = `${c.tenor} · ${horizonLabels[pu.hk] || pu.hk} ago: ${pv.toFixed(2)}%`;
-            const l2 = `Now ${c.val.toFixed(2)}% (${chg >= 0 ? "+" : ""}${chg} bps)`;
-            const bw = 196, bh = 44;
-            const py = yCoord(pv);
-            const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
-            let by = py - bh - 14;
-            if (by < 2) by = py + 16;
-            popup = `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="8" fill="${chromeCol}" opacity="0.95"></rect>` +
-              `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="${lightTextCol}" font-size="12">${escapeHtml(l1)}</text>` +
-              `<text x="${(bx + 10).toFixed(1)}" y="${(by + 35).toFixed(1)}" fill="${subLightCol}" font-size="11.5">${escapeHtml(l2)}</text></g>`;
-          }
-        }
-      }
-
-      svg.innerHTML = `
-        ${gridLines}
-        ${priorLayer}
-        <polyline fill="none" stroke="${accentCol}" stroke-width="2.6" stroke-linejoin="round" points="${latestPoly}" />
-        ${priorDots}
-        ${latestDots}
-        ${tickLabels}
-        ${popup}
-      `;
-
-      svg.onclick = ev => {
-        if (ev.target.closest && (ev.target.closest(".svg-pt") || ev.target.closest(".prior-pt"))) return;
-        if (POPUP[svgId]) { POPUP[svgId] = null; renderCurveSvg(CHART_ARGS[svgId]); }
-      };
-      svg.querySelectorAll(".svg-pt").forEach(dot => {
-        dot.addEventListener("click", ev => {
-          ev.stopPropagation();
-          const tenor = dot.getAttribute("data-tenor");
-          POPUP[svgId] = { hk: "latest", tenor };
-          onSelectTenor(tenor);
-        });
-      });
-      svg.querySelectorAll(".prior-pt").forEach(dot => {
-        dot.addEventListener("click", ev => {
-          ev.stopPropagation();
-          const hk = dot.getAttribute("data-hk");
-          const tenor = dot.getAttribute("data-tenor");
-          const cur = POPUP[svgId];
-          POPUP[svgId] = (cur && cur.hk === hk && cur.tenor === tenor) ? null : { hk, tenor };
-          renderCurveSvg(CHART_ARGS[svgId]);
-        });
-      });
-    }
-
-    function renderUstCurveChart(curveMap, activeHorizons) {
-      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
-      const pts = CHART_TENORS
-        .map(t => {
-          const obj = safeMap[t] || {};
-          const closeVal = (obj.close !== null && obj.close !== undefined && !Number.isNaN(Number(obj.close)))
-            ? Number(obj.close) : null;
-          const priors = {};
-          ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"].forEach(hk => {
-            const chg = (obj[hk] !== null && obj[hk] !== undefined && !Number.isNaN(Number(obj[hk])))
-              ? Number(obj[hk]) : null;
-            priors[hk] = (closeVal !== null && chg !== null) ? Number((closeVal - chg).toFixed(4)) : null;
-          });
-          return { tenor: t, val: closeVal, priors };
-        })
-        .filter(p => p.val !== null);
-
-      renderCurveSvg({
-        svgId: "ustCurveSvg",
-        legendId: "curveLegend",
-        points: pts,
-        activeHorizons,
-        horizonLabels: { "chg_1d": "1D", "chg_1w": "1W", "chg_1m": "1M", "chg_3m": "3M", "chg_1y": "1Y" },
-        inspectedTenor: STATE.inspectedTenor,
-        emptyMsg: "Treasury par curve data pending",
-        onSelectTenor: tenor => {
-          STATE.inspectedTenor = tenor;
-          renderUstCurveChart(safeMap, STATE.ustHorizons);
-          updateInspectBar(safeMap, STATE.inspectedTenor, "UST", "curveInspectBar");
-        }
-      });
-    }
-
-    function periodRegimeLabel(curveMap, horizonKey) {
-      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
-      const getBps = t => {
-        const v = safeMap[t] && safeMap[t][horizonKey];
-        return (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Number(v) * 100.0 : null;
-      };
-      const c2 = getBps("2Y");
-      const c10 = getBps("10Y");
-      if (c2 === null || c10 === null) return "--";
-      const avg = (c2 + c10) / 2.0;
-      const dir = avg < -0.5 ? "Bull" : (avg > 0.5 ? "Bear" : "Flat/Mixed");
-      const diff = c10 - c2;
-      let shape = "Parallel";
-      if (Math.abs(diff) >= 2.0) {
-        shape = diff > 0 ? "Steepening" : "Flattening";
-      }
-      return `${dir} ${shape}`;
-    }
-
-    function classifyEquityGroup(row) {
-      const sym = String((row && row.symbol) || "").toUpperCase();
-      const name = String((row && row.name) || "");
-      const det = String((row && row.detail) || "");
-      if (sym === "^VIX" || sym === "^INDIAVIX" || /volatility/i.test(det) || /\bvix\b/i.test(name)) {
-        return "Volatility";
-      }
-      if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name)) {
-        return "Global";
-      }
-      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\b(gcc|mena)\b/i.test(name) || det === "GCC" || det === "MENA") {
-        return "MENA";
-      }
-      if (EQ_GROUP_ORDER.includes(det)) return det;
-      return "Global";
-    }
-
-    function renderPctRowCells(r, asOf, isCurrency = false, decimals = null) {
-      const lbl = formatStaleLabel(r.name, r.as_of, asOf);
-      const valStr = decimals !== null
-        ? fmtComma(r.current, decimals)
-        : (isCurrency ? fmtNum(r.current, 2) : fmtComma(r.current, 0));
-      const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
-      return `
-        <tr>
-          <td title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${detailHtml}</td>
-          <td>${valStr}</td>
-          <td>${fmtSigned(r.pct_1d, 1, "%")}</td>
-          <td>${fmtSigned(r.pct_1w, 1, "%")}</td>
-          <td>${fmtSigned(r.pct_1m, 1, "%")}</td>
-          <td>${fmtSigned(r.pct_3m, 1, "%")}</td>
-          <td>${fmtSigned(r.pct_1y, 1, "%")}</td>
-        </tr>
-      `;
-    }
-
-    function renderMarkets(d, isBackdated) {
-      const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
-      const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
-      const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
-      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const ustAsOf = (isBackdated && STATE.activeAsOf)
-        ? STATE.activeAsOf
-        : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
-      const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
-      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
-      const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
-      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
-      const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
-      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
-      const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
-      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
-
-      renderLeadSynthesis(d);
-
-      document.getElementById("ustCurveTitle").textContent = `Curve — As of ${ustAsOf}`;
-      document.getElementById("ustUnifiedTitle").textContent = `UST — As of ${ustAsOf}`;
-      document.getElementById("oasTitle").textContent = `OAS — As of ${oasAsOf}`;
-      document.getElementById("eqTitle").textContent = `Equity — As of ${eqAsOf}`;
-      document.getElementById("fxTitle").textContent = `FX — As of ${fxAsOf}`;
-      document.getElementById("commTitle").textContent = `Commodity — As of ${commAsOf}`;
-
-      renderUstCurveChart(curve, STATE.ustHorizons);
-      updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
-      renderTakeawayBox("ustExpectationsTakeawayBox", d, ["ust expectations"]);
-
-      const toBps = val => (val !== null && val !== undefined && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
-      const wholeMove = v => (v !== null && v !== undefined && !Number.isNaN(Number(v))) ? Math.round(Number(v)) : null;
-      const horizons = ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"];
-
-      const ustHtml = [`<tr class="grp-row"><td colspan="7">Yield</td></tr>`];
-      TABLE_TENORS.forEach(t => {
-        const c = curve[t] || {};
-        ustHtml.push(`
-          <tr>
-            <td>UST ${t}</td>
-            <td>${fmtNum(c.close, 2, "%")}</td>
-            ${horizons.map(hk => `<td>${fmtSigned(toBps(c[hk]), 0, " bps", true)}</td>`).join("")}
-          </tr>
-        `);
-      });
-
-      ustHtml.push(`<tr class="grp-row"><td colspan="7">Curve Summary</td></tr>`);
-      ustHtml.push(`
-        <tr class="avg-row">
-          <td>Average Yield Change</td>
-          <td class="muted">--</td>
-          ${horizons.map(hk => `<td>${fmtSigned(wholeMove(curveMove[hk]), 0, " bps", true)}</td>`).join("")}
-        </tr>
-      `);
-      ustHtml.push(`
-        <tr class="regime-row">
-          <td>Curve Movement</td>
-          <td class="muted">--</td>
-          ${horizons.map(hk => `<td>${escapeHtml(periodRegimeLabel(curve, hk))}</td>`).join("")}
-        </tr>
-      `);
-
-      ustHtml.push(`<tr class="grp-row"><td colspan="7">Spreads</td></tr>`);
-      [["2s10s", "2s10s_bps"], ["5s10s", "5s10s_bps"], ["2s30s", "2s30s_bps"]].forEach(([lbl, key]) => {
-        const s = spreads[key] || {};
-        const spCloseBps = (s.close !== null && s.close !== undefined && !Number.isNaN(Number(s.close)))
-          ? Math.round(Number(s.close) * 100.0) : null;
-        ustHtml.push(`
-          <tr>
-            <td>${lbl}</td>
-            <td>${spCloseBps !== null ? `${spCloseBps} bps` : "--"}</td>
-            ${horizons.map(hk => `<td>${fmtSigned(wholeMove(s[hk]), 0, " bps")}</td>`).join("")}
-          </tr>
-        `);
-      });
-
-      const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
-      const diagOrder = ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"];
-      ustHtml.push(`<tr class="grp-row"><td colspan="7">Funding &amp; Breakevens</td></tr>`);
-      diagOrder.forEach(k => {
-        const it = rDiag[k] || {};
-        ustHtml.push(`
-          <tr>
-            <td>${escapeHtml(it.label || k)}</td>
-            <td>${fmtNum(it.close, 2, "%")}</td>
-            ${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}
-          </tr>
-        `);
-      });
-
-      document.getElementById("ustUnifiedBody").innerHTML = ustHtml.join("");
-      renderTakeawayBox("ustTakeawayBox", d, ["ust"]);
-
-      const oasRowsSpec = [
-        { type: "grp", label: "US Corporate Investment Grade" },
-        { type: "row", key: "us_ig_oas", indented: false },
-        { type: "row", key: "us_aaa_oas", indented: true },
-        { type: "row", key: "us_aa_oas", indented: true },
-        { type: "row", key: "us_a_oas", indented: true },
-        { type: "row", key: "us_bbb_oas", indented: true },
-        { type: "grp", label: "US Corporate High Yield & HY−IG" },
-        { type: "row", key: "us_hy_oas", indented: false },
-        { type: "row", key: "us_bb_oas", indented: true },
-        { type: "row", key: "us_b_oas", indented: true },
-        { type: "row", key: "us_ccc_oas", indented: true },
-        { type: "row", key: "us_hy_ig_spread", indented: true },
-        { type: "grp", label: "Global & EM Corporate Plus" },
-        { type: "row", key: "euro_hy_oas", indented: false },
-        { type: "row", key: "em_corp_oas", indented: false },
-        { type: "subgrp", label: "Rating" },
-        { type: "row", key: "em_hg_corp_oas", indented: true },
-        { type: "row", key: "em_hy_corp_oas", indented: true },
-        { type: "subgrp", label: "Region" },
-        { type: "row", key: "euro_em_corp_oas", indented: true },
-        { type: "row", key: "asia_em_corp_oas", indented: true },
-        { type: "row", key: "emea_em_corp_oas", indented: true },
-        { type: "row", key: "latam_em_corp_oas", indented: true },
-      ];
-
-      document.getElementById("oasBody").innerHTML = oasRowsSpec.map(spec => {
-        if (spec.type === "grp") return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
-        if (spec.type === "subgrp") return `<tr class="sub-grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
-        const it = oas[spec.key] || {};
-        const rowCls = spec.key === "us_hy_ig_spread"
-          ? "sub-row hy-ig-row"
-          : (spec.indented ? "sub-row" : "");
-        return `
-          <tr class="${rowCls}">
-            <td>${escapeHtml(it.label || spec.key)}</td>
-            <td>${fmtNum(toBps(it.close), 0, " bps")}</td>
-            ${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}
-          </tr>
-        `;
-      }).join("");
-      renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
-
-      const ratiosObj = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
-      const ratioRows = ["gold_silver", "gold_brent", "ndx_spx"]
-        .filter(k => ratiosObj[k] && typeof ratiosObj[k] === "object")
-        .map(k => {
-          const r = ratiosObj[k];
-          const lbl = formatStaleLabel(r.label || k, r.as_of, commAsOf);
-          return `
-            <tr class="sub-row">
-              <td>${escapeHtml(lbl)}</td>
-              <td>${fmtComma(r.current, 2)}</td>
-              <td>${fmtSigned(r.pct_1d, 1, "%", false, true)}</td>
-              <td>${fmtSigned(r.pct_1w, 1, "%", false, true)}</td>
-              <td>${fmtSigned(r.pct_1m, 1, "%", false, true)}</td>
-              <td>${fmtSigned(r.pct_3m, 1, "%", false, true)}</td>
-              <td>${fmtSigned(r.pct_1y, 1, "%", false, true)}</td>
-            </tr>
-          `;
-        });
-
-      const commHtml = commRows.length
-        ? commRows.map(r => renderPctRowCells(r, commAsOf, false, 2))
-        : [`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`];
-      if (ratioRows.length) {
-        commHtml.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`, ...ratioRows);
-      }
-      document.getElementById("commBody").innerHTML = commHtml.join("");
-      renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
-
-      document.getElementById("fxBody").innerHTML = fxRows.length
-        ? fxRows.map(r => renderPctRowCells(r, fxAsOf, true)).join("")
-        : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
-      renderTakeawayBox("fxTakeawayBox", d, ["currencies", "fx"]);
-
-      if (!eqRows.length) {
-        document.getElementById("eqBody").innerHTML = `<tr><td colspan="7" class="muted">No Equity rows available</td></tr>`;
-      } else {
-        const groupedEq = {};
-        EQ_GROUP_ORDER.forEach(g => { groupedEq[g] = []; });
-        eqRows.forEach(r => groupedEq[classifyEquityGroup(r)].push(r));
-        const eqHtml = [];
-        EQ_GROUP_ORDER.forEach(grp => {
-          const list = groupedEq[grp];
-          if (!list.length) return;
-          eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
-          list.forEach(r => eqHtml.push(renderPctRowCells(r, eqAsOf, false)));
-        });
-        document.getElementById("eqBody").innerHTML = eqHtml.join("");
-      }
-      renderTakeawayBox("equitiesTakeawayBox", d, ["equity", "equities"]);
-
-      const baseCaveat = "Sources: U.S. Treasury XML, FRED (ICE BofA OAS, SOFR, TIPS, breakevens)";
-      setSectionFooter("footer-ust", `${baseCaveat}. Green indicates lower yields/funding or tighter spreads.`);
-      setSectionFooter("footer-credit", `${baseCaveat}. EM Corporate Plus covers USD & EUR fixed-coupon non-sovereign bonds.`);
-      setSectionFooter("footer-equity", "Source: Yahoo Finance. Reflects latest session close or selected As Of date.");
-      setSectionFooter("footer-fx", "Source: Yahoo Finance.");
-      setSectionFooter("footer-comm", "Source: Yahoo Finance (includes cross-asset ratios).");
-    }
-
-    function selectNewsItems(allNews, region, topic, step) {
-      const sorted = [...(allNews || [])].filter(Boolean).sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
-      if (region === "ALL" && topic === "ALL") {
-        const perCombo = 3 * step;
-        const buckets = {};
-        for (const it of sorted) {
-          const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
-          const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
-          const key = `${r}|${t}`;
-          buckets[key] = buckets[key] || [];
-          if (buckets[key].length < perCombo) buckets[key].push(it);
-        }
-        const picked = [];
-        const seen = new Set();
-        for (const it of sorted) {
-          const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
-          const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
-          const key = `${r}|${t}`;
-          const id = it.id || it.link || it.title;
-          if (!seen.has(id) && (buckets[key] || []).includes(it)) {
-            seen.add(id);
-            picked.push(it);
-          }
-        }
-        return { visible: picked, totalMatching: sorted.length, subLabel: "" };
-      }
-
-      const filtered = sorted.filter(item =>
-        (region === "ALL" || item.region === region) &&
-        (topic === "ALL" || item.topic === topic)
-      );
-      const limit = 15 * step;
-      return {
-        visible: filtered.slice(0, limit),
-        totalMatching: filtered.length,
-        subLabel: ` • up to ${limit} items (${region} × ${topic})`
-      };
-    }
-
-    async function renderNewsWithHistoryFallback(d) {
-      const baseNews = (d && Array.isArray(d.news)) ? d.news : [];
-      if ((STATE.region !== "ALL" || STATE.topic !== "ALL") && !STATE.histCache.news) {
-        const quickMatch = baseNews.filter(it =>
-          it &&
-          (STATE.region === "ALL" || it.region === STATE.region) &&
-          (STATE.topic === "ALL" || it.topic === STATE.topic)
-        );
-        if (quickMatch.length < 15 * STATE.newsStep) {
-          try { await ensureStore("news", "news_history.json"); } catch {}
-        }
-      }
-      renderNews(d);
-    }
-
-    function renderNews(d) {
-      const newsStoreItems = (STATE.histCache.news && Array.isArray(STATE.histCache.news.items))
-        ? STATE.histCache.news.items
-        : null;
-      const allNews = newsStoreItems || ((d && Array.isArray(d.news)) ? d.news : []);
-
-      const { visible, totalMatching, subLabel } = selectNewsItems(
-        allNews, STATE.region, STATE.topic, STATE.newsStep
-      );
-
-      document.getElementById("newsDesc").textContent =
-        `Showing ${visible.length} of ${totalMatching} items${subLabel}`;
-
-      const listEl = document.getElementById("newsList");
-      listEl.innerHTML = visible.length
-        ? visible.map(it => {
-            const relLinks = Array.isArray(it.related_sources) && it.related_sources.length
-              ? `<div class="news-rel">Also covered by: ${it.related_sources.filter(Boolean).map(r =>
-                  r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.source)}</a>` : escapeHtml(r.source)
-                ).join(" · ")}</div>`
-              : "";
-            return `
-              <div class="news-item">
-                <div class="news-head">
-                  <span class="badge">${escapeHtml(it.region)}</span>
-                  <span class="badge">${escapeHtml(it.topic)}</span>
-                  <span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span>
-                </div>
-                ${it.link
-                  ? `<a class="news-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>`
-                  : `<div class="news-title">${escapeHtml(it.title)}</div>`}
-                ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}
-                ${relLinks}
-              </div>
-            `;
-          }).join("")
-        : `<div class="muted">No items match the selected filter.</div>`;
-
-      document.getElementById("newsFrozenFooterText").textContent =
-        "Sources: Google News RSS + Gemini triage.";
-    }
-
-    function splitDateTimeCompact(dateIstStr) {
-      const s = String(dateIstStr || "").trim();
-      if (!s || s === "--") return { datePart: "--", timePart: "--" };
-      const idx = s.indexOf(",");
-      let dPart = idx !== -1 ? s.slice(0, idx).trim() : s;
-      let tPart = idx !== -1 ? s.slice(idx + 1).trim() : "--";
-      dPart = dPart.replace(/\s+\d{4}$/, "").trim() || "--";
-      tPart = tPart.replace(/\s+IST$/i, "").trim() || "--";
-      return { datePart: dPart, timePart: tPart };
-    }
-
-    function formatIndicatorWithUnit(indicator, unit) {
-      const ind = String(indicator || "").trim();
-      const u = String(unit || "").trim();
-      if (!u || u === "--") return ind;
-      return `${ind} (${u})`;
-    }
-
-    function fmtCalVal(v, multiplier, isFuture = false) {
-      if (isFuture) return "--";
-      const s = String(v == null ? "" : v).trim();
-      if (!s || s === "--") return "--";
-      const m = String(multiplier == null ? "" : multiplier).trim();
-      if (!m || m === "--") return s;
-      const reEnd = new RegExp(`${m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
-      return reEnd.test(s) ? s : `${s}${m}`;
-    }
-
-    function normalizeCalendarGroups(rawGroups) {
-      const out = {};
-      REGION_GROUPS.forEach(g => { out[g] = []; });
-      if (!rawGroups || typeof rawGroups !== "object") return out;
-      Object.entries(rawGroups).forEach(([k, arr]) => {
-        const reg = String(k || "").trim().toUpperCase();
-        if (!REGION_GROUPS.includes(reg) || !Array.isArray(arr)) return;
-        arr.filter(Boolean).forEach(ev => {
-          out[reg].push({ ...ev, region_group: reg });
-        });
-      });
-      return out;
-    }
-
-    function renderCalendarFilters(groups) {
-      const regWrap = document.getElementById("calRegionFilters");
-      const ctryWrap = document.getElementById("calCountryFilters");
-      const typeWrap = document.getElementById("calTypeFilters");
-      if (!regWrap || !ctryWrap || !typeWrap) return;
-
-      const activeReg = STATE.calActiveRegion || "ALL";
-      regWrap.innerHTML =
-        `<span class="filter-label">Region:</span>` +
-        ["ALL", ...REGION_GROUPS].map(reg => {
-          const isAct = activeReg === reg;
-          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-calreg="${escapeHtml(reg)}">${escapeHtml(reg)}</button>`;
-        }).join("");
-
-      const targetRegions = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
-      const countryCodes = [...new Set(
-        targetRegions.flatMap(reg =>
-          (groups[reg] || [])
-            .map(ev => String((ev && ev.country) || "").trim().toUpperCase())
-            .filter(c => c && c !== "--")
-        )
-      )];
-      if (STATE.calActiveCountry !== "ALL" && !countryCodes.includes(STATE.calActiveCountry)) {
-        STATE.calActiveCountry = "ALL";
-      }
-
-      const activeCountry = STATE.calActiveCountry || "ALL";
-      ctryWrap.innerHTML =
-        `<span class="filter-label">Country:</span>` +
-        `<button type="button" class="chip ${activeCountry === "ALL" ? "active" : ""}" data-calctry="ALL">ALL</button>` +
-        countryCodes.map(c => {
-          const isAct = activeCountry === c;
-          const fullLbl = c;
-          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-calctry="${escapeHtml(c)}" title="${escapeHtml(c)}">${escapeHtml(fullLbl)}</button>`;
-        }).join("");
-
-      const activeType = STATE.calActiveType || "ALL";
-      typeWrap.innerHTML =
-        `<span class="filter-label">Type:</span>` +
-        ["ALL", ...CAL_TYPES].map(t => {
-          const isAct = activeType === t;
-          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
-        }).join("");
-
-      regWrap.querySelectorAll("[data-calreg]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          STATE.calActiveRegion = btn.getAttribute("data-calreg") || "ALL";
-          STATE.calActiveCountry = "ALL";
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        });
-      });
-
-      ctryWrap.querySelectorAll("[data-calctry]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          STATE.calActiveCountry = btn.getAttribute("data-calctry") || "ALL";
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        });
-      });
-
-      typeWrap.querySelectorAll("[data-caltype]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          STATE.calActiveType = btn.getAttribute("data-caltype") || "ALL";
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        });
-      });
-
-      syncStickyOffsets();
-    }
-
-    function renderCalendar(d) {
-      let rawGroups = (d && d.calendar_groups && typeof d.calendar_groups === "object") ? d.calendar_groups : {};
-      if (STATE.histCache.bq && STATE.histCache.bq.groups) {
-        rawGroups = STATE.histCache.bq.groups;
-      }
-      const groups = normalizeCalendarGroups(rawGroups);
-      renderCalendarFilters(groups);
-
-      const nowSec = Math.floor(Date.now() / 1000);
-      const pastDays = 7 + (STATE.calExtraPastWeeks || 0) * 7;
-      const futureDays = 7 + (STATE.calExtraFutureWeeks || 0) * 7;
-      const minTs = nowSec - pastDays * 86400;
-      const maxTs = nowSec + futureDays * 86400;
-
-      document.getElementById("calWindowDesc").textContent = `${pastDays}d past · today · ${futureDays}d ahead`;
-
-      const activeReg = STATE.calActiveRegion || "ALL";
-      const activeCountry = STATE.calActiveCountry || "ALL";
-      const activeType = STATE.calActiveType || "ALL";
-      const shown = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
-      const rows = [];
-
-      for (const grp of shown) {
-        const baseList = Array.isArray(groups[grp]) ? groups[grp].filter(Boolean) : [];
-        const list = baseList.filter(ev => {
-          const ts = Number(ev.ts_epoch || 0);
-          if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
-          const cc = String(ev.country || "").trim().toUpperCase();
-          if (activeCountry !== "ALL" && cc !== activeCountry) return false;
-          if (activeType !== "ALL" && String(ev.type || "Others") !== activeType) return false;
-          return true;
-        });
-
-        const regName = regionFullName(grp);
-        rows.push(`<tr class="grp-row"><td colspan="6">${escapeHtml(regName)} (${list.length})</td></tr>`);
-        if (!list.length) {
-          rows.push(`<tr><td colspan="6" class="muted">No events in window</td></tr>`);
-          continue;
-        }
-
-        const byCountry = new Map();
-        for (const ev of list) {
-          const cc = String(ev.country || "--").trim().toUpperCase() || "--";
-          if (!byCountry.has(cc)) byCountry.set(cc, []);
-          byCountry.get(cc).push(ev);
-        }
-
-        for (const [cc, cList] of byCountry.entries()) {
-          const cName = countryFullName(cc);
-          rows.push(`<tr class="sub-grp-row"><td colspan="6">${escapeHtml(cName)} (${cList.length})</td></tr>`);
-          for (const ev of cList) {
-            const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
-            const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
-            const isFut = Boolean(ev.is_future);
-            const rowClass = isFut ? "cal-up" : "cal-act";
-            rows.push(`
-              <tr class="${rowClass}">
-                <td title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
-                <td>${escapeHtml(datePart)}</td>
-                <td>${escapeHtml(timePart)}</td>
-                <td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, isFut))}</td>
-                <td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td>
-                <td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td>
-              </tr>
-            `);
-          }
-        }
-      }
-      document.getElementById("calendarBody").innerHTML = rows.join("");
-      setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (7d past, today, 7d ahead; step in 7d increments).");
-      syncStickyOffsets();
-    }
-
-    async function loadOlderCalendarWeek() {
-      if (!STATE.histCache.bq) {
-        try { await ensureStore("bq", "biquote_history.json"); }
-        catch (err) { toast(`Could not load biquote_history.json: ${err.message}`); }
-      }
-      STATE.calExtraPastWeeks += 1;
-      if (STATE.viewData) renderCalendar(STATE.viewData);
-    }
-
-    async function loadNewerCalendarWeek() {
-      if (!STATE.histCache.bq) {
-        try { await ensureStore("bq", "biquote_history.json"); }
-        catch (err) { toast(`Could not load biquote_history.json: ${err.message}`); }
-      }
-      STATE.calExtraFutureWeeks += 1;
-      if (STATE.viewData) renderCalendar(STATE.viewData);
-    }
-
-    function resetCalendarWindow() {
-      STATE.calActiveRegion = "ALL";
-      STATE.calActiveCountry = "ALL";
-      STATE.calActiveType = "ALL";
-      STATE.calExtraPastWeeks = 0;
-      STATE.calExtraFutureWeeks = 0;
-      if (STATE.viewData) renderCalendar(STATE.viewData);
-    }
-
-    function renderBelowTableExpectations(d) {
-      const panel = document.getElementById("ratesExpectationsPanel");
-      if (!panel) return;
-      const expMap = (d && d.country_policy_expectations && typeof d.country_policy_expectations === "object")
-        ? d.country_policy_expectations
-        : {};
-      const explicitMissing = Array.isArray(expMap._missing_countries)
-        ? expMap._missing_countries.filter(Boolean)
-        : null;
-
-      const ORDERED_BOXES = [
-        ["US", "United States"],
-        ["CA", "Canada"],
-        ["EA", "ECB"],
-        ["DE", "Germany"],
-        ["FR", "France"],
-        ["IT", "Italy"],
-        ["ES", "Spain"],
-        ["GB", "United Kingdom"],
-        ["NO", "Norway"],
-        ["SE", "Sweden"],
-        ["CH", "Switzerland"],
-        ["AU", "Australia"],
-        ["NZ", "New Zealand"],
-        ["KR", "South Korea"],
-        ["JP", "Japan"],
-        ["CN", "China"],
-        ["IN", "India"],
-        ["MX", "Mexico"],
-        ["BR", "Brazil"],
-        ["SA", "Saudi Arabia"],
-        ["AE", "United Arab Emirates"],
-        ["QA", "Qatar"],
-        ["KW", "Kuwait"],
-        ["OM", "Oman"],
-        ["BH", "Bahrain"],
-      ];
-
-      const cards = [];
-      const omitted = [];
-
-      ORDERED_BOXES.forEach(([code, label]) => {
-        const entry = (code === "EA")
-          ? (expMap["EA"] || expMap["ECB"] || expMap["Euro Area"])
-          : (expMap[code] || expMap[label]);
-        const txt = (entry && typeof entry === "object") ? String(entry.policy_summary || "").trim() : "";
-        if (!txt) {
-          omitted.push(label);
-          return;
-        }
-        const st = String(entry.stance || "").trim().toUpperCase();
-        const stance = st ? `[${st}] ` : "";
-        const seen = new Set();
-        const links = (Array.isArray(entry.policy_sources) ? entry.policy_sources : []).filter(l => {
-          const u = l && l.link;
-          if (!u || seen.has(u)) return false;
-          seen.add(u);
-          return true;
-        }).slice(0, 3);
-        const linksHtml = links.length
-          ? " " + links.map(l =>
-              `<a class="src-bracket" href="${escapeHtml(l.link)}" target="_blank" rel="noopener" title="${escapeHtml(l.title || "")}">[${escapeHtml(l.source || "Source")}]</a>`
-            ).join(" ")
-          : "";
-        cards.push(`<div class="exp-item"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(stance + txt)}${linksHtml}</div>`);
-      });
-
-      const noteList = explicitMissing && explicitMissing.length ? explicitMissing : omitted;
-      const noteHtml = noteList.length
-        ? `<div class="expectations-note"><strong>No policy summary in last 15 days:</strong> ${escapeHtml(noteList.join(", "))}.</div>`
-        : "";
-
-      panel.innerHTML =
-        `<div class="expectations-panel-title">Current Policy Expectations (last 15 days, from News Feed)</div>` +
-        (cards.length
-          ? `<div class="expectations-grid">${cards.join("")}</div>`
-          : `<div class="muted">No policy summaries available in the last 15 days.</div>`) +
-        noteHtml;
-    }
-
-    function renderSovereignCurveChart(d) {
-      const curvesMap = (d && d.sovereign_curves && typeof d.sovereign_curves === "object") ? d.sovereign_curves : {};
-      const countryNames = Object.keys(curvesMap)
-        .filter(n => !/^euro area/i.test(n))
-        .sort((a, b) => a.localeCompare(b));
-      const selEl = document.getElementById("sovCountrySelect");
-
-      if (!countryNames.length) {
-        selEl.innerHTML = `<option value="">--</option>`;
-        document.getElementById("sovCurveTitle").textContent = "Curve";
-        renderCurveSvg({
-          svgId: "sovCurveSvg",
-          legendId: "sovCurveLegend",
-          points: [],
-          activeHorizons: STATE.sovHorizons,
-          horizonLabels: { "chg_1m_bp": "1M", "chg_6m_bp": "6M", "chg_12m_bp": "1Y" },
-          inspectedTenor: null,
-          emptyMsg: "Sovereign curve data pending",
-          onSelectTenor: () => {}
-        });
-        return;
-      }
-
-      if (!STATE.sovCountry || !curvesMap[STATE.sovCountry] || /^euro area/i.test(STATE.sovCountry)) {
-        STATE.sovCountry = curvesMap["Germany"] ? "Germany" : (curvesMap["United States"] ? "United States" : countryNames[0]);
-      }
-
-      selEl.innerHTML = countryNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      selEl.value = STATE.sovCountry;
-
-      const rawRows = Array.isArray(curvesMap[STATE.sovCountry]) ? curvesMap[STATE.sovCountry] : [];
-      const byTenor = {};
-      rawRows.forEach(r => {
-        if (r && r.tenor) byTenor[String(r.tenor).trim().toUpperCase()] = r;
-      });
-
-      const orderedFiltered = SOV_CURVE_TENORS
-        .map(t => byTenor[t])
-        .filter(r => r && r.yield_pct !== null && r.yield_pct !== undefined && !Number.isNaN(Number(r.yield_pct)));
-
-      const pts = orderedFiltered.map(r => {
-        const yVal = Number(r.yield_pct);
-        const priors = {};
-        ["chg_1m_bp", "chg_6m_bp", "chg_12m_bp"].forEach(hk => {
-          const chgBp = (r[hk] !== null && r[hk] !== undefined && !Number.isNaN(Number(r[hk])))
-            ? Number(r[hk]) : null;
-          priors[hk] = chgBp !== null ? Number((yVal - chgBp / 100.0).toFixed(4)) : null;
-        });
-        return { tenor: String(r.tenor || "").trim().toUpperCase(), val: yVal, priors };
-      });
-
-      document.getElementById("sovCurveTitle").textContent = `${STATE.sovCountry} Curve`;
-
-      renderCurveSvg({
-        svgId: "sovCurveSvg",
-        legendId: "sovCurveLegend",
-        points: pts,
-        activeHorizons: STATE.sovHorizons,
-        horizonLabels: { "chg_1m_bp": "1M", "chg_6m_bp": "6M", "chg_12m_bp": "1Y" },
-        inspectedTenor: STATE.sovInspectedTenor,
-        emptyMsg: `Insufficient tenor points (3M–20Y) for ${STATE.sovCountry}`,
-        onSelectTenor: tenor => {
-          STATE.sovInspectedTenor = tenor;
-          renderSovereignCurveChart(d);
-          updateSovInspectBar(orderedFiltered, STATE.sovInspectedTenor);
-        }
-      });
-
-      if (STATE.sovInspectedTenor) {
-        updateSovInspectBar(orderedFiltered, STATE.sovInspectedTenor);
-      }
-
-      const presentList = pts.map(p => p.tenor);
-      setSectionFooter(
-        "footer-sov-curve",
-        `Source: World Government Bonds (plotted tenors: 3M, 6M, 1Y, 3Y, 5Y, 7Y, 10Y, 20Y; available for ${escapeHtml(STATE.sovCountry)}: ${escapeHtml(presentList.join(", ") || "--")}).`
-      );
-    }
-
-    function updateSovInspectBar(curveRows, tenor) {
-      const row = (curveRows || []).find(r => r && String(r.tenor).toUpperCase() === String(tenor).toUpperCase());
-      const mapByTenor = {};
-      if (row) mapByTenor[String(row.tenor).toUpperCase()] = row;
-      updateInspectBar(mapByTenor, tenor, STATE.sovCountry || "", "sovCurveInspectBar");
-    }
-
-    function formatShortDayMonth(rawDate) {
-      if (!rawDate || rawDate === "--") return "--";
-      const s = String(rawDate).trim();
-      const dt = /^\d{4}-\d{2}-\d{2}$/.test(s)
-        ? new Date(`${s}T00:00:00Z`)
-        : new Date(`${s} 2026 UTC`);
-      if (Number.isNaN(dt.getTime())) return s;
-      return dt.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        timeZone: "UTC"
-      });
-    }
-
-    function renderPolicyYields(d) {
-      const rowsList = (d && Array.isArray(d.sovereign_rates))
-        ? d.sovereign_rates.filter(it => {
-            if (!it) return false;
-            const codeU = String(it.code || "").toUpperCase();
-            const cName = String(it.country || "");
-            return codeU !== "SA" && codeU !== "XM" && !/saudi arabia/i.test(cName) && !/^euro area$/i.test(cName.trim());
-          })
-        : [];
-
-      const rowDates = rowsList
-        .map(it => formatShortDayMonth(it.as_of))
-        .filter(dt => dt && dt !== "--");
-
-      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const fallbackDate = formatShortDayMonth(asOfObj.wgb_rates || asOfObj.bis || "--");
-      const ratesAsOf = rowDates.length ? rowDates.sort().slice(-1)[0] : fallbackDate;
-
-      document.getElementById("policyTableTitle").textContent =
-        `Policy Rates, Sovereign 10Y Yields & 5Y CDS — As of ${ratesAsOf}`;
-
-      const body = document.getElementById("policyYieldBody");
-      if (!rowsList.length) {
-        body.innerHTML = `<tr><td colspan="19" class="muted">No sovereign rate / 10Y yield / CDS rows available yet.</td></tr>`;
-        renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
-        renderBelowTableExpectations(d);
-        setSectionFooter("footer-rates-table", "Sources: BIS WS_CBPOL & World Government Bonds.");
-        renderSovereignCurveChart(d);
-        return;
-      }
-
-      const grouped = {};
-      SOV_REGIONS.forEach(r => { grouped[r] = []; });
-      rowsList.forEach(item => {
-        const reg = SOV_REGIONS.includes(item.region) ? item.region : "Other";
-        grouped[reg].push(item);
-      });
-
-      const htmlRows = [];
-      SOV_REGIONS.forEach(reg => {
-        const list = grouped[reg] || [];
-        if (!list.length) return;
-        htmlRows.push(`
-          <tr class="grp-row">
-            <td class="sticky-col-1">${escapeHtml(reg)} (${list.length})</td>
-            <td colspan="18"></td>
-          </tr>
-        `);
-        list.forEach(item => {
-          const codeU = String(item.code || "").toUpperCase();
-          const isEuroMember = ["DE", "FR", "IT", "ES"].includes(codeU);
-          const showPolicyHere = !isEuroMember || codeU === "DE";
-          const cleanCb = String(item.central_bank || "").replace(/\s*\(XM\)/gi, "").trim();
-          const baseName = cleanCb ? `${item.country} (${cleanCb})` : item.country;
-
-          const itemShortDate = formatShortDayMonth(item.as_of);
-          const econLabel = (itemShortDate !== "--" && itemShortDate !== ratesAsOf)
-            ? `${baseName} (${itemShortDate})`
-            : baseName;
-
-          const noGap = NO_POLICY_GAP_CODES.has(codeU);
-          const gapCols = [item.policy_gap_1m_bps, item.policy_gap_3m_bps, item.policy_gap_6m_bps, item.policy_gap_1y_bps]
-            .map(g => (!noGap && g !== null && g !== undefined) ? fmtBpsInt(g, true) : "<span class='muted'>--</span>")
-            .join("</td><td class='col-even'>");
-
-          htmlRows.push(`
-            <tr>
-              <td class="sticky-col-1" title="${escapeHtml(econLabel)}">${escapeHtml(econLabel)}</td>
-              <td class="sticky-col-2">${escapeHtml(item.rating || "--")}</td>
-              <td class="col-odd">${showPolicyHere ? fmtNum(item.policy_rate, 2, "%") : "<span class='muted'>--</span>"}</td>
-              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_1m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_3m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_6m_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-odd">${showPolicyHere ? fmtSigned(item.policy_chg_1y_bps, 0, " bps", true) : "<span class='muted'>--</span>"}</td>
-              <td class="col-even">${gapCols}</td>
-              <td class="col-odd">${fmtNum(item.yield_10y, 2, "%")}</td>
-              <td class="col-odd">${fmtSigned(item.y10_chg_1m_bps, 0, " bps", true)}</td>
-              <td class="col-odd">${fmtSigned(item.y10_chg_6m_bps, 0, " bps", true)}</td>
-              <td class="col-odd">${fmtSigned(item.y10_chg_1y_bps, 0, " bps", true)}</td>
-              <td class="col-even">${fmtNum(item.cds_5y_bp, 0, " bps")}</td>
-              <td class="col-even">${fmtSigned(item.cds_chg_1m, 1, "%", true, true)}</td>
-              <td class="col-even">${fmtSigned(item.cds_chg_6m, 1, "%", true, true)}</td>
-              <td class="col-even">${fmtNum(item.cds_pd_pct, 1, "%")}</td>
-            </tr>
-          `);
-        });
-      });
-
-      body.innerHTML = htmlRows.join("");
-      renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
-      renderBelowTableExpectations(d);
-      setSectionFooter(
-        "footer-rates-table",
-        "Sources: BIS WS_CBPOL &amp; World Government Bonds. Zero CDS moves display as '--'; policy gaps are '--' for FR, IT, and ES."
-      );
-      renderSovereignCurveChart(d);
-    }
-
-    function bindHorizonChips(selector, stateKey, multiKey, attrName, multiBtnId, onToggle) {
-      const chips = () => document.querySelectorAll(selector);
-      const multiBtn = document.getElementById(multiBtnId);
-      const paint = () => {
-        chips().forEach(b => b.classList.toggle("active", STATE[stateKey].includes(b.getAttribute(attrName))));
-        if (multiBtn) {
-          multiBtn.classList.toggle("active", STATE[multiKey]);
-          multiBtn.setAttribute("aria-pressed", STATE[multiKey] ? "true" : "false");
-          multiBtn.textContent = STATE[multiKey] ? "Multi-select: ON" : "Multi-select: OFF";
-        }
-      };
-      chips().forEach(btn => {
-        btn.addEventListener("click", () => {
-          const hk = btn.getAttribute(attrName);
-          const cur = STATE[stateKey];
-          if (!STATE[multiKey]) {
-            STATE[stateKey] = [hk];
-          } else if (cur.includes(hk)) {
-            if (cur.length > 1) STATE[stateKey] = cur.filter(x => x !== hk);
-          } else {
-            STATE[stateKey] = [...cur, hk];
-          }
-          paint();
-          if (STATE.viewData) onToggle();
-        });
-      });
-      if (multiBtn) {
-        multiBtn.addEventListener("click", () => {
-          STATE[multiKey] = !STATE[multiKey];
-          if (!STATE[multiKey] && STATE[stateKey].length > 1) STATE[stateKey] = [STATE[stateKey][STATE[stateKey].length - 1]];
-          paint();
-          if (STATE.viewData) onToggle();
-        });
-      }
-      paint();
-    }
-
     function renderAll(d, isBackdated) {
-      if (!d || typeof d !== "object") return;
-      const metaEl = document.getElementById("topMeta");
-      metaEl.textContent = `Assembled: ${d.generated_at_ist || "--"}${isBackdated && STATE.activeAsOf ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
-
-      const steps = [
-        ["markets", () => renderMarkets(d, isBackdated)],
-        ["news", () => renderNewsWithHistoryFallback(d)],
-        ["calendar", () => renderCalendar(d)],
-        ["rates", () => renderPolicyYields(d)],
-      ];
-
-      const failed = [];
-      for (const [label, fn] of steps) {
-        try { fn(); }
-        catch (err) {
-          console.error(`Render error (${label}):`, err);
-          failed.push(`${label}: ${err.message}`);
-        }
-      }
-      if (failed.length) {
-        metaEl.textContent += ` · Render warning (${failed.join("; ")})`;
-      }
-      syncStickyOffsets();
+      if (!d) return;
+      document.getElementById("topMeta").textContent = `Assembled: ${d.generated_at_ist || "--"}${isBackdated && STATE.activeAsOf ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
+      renderMarkets(d, isBackdated); renderPolicyYields(d); renderCalendar(d); renderNews(d);
     }
-
     async function loadData(showAlert = false) {
-      const metaEl = document.getElementById("topMeta");
       try {
         const resp = await fetch(`data.json?ts=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
-        STATE.data = json;
-        STATE.viewData = applyAsOfToView(json, STATE.activeAsOf);
+        STATE.data = await resp.json();
+        STATE.viewData = JSON.parse(JSON.stringify(STATE.data));
         renderAll(STATE.viewData, Boolean(STATE.activeAsOf));
         if (showAlert) toast("Refreshed");
-      } catch (err) {
-        console.error("loadData error:", err);
-        metaEl.textContent = `Error loading data.json: ${err.message}`;
-      }
+      } catch (err) { document.getElementById("topMeta").textContent = `Error loading data.json: ${err.message}`; }
     }
 
-    async function handleLoadMoreNews() {
-      if (!STATE.histCache.news) {
-        try { await ensureStore("news", "news_history.json"); } catch {}
-      }
-      STATE.newsStep += 1;
-      if (STATE.viewData) renderNews(STATE.viewData);
-    }
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => activateTab(b.getAttribute("data-tab"))));
+    document.getElementById("prevTabBtn").addEventListener("click", () => activateTab(TAB_ORDER[(TAB_ORDER.indexOf(STATE.tab) - 1 + TAB_ORDER.length) % TAB_ORDER.length]));
+    document.getElementById("nextTabBtn").addEventListener("click", () => activateTab(TAB_ORDER[(TAB_ORDER.indexOf(STATE.tab) + 1) % TAB_ORDER.length]));
+    document.querySelectorAll("#regionFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.region = b.getAttribute("data-region"); STATE.newsStep = 1; document.querySelectorAll("#regionFilters .chip").forEach(x => x.classList.toggle("active", x === b)); renderNews(STATE.viewData); }));
+    document.querySelectorAll("#topicFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.topic = b.getAttribute("data-topic"); STATE.newsStep = 1; document.querySelectorAll("#topicFilters .chip").forEach(x => x.classList.toggle("active", x === b)); renderNews(STATE.viewData); }));
+    document.getElementById("sovCountrySelect").addEventListener("change", e => { STATE.sovCountry = e.target.value; renderSovereignCurveChart(STATE.viewData); });
+    document.getElementById("calOlderWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraPastWeeks += 1; renderCalendar(STATE.viewData); });
+    document.getElementById("calNewerWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraFutureWeeks += 1; renderCalendar(STATE.viewData); });
+    document.getElementById("calResetWindowBtn").addEventListener("click", () => { STATE.calActiveTier = "ALL"; STATE.calActiveType = "ALL"; STATE.calActiveRegion = "ALL"; STATE.calActiveCountry = "ALL"; STATE.calExtraPastWeeks = 0; STATE.calExtraFutureWeeks = 0; renderCalendar(STATE.viewData); });
+    document.getElementById("loadMoreBtn").addEventListener("click", async () => { try { await ensureStore("news", "news_history.json"); } catch {} STATE.newsStep += 1; renderNews(STATE.viewData); });
+    document.getElementById("resetLatestBtn").addEventListener("click", () => { STATE.activeAsOf = null; document.getElementById("asOfDate").value = ""; renderAll(STATE.data, false); });
+    document.querySelectorAll("#marketsJump .chip").forEach(b => b.addEventListener("click", () => { const el = document.getElementById(b.getAttribute("data-jump")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => activateTab(btn.getAttribute("data-tab")));
-    });
-    document.getElementById("prevTabBtn").addEventListener("click", () => stepTab(-1));
-    document.getElementById("nextTabBtn").addEventListener("click", () => stepTab(1));
-
-    document.querySelectorAll("#regionFilters .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        STATE.region = btn.getAttribute("data-region");
-        STATE.newsStep = 1;
-        document.querySelectorAll("#regionFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
-        if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData);
-      });
-    });
-
-    document.querySelectorAll("#topicFilters .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        STATE.topic = btn.getAttribute("data-topic");
-        STATE.newsStep = 1;
-        document.querySelectorAll("#topicFilters .chip").forEach(b => b.classList.toggle("active", b === btn));
-        if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData);
-      });
-    });
-
-    bindHorizonChips("#ustCurveButtons .chip", "ustHorizons", "ustMulti", "data-horizon", "ustMultiBtn", () =>
-      renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons)
-    );
-
-    document.getElementById("sovCountrySelect").addEventListener("change", e => {
-      STATE.sovCountry = e.target.value;
-      STATE.sovInspectedTenor = null;
-      POPUP["sovCurveSvg"] = null;
-      document.getElementById("sovCurveInspectBar").innerHTML =
-        "Select a country and tap any filled dot to inspect yield &amp; changes.";
-      if (STATE.viewData) renderSovereignCurveChart(STATE.viewData);
-    });
-
-    bindHorizonChips("#sovCurveButtons .chip", "sovHorizons", "sovMulti", "data-shorizon", "sovMultiBtn", () =>
-      renderSovereignCurveChart(STATE.viewData)
-    );
-
-    document.getElementById("calOlderWeekBtn").addEventListener("click", loadOlderCalendarWeek);
-    document.getElementById("calNewerWeekBtn").addEventListener("click", loadNewerCalendarWeek);
-    document.getElementById("calResetWindowBtn").addEventListener("click", resetCalendarWindow);
-
-    document.querySelectorAll("#marketsJump .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const el = document.getElementById(btn.getAttribute("data-jump"));
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
-
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-      syncStickyOffsets();
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { if (STATE.viewData) { try { redrawCharts(); } catch (e) {} } }, 150);
-    });
-
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => syncStickyOffsets());
-      const topWrap = document.getElementById("topStickyWrap");
-      const calHead = document.getElementById("calStickyHead");
-      if (topWrap) ro.observe(topWrap);
-      if (calHead) ro.observe(calHead);
-    }
-
-    document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
-    document.getElementById("resetLatestBtn").addEventListener("click", resetToLatest);
-    document.getElementById("loadMoreBtn").addEventListener("click", handleLoadMoreNews);
-
-    const ZOOM_KEY = "gmm_font_zoom_pct";
     let zoomPct = 100;
-    function applyZoom(p) {
-      zoomPct = Math.max(70, Math.min(200, Math.round(p / 2) * 2));
-      const scale = zoomPct / 100;
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.style.setProperty("--tab-scale", String(scale));
-      });
-      document.getElementById("zoomLbl").textContent = `${zoomPct}%`;
-      try { localStorage.setItem(ZOOM_KEY, String(zoomPct)); } catch (e) {}
-      syncStickyOffsets();
-      setTimeout(() => {
-        syncStickyOffsets();
-        if (STATE.viewData) { try { redrawCharts(); } catch (e) {} }
-      }, 120);
-    }
+    const applyZoom = p => { zoomPct = Math.max(70, Math.min(200, Math.round(p / 2) * 2)); document.querySelectorAll(".tab-panel").forEach(el => el.style.setProperty("--tab-scale", String(zoomPct / 100))); document.getElementById("zoomLbl").textContent = `${zoomPct}%`; syncStickyOffsets(); };
     document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomPct + 2));
     document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomPct - 2));
-    try { applyZoom(Number(localStorage.getItem(ZOOM_KEY)) || 100); } catch (e) { applyZoom(100); }
-
+    window.addEventListener("resize", syncStickyOffsets);
+    if (typeof ResizeObserver !== "undefined") { const ro = new ResizeObserver(syncStickyOffsets); ["topStickyWrap", "calStickyHead"].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); }); }
     syncStickyOffsets();
     loadData(false);
   </script>
