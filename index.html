@@ -232,7 +232,14 @@
       margin-right: 2px;
       min-width: 62px;
     }
-
+    .filter-sep {
+      color: var(--muted);
+      font-size: calc(12.5px * var(--tab-scale));
+      font-weight: 600;
+      padding: 0 2px;
+      line-height: 1;
+      user-select: none;
+    }
     .tbl-wrap {
       width: 100%;
       border: 1px solid var(--border);
@@ -1014,11 +1021,11 @@
         ).join("");
 
       trWrap.innerHTML =
-        `<span class="filter-label">Region:</span>` +
+        `<span class="filter-label">Tier:</span>` +
         [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) =>
           `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`
         ).join("") +
-        `<span class="filter-label" style="margin-left:10px;"> | </span>` +
+        `<span class="filter-sep">|</span>` +
         REGION_GROUPS.map(r =>
           `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`
         ).join("");
