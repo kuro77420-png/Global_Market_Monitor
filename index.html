@@ -999,43 +999,40 @@
       if (!c) return "";
       const chromeCol = cssVar("--chrome", "#232730");
       const lightTextCol = cssVar("--panel-alt", "#f3f5f8");
-
-      const drawBox = (txt, anchorX, anchorY, baseW) => {
-        const bw = Math.round(baseW * 0.75);
-        const bh = 28;
-        const bx = Math.min(Math.max(anchorX - bw / 2, 4), W - bw - 4);
-        const by = (anchorY - bh - 12 < 2) ? anchorY + 14 : anchorY - bh - 12;
-        return `<g style="pointer-events:none;">` +
-               `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="7" fill="${chromeCol}" opacity="0.95"></rect>` +
-               `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 18).toFixed(1)}" text-anchor="middle" fill="${lightTextCol}" font-size="11.5">${escapeHtml(txt)}</text>` +
-               `</g>`;
-      };
-
-      const isCmpMode = horizons.some(h => String(h).startsWith("cmp_"));
-      if (isCmpMode) {
-        const parts = [`${primaryLabel} ${c.tenor}: ${c.val.toFixed(2)}%`];
-        horizons.forEach(hk => {
-          if (c.priors && c.priors[hk] != null) parts.push(`${horizonLabels[hk] || hk} ${c.tenor}: ${c.priors[hk].toFixed(2)}%`);
-        });
-        const l1 = parts.join(" · ");
-        const py = (pu.hk !== "latest" && c.priors && c.priors[pu.hk] != null) ? yCoord(c.priors[pu.hk]) : c.y;
-        return drawBox(l1, c.x, py, Math.max(180, l1.length * 7.2 + 24));
-      }
+      const subLightCol = cssVar("--chrome-text", "#b4bccb");
 
       if (pu.hk === "latest") {
         const l1 = `${c.tenor} · ${primaryLabel}: ${c.val.toFixed(2)}%`;
-        return drawBox(l1, c.x, c.y, Math.max(156, l1.length * 7.2 + 20));
+        const bw = Math.max(117, (l1.length * 7.2 + 20) * 0.75), bh = 28;
+        const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+        const by = (c.y - bh - 12 < 2) ? c.y + 14 : c.y - bh - 12;
+        return `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="7" fill="${chromeCol}" opacity="0.95"></rect>` +
+               `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 18).toFixed(1)}" text-anchor="middle" fill="${lightTextCol}" font-size="11.5">${escapeHtml(l1)}</text></g>`;
       }
-
       if (!horizons.includes(pu.hk)) return "";
       const pv = c.priors ? c.priors[pu.hk] : null;
       if (pv == null) return "";
-      const lbl = horizonLabels[pu.hk] || pu.hk;
-      const prefix = primaryLabel === "Latest" ? "UST " : `${primaryLabel} `;
-      const l1 = `${prefix}${c.tenor} (${lbl} ago): ${pv.toFixed(2)}% · Now: ${c.val.toFixed(2)}%`;
-      return drawBox(l1, c.x, yCoord(pv), Math.max(210, l1.length * 7.0 + 22));
+      const isCmp = String(pu.hk).startsWith("cmp_");
+      const seriesName = isCmp ? (horizonLabels[pu.hk] || pu.hk) : `${horizonLabels[pu.hk] || pu.hk} ago`;
+      const l1 = `${c.tenor} · ${seriesName}: ${pv.toFixed(2)}%`;
+      const py = yCoord(pv);
+      if (isCmp) {
+        const bw = Math.max(117, (l1.length * 7.2 + 20) * 0.75), bh = 28;
+        const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+        const by = (py - bh - 12 < 2) ? py + 14 : py - bh - 12;
+        return `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="7" fill="${chromeCol}" opacity="0.95"></rect>` +
+               `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 18).toFixed(1)}" text-anchor="middle" fill="${lightTextCol}" font-size="11.5">${escapeHtml(l1)}</text></g>`;
+      }
+      const chg = Math.round((c.val - pv) * 100);
+      const l2 = `Now ${c.val.toFixed(2)}% (${chg >= 0 ? "+" : ""}${chg} bps)`;
+      const bw = Math.max(147, (Math.max(l1.length, l2.length) * 6.9 + 22) * 0.75), bh = 44;
+      const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+      const by = (py - bh - 14 < 2) ? py + 16 : py - bh - 14;
+      return `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="8" fill="${chromeCol}" opacity="0.95"></rect>` +
+             `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 18).toFixed(1)}" text-anchor="middle" fill="${lightTextCol}" font-size="11.5">${escapeHtml(l1)}</text>` +
+             `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 35).toFixed(1)}" text-anchor="middle" fill="${subLightCol}" font-size="11">${escapeHtml(l2)}</text></g>`;
     }
-    
+
     function renderCurveSvg(args) {
       const { svgId, legendId, points, activeHorizons, horizonLabels, seriesColors, primaryLabel, inspectedTenor, onSelectTenor, emptyMsg } = args;
       CHART_ARGS[svgId] = args;
@@ -1165,14 +1162,21 @@
       const c = map[tenor];
       if (prefix === "UST") {
         const hk = (seriesKey && seriesKey !== "latest") ? seriesKey : null;
-        const val = hk && c[hk] != null ? Number((Number(c.close) - Number(c[hk])).toFixed(4)) : c.close;
-        const tag = hk ? ` (${UST_HORIZON_LABELS[hk] || hk} ago)` : "";
-        bar.innerHTML = `<strong>UST ${escapeHtml(tenor)}${escapeHtml(tag)}</strong> · Close: <strong>${fmtNum(val, 2, "%")}</strong> · 1D: ${fmtBpsPlain(c.chg_1d, true)} · 1W: ${fmtBpsPlain(c.chg_1w, true)} · 1M: ${fmtBpsPlain(c.chg_1m, true)} · 3M: ${fmtBpsPlain(c.chg_3m, true)} · 1Y: ${fmtBpsPlain(c.chg_1y, true)}`;
+        if (hk && c[hk] != null) {
+          const histVal = Number((Number(c.close) - Number(c[hk])).toFixed(4));
+          bar.innerHTML = `<strong>UST ${escapeHtml(tenor)} (${escapeHtml(UST_HORIZON_LABELS[hk] || hk)} ago)</strong>: <strong>${fmtNum(histVal, 2, "%")}</strong> · Now: <strong>${fmtNum(c.close, 2, "%")}</strong>`;
+        } else {
+          bar.innerHTML = `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · 1D: ${fmtBpsPlain(c.chg_1d, true)} · 1W: ${fmtBpsPlain(c.chg_1w, true)} · 1M: ${fmtBpsPlain(c.chg_1m, true)} · 3M: ${fmtBpsPlain(c.chg_3m, true)} · 1Y: ${fmtBpsPlain(c.chg_1y, true)}`;
+        }
       } else {
         const hk = (seriesKey && seriesKey !== "latest") ? seriesKey : null;
-        const val = hk && c[hk] != null ? Number((Number(c.yield_pct) - Number(c[hk]) / 100).toFixed(4)) : c.yield_pct;
-        const tag = hk ? ` (${hk === "chg_1m_bp" ? "1M" : hk === "chg_6m_bp" ? "6M" : "1Y"} ago)` : "";
-        bar.innerHTML = `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}${escapeHtml(tag)}</strong> · Yield: <strong>${fmtNum(val, 2, "%")}</strong> · 1M: ${fmtBpsPlain(c.chg_1m_bp)} · 6M: ${fmtBpsPlain(c.chg_6m_bp)} · 1Y: ${fmtBpsPlain(c.chg_12m_bp)}`;
+        if (hk && c[hk] != null) {
+          const histVal = Number((Number(c.yield_pct) - Number(c[hk]) / 100).toFixed(4));
+          const lbl = hk === "chg_1m_bp" ? "1M" : hk === "chg_6m_bp" ? "6M" : "1Y";
+          bar.innerHTML = `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)} (${lbl} ago)</strong>: <strong>${fmtNum(histVal, 2, "%")}</strong> · Now: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong>`;
+        } else {
+          bar.innerHTML = `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · 1M: ${fmtBpsPlain(c.chg_1m_bp)} · 6M: ${fmtBpsPlain(c.chg_6m_bp)} · 1Y: ${fmtBpsPlain(c.chg_12m_bp)}`;
+        }
       }
     }
 
@@ -1396,19 +1400,23 @@
       const bar = document.getElementById("sovCurveInspectBar");
       if (!tenor || !byT || !byT[tenor]) { bar.innerHTML = "Select a country and tap any dot on the curve to inspect."; return; }
       if (STATE.sovMode === "countries") {
-        const parts = [`<strong>${escapeHtml(country)} ${escapeHtml(tenor)}:</strong> ${fmtNum(byT[tenor].yield_pct, 2, "%")}`];
+        const parts = [`<strong>${escapeHtml(country)} ${escapeHtml(tenor)}</strong>: ${fmtNum(byT[tenor].yield_pct, 2, "%")}`];
         compList.forEach(cName => {
           const cr = (compMaps[cName] || {})[tenor];
-          parts.push(`<strong>${escapeHtml(cName)} ${escapeHtml(tenor)}:</strong> ${cr && cr.yield_pct != null ? fmtNum(cr.yield_pct, 2, "%") : "--"}`);
+          parts.push(`<strong>${escapeHtml(cName)} ${escapeHtml(tenor)}</strong>: ${cr && cr.yield_pct != null ? fmtNum(cr.yield_pct, 2, "%") : "--"}`);
         });
         bar.innerHTML = parts.join(" · ");
         return;
       }
       const c = byT[tenor];
       const hk = (seriesKey && seriesKey !== "latest") ? seriesKey : null;
-      const val = hk && c[hk] != null ? Number((Number(c.yield_pct) - Number(c[hk]) / 100).toFixed(4)) : c.yield_pct;
-      const tag = hk ? ` (${hk === "chg_1m_bp" ? "1M" : hk === "chg_6m_bp" ? "6M" : "1Y"} ago)` : "";
-      bar.innerHTML = `<strong>${escapeHtml(country)} ${escapeHtml(tenor)}${escapeHtml(tag)}</strong> · Yield: <strong>${fmtNum(val, 2, "%")}</strong> · &Delta; 1M: ${fmtBpsPlain(c.chg_1m_bp)} · &Delta; 6M: ${fmtBpsPlain(c.chg_6m_bp)} · &Delta; 1Y: ${fmtBpsPlain(c.chg_12m_bp)}`;
+      if (hk && c[hk] != null) {
+        const histVal = Number((Number(c.yield_pct) - Number(c[hk]) / 100).toFixed(4));
+        const lbl = hk === "chg_1m_bp" ? "1M" : hk === "chg_6m_bp" ? "6M" : "1Y";
+        bar.innerHTML = `<strong>${escapeHtml(country)} ${escapeHtml(tenor)} (${lbl} ago)</strong>: ${fmtNum(histVal, 2, "%")} · Now: ${fmtNum(c.yield_pct, 2, "%")}`;
+      } else {
+        bar.innerHTML = `<strong>${escapeHtml(country)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · &Delta; 1M: ${fmtBpsPlain(c.chg_1m_bp)} · &Delta; 6M: ${fmtBpsPlain(c.chg_6m_bp)} · &Delta; 1Y: ${fmtBpsPlain(c.chg_12m_bp)}`;
+      }
     }
 
     function renderSovereignCurveChart(d) {
@@ -1425,7 +1433,7 @@
       if (!STATE.sovCountry || !map[STATE.sovCountry]) STATE.sovCountry = map.Germany ? "Germany" : names[0];
       sel.innerHTML = names.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       sel.value = STATE.sovCountry;
-      
+
       const optHtml = `<option value="">None</option>` + names.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       cmp1.innerHTML = optHtml; cmp2.innerHTML = optHtml;
       if (STATE.sovCompare1 && map[STATE.sovCompare1]) cmp1.value = STATE.sovCompare1;
