@@ -23,18 +23,18 @@ CHUNK_DAYS = 28
 HTTP_SLEEP_SEC = 0.15
 
 TIER_1_COUNTRIES = {"US"}
-TIER_2_COUNTRIES = {"EU", "EA", "GB", "IN", "AE", "SA"}
-TIER_3_COUNTRIES = {
+TIER_2_COUNTRIES = {
+    "EA", "GB", "IN", "AE", "SA",
     "CA", "AU", "CN", "JP", "NZ", "CH", "DE", "ES", "FR", "IT",
     "NO", "SE", "KR", "BR", "MX", "EG", "TR",
 }
 
 CAL_SLICES = [
     ("TIER_1", "US"),
-    ("TIER_2", "EU,GB,IN,AE,SA"),
-    ("TIER_3_A", "CA,AU,CN,JP,NZ,CH"),
-    ("TIER_3_B", "DE,ES,FR,IT,NO,SE"),
-    ("TIER_3_C", "KR,BR,MX,EG,TR"),
+    ("TIER_2_A", "EA,GB,IN,AE,SA"),
+    ("TIER_2_B", "CA,AU,CN,JP,NZ,CH"),
+    ("TIER_2_C", "DE,ES,FR,IT,NO,SE"),
+    ("TIER_2_D", "KR,BR,MX,EG,TR"),
 ]
 
 REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"]
@@ -42,21 +42,39 @@ MENA_CODES = {"SA", "AE", "TR", "EG"}
 NA_CODES = {"US", "CA"}
 APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
 LATAM_CODES = {"BR", "MX"}
-EUROPE_CODES = {"EU", "EA", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
+EUROPE_CODES = {"EA", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
 
-NSA_NAME_RE = re.compile(r"\bn\.?\s*s\.?\s*a\.?\b", re.I)
-SA_NAME_RE = re.compile(r"\bs\.?\s*a\.?\b", re.I)
+NSA_OR_SA_RE = re.compile(r"\b(?:n\.?\s*s\.?\s*a\.?|s\.?\s*a\.?)\b", re.I)
+PPI_NAME_RE = re.compile(r"(?<![A-Za-z0-9])ppi(?![A-Za-z0-9])", re.I)
+FED_DISTRICT_RE = re.compile(
+    r"\b(?:boston|new\s+york|ny|philadelphia|cleveland|richmond|atlanta|chicago|st\.?\s*louis|minneapolis|kansas\s+city|dallas|san\s+francisco)\b.*\bfed\b|\bfed\b.*\b(?:boston|new\s+york|ny|philadelphia|cleveland|richmond|atlanta|chicago|st\.?\s*louis|minneapolis|kansas\s+city|dallas|san\s+francisco)\b",
+    re.I,
+)
+SP_GLOBAL_RE = re.compile(r"\bs&p\s+global\b", re.I)
+GLOBAL_EXCLUDED_RE = re.compile(
+    r"(?:"
+    r"\b(?:import|export)\s+price\s+index\b|"
+    r"\b(?:government|manufacturing)\s+payrolls\b|"
+    r"\bnonfarm\s+productivity\s+q/q\s*\(%\)|"
+    r"\bdurable\s+goods\s+orders\b|"
+    r"\bcapital\s+goods\b|"
+    r"\bniesr\b|"
+    r"\bcar\s+registrations\b|"
+    r"\bindustrial\s+production\b|"
+    r"\bcard\s+retail\s+sales\b|"
+    r"\bboj\s+tankan\b|"
+    r"\borders\b|"
+    r"\bai\s+group\b"
+    r")",
+    re.I,
+)
 ISM_US_PMI_RE = re.compile(
     r"\bism\b.*\bpmi\b.*\b(?:manufacturing|non-?manufacturing|services)\b|\b(?:manufacturing|non-?manufacturing|services)\b.*\bism\b.*\bpmi\b",
     re.I,
 )
-NON_US_EXCLUDED_INDICATOR_RE = re.compile(
-    r"\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|tokyo|import|commodity|corporate|median|tobacco|trade|fgv\s+igp-?di|fipe)\b",
-    re.I,
-)
-TIER23_EXCLUDED_INFLATION_RE = re.compile(
+TIER2_EXCLUDED_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:"
-    r"ippi|ppi|wpi|rmpi|cfpi|"
+    r"ippi|wpi|rmpi|cfpi|"
     r"gdt\s+price\s+index|food\s+price\s+index|"
     r"energy|unprocessed\s+food|"
     r"common\s+cpi|wholesale\s+price(?:\s+index)?|producer\s+price(?:\s+index)?|"
@@ -136,8 +154,6 @@ def get_country_tier(country_code: str) -> int | None:
         return 1
     if c in TIER_2_COUNTRIES:
         return 2
-    if c in TIER_3_COUNTRIES:
-        return 3
     return None
 
 
@@ -285,40 +301,49 @@ def evaluate_event_rules(
     if tier is None or unit_norm in ("currency", "position"):
         return False, event_type
 
-    if NSA_NAME_RE.search(indicator):
-        return False, event_type
-
     sec_low = clean_txt(sector).lower()
     if sec_low == "prices" and unit_norm != "%":
         return False, event_type
 
-    if c_up != "US" and NON_US_EXCLUDED_INDICATOR_RE.search(indicator):
+    # Global removals (Tier 1 & Tier 2)
+    if (
+        NSA_OR_SA_RE.search(indicator)
+        or PPI_NAME_RE.search(indicator)
+        or FED_DISTRICT_RE.search(indicator)
+        or GLOBAL_EXCLUDED_RE.search(indicator)
+    ):
         return False, event_type
-
-    if tier != 1:
-        if SA_NAME_RE.search(indicator):
-            return False, event_type
-        if TIER23_EXCLUDED_INFLATION_RE.search(indicator):
-            return False, event_type
-        if event_type == "Inflation" and HICP_RE.search(indicator) and c_up != "EA":
-            return False, event_type
 
     imp_low = clean_txt(importance).lower()
-    is_ird = event_type == "Policy Rate"
-    if PMI_RE.search(indicator):
-        is_pmi = bool(ISM_US_PMI_RE.search(indicator)) if c_up == "US" else True
-    else:
-        is_pmi = event_type == "Sentiment"
+    has_gdp = bool(GDP_RE.search(indicator) or sec_low == "gdp")
+    has_ird = bool(INTEREST_RATE_DECISION_RE.search(indicator))
+    has_prices_pct = sec_low == "prices" and unit_norm == "%"
 
-    is_inflation = event_type == "Inflation" and unit_norm == "%"
-    is_gdp_allowed = event_type == "GDP" and tier in (1, 2)
-    is_labor = event_type == "Labor" and tier in (1, 2)
-    is_t1_high = tier == 1 and imp_low == "high"
+    if tier == 1:
+        if SP_GLOBAL_RE.search(indicator):
+            return False, event_type
+        keep = (
+            imp_low == "high"
+            or bool(ISM_US_PMI_RE.search(indicator))
+            or has_gdp
+            or has_prices_pct
+            or has_ird
+        )
+        return keep, event_type
 
-    if not (is_ird or is_pmi or is_inflation or is_gdp_allowed or is_labor or is_t1_high):
+    # Tier 2 (merged non-US)
+    if TIER2_EXCLUDED_RE.search(indicator):
+        return False, event_type
+    if HICP_RE.search(indicator) and c_up != "EA":
         return False, event_type
 
-    return True, event_type
+    has_pmi = bool(PMI_RE.search(indicator))
+    has_price_pct_in_name = bool(
+        (sec_low == "prices" or "price" in indicator.lower())
+        and ("%" in indicator or unit_norm == "%")
+    )
+    keep = has_pmi or has_price_pct_in_name or has_gdp or has_ird
+    return keep, event_type
 
 
 def iter_date_chunks(
@@ -395,6 +420,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
                 is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
                 records_by_id[eid] = {
                     "event_id": eid,
+                    "tier": get_country_tier(country),
                     "ts_epoch": ts,
                     "date_ist": clean_txt(ev.get("date_ist")) or "--",
                     "is_future": is_fut,
@@ -464,6 +490,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
                 records_by_id[dedup_key] = {
                     "event_id": dedup_key,
+                    "tier": get_country_tier(country),
                     "ts_epoch": ts_val,
                     "date_ist": format_ist_display(dt_utc, clean_txt(raw_ev.get("timeMode"))) if dt_utc else "--",
                     "is_future": is_future,
