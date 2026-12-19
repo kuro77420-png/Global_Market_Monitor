@@ -932,8 +932,9 @@
         <div class="card-title-row">
           <h2>Economic Calendar</h2>
           <div style="display:flex; align-items:center; gap:6px;">
-            <span class="sec-desc" id="calWindowDesc" style="margin:0;">14d past · 14d ahead</span>
-            <button type="button" class="action-btn" id="calOlderWeekBtn">Load older week</button>
+            <span class="sec-desc" id="calWindowDesc" style="margin:0;">7d past · today · 7d ahead</span>
+            <button type="button" class="action-btn" id="calOlderWeekBtn">Load -7d</button>
+            <button type="button" class="action-btn" id="calNewerWeekBtn">Load +7d</button>
             <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
           </div>
         </div>
@@ -1003,10 +1004,14 @@
 
   <script>
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
-    const REGION_GROUPS = ["NTAM", "EURZ", "MENA", "APAC", "LTAM", "OTH"];
+    const REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
     const LEGACY_CAL_REGION_MAP = {
+      "EURO": "EURO",
+      "EURZ": "EURO",
+      "EU": "EURO",
+      "EA": "EURO",
+      "EUROPE": "EURO",
       "NORTH AMERICA": "NTAM",
-      "EUROPE": "EURZ",
       "LATIN AMERICA": "LTAM",
       "LATAM": "LTAM",
       "OTHER": "OTH",
@@ -1070,6 +1075,7 @@
       calActiveRegion: "ALL",
       calUnselectedCountries: new Set(),
       calExtraPastWeeks: 0,
+      calExtraFutureWeeks: 0,
       inspectedTenor: null,
       sovCountry: null,
       sovHorizons: ["chg_1m_bp"],
@@ -2185,6 +2191,7 @@
       regWrap.querySelectorAll("[data-calreg]").forEach(btn => {
         btn.addEventListener("click", () => {
           STATE.calActiveRegion = btn.getAttribute("data-calreg") || "ALL";
+          STATE.calUnselectedCountries.clear();
           if (STATE.viewData) renderCalendar(STATE.viewData);
         });
       });
@@ -2210,13 +2217,13 @@
       renderCalendarTwoLevelFilters(groups);
 
       const nowSec = Math.floor(Date.now() / 1000);
-      const pastDays = 14 + (STATE.calExtraPastWeeks || 0) * 7;
-      const futureDays = 14;
+      const pastDays = 7 + (STATE.calExtraPastWeeks || 0) * 7;
+      const futureDays = 7 + (STATE.calExtraFutureWeeks || 0) * 7;
       const minTs = nowSec - pastDays * 86400;
       const maxTs = nowSec + futureDays * 86400;
 
-      document.getElementById("calWindowDesc").textContent = `${pastDays}d past · ${futureDays}d ahead`;
-
+      document.getElementById("calWindowDesc").textContent = `${pastDays}d past · today · ${futureDays}d ahead`;
+      
       const activeReg = STATE.calActiveRegion || "ALL";
       const shown = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
       const rows = [];
@@ -2267,10 +2274,20 @@
       if (STATE.viewData) renderCalendar(STATE.viewData);
     }
 
+    async function loadNewerCalendarWeek() {
+      if (!STATE.histCache.bq) {
+        try { await ensureStore("bq", "biquote_history.json"); }
+        catch (err) { toast(`Could not load biquote_history.json: ${err.message}`); }
+      }
+      STATE.calExtraFutureWeeks += 1;
+      if (STATE.viewData) renderCalendar(STATE.viewData);
+    }
+    
     function resetCalendarWindow() {
       STATE.calActiveRegion = "ALL";
       STATE.calUnselectedCountries.clear();
       STATE.calExtraPastWeeks = 0;
+      STATE.calExtraFutureWeeks = 0;
       if (STATE.viewData) renderCalendar(STATE.viewData);
     }
 
@@ -2680,6 +2697,7 @@
     );
 
     document.getElementById("calOlderWeekBtn").addEventListener("click", loadOlderCalendarWeek);
+    document.getElementById("calNewerWeekBtn").addEventListener("click", loadNewerCalendarWeek);
     document.getElementById("calResetWindowBtn").addEventListener("click", resetCalendarWindow);
 
     document.querySelectorAll("#marketsJump .chip").forEach(btn => {
