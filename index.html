@@ -291,14 +291,14 @@
 
     /* 2.0 MARKETS TAB STYLES */
     #tab-markets { --tab-accent: #b45309; }
-    .markets-subbar {
+    .markets-subbar, .rates-subbar {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 2px 0 4px;
     }
-    .markets-subbar.active { display: flex; }
+    .markets-subbar.active, .rates-subbar.active { display: flex; }
     .jump-chips { display: flex; align-items: center; gap: 5px; min-width: 0; }
     .jump-chips .chip {
       flex: 0 0 auto;
@@ -365,20 +365,7 @@
     .takeaway-body { color: var(--text); font-size: calc(13.2px * var(--tab-scale)); line-height: 1.44; }
     .src-bracket { color: var(--tab-accent); text-decoration: none; font-weight: 600; font-size: calc(12px * var(--tab-scale)); margin-left: 4px; white-space: nowrap; }
 
-
-
     /* 3.0 RATES TAB STYLES */
-    /* Rates jump subbar (mirrors markets-subbar) */
-    .rates-subbar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 2px 0 4px;
-    }
-    .rates-subbar.active { display: flex; }
-    
-    /* Other styling */
     #tab-rates { --tab-accent: #0f766e; }
     #tab-rates .scroll-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
     #tab-rates .scroll-table-wrap table { min-width: 1480px; border-collapse: separate; border-spacing: 0; font-size: calc(13.5px * var(--tab-scale)); }
@@ -477,6 +464,7 @@
       cursor: pointer;
     }
     .news-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .news-item:last-child { border-bottom: none; }
     .news-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; font-size: calc(12.5px * var(--tab-scale)); }
     .badge { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: calc(11.5px * var(--tab-scale)); font-weight: 700; color: var(--tab-accent); }
     .news-title { font-weight: 600; font-size: calc(15px * var(--tab-scale)); line-height: 1.4; color: var(--text); text-decoration: none; display: block; }
@@ -497,7 +485,7 @@
     .news-frozen-footer.active { display: block; }
     .news-frozen-footer-inner { width: 100%; margin: 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Side Tab Buttons (transparent, bottom-anchored, +25% larger) */
+    /* Side Tab Buttons */
     .side-nav {
       position: fixed; bottom: auto; top: 50%; transform: translateY(-50%); z-index: 60;
       width: 53px; height: 73px;
@@ -522,7 +510,7 @@
 </head>
 <body>
   <div class="container" id="appContainer">
-   
+
     <!-- 1.0 COMMON TOP CHROME -->
     <div class="sticky-header-wrap" id="topStickyWrap">
       <header class="topbar">
@@ -569,12 +557,11 @@
       </div>
     </div>
 
-
     <!-- 2.0 MARKETS TAB -->
     <section id="tab-markets" class="tab-panel active">
       <div class="lead-synthesis-box" id="marketsLeadSynthesis"></div>
       <div class="card" id="sec-curve">
-        <h2 id="ustCurveTitle">Curve</h2>
+        <h2 id="ustCurveTitle">US Treasury Curve</h2>
         <div class="chart-controls">
           <button type="button" class="chip multi-toggle" id="ustMultiBtn" aria-pressed="false">Multi-select: OFF</button>
           <div class="filter-row" id="ustCurveButtons">
@@ -589,12 +576,13 @@
         <div class="legend" id="curveLegend"></div>
         <div class="chart-box"><svg id="ustCurveSvg"></svg></div>
         <div class="chart-hint">Tap any filled dot for latest yield, or a hollow dot on a dashed line to inspect prior values.</div>
-        <div class="inspect-bar" id="curveInspectBar"></div>
+        <div class="inspect-bar" id="curveInspectBar">Tap any filled dot on the curve to inspect yield &amp; period shifts.</div>
         <div class="takeaway-box" id="ustExpectationsTakeawayBox"></div>
         <div class="sec-footer" id="footer-curve"></div>
       </div>
       <div class="card" id="sec-ust">
-        <h2 id="ustUnifiedTitle">UST</h2>
+        <h2 id="ustUnifiedTitle">US Treasury Yields</h2>
+        <div class="sec-desc">Benchmark par yields, curve movement, key spreads, and SOFR / TIPS breakevens &amp; real yield.</div>
         <div class="tbl-wrap"><table>
           <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
           <thead><tr><th>UST</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
@@ -604,7 +592,8 @@
         <div class="sec-footer" id="footer-ust"></div>
       </div>
       <div class="card" id="sec-credit">
-        <h2 id="oasTitle">OAS</h2>
+        <h2 id="oasTitle">Option Adjusted Spreads</h2>
+        <div class="sec-desc">Option-adjusted spreads in bps. Latest data lags by 2 working days.</div>
         <div class="tbl-wrap"><table>
           <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
           <thead><tr><th>OAS</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
@@ -614,7 +603,7 @@
         <div class="sec-footer" id="footer-credit"></div>
       </div>
       <div class="card" id="sec-equity">
-        <h2 id="eqTitle">Equity</h2>
+        <h2 id="eqTitle">Global Equity Indices</h2>
         <div class="tbl-wrap"><table>
           <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
           <thead><tr><th>Equity</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
@@ -624,7 +613,7 @@
         <div class="sec-footer" id="footer-equity"></div>
       </div>
       <div class="card" id="sec-fx">
-        <h2 id="fxTitle">FX</h2>
+        <h2 id="fxTitle">Forex Rates</h2>
         <div class="tbl-wrap"><table>
           <colgroup><col style="width:28%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /><col style="width:12%" /></colgroup>
           <thead><tr><th>FX</th><th>Close</th><th>&Delta; 1D</th><th>&Delta; 1W</th><th>&Delta; 1M</th><th>&Delta; 3M</th><th>&Delta; 1Y</th></tr></thead>
@@ -712,11 +701,11 @@
 
         <div class="legend" id="sovCurveLegend"></div>
         <div class="chart-box"><svg id="sovCurveSvg"></svg></div>
-        <div class="inspect-bar" id="sovCurveInspectBar"></div>
+        <div class="chart-hint">Tap any dot to inspect period/country yield; click outside to close callout.</div>
+        <div class="inspect-bar" id="sovCurveInspectBar">Select a country and tap any dot on the curve to inspect.</div>
         <div class="sec-footer" id="footer-sov-curve"></div>
       </div>
     </section>
-
 
     <!-- 4.0 CALENDAR TAB -->
     <section id="tab-calendar" class="tab-panel">
@@ -795,7 +784,7 @@
 
   <script>
     // ========================================================================
-    // 1.0 COMMON AREA
+    // 1.0 COMMON AREA (Constants, State, Formatting, Shared Helpers)
     // ========================================================================
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
@@ -821,6 +810,7 @@
     const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
     const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
     const SOV_CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"];
+    const ZOOM_KEY = "gmm_font_zoom_pct";
 
     const STATE = {
       data: null, viewData: null, activeAsOf: null, tab: "markets",
@@ -833,6 +823,9 @@
       histCache: { fed: null, yf: null, bq: null, news: null, wgb: null }
     };
 
+    const CHART_ARGS = {};
+    const POPUP = {};
+
     const cssVar = (n, f) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || f;
     const HORIZON_COLORS = {
       chg_1d: cssVar("--c-1d", "#475569"), chg_1w: cssVar("--c-1w", "#0f766e"),
@@ -840,6 +833,11 @@
       chg_1y: cssVar("--c-1y", "#be123c"), chg_1m_bp: cssVar("--c-1m", "#7c3aed"),
       chg_6m_bp: cssVar("--c-3m", "#0369a1"), chg_12m_bp: cssVar("--c-1y", "#be123c")
     };
+    const SOV_COMPARE_COLORS = [
+      cssVar("--c-1m", "#7c3aed"),
+      cssVar("--c-3m", "#0369a1"),
+      cssVar("--c-1y", "#be123c"),
+    ];
     const CREDIT_SID_TO_KEY = {
       BAMLC0A0CM: "us_ig_oas", BAMLC0A1CAAA: "us_aaa_oas", BAMLC0A2CAA: "us_aa_oas",
       BAMLC0A3CA: "us_a_oas", BAMLC0A4CBBB: "us_bbb_oas", BAMLH0A0HYM2: "us_hy_oas",
@@ -855,12 +853,10 @@
     const fmtComma = (v, d = 0, s = "") => (v == null || v === "" || Number.isNaN(Number(v))) ? "--" : `${Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}${s}`;
     const setSectionFooter = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
 
-    let toastTimer = null;
-    function toast(msg) {
-      const t = document.getElementById("toast");
-      if (!t) return;
-      t.textContent = msg; t.classList.add("show");
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    function fmtBpsPlain(v, isPctDelta = false) {
+      if (v == null || v === "" || Number.isNaN(Number(v))) return "--";
+      const n = Math.round(isPctDelta ? Number(v) * 100 : Number(v));
+      return `${n >= 0 ? "+" : ""}${n} bps`;
     }
 
     function fmtSigned(v, dec = 1, suffix = "", inv = false, skipZero = false) {
@@ -879,6 +875,25 @@
       return `<span class="${cls}">${n > 0 ? "+" : ""}${n} bps</span>`;
     }
 
+    function formatStaleLabel(labelText, itemAsOf, headerAsOf) {
+      if (!itemAsOf || itemAsOf === "--" || !headerAsOf || headerAsOf === "--" || String(itemAsOf) === String(headerAsOf)) {
+        return labelText;
+      }
+      const dt = new Date(`${itemAsOf}T00:00:00Z`);
+      const tag = !Number.isNaN(dt.getTime())
+        ? dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" })
+        : String(itemAsOf);
+      return `${labelText} (${tag})`;
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
     function syncStickyOffsets() {
       const topWrap = document.getElementById("topStickyWrap");
       const calHead = document.getElementById("calStickyHead");
@@ -893,10 +908,300 @@
       return (STATE.histCache[key] = await resp.json());
     }
 
+    function valueOnOrBefore(seriesObj, targetIso) {
+      const entries = Object.entries(seriesObj || {})
+        .filter(([d, v]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= targetIso && typeof v === "number" && !Number.isNaN(v))
+        .sort((a, b) => a[0].localeCompare(b[0]));
+      return entries.length ? entries[entries.length - 1] : null;
+    }
+
+    function computeObsStats(obsMap, chosenIso, isPctReturn) {
+      const anchor = valueOnOrBefore(obsMap, chosenIso);
+      if (!anchor) return null;
+      const [anchorDate, anchorVal] = anchor;
+      const anchorMs = Date.parse(`${anchorDate}T00:00:00Z`);
+      const prevHit = valueOnOrBefore(obsMap, new Date(anchorMs - 86400000).toISOString().slice(0, 10));
+      const prior1d = prevHit ? prevHit[1] : null;
+      const backVal = days => {
+        const iso = new Date(anchorMs - days * 86400000).toISOString().slice(0, 10);
+        const hit = valueOnOrBefore(obsMap, iso);
+        return hit ? hit[1] : null;
+      };
+      const calcDelta = ref => {
+        if (ref == null) return null;
+        if (isPctReturn) return ref !== 0 ? Number((((anchorVal - ref) / ref) * 100).toFixed(2)) : null;
+        return Number((anchorVal - ref).toFixed(4));
+      };
+      return {
+        close: Number(anchorVal.toFixed(4)), current: Number(anchorVal.toFixed(2)), as_of: anchorDate,
+        chg_1d: calcDelta(prior1d), chg_1w: calcDelta(backVal(7)), chg_1m: calcDelta(backVal(30)),
+        chg_3m: calcDelta(backVal(91)), chg_1y: calcDelta(backVal(365)),
+        pct_1d: calcDelta(prior1d), pct_1w: calcDelta(backVal(7)), pct_1m: calcDelta(backVal(30)),
+        pct_3m: calcDelta(backVal(91)), pct_1y: calcDelta(backVal(365))
+      };
+    }
+
+    function applyAsOfToView(raw, asOfIso) {
+      const clone = JSON.parse(JSON.stringify(raw || {}));
+      if (!asOfIso) return clone;
+
+      const fedStore = STATE.histCache.fed;
+      if (fedStore) {
+        const tenorsStore = (fedStore.ust_par && fedStore.ust_par.tenors) || {};
+        clone.ust_curve = clone.ust_curve || {};
+        const ustDates = [];
+        CHART_TENORS.forEach(t => {
+          const st = computeObsStats((tenorsStore[t] && tenorsStore[t].observations) || {}, asOfIso, false);
+          if (st) { clone.ust_curve[t] = Object.assign({}, clone.ust_curve[t] || {}, st); ustDates.push(st.as_of); }
+        });
+
+        clone.yield_spreads = clone.yield_spreads || {};
+        [["2s10s_bps", "2Y", "10Y"], ["5s10s_bps", "5Y", "10Y"], ["2s30s_bps", "2Y", "30Y"]].forEach(([spKey, sT, lT]) => {
+          const sObs = (tenorsStore[sT] && tenorsStore[sT].observations) || {};
+          const lObs = (tenorsStore[lT] && tenorsStore[lT].observations) || {};
+          const common = {};
+          Object.keys(lObs).forEach(d => { if (d in sObs && typeof lObs[d] === "number" && typeof sObs[d] === "number") common[d] = lObs[d] - sObs[d]; });
+          const hit = valueOnOrBefore(common, asOfIso);
+          if (hit) {
+            const [aDt, aVal] = hit, aMs = Date.parse(`${aDt}T00:00:00Z`);
+            const backBps = days => { const h = valueOnOrBefore(common, new Date(aMs - days * 86400000).toISOString().slice(0, 10)); return h ? Math.round((aVal - h[1]) * 100) : null; };
+            const prevH = valueOnOrBefore(common, new Date(aMs - 86400000).toISOString().slice(0, 10));
+            clone.yield_spreads[spKey] = { close: Number(aVal.toFixed(4)), as_of: aDt, chg_1d: prevH ? Math.round((aVal - prevH[1]) * 100) : null, chg_1w: backBps(7), chg_1m: backBps(30), chg_3m: backBps(91), chg_1y: backBps(365) };
+          }
+        });
+
+        clone.curve_movement = {};
+        ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"].forEach(hk => {
+          const vals = TABLE_TENORS.map(t => clone.ust_curve[t] && clone.ust_curve[t][hk]).filter(v => typeof v === "number" && !Number.isNaN(v)).map(v => v * 100);
+          clone.curve_movement[hk] = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+        });
+
+        const fredSeries = (fedStore.fred && fedStore.fred.series) || {};
+        clone.credit_oas = clone.credit_oas || {};
+        const oasDates = [];
+        Object.entries(fredSeries).forEach(([sid, entry]) => {
+          const key = CREDIT_SID_TO_KEY[sid]; if (!key) return;
+          const st = computeObsStats((entry && entry.observations) || {}, asOfIso, false);
+          if (st) { const ex = clone.credit_oas[key] || {}; clone.credit_oas[key] = Object.assign({}, ex, st, { label: ex.label || key }); oasDates.push(st.as_of); }
+        });
+
+        const igObs = (fredSeries.BAMLC0A0CM && fredSeries.BAMLC0A0CM.observations) || {};
+        const hyObs = (fredSeries.BAMLH0A0HYM2 && fredSeries.BAMLH0A0HYM2.observations) || {};
+        const hyIgCommon = {};
+        Object.keys(hyObs).forEach(d => { if (d in igObs && typeof hyObs[d] === "number" && typeof igObs[d] === "number") hyIgCommon[d] = hyObs[d] - igObs[d]; });
+        const hyIgSt = computeObsStats(hyIgCommon, asOfIso, false);
+        if (hyIgSt) { const ex = clone.credit_oas.us_hy_ig_spread || {}; clone.credit_oas.us_hy_ig_spread = Object.assign({}, ex, hyIgSt, { label: ex.label || "US HY − IG Spread" }); }
+
+        clone.funding_and_breakevens = clone.funding_and_breakevens || {};
+        [["sofr", "SOFR", "SOFR (Overnight Repo)"], ["breakeven_5y", "T5YIE", "5-Year Breakeven Inflation Rate"], ["breakeven_10y", "T10YIE", "10-Year Breakeven Inflation Rate"], ["real_10y", "DFII10", "10-Year TIPS Real Yield"]].forEach(([dk, sid, lbl]) => {
+          const st = computeObsStats((fredSeries[sid] && fredSeries[sid].observations) || {}, asOfIso, false);
+          if (st) clone.funding_and_breakevens[dk] = Object.assign({}, clone.funding_and_breakevens[dk] || {}, st, { label: lbl });
+        });
+
+        clone.as_of = clone.as_of || {};
+        if (ustDates.length) clone.as_of.ust_par = ustDates.sort().slice(-1)[0];
+        if (oasDates.length) clone.as_of.credit_oas = oasDates.sort().slice(-1)[0];
+      }
+
+      const yfStore = STATE.histCache.yf;
+      if (yfStore && yfStore.tickers) {
+        clone.as_of = clone.as_of || {};
+        ["equities", "commodities", "fx"].forEach(cat => {
+          const catDates = [];
+          (clone[cat] || []).forEach(row => {
+            if (!row || !row.symbol) return;
+            const tObj = yfStore.tickers[row.symbol] || yfStore.tickers[`^${row.symbol}`];
+            if (!tObj || !tObj.prices) return;
+            const st = computeObsStats(tObj.prices, asOfIso, true);
+            if (st) { row.current = st.current; row.as_of = st.as_of; row.pct_1d = st.pct_1d; row.pct_1w = st.pct_1w; row.pct_1m = st.pct_1m; row.pct_3m = st.pct_3m; row.pct_1y = st.pct_1y; catDates.push(st.as_of); }
+          });
+          if (catDates.length) clone.as_of[cat] = catDates.sort().slice(-1)[0];
+        });
+      }
+
+      const wgbStore = STATE.histCache.wgb;
+      if (wgbStore && wgbStore.bis_merged && wgbStore.bis_merged.series) {
+        const seriesMap = wgbStore.bis_merged.series;
+        (clone.sovereign_rates || []).forEach(row => {
+          const sObj = seriesMap[row.code]; if (!sObj || !Array.isArray(sObj.series_new_to_old)) return;
+          const pts = sObj.series_new_to_old.filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.date <= asOfIso && typeof p.value === "number").sort((a, b) => a.date.localeCompare(b.date));
+          if (!pts.length) return;
+          const [latDt, latVal] = [pts[pts.length - 1].date, pts[pts.length - 1].value], latMs = Date.parse(`${latDt}T00:00:00Z`);
+          const backDiffBps = days => { const iso = new Date(latMs - days * 86400000).toISOString().slice(0, 10); const hit = [...pts].reverse().find(x => x.date <= iso); return hit ? Math.round((latVal - hit.value) * 100) : null; };
+          row.policy_rate = latVal; row.policy_chg_1m_bps = backDiffBps(30); row.policy_chg_3m_bps = backDiffBps(91); row.policy_chg_6m_bps = backDiffBps(182); row.policy_chg_1y_bps = backDiffBps(365);
+        });
+      }
+      return clone;
+    }
+
+    function bindHorizonChips(selector, stateKey, multiKey, attrName, multiBtnId, onToggle) {
+      const chips = () => document.querySelectorAll(selector);
+      const multiBtn = document.getElementById(multiBtnId);
+      const paint = () => {
+        chips().forEach(b => b.classList.toggle("active", STATE[stateKey].includes(b.getAttribute(attrName))));
+        if (multiBtn) {
+          multiBtn.classList.toggle("active", STATE[multiKey]);
+          multiBtn.setAttribute("aria-pressed", String(STATE[multiKey]));
+          multiBtn.textContent = `Multi-select: ${STATE[multiKey] ? "ON" : "OFF"}`;
+        }
+      };
+      chips().forEach(btn => {
+        btn.addEventListener("click", () => {
+          const hk = btn.getAttribute(attrName);
+          const cur = STATE[stateKey];
+          if (!STATE[multiKey]) {
+            STATE[stateKey] = [hk];
+          } else if (cur.includes(hk)) {
+            if (cur.length > 1) STATE[stateKey] = cur.filter(x => x !== hk);
+          } else {
+            STATE[stateKey] = [...cur, hk];
+          }
+          paint();
+          if (STATE.viewData) onToggle();
+        });
+      });
+      if (multiBtn) {
+        multiBtn.addEventListener("click", () => {
+          STATE[multiKey] = !STATE[multiKey];
+          if (!STATE[multiKey] && STATE[stateKey].length > 1) STATE[stateKey] = [STATE[stateKey][STATE[stateKey].length - 1]];
+          paint();
+          if (STATE.viewData) onToggle();
+        });
+      }
+      paint();
+    }
+
+    function renderSvgCallout(pu, coords, horizons, horizonLabels, primaryLabel, yCoord, W) {
+      if (!pu) return "";
+      const c = coords.find(q => q.tenor === pu.tenor);
+      if (!c) return "";
+      const chromeCol = cssVar("--chrome", "#232730");
+      const lightTextCol = cssVar("--panel-alt", "#f3f5f8");
+      const subLightCol = cssVar("--chrome-text", "#b4bccb");
+
+      if (pu.hk === "latest") {
+        const l1 = `${c.tenor} · ${primaryLabel}: ${c.val.toFixed(2)}%`;
+        const bw = Math.max(156, l1.length * 7.2 + 20), bh = 28;
+        const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+        const by = (c.y - bh - 12 < 2) ? c.y + 14 : c.y - bh - 12;
+        return `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="7" fill="${chromeCol}" opacity="0.95"></rect>` +
+               `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="${lightTextCol}" font-size="12">${escapeHtml(l1)}</text></g>`;
+      }
+      if (!horizons.includes(pu.hk)) return "";
+      const pv = c.priors ? c.priors[pu.hk] : null;
+      if (pv == null) return "";
+      const isCmp = String(pu.hk).startsWith("cmp_");
+      const seriesName = isCmp ? (horizonLabels[pu.hk] || pu.hk) : `${horizonLabels[pu.hk] || pu.hk} ago`;
+      const l1 = `${c.tenor} · ${seriesName}: ${pv.toFixed(2)}%`;
+      const py = yCoord(pv);
+      if (isCmp) {
+        const bw = Math.max(156, l1.length * 7.2 + 20), bh = 28;
+        const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+        const by = (py - bh - 12 < 2) ? py + 14 : py - bh - 12;
+        return `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="7" fill="${chromeCol}" opacity="0.95"></rect>` +
+               `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="${lightTextCol}" font-size="12">${escapeHtml(l1)}</text></g>`;
+      }
+      const chg = Math.round((c.val - pv) * 100);
+      const l2 = `Now ${c.val.toFixed(2)}% (${chg >= 0 ? "+" : ""}${chg} bps)`;
+      const bw = Math.max(196, Math.max(l1.length, l2.length) * 6.9 + 22), bh = 44;
+      const bx = Math.min(Math.max(c.x - bw / 2, 4), W - bw - 4);
+      const by = (py - bh - 14 < 2) ? py + 16 : py - bh - 14;
+      return `<g style="pointer-events:none;"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="8" fill="${chromeCol}" opacity="0.95"></rect>` +
+             `<text x="${(bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="${lightTextCol}" font-size="12">${escapeHtml(l1)}</text>` +
+             `<text x="${(bx + 10).toFixed(1)}" y="${(by + 35).toFixed(1)}" fill="${subLightCol}" font-size="11.5">${escapeHtml(l2)}</text></g>`;
+    }
+
+    function renderCurveSvg(args) {
+      const { svgId, legendId, points, activeHorizons, horizonLabels, seriesColors, primaryLabel, inspectedTenor, onSelectTenor, emptyMsg } = args;
+      CHART_ARGS[svgId] = args;
+      const horizons = (activeHorizons && activeHorizons.length) ? activeHorizons : (Object.keys(horizonLabels).length ? [Object.keys(horizonLabels)[0]] : []);
+      const isCountryCompare = svgId === "sovCurveSvg" && STATE.sovMode === "countries";
+      const accentCol = cssVar("--tab-accent", "#b45309"), fallbackCol = cssVar("--muted", "#5a6475"), gridCol = cssVar("--grid-line", "#c6cedb"), panelCol = cssVar("--panel", "#e9ecf1");
+      const getCol = hk => (seriesColors && seriesColors[hk]) || HORIZON_COLORS[hk] || fallbackCol;
+      const pLbl = primaryLabel || "Latest";
+
+      const leg = document.getElementById(legendId);
+      if (leg) {
+        leg.innerHTML = `<span><i style="background:${accentCol};"></i>${escapeHtml(pLbl)}</span>` +
+          horizons.map(hk => `<span><i style="background:${getCol(hk)};"></i>${escapeHtml(horizonLabels[hk] || hk)}${isCountryCompare ? "" : " ago"}</span>`).join("");
+      }
+
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const W = Math.max(svg.parentElement.clientWidth || 0, 560), H = 240;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      if (!points || points.length < 2) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${fallbackCol}" font-size="13">${escapeHtml(emptyMsg || "Curve pending")}</text>`;
+        return;
+      }
+
+      const vals = points.flatMap(p => [p.val, ...Object.entries(p.priors || {}).filter(([k, v]) => horizons.includes(k) && v != null).map(([, v]) => v)]);
+      const minV = Math.floor(Math.min(...vals) * 20) / 20, maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...vals) * 20) / 20), span = maxV - minV;
+      const padL = 56, padR = 20, padT = 22, padB = 28, w = W - padL - padR, h = H - padT - padB;
+      const yCoord = v => padT + (1 - (v - minV) / span) * h;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const tv = minV + (span * i) / 4, ty = yCoord(tv);
+        grid += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="${gridCol}" stroke-width="1" /><text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="${fallbackCol}" font-size="11.5">${tv.toFixed(2)}%</text>`;
+      }
+
+      const coords = points.map((p, i) => ({ ...p, x: padL + (i / Math.max(1, points.length - 1)) * w, y: yCoord(p.val) }));
+      const pu = POPUP[svgId];
+
+      const priorPoly = horizons.map(hk => {
+        const col = getCol(hk);
+        const pPts = coords.filter(c => c.priors && c.priors[hk] != null);
+        if (pPts.length < 2) return "";
+        const dashAttr = isCountryCompare ? "" : ` stroke-dasharray="5,4"`;
+        return `<polyline fill="none" stroke="${col}" stroke-width="1.8"${dashAttr} points="${pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ")}" />`;
+      }).join("");
+
+      const priorDots = horizons.flatMap(hk => {
+        const col = getCol(hk);
+        return coords.filter(c => c.priors && c.priors[hk] != null).map(c => {
+          const py = yCoord(c.priors[hk]);
+          const isSel = pu && pu.hk === hk && pu.tenor === c.tenor;
+          return `<circle class="prior-pt" data-hk="${escapeHtml(hk)}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py.toFixed(1)}" r="${isSel ? 5.8 : 4.0}" fill="${isCountryCompare || isSel ? col : panelCol}" stroke="${col}" stroke-width="1.9"></circle>` +
+                 `<circle class="prior-pt" data-hk="${escapeHtml(hk)}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="transparent" style="cursor:pointer;"></circle>`;
+        });
+      }).join("");
+
+      const dots = coords.map(c => {
+        const isSel = (pu && pu.hk === "latest" && pu.tenor === c.tenor) || (!pu && inspectedTenor === c.tenor);
+        return `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? 6 : 4.5}" fill="${accentCol}" stroke="${isSel ? panelCol : "none"}" stroke-width="${isSel ? 2 : 0}"></circle>` +
+               `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`;
+      }).join("");
+
+      const ticks = coords.map(c => `<text x="${c.x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${fallbackCol}" font-size="11.5">${escapeHtml(c.tenor)}</text>`).join("");
+      const popup = renderSvgCallout(pu, coords, horizons, horizonLabels, pLbl, yCoord, W);
+
+      svg.innerHTML = `${grid}${priorPoly}<polyline fill="none" stroke="${accentCol}" stroke-width="2.6" points="${coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")}" />${priorDots}${dots}${ticks}${popup}`;
+
+      svg.onclick = ev => {
+        if (ev.target.closest && (ev.target.closest(".svg-pt") || ev.target.closest(".prior-pt"))) return;
+        if (POPUP[svgId]) { POPUP[svgId] = null; renderCurveSvg(CHART_ARGS[svgId]); }
+      };
+      svg.querySelectorAll(".svg-pt").forEach(dot => dot.addEventListener("click", ev => {
+        ev.stopPropagation();
+        const tenor = dot.getAttribute("data-tenor");
+        const cur = POPUP[svgId];
+        POPUP[svgId] = (cur && cur.hk === "latest" && cur.tenor === tenor) ? null : { hk: "latest", tenor };
+        onSelectTenor(tenor);
+      }));
+      svg.querySelectorAll(".prior-pt").forEach(dot => dot.addEventListener("click", ev => {
+        ev.stopPropagation();
+        const hk = dot.getAttribute("data-hk");
+        const tenor = dot.getAttribute("data-tenor");
+        const cur = POPUP[svgId];
+        POPUP[svgId] = (cur && cur.hk === hk && cur.tenor === tenor) ? null : { hk, tenor };
+        renderCurveSvg(CHART_ARGS[svgId]);
+      }));
+    }
+
     // ========================================================================
     // 2.0 MARKETS SECTION
     // ========================================================================
-    const CHART_ARGS = {}, POPUP = {};
     function splitSentencesSafe(txt) {
       const c = String(txt || "").replace(/\s+/g, " ").trim();
       if (!c) return [];
@@ -929,105 +1234,202 @@
     }
     function updateInspectBar(map, tenor, prefix, barId) {
       const bar = document.getElementById(barId);
-      if (!tenor || !map || !map[tenor]) { bar.innerHTML = "Tap any filled dot on the curve to inspect."; return; }
+      if (!tenor || !map || !map[tenor]) { bar.innerHTML = "Tap any filled dot on the curve to inspect yield &amp; period shifts."; return; }
       const c = map[tenor];
       if (prefix === "UST") {
-        const fb = v => (v == null || Number.isNaN(Number(v))) ? "--" : `${Number(v) * 100 >= 0 ? "+" : ""}${Math.round(Number(v) * 100)} bps`;
-        bar.innerHTML = `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · 1D: ${fb(c.chg_1d)} · 1W: ${fb(c.chg_1w)} · 1M: ${fb(c.chg_1m)} · 3M: ${fb(c.chg_3m)} · 1Y: ${fb(c.chg_1y)}`;
+        bar.innerHTML = `<strong>UST ${escapeHtml(tenor)}</strong> · Close: <strong>${fmtNum(c.close, 2, "%")}</strong> · 1D: ${fmtBpsPlain(c.chg_1d, true)} · 1W: ${fmtBpsPlain(c.chg_1w, true)} · 1M: ${fmtBpsPlain(c.chg_1m, true)} · 3M: ${fmtBpsPlain(c.chg_3m, true)} · 1Y: ${fmtBpsPlain(c.chg_1y, true)}`;
       } else {
-        const fb = v => (v == null || Number.isNaN(Number(v))) ? "--" : `${Number(v) >= 0 ? "+" : ""}${Math.round(Number(v))} bps`;
-        bar.innerHTML = `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · 1M: ${fb(c.chg_1m_bp)} · 6M: ${fb(c.chg_6m_bp)} · 1Y: ${fb(c.chg_12m_bp)}`;
+        bar.innerHTML = `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · 1M: ${fmtBpsPlain(c.chg_1m_bp)} · 6M: ${fmtBpsPlain(c.chg_6m_bp)} · 1Y: ${fmtBpsPlain(c.chg_12m_bp)}`;
       }
-    }
-
-        function renderCurveSvg(args) {
-      const { svgId, legendId, points, activeHorizons, horizonLabels, inspectedTenor, onSelectTenor, emptyMsg } = args;
-      CHART_ARGS[svgId] = args;
-      const horizons = (activeHorizons && activeHorizons.length) ? activeHorizons : [Object.keys(horizonLabels)[0]];
-      const accentCol = cssVar("--tab-accent", "#b45309"), fallbackCol = cssVar("--muted", "#5a6475"), gridCol = cssVar("--grid-line", "#c6cedb"), panelCol = cssVar("--panel", "#e9ecf1"), textCol = cssVar("--text", "#1f242d");
-      const leg = document.getElementById(legendId);
-      if (leg) leg.innerHTML = `<span><i style="background:${accentCol};"></i>Latest</span>` + horizons.map(hk => `<span><i style="background:${HORIZON_COLORS[hk] || fallbackCol};"></i>${horizonLabels[hk] || hk} ago</span>`).join("");
-      const svg = document.getElementById(svgId);
-      if (!svg) return;
-      const W = Math.max(svg.parentElement.clientWidth || 0, 560), H = 240;
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      if (!points || points.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${fallbackCol}" font-size="13">${escapeHtml(emptyMsg || "Curve pending")}</text>`; return; }
-      const vals = points.flatMap(p => [p.val, ...Object.entries(p.priors || {}).filter(([k, v]) => horizons.includes(k) && v != null).map(([, v]) => v)]);
-      const minV = Math.floor(Math.min(...vals) * 20) / 20, maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...vals) * 20) / 20), span = maxV - minV;
-      const padL = 56, padR = 20, padT = 22, padB = 28, w = W - padL - padR, h = H - padT - padB;
-      const yCoord = v => padT + (1 - (v - minV) / span) * h;
-
-      let grid = "";
-      for (let i = 0; i <= 4; i++) {
-        const tv = minV + (span * i) / 4, ty = yCoord(tv);
-        grid += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="${gridCol}" stroke-width="1" /><text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="${fallbackCol}" font-size="11.5">${tv.toFixed(2)}%</text>`;
-      }
-
-      const coords = points.map((p, i) => ({ ...p, x: padL + (i / Math.max(1, points.length - 1)) * w, y: yCoord(p.val) }));
-      const isCountryCompare = svgId === "sovCurveSvg" && STATE.sovMode === "countries";
-
-      const priorPoly = horizons.map(hk => {
-        const col = HORIZON_COLORS[hk] || fallbackCol;
-        const pPts = coords.filter(c => c.priors && c.priors[hk] != null);
-        if (pPts.length < 2) return "";
-        const dashAttr = isCountryCompare ? "" : ` stroke-dasharray="5,4"`;
-        return `<polyline fill="none" stroke="${col}" stroke-width="1.8"${dashAttr} points="${pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ")}" />`;
-      }).join("");
-
-      const priorDots = horizons.flatMap(hk => {
-        const col = HORIZON_COLORS[hk] || fallbackCol;
-        return coords
-          .filter(c => c.priors && c.priors[hk] != null)
-          .map(c => {
-            const py = yCoord(c.priors[hk]);
-            const isSel = inspectedTenor === c.tenor;
-            return `<circle class="svg-pt prior-pt" data-hk="${escapeHtml(hk)}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py.toFixed(1)}" r="${isSel ? 5.5 : 3.8}" fill="${isCountryCompare ? col : panelCol}" stroke="${col}" stroke-width="1.8"></circle>` +
-                   `<circle class="svg-pt prior-pt" data-hk="${escapeHtml(hk)}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="transparent" style="cursor:pointer;"></circle>`;
-          });
-      }).join("");
-
-      const dots = coords.map(c =>
-        `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${inspectedTenor === c.tenor ? 6 : 4.5}" fill="${inspectedTenor === c.tenor ? textCol : accentCol}"></circle>` +
-        `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`
-      ).join("");
-
-      const ticks = coords.map(c => `<text x="${c.x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${fallbackCol}" font-size="11.5">${escapeHtml(c.tenor)}</text>`).join("");
-
-      svg.innerHTML = `${grid}${priorPoly}<polyline fill="none" stroke="${accentCol}" stroke-width="2.6" points="${coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")}" />${priorDots}${dots}${ticks}`;
-
-      svg.querySelectorAll(".svg-pt").forEach(dot => dot.addEventListener("click", ev => {
-        ev.stopPropagation();
-        const tenor = dot.getAttribute("data-tenor");
-        POPUP[svgId] = { hk: dot.getAttribute("data-hk") || "latest", tenor };
-        onSelectTenor(tenor);
-      }));
     }
 
     function renderUstCurveChart(curveMap, activeHorizons) {
-      const pts = CHART_TENORS.map(t => { const o = (curveMap && curveMap[t]) || {}; if (o.close == null) return null; const priors = {}; ["chg_1d","chg_1w","chg_1m","chg_3m","chg_1y"].forEach(hk => { if (o[hk] != null) priors[hk] = Number((Number(o.close) - Number(o[hk])).toFixed(4)); }); return { tenor: t, val: Number(o.close), priors }; }).filter(Boolean);
-      renderCurveSvg({ svgId: "ustCurveSvg", legendId: "curveLegend", points: pts, activeHorizons, horizonLabels: { chg_1d: "1D", chg_1w: "1W", chg_1m: "1M", chg_3m: "3M", chg_1y: "1Y" }, inspectedTenor: STATE.inspectedTenor, onSelectTenor: t => { STATE.inspectedTenor = t; renderUstCurveChart(curveMap, STATE.ustHorizons); updateInspectBar(curveMap, t, "UST", "curveInspectBar"); } });
+      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
+      const pts = CHART_TENORS.map(t => {
+        const o = safeMap[t] || {};
+        if (o.close == null) return null;
+        const priors = {};
+        ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"].forEach(hk => {
+          if (o[hk] != null) priors[hk] = Number((Number(o.close) - Number(o[hk])).toFixed(4));
+        });
+        return { tenor: t, val: Number(o.close), priors };
+      }).filter(Boolean);
+      renderCurveSvg({
+        svgId: "ustCurveSvg", legendId: "curveLegend", points: pts, activeHorizons,
+        horizonLabels: { chg_1d: "1D", chg_1w: "1W", chg_1m: "1M", chg_3m: "3M", chg_1y: "1Y" },
+        primaryLabel: "Latest",
+        inspectedTenor: STATE.inspectedTenor,
+        emptyMsg: "Treasury par curve data pending",
+        onSelectTenor: t => {
+          STATE.inspectedTenor = t;
+          renderUstCurveChart(safeMap, STATE.ustHorizons);
+          updateInspectBar(safeMap, t, "UST", "curveInspectBar");
+        }
+      });
     }
+
+    function periodRegimeLabel(curveMap, horizonKey) {
+      const safeMap = (curveMap && typeof curveMap === "object") ? curveMap : {};
+      const getBps = t => {
+        const v = safeMap[t] && safeMap[t][horizonKey];
+        return (v != null && !Number.isNaN(Number(v))) ? Number(v) * 100.0 : null;
+      };
+      const c2 = getBps("2Y"), c10 = getBps("10Y");
+      if (c2 == null || c10 == null) return "--";
+      const avg = (c2 + c10) / 2.0;
+      const dir = avg < -0.5 ? "Bull" : (avg > 0.5 ? "Bear" : "Flat/Mixed");
+      const diff = c10 - c2;
+      let shape = "Parallel";
+      if (Math.abs(diff) >= 2.0) shape = diff > 0 ? "Steepening" : "Flattening";
+      return `${dir} ${shape}`;
+    }
+
+    function classifyEquityGroup(row) {
+      const sym = String((row && row.symbol) || "").toUpperCase();
+      const name = String((row && row.name) || "");
+      const det = String((row && row.detail) || "");
+      if (sym === "^VIX" || sym === "^INDIAVIX" || /volatility/i.test(det) || /\bvix\b/i.test(name)) return "Volatility";
+      if (sym === "URTH" || sym === "EEM" || /\bmsci\b/i.test(name)) return "Global";
+      if (sym === "^SPGGCD" || sym === "SPGGCD" || /\b(gcc|mena)\b/i.test(name) || det === "GCC" || det === "MENA") return "MENA";
+      if (EQ_GROUP_ORDER.includes(det)) return det;
+      return "Global";
+    }
+
+    function renderPctRowCells(r, asOf, isCurrency = false, decimals = null) {
+      const lbl = formatStaleLabel(r.name, r.as_of, asOf);
+      const valStr = decimals !== null ? fmtComma(r.current, decimals) : (isCurrency ? fmtNum(r.current, 2) : fmtComma(r.current, 0));
+      const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
+      return `<tr><td title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${detailHtml}</td><td>${valStr}</td><td>${fmtSigned(r.pct_1d, 1, "%")}</td><td>${fmtSigned(r.pct_1w, 1, "%")}</td><td>${fmtSigned(r.pct_1m, 1, "%")}</td><td>${fmtSigned(r.pct_3m, 1, "%")}</td><td>${fmtSigned(r.pct_1y, 1, "%")}</td></tr>`;
+    }
+
     function renderMarkets(d, isBackdated) {
-      const curve = (d && d.ust_curve) || {}, spreads = (d && d.yield_spreads) || {}, move = (d && d.curve_movement) || {}, asOf = (d && d.as_of) || {};
-      const ustAsOf = (isBackdated && STATE.activeAsOf) || asOf.ust_par || "--";
-      document.getElementById("ustCurveTitle").textContent = `Curve — As of ${ustAsOf}`;
-      document.getElementById("ustUnifiedTitle").textContent = `UST — As of ${ustAsOf}`;
-      document.getElementById("oasTitle").textContent = `OAS — As of ${(isBackdated && STATE.activeAsOf) || asOf.credit_oas || "--"}`;
-      document.getElementById("eqTitle").textContent = `Equity — As of ${(isBackdated && STATE.activeAsOf) || asOf.equities || "--"}`;
-      document.getElementById("fxTitle").textContent = `FX — As of ${(isBackdated && STATE.activeAsOf) || asOf.fx || "--"}`;
-      document.getElementById("commTitle").textContent = `Commodity — As of ${(isBackdated && STATE.activeAsOf) || asOf.commodities || "--"}`;
-      renderLeadSynthesis(d); renderUstCurveChart(curve, STATE.ustHorizons); updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
+      const curve = (d && d.ust_curve && typeof d.ust_curve === "object") ? d.ust_curve : {};
+      const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
+      const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
+      const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
+      const ustAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
+      const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
+      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
+      const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
+      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
+      const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
+      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
+      const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
+      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
+
+      renderLeadSynthesis(d);
+
+      document.getElementById("ustCurveTitle").textContent = `US Treasury Curve — As of ${ustAsOf}`;
+      document.getElementById("ustUnifiedTitle").textContent = `US Treasury Yields — As of ${ustAsOf}`;
+      document.getElementById("oasTitle").textContent = `Option Adjusted Spreads — As of ${oasAsOf}`;
+      document.getElementById("eqTitle").textContent = `Global Equity Indices — As of ${eqAsOf}`;
+      document.getElementById("fxTitle").textContent = `Forex Rates — As of ${fxAsOf}`;
+      document.getElementById("commTitle").textContent = `Commodity — As of ${commAsOf}`;
+
+      renderUstCurveChart(curve, STATE.ustHorizons);
+      updateInspectBar(curve, STATE.inspectedTenor, "UST", "curveInspectBar");
       renderTakeawayBox("ustExpectationsTakeawayBox", d, ["ust expectations"]);
-      const toBps = v => (v == null || Number.isNaN(Number(v))) ? null : Math.round(Number(v) * 100);
-      const hs = ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"];
-      const ustRows = [`<tr class="grp-row"><td colspan="7">Yield</td></tr>`, ...TABLE_TENORS.map(t => { const c = curve[t] || {}; return `<tr><td>UST ${t}</td><td>${fmtNum(c.close, 2, "%")}</td>${hs.map(h => `<td>${fmtSigned(toBps(c[h]), 0, " bps", true)}</td>`).join("")}</tr>`; })];
-      document.getElementById("ustUnifiedBody").innerHTML = ustRows.join("");
-      const oas = (d && d.credit_oas) || {};
-      document.getElementById("oasBody").innerHTML = Object.entries(oas).map(([k, it]) => `<tr><td>${escapeHtml(it.label || k)}</td><td>${fmtNum(toBps(it.close), 0, " bps")}</td>${hs.map(h => `<td>${fmtSigned(toBps(it[h]), 0, " bps", true)}</td>`).join("")}</tr>`).join("");
-      const renderAsset = (id, rows, dec) => { document.getElementById(id).innerHTML = (rows || []).map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${fmtComma(r.current, dec)}</td><td>${fmtSigned(r.pct_1d, 1, "%")}</td><td>${fmtSigned(r.pct_1w, 1, "%")}</td><td>${fmtSigned(r.pct_1m, 1, "%")}</td><td>${fmtSigned(r.pct_3m, 1, "%")}</td><td>${fmtSigned(r.pct_1y, 1, "%")}</td></tr>`).join(""); };
-      renderAsset("eqBody", d && d.equities, 0); renderAsset("fxBody", d && d.fx, 2); renderAsset("commBody", d && d.commodities, 2);
-      renderTakeawayBox("ustTakeawayBox", d, ["ust"]); renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
-      renderTakeawayBox("equitiesTakeawayBox", d, ["equity"]); renderTakeawayBox("fxTakeawayBox", d, ["fx"]); renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
+
+      const toBps = val => (val != null && !Number.isNaN(Number(val))) ? Math.round(Number(val) * 100.0) : null;
+      const wholeMove = v => (v != null && !Number.isNaN(Number(v))) ? Math.round(Number(v)) : null;
+      const horizons = ["chg_1d", "chg_1w", "chg_1m", "chg_3m", "chg_1y"];
+
+      const ustHtml = [`<tr class="grp-row"><td colspan="7">Yield</td></tr>`];
+      TABLE_TENORS.forEach(t => {
+        const c = curve[t] || {};
+        ustHtml.push(`<tr><td>UST ${t}</td><td>${fmtNum(c.close, 2, "%")}</td>${horizons.map(hk => `<td>${fmtSigned(toBps(c[hk]), 0, " bps", true)}</td>`).join("")}</tr>`);
+      });
+      ustHtml.push(`<tr class="grp-row"><td colspan="7">Curve Summary</td></tr>`);
+      ustHtml.push(`<tr class="avg-row"><td>Average Yield Change</td><td class="muted">--</td>${horizons.map(hk => `<td>${fmtSigned(wholeMove(curveMove[hk]), 0, " bps", true)}</td>`).join("")}</tr>`);
+      ustHtml.push(`<tr class="regime-row"><td>Curve Movement</td><td class="muted">--</td>${horizons.map(hk => `<td>${escapeHtml(periodRegimeLabel(curve, hk))}</td>`).join("")}</tr>`);
+      ustHtml.push(`<tr class="grp-row"><td colspan="7">Spreads</td></tr>`);
+      [["2s10s", "2s10s_bps"], ["5s10s", "5s10s_bps"], ["2s30s", "2s30s_bps"]].forEach(([lbl, key]) => {
+        const s = spreads[key] || {};
+        const spCloseBps = (s.close != null && !Number.isNaN(Number(s.close))) ? Math.round(Number(s.close) * 100.0) : null;
+        ustHtml.push(`<tr><td>${lbl}</td><td>${spCloseBps !== null ? `${spCloseBps} bps` : "--"}</td>${horizons.map(hk => `<td>${fmtSigned(wholeMove(s[hk]), 0, " bps")}</td>`).join("")}</tr>`);
+      });
+      const rDiag = (d && (d.funding_and_breakevens || d.rates_diagnostics)) || {};
+      ustHtml.push(`<tr class="grp-row"><td colspan="7">Funding &amp; Breakevens</td></tr>`);
+      ["sofr", "breakeven_5y", "breakeven_10y", "real_10y"].forEach(k => {
+        const it = rDiag[k] || {};
+        ustHtml.push(`<tr><td>${escapeHtml(it.label || k)}</td><td>${fmtNum(it.close, 2, "%")}</td>${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}</tr>`);
+      });
+      document.getElementById("ustUnifiedBody").innerHTML = ustHtml.join("");
+      renderTakeawayBox("ustTakeawayBox", d, ["ust"]);
+
+      const oasRowsSpec = [
+        { type: "grp", label: "US Corporate Investment Grade" },
+        { type: "row", key: "us_ig_oas", indented: false },
+        { type: "row", key: "us_aaa_oas", indented: true },
+        { type: "row", key: "us_aa_oas", indented: true },
+        { type: "row", key: "us_a_oas", indented: true },
+        { type: "row", key: "us_bbb_oas", indented: true },
+        { type: "grp", label: "US Corporate High Yield & HY−IG" },
+        { type: "row", key: "us_hy_oas", indented: false },
+        { type: "row", key: "us_bb_oas", indented: true },
+        { type: "row", key: "us_b_oas", indented: true },
+        { type: "row", key: "us_ccc_oas", indented: true },
+        { type: "row", key: "us_hy_ig_spread", indented: true },
+        { type: "grp", label: "Global & EM Corporate Plus" },
+        { type: "row", key: "euro_hy_oas", indented: false },
+        { type: "row", key: "em_corp_oas", indented: false },
+        { type: "subgrp", label: "Rating" },
+        { type: "row", key: "em_hg_corp_oas", indented: true },
+        { type: "row", key: "em_hy_corp_oas", indented: true },
+        { type: "subgrp", label: "Region" },
+        { type: "row", key: "euro_em_corp_oas", indented: true },
+        { type: "row", key: "asia_em_corp_oas", indented: true },
+        { type: "row", key: "emea_em_corp_oas", indented: true },
+        { type: "row", key: "latam_em_corp_oas", indented: true },
+      ];
+      document.getElementById("oasBody").innerHTML = oasRowsSpec.map(spec => {
+        if (spec.type === "grp") return `<tr class="grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
+        if (spec.type === "subgrp") return `<tr class="sub-grp-row"><td colspan="7">${escapeHtml(spec.label)}</td></tr>`;
+        const it = oas[spec.key] || {};
+        const rowCls = spec.key === "us_hy_ig_spread" ? "sub-row hy-ig-row" : (spec.indented ? "sub-row" : "");
+        return `<tr class="${rowCls}"><td>${escapeHtml(it.label || spec.key)}</td><td>${fmtNum(toBps(it.close), 0, " bps")}</td>${horizons.map(hk => `<td>${fmtSigned(toBps(it[hk]), 0, " bps", true)}</td>`).join("")}</tr>`;
+      }).join("");
+      renderTakeawayBox("creditTakeawayBox", d, ["spreads", "credit"]);
+
+      if (!eqRows.length) {
+        document.getElementById("eqBody").innerHTML = `<tr><td colspan="7" class="muted">No Equity rows available</td></tr>`;
+      } else {
+        const groupedEq = {};
+        EQ_GROUP_ORDER.forEach(g => { groupedEq[g] = []; });
+        eqRows.forEach(r => groupedEq[classifyEquityGroup(r)].push(r));
+        const eqHtml = [];
+        EQ_GROUP_ORDER.forEach(grp => {
+          const list = groupedEq[grp];
+          if (!list.length) return;
+          eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
+          list.forEach(r => eqHtml.push(renderPctRowCells(r, eqAsOf, false)));
+        });
+        document.getElementById("eqBody").innerHTML = eqHtml.join("");
+      }
+      renderTakeawayBox("equitiesTakeawayBox", d, ["equity", "equities"]);
+
+      document.getElementById("fxBody").innerHTML = fxRows.length
+        ? fxRows.map(r => renderPctRowCells(r, fxAsOf, true)).join("")
+        : `<tr><td colspan="7" class="muted">No FX rows available</td></tr>`;
+      renderTakeawayBox("fxTakeawayBox", d, ["currencies", "fx"]);
+
+      const ratiosObj = (d && d.ratios && typeof d.ratios === "object") ? d.ratios : {};
+      const ratioRows = ["gold_silver", "gold_brent", "ndx_spx"].filter(k => ratiosObj[k] && typeof ratiosObj[k] === "object").map(k => {
+        const r = ratiosObj[k];
+        const lbl = formatStaleLabel(r.label || k, r.as_of, commAsOf);
+        return `<tr class="sub-row"><td>${escapeHtml(lbl)}</td><td>${fmtComma(r.current, 2)}</td><td>${fmtSigned(r.pct_1d, 1, "%", false, true)}</td><td>${fmtSigned(r.pct_1w, 1, "%", false, true)}</td><td>${fmtSigned(r.pct_1m, 1, "%", false, true)}</td><td>${fmtSigned(r.pct_3m, 1, "%", false, true)}</td><td>${fmtSigned(r.pct_1y, 1, "%", false, true)}</td></tr>`;
+      });
+      const commHtml = commRows.length ? commRows.map(r => renderPctRowCells(r, commAsOf, false, 2)) : [`<tr><td colspan="7" class="muted">No Commodity rows available</td></tr>`];
+      if (ratioRows.length) commHtml.push(`<tr class="grp-row"><td colspan="7">Ratios</td></tr>`, ...ratioRows);
+      document.getElementById("commBody").innerHTML = commHtml.join("");
+      renderTakeawayBox("commoditiesTakeawayBox", d, ["commodities"]);
+
+      const baseCaveat = "Sources: U.S. Treasury XML, FRED (ICE BofA OAS, SOFR, TIPS, breakevens)";
+      setSectionFooter("footer-ust", `${baseCaveat}. Green indicates lower yields/funding or tighter spreads.`);
+      setSectionFooter("footer-credit", `${baseCaveat}. EM Corporate Plus covers USD & EUR fixed-coupon non-sovereign bonds.`);
+      setSectionFooter("footer-equity", "Source: Yahoo Finance. Reflects latest session close or selected As Of date.");
+      setSectionFooter("footer-fx", "Source: Yahoo Finance.");
+      setSectionFooter("footer-comm", "Source: Yahoo Finance (includes cross-asset ratios).");
     }
 
     // ========================================================================
@@ -1045,82 +1447,33 @@
 
     const RATES_EXPECTATION_BOXES = [
       { title: "North America", entries: [{ code: "US", label: "United States" }, { code: "CA", label: "Canada" }] },
-      {
-        title: "Euro Area",
-        entries: [{
-          code: "EA",
-          fallbackCodes: ["ECB", "EU"],
-          label: "Euro Area",
-          subCodes: [
-            { code: "DE", label: "Germany" },
-            { code: "FR", label: "France" },
-            { code: "IT", label: "Italy" },
-            { code: "ES", label: "Spain" },
-          ],
-        }],
-      },
-      {
-        title: "Rest of Europe",
-        entries: [
-          { code: "GB", label: "United Kingdom" },
-          { code: "CH", label: "Switzerland" },
-          { code: "SE", label: "Sweden" },
-          { code: "NO", label: "Norway" },
-        ],
-      },
-      {
-        title: "APAC",
-        entries: [
-          { code: "AU", label: "Australia" },
-          { code: "NZ", label: "New Zealand" },
-          { code: "KR", label: "South Korea" },
-          { code: "JP", label: "Japan" },
-          { code: "IN", label: "India" },
-          { code: "CN", label: "China" },
-        ],
-      },
-      {
-        title: "MENA",
-        entries: [
-          { code: "AE", label: "United Arab Emirates" },
-          { code: "QA", label: "Qatar" },
-          { code: "KW", label: "Kuwait" },
-          { code: "OM", label: "Oman" },
-          { code: "BH", label: "Bahrain" },
-        ],
-      },
+      { title: "Euro Area", entries: [{ code: "EA", fallbackCodes: ["ECB", "EU"], label: "Euro Area", subCodes: [{ code: "DE", label: "Germany" }, { code: "FR", label: "France" }, { code: "IT", label: "Italy" }, { code: "ES", label: "Spain" }] }] },
+      { title: "Rest of Europe", entries: [{ code: "GB", label: "United Kingdom" }, { code: "CH", label: "Switzerland" }, { code: "SE", label: "Sweden" }, { code: "NO", label: "Norway" }] },
+      { title: "APAC", entries: [{ code: "AU", label: "Australia" }, { code: "NZ", label: "New Zealand" }, { code: "KR", label: "South Korea" }, { code: "JP", label: "Japan" }, { code: "IN", label: "India" }, { code: "CN", label: "China" }] },
+      { title: "MENA", entries: [{ code: "AE", label: "United Arab Emirates" }, { code: "QA", label: "Qatar" }, { code: "KW", label: "Kuwait" }, { code: "OM", label: "Oman" }, { code: "BH", label: "Bahrain" }] },
       { title: "LATAM", entries: [{ code: "MX", label: "Mexico" }, { code: "BR", label: "Brazil" }] },
-    ];
-
-    const SOV_COMPARE_COLORS = [
-      cssVar("--c-1m", "#7c3aed"),
-      cssVar("--c-3m", "#0369a1"),
-      cssVar("--c-1y", "#be123c"),
     ];
 
     function pickPolicyEntry(exp, entry) {
       const candidates = [entry.code, ...(entry.fallbackCodes || [])];
-      for (const k of candidates) {
-        if (exp && exp[k] && exp[k].policy_summary) return exp[k];
-      }
+      for (const k of candidates) { if (exp && exp[k] && exp[k].policy_summary) return exp[k]; }
       return null;
     }
 
     function updateRatesInspectBar(byT, compMaps, compList, tenor, country) {
       const bar = document.getElementById("sovCurveInspectBar");
-      if (!tenor || !byT || !byT[tenor]) { bar.innerHTML = "Tap any filled dot on the curve to inspect."; return; }
+      if (!tenor || !byT || !byT[tenor]) { bar.innerHTML = "Select a country and tap any dot on the curve to inspect."; return; }
       if (STATE.sovMode === "countries") {
-        const parts = [`<strong>${escapeHtml(country)}</strong>: <strong>${fmtNum(byT[tenor].yield_pct, 2, "%")}</strong>`];
+        const parts = [`<strong>${escapeHtml(country)}</strong>: ${fmtNum(byT[tenor].yield_pct, 2, "%")}`];
         compList.forEach(cName => {
           const cr = (compMaps[cName] || {})[tenor];
-          parts.push(`<strong>${escapeHtml(cName)}</strong>: ${cr && cr.yield_pct != null ? `<strong>${fmtNum(cr.yield_pct, 2, "%")}</strong>` : "--"}`);
+          parts.push(`<strong>${escapeHtml(cName)}</strong>: ${cr && cr.yield_pct != null ? fmtNum(cr.yield_pct, 2, "%") : "--"}`);
         });
         bar.innerHTML = `<strong>${escapeHtml(tenor)}</strong> · ${parts.join(" · ")}`;
         return;
       }
       const c = byT[tenor];
-      const fb = v => (v == null || Number.isNaN(Number(v))) ? "--" : `${Number(v) >= 0 ? "+" : ""}${Math.round(Number(v))} bps`;
-      bar.innerHTML = `<strong>${escapeHtml(country)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · &Delta; 1M: ${fb(c.chg_1m_bp)} · &Delta; 6M: ${fb(c.chg_6m_bp)} · &Delta; 1Y: ${fb(c.chg_12m_bp)}`;
+      bar.innerHTML = `<strong>${escapeHtml(country)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · &Delta; 1M: ${fmtBpsPlain(c.chg_1m_bp)} · &Delta; 6M: ${fmtBpsPlain(c.chg_6m_bp)} · &Delta; 1Y: ${fmtBpsPlain(c.chg_12m_bp)}`;
     }
 
     function renderSovereignCurveChart(d) {
@@ -1131,6 +1484,7 @@
       const cmp2 = document.getElementById("sovCompareSelect2");
       const periodRow = document.getElementById("sovCurveButtons");
       const cmpWrap = document.getElementById("sovCompareWrap");
+      const multiBtn = document.getElementById("sovMultiBtn");
       if (!names.length) { if (sel) sel.innerHTML = `<option value="">--</option>`; return; }
 
       if (!STATE.sovCountry || !map[STATE.sovCountry]) STATE.sovCountry = map.Germany ? "Germany" : names[0];
@@ -1145,6 +1499,7 @@
       const isCountries = STATE.sovMode === "countries";
       if (periodRow) periodRow.style.display = isCountries ? "none" : "flex";
       if (cmpWrap) cmpWrap.style.display = isCountries ? "flex" : "none";
+      if (multiBtn) multiBtn.style.display = isCountries ? "none" : "inline-flex";
 
       const byT = {};
       (map[STATE.sovCountry] || []).forEach(r => { if (r && r.tenor) byT[String(r.tenor).toUpperCase()] = r; });
@@ -1160,12 +1515,18 @@
           return { tenor: tKey, val: Number(r.yield_pct), priors };
         });
 
-        const labels = {}, keys = [];
-        compList.forEach((cName, idx) => { const k = `cmp_${idx}`; keys.push(k); labels[k] = cName; HORIZON_COLORS[k] = SOV_COMPARE_COLORS[idx % SOV_COMPARE_COLORS.length]; });
+        const labels = {}, keys = [], seriesColors = {};
+        compList.forEach((cName, idx) => {
+          const k = `cmp_${idx}`;
+          keys.push(k);
+          labels[k] = cName;
+          seriesColors[k] = SOV_COMPARE_COLORS[idx % SOV_COMPARE_COLORS.length];
+        });
         document.getElementById("sovCurveTitle").textContent = compList.length ? `${STATE.sovCountry} vs ${compList.join(" & ")}` : `${STATE.sovCountry} Curve`;
 
         renderCurveSvg({
           svgId: "sovCurveSvg", legendId: "sovCurveLegend", points: pts, activeHorizons: keys, horizonLabels: labels,
+          seriesColors, primaryLabel: STATE.sovCountry,
           inspectedTenor: STATE.sovInspectedTenor,
           onSelectTenor: t => { STATE.sovInspectedTenor = t; renderSovereignCurveChart(d); updateRatesInspectBar(byT, compMaps, compList, t, STATE.sovCountry); },
         });
@@ -1180,11 +1541,13 @@
         renderCurveSvg({
           svgId: "sovCurveSvg", legendId: "sovCurveLegend", points: pts, activeHorizons: STATE.sovHorizons,
           horizonLabels: { chg_1m_bp: "1M", chg_6m_bp: "6M", chg_12m_bp: "1Y" },
+          primaryLabel: "Latest",
           inspectedTenor: STATE.sovInspectedTenor,
           onSelectTenor: t => { STATE.sovInspectedTenor = t; renderSovereignCurveChart(d); updateRatesInspectBar(byT, {}, [], t, STATE.sovCountry); },
         });
         updateRatesInspectBar(byT, {}, [], STATE.sovInspectedTenor, STATE.sovCountry);
       }
+      setSectionFooter("footer-sov-curve", `Source: World Government Bonds (plotted tenors: 3M, 6M, 1Y, 3Y, 5Y, 7Y, 10Y, 20Y).`);
     }
 
     function cfClass(val, step, inv = true) {
@@ -1194,7 +1557,7 @@
       const tier = abs >= step * 3 ? 3 : (abs >= step * 2 ? 2 : 1);
       return `${inv ? (n < 0 ? "cf-pos-" : "cf-neg-") : (n > 0 ? "cf-pos-" : "cf-neg-")}${tier}`;
     }
-        
+
     function renderPolicyYields(d) {
       const rows = ((d && d.sovereign_rates) || []).filter(it => it && String(it.code || "").toUpperCase() !== "SA");
       document.getElementById("policyTableTitle").textContent = `Sovereign Rates & Risk — As of ${(d && d.as_of && d.as_of.wgb_rates) || "--"}`;
@@ -1230,11 +1593,11 @@
       body.innerHTML = html.join("");
 
       renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
+      setSectionFooter("footer-rates-table", "Sources: BIS WS_CBPOL &amp; World Government Bonds. Zero CDS moves display as '--'; policy rates &amp; gaps are '--' for FR, IT, and ES.");
 
       const exp = (d && d.country_policy_expectations) || {};
       const missingNames = [];
       const boxHtml = [];
-
       RATES_EXPECTATION_BOXES.forEach(box => {
         const lis = [];
         box.entries.forEach(entry => {
@@ -1244,7 +1607,6 @@
             if (!subHit) { missingNames.push(sc.label || CODE_TO_FULL_NAME[sc.code] || sc.code); return ""; }
             return `<li><strong>${escapeHtml(sc.label)}:</strong> ${escapeHtml(subHit.policy_summary)}</li>`;
           }).filter(Boolean);
-
           if (hit) {
             lis.push(`<li><strong>${escapeHtml(entry.label)}:</strong> ${escapeHtml(hit.policy_summary)}${subLis.length ? `<ul class="exp-sublist">${subLis.join("")}</ul>` : ""}</li>`);
           } else {
@@ -1254,15 +1616,10 @@
         });
         if (lis.length) boxHtml.push(`<div class="exp-box"><div class="exp-box-title">${escapeHtml(box.title)}</div><ul class="exp-list">${lis.join("")}</ul></div>`);
       });
-
       const storeMissing = Array.isArray(exp._missing_countries) ? exp._missing_countries.map(c => CODE_TO_FULL_NAME[String(c).toUpperCase()] || c) : [];
       const allMissing = [...new Set([...missingNames, ...storeMissing])];
-      const noteHtml = allMissing.length
-        ? `<div class="expectations-note">No recent policy/news summary available for (${allMissing.length}): ${escapeHtml(allMissing.join(", "))}.</div>`
-        : "";
-
-      document.getElementById("ratesExpectationsPanel").innerHTML =
-        (boxHtml.length ? `<div class="expectations-grid">${boxHtml.join("")}</div>` : `<div class="muted">No policy takeaways available in current data.</div>`) + noteHtml;
+      const noteHtml = allMissing.length ? `<div class="expectations-note">No recent policy/news summary available for (${allMissing.length}): ${escapeHtml(allMissing.join(", "))}.</div>` : "";
+      document.getElementById("ratesExpectationsPanel").innerHTML = (boxHtml.length ? `<div class="expectations-grid">${boxHtml.join("")}</div>` : `<div class="muted">No policy takeaways available in current data.</div>`) + noteHtml;
 
       renderSovereignCurveChart(d);
     }
@@ -1279,7 +1636,6 @@
         timePart: (i !== -1 ? str.slice(i + 1) : "--").replace(/\s+IST$/i, "").trim() || "--"
       };
     }
-
     function fmtCalVal(v, mult, isFut) {
       if (isFut) return "--";
       const s = String(v == null ? "" : v).trim();
@@ -1287,69 +1643,40 @@
       const m = String(mult == null ? "" : mult).trim();
       return (!m || m === "--" || new RegExp(`${m}$`, "i").test(s)) ? s : `${s}${m}`;
     }
-
     function getCalTier(ev, cc) {
       if (cc === "US") return 1;
       const t = Number(ev && ev.tier);
       return (t === 1 || t === 2) ? t : 2;
     }
-
     function normalizeCalendarGroups(raw) {
       const out = {};
       REGION_GROUPS.forEach(g => out[g] = []);
       if (!raw || typeof raw !== "object") return out;
       Object.entries(raw).forEach(([k, arr]) => {
         const reg = String(k || "").trim().toUpperCase();
-        if (REGION_GROUPS.includes(reg) && Array.isArray(arr)) {
-          arr.filter(Boolean).forEach(ev => out[reg].push({ ...ev, region_group: reg }));
-        }
+        if (REGION_GROUPS.includes(reg) && Array.isArray(arr)) arr.filter(Boolean).forEach(ev => out[reg].push({ ...ev, region_group: reg }));
       });
       return out;
     }
-
     function renderCalendarFilters() {
       const typeWrap = document.getElementById("calTypeFilters");
       const trWrap = document.getElementById("calTierRegionFilters");
       if (!typeWrap || !trWrap) return;
 
-      typeWrap.innerHTML =
-        `<span class="filter-label">Type:</span>` +
-        ["ALL", ...CAL_TYPES].map(t =>
-          `<button type="button" class="chip ${STATE.calActiveType === t ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-        ).join("");
+      typeWrap.innerHTML = `<span class="filter-label">Type:</span>` + ["ALL", ...CAL_TYPES].map(t =>
+        `<button type="button" class="chip ${STATE.calActiveType === t ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+      ).join("");
+      trWrap.innerHTML = `<span class="filter-label">Tier:</span>` + [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) =>
+        `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`
+      ).join("") + `<span class="filter-sep">|</span>` + REGION_GROUPS.map(r =>
+        `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`
+      ).join("");
 
-      trWrap.innerHTML =
-        `<span class="filter-label">Tier:</span>` +
-        [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) =>
-          `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`
-        ).join("") +
-        `<span class="filter-sep">|</span>` +
-        REGION_GROUPS.map(r =>
-          `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`
-        ).join("");
-
-      typeWrap.querySelectorAll("[data-caltype]").forEach(b =>
-        b.addEventListener("click", () => {
-          STATE.calActiveType = b.getAttribute("data-caltype");
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        })
-      );
-      trWrap.querySelectorAll("[data-caltier]").forEach(b =>
-        b.addEventListener("click", () => {
-          STATE.calActiveTier = b.getAttribute("data-caltier");
-          STATE.calActiveRegion = "ALL";
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        })
-      );
-      trWrap.querySelectorAll("[data-calreg]").forEach(b =>
-        b.addEventListener("click", () => {
-          STATE.calActiveRegion = b.getAttribute("data-calreg");
-          if (STATE.viewData) renderCalendar(STATE.viewData);
-        })
-      );
+      typeWrap.querySelectorAll("[data-caltype]").forEach(b => b.addEventListener("click", () => { STATE.calActiveType = b.getAttribute("data-caltype"); if (STATE.viewData) renderCalendar(STATE.viewData); }));
+      trWrap.querySelectorAll("[data-caltier]").forEach(b => b.addEventListener("click", () => { STATE.calActiveTier = b.getAttribute("data-caltier"); STATE.calActiveRegion = "ALL"; if (STATE.viewData) renderCalendar(STATE.viewData); }));
+      trWrap.querySelectorAll("[data-calreg]").forEach(b => b.addEventListener("click", () => { STATE.calActiveRegion = b.getAttribute("data-calreg"); if (STATE.viewData) renderCalendar(STATE.viewData); }));
       syncStickyOffsets();
     }
-
     function renderCalendar(d) {
       if (!d) return;
       let rawGroups = d.calendar_groups || {};
@@ -1360,8 +1687,7 @@
       const nowSec = Math.floor(Date.now() / 1000);
       const pastDays = 7 + (STATE.calExtraPastWeeks || 0) * 7;
       const futureDays = 7 + (STATE.calExtraFutureWeeks || 0) * 7;
-      const minTs = nowSec - pastDays * 86400;
-      const maxTs = nowSec + futureDays * 86400;
+      const minTs = nowSec - pastDays * 86400, maxTs = nowSec + futureDays * 86400;
       document.getElementById("calWindowDesc").textContent = `${pastDays}d past · today · ${futureDays}d ahead`;
 
       const filtered = [];
@@ -1378,37 +1704,24 @@
           filtered.push({ ...ev, country: cc || "--", region_group: grp, tier });
         }
       }
-
       const sortEvents = arr => arr.sort((a, b) =>
         REGION_GROUPS.indexOf(a.region_group) - REGION_GROUPS.indexOf(b.region_group) ||
         (SOV_IMPORTANCE_RANK[a.country] || 999) - (SOV_IMPORTANCE_RANK[b.country] || 999) ||
         Number(a.ts_epoch || 0) - Number(b.ts_epoch || 0) ||
         String(a.indicator || "").localeCompare(String(b.indicator || ""))
       );
-
       const renderEventRow = ev => {
         const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
         const ind = ev.unit && ev.unit !== "--" ? `${ev.indicator} (${ev.unit})` : ev.indicator;
-        return `<tr class="${ev.is_future ? "cal-up" : "cal-act"}">` +
-          `<td title="${escapeHtml(ind)}">${escapeHtml(ind)}</td>` +
-          `<td>${escapeHtml(ev.country)}</td>` +
-          `<td>${escapeHtml(datePart)}</td>` +
-          `<td>${escapeHtml(timePart)}</td>` +
-          `<td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, ev.is_future))}</td>` +
-          `<td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td>` +
-          `<td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td>` +
-          `</tr>`;
+        return `<tr class="${ev.is_future ? "cal-up" : "cal-act"}"><td title="${escapeHtml(ind)}">${escapeHtml(ind)}</td><td>${escapeHtml(ev.country)}</td><td>${escapeHtml(datePart)}</td><td>${escapeHtml(timePart)}</td><td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, ev.is_future))}</td><td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td><td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td></tr>`;
       };
-
       const rows = [];
       const tier1 = sortEvents(filtered.filter(ev => ev.tier === 1));
       const tier2 = sortEvents(filtered.filter(ev => ev.tier !== 1));
-
       if (STATE.calActiveTier !== "2") {
         rows.push(`<tr class="tier-row"><td colspan="7">United States of America (${tier1.length})</td></tr>`);
         rows.push(tier1.length ? tier1.map(renderEventRow).join("") : `<tr><td colspan="7" class="muted">No events in window</td></tr>`);
       }
-
       if (STATE.calActiveTier !== "1") {
         rows.push(`<tr class="tier-row"><td colspan="7">Rest of the World (${tier2.length})</td></tr>`);
         if (!tier2.length) {
@@ -1422,27 +1735,66 @@
           }
         }
       }
-
       document.getElementById("calendarBody").innerHTML = rows.join("");
       setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (sorted by Region, Country importance, Date & Time, Indicator).");
       syncStickyOffsets();
     }
-    
+
     // ========================================================================
     // 5.0 NEWS SECTION
     // ========================================================================
+    function selectNewsItems(allNews, region, topic, step) {
+      const sorted = [...(allNews || [])].filter(Boolean).sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
+      if (region === "ALL" && topic === "ALL") {
+        const perCombo = 3 * step, buckets = {};
+        for (const it of sorted) {
+          const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
+          const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
+          const key = `${r}|${t}`;
+          buckets[key] = buckets[key] || [];
+          if (buckets[key].length < perCombo) buckets[key].push(it);
+        }
+        const picked = [], seen = new Set();
+        for (const it of sorted) {
+          const r = NEWS_REGIONS.includes(it.region) ? it.region : "OTH";
+          const t = NEWS_TOPICS.includes(it.topic) ? it.topic : "OTH";
+          const key = `${r}|${t}`, id = it.id || it.link || it.title;
+          if (!seen.has(id) && (buckets[key] || []).includes(it)) { seen.add(id); picked.push(it); }
+        }
+        return { visible: picked, totalMatching: sorted.length, subLabel: "" };
+      }
+      const filtered = sorted.filter(item => (region === "ALL" || item.region === region) && (topic === "ALL" || item.topic === topic));
+      const limit = 15 * step;
+      return { visible: filtered.slice(0, limit), totalMatching: filtered.length, subLabel: ` • up to ${limit} items (${region} × ${topic})` };
+    }
+    async function renderNewsWithHistoryFallback(d) {
+      const baseNews = (d && Array.isArray(d.news)) ? d.news : [];
+      if ((STATE.region !== "ALL" || STATE.topic !== "ALL") && !STATE.histCache.news) {
+        const quickMatch = baseNews.filter(it => it && (STATE.region === "ALL" || it.region === STATE.region) && (STATE.topic === "ALL" || it.topic === STATE.topic));
+        if (quickMatch.length < 15 * STATE.newsStep) { try { await ensureStore("news", "news_history.json"); } catch {} }
+      }
+      renderNews(d);
+    }
     function renderNews(d) {
-      const src = (STATE.histCache.news && STATE.histCache.news.items) || (d && d.news) || [];
-      const sorted = [...src].sort((a, b) => Number(b.ts_epoch || 0) - Number(a.ts_epoch || 0));
-      const filtered = sorted.filter(it => (STATE.region === "ALL" || it.region === STATE.region) && (STATE.topic === "ALL" || it.topic === STATE.topic));
-      const visible = filtered.slice(0, 15 * STATE.newsStep);
-      document.getElementById("newsDesc").textContent = `Showing ${visible.length} of ${filtered.length} items`;
-      document.getElementById("newsList").innerHTML = visible.length ? visible.map(it => `<div class="news-item"><div class="news-head"><span class="badge">${escapeHtml(it.region)}</span><span class="badge">${escapeHtml(it.topic)}</span><span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span></div><a class="news-title" href="${escapeHtml(it.link || "#")}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}</div>`).join("") : `<div class="muted">No items match the selected filter.</div>`;
+      const allNews = (STATE.histCache.news && Array.isArray(STATE.histCache.news.items)) ? STATE.histCache.news.items : ((d && Array.isArray(d.news)) ? d.news : []);
+      const { visible, totalMatching, subLabel } = selectNewsItems(allNews, STATE.region, STATE.topic, STATE.newsStep);
+      document.getElementById("newsDesc").textContent = `Showing ${visible.length} of ${totalMatching} items${subLabel}`;
+      document.getElementById("newsList").innerHTML = visible.length ? visible.map(it => {
+        const relLinks = Array.isArray(it.related_sources) && it.related_sources.length
+          ? `<div class="news-rel">Also covered by: ${it.related_sources.filter(Boolean).map(r => r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.source)}</a>` : escapeHtml(r.source)).join(" · ")}</div>`
+          : "";
+        return `<div class="news-item"><div class="news-head"><span class="badge">${escapeHtml(it.region)}</span><span class="badge">${escapeHtml(it.topic)}</span><span class="muted">${escapeHtml(it.source)} · ${escapeHtml(it.published_ist)}</span></div>${it.link ? `<a class="news-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>` : `<div class="news-title">${escapeHtml(it.title)}</div>`}${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ""}${relLinks}</div>`;
+      }).join("") : `<div class="muted">No items match the selected filter.</div>`;
     }
 
     // ========================================================================
     // 6.0 APP SHELL, NAVIGATION & INIT
     // ========================================================================
+    function redrawCharts() {
+      if (!STATE.viewData) return;
+      if (STATE.tab === "markets") renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons);
+      if (STATE.tab === "rates") renderSovereignCurveChart(STATE.viewData);
+    }
     function activateTab(target) {
       if (!TAB_ORDER.includes(target)) return;
       STATE.tab = target;
@@ -1452,47 +1804,72 @@
       document.getElementById("ratesSubbar").classList.toggle("active", target === "rates");
       document.getElementById("newsFrozenFooter").classList.toggle("active", target === "news");
       window.scrollTo({ top: 0 }); syncStickyOffsets();
-      if (STATE.viewData) { if (target === "markets") renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons); if (target === "rates") renderSovereignCurveChart(STATE.viewData); }
+      redrawCharts();
     }
     function renderAll(d, isBackdated) {
       if (!d) return;
       document.getElementById("topMeta").textContent = `Assembled: ${d.generated_at_ist || "--"}${isBackdated && STATE.activeAsOf ? ` · As Of: ${STATE.activeAsOf}` : ""}`;
-      renderMarkets(d, isBackdated); renderPolicyYields(d); renderCalendar(d); renderNews(d);
+      renderMarkets(d, isBackdated); renderPolicyYields(d); renderCalendar(d); renderNewsWithHistoryFallback(d);
     }
     async function loadData(showAlert = false) {
       try {
         const resp = await fetch(`data.json?ts=${Date.now()}`, { cache: "no-store" });
         STATE.data = await resp.json();
-        STATE.viewData = JSON.parse(JSON.stringify(STATE.data));
+        STATE.viewData = applyAsOfToView(STATE.data, STATE.activeAsOf);
         renderAll(STATE.viewData, Boolean(STATE.activeAsOf));
         if (showAlert) toast("Refreshed");
       } catch (err) { document.getElementById("topMeta").textContent = `Error loading data.json: ${err.message}`; }
+    }
+    async function applyAsOfSelection() {
+      const val = document.getElementById("asOfDate").value;
+      if (!val) return;
+      STATE.activeAsOf = val;
+      document.getElementById("topMeta").textContent = `Loading historical stores for As Of ${val}...`;
+      try { await Promise.all([ensureStore("fed", "fed_history.json"), ensureStore("yf", "yfinance_history.json"), ensureStore("wgb", "wgb_history.json")]); }
+      catch (err) { document.getElementById("topMeta").textContent = `History load warning: ${err.message}`; }
+      if (STATE.data) { STATE.viewData = applyAsOfToView(STATE.data, STATE.activeAsOf); renderAll(STATE.viewData, true); }
     }
 
     document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => activateTab(b.getAttribute("data-tab"))));
     document.getElementById("prevTabBtn").addEventListener("click", () => activateTab(TAB_ORDER[(TAB_ORDER.indexOf(STATE.tab) - 1 + TAB_ORDER.length) % TAB_ORDER.length]));
     document.getElementById("nextTabBtn").addEventListener("click", () => activateTab(TAB_ORDER[(TAB_ORDER.indexOf(STATE.tab) + 1) % TAB_ORDER.length]));
-    document.querySelectorAll("#regionFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.region = b.getAttribute("data-region"); STATE.newsStep = 1; document.querySelectorAll("#regionFilters .chip").forEach(x => x.classList.toggle("active", x === b)); renderNews(STATE.viewData); }));
-    document.querySelectorAll("#topicFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.topic = b.getAttribute("data-topic"); STATE.newsStep = 1; document.querySelectorAll("#topicFilters .chip").forEach(x => x.classList.toggle("active", x === b)); renderNews(STATE.viewData); }));
-    document.getElementById("sovCountrySelect").addEventListener("change", e => { STATE.sovCountry = e.target.value; renderSovereignCurveChart(STATE.viewData); });
-    document.querySelectorAll("#sovModeButtons .chip").forEach(b => b.addEventListener("click", () => { STATE.sovMode = b.getAttribute("data-smode") || "historical"; document.querySelectorAll("#sovModeButtons .chip").forEach(x => x.classList.toggle("active", x === b)); if (STATE.viewData) renderSovereignCurveChart(STATE.viewData); }));
+    document.querySelectorAll("#regionFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.region = b.getAttribute("data-region"); STATE.newsStep = 1; document.querySelectorAll("#regionFilters .chip").forEach(x => x.classList.toggle("active", x === b)); if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData); }));
+    document.querySelectorAll("#topicFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.topic = b.getAttribute("data-topic"); STATE.newsStep = 1; document.querySelectorAll("#topicFilters .chip").forEach(x => x.classList.toggle("active", x === b)); if (STATE.viewData) renderNewsWithHistoryFallback(STATE.viewData); }));
+
+    bindHorizonChips("#ustCurveButtons .chip", "ustHorizons", "ustMulti", "data-horizon", "ustMultiBtn", () => renderUstCurveChart(STATE.viewData.ust_curve || {}, STATE.ustHorizons));
+    bindHorizonChips("#sovCurveButtons .chip", "sovHorizons", "sovMulti", "data-shorizon", "sovMultiBtn", () => renderSovereignCurveChart(STATE.viewData));
+
+    document.getElementById("sovCountrySelect").addEventListener("change", e => { STATE.sovCountry = e.target.value; STATE.sovInspectedTenor = null; POPUP.sovCurveSvg = null; if (STATE.viewData) renderSovereignCurveChart(STATE.viewData); });
+    document.querySelectorAll("#sovModeButtons .chip").forEach(b => b.addEventListener("click", () => { STATE.sovMode = b.getAttribute("data-smode") || "historical"; POPUP.sovCurveSvg = null; document.querySelectorAll("#sovModeButtons .chip").forEach(x => x.classList.toggle("active", x === b)); if (STATE.viewData) renderSovereignCurveChart(STATE.viewData); }));
     document.getElementById("sovCompareSelect1")?.addEventListener("change", e => { STATE.sovCompare1 = e.target.value; if (STATE.viewData) renderSovereignCurveChart(STATE.viewData); });
     document.getElementById("sovCompareSelect2")?.addEventListener("change", e => { STATE.sovCompare2 = e.target.value; if (STATE.viewData) renderSovereignCurveChart(STATE.viewData); });
-    document.getElementById("sovMultiBtn")?.addEventListener("click", e => { STATE.sovMulti = !STATE.sovMulti; e.currentTarget.classList.toggle("active", STATE.sovMulti); e.currentTarget.setAttribute("aria-pressed", String(STATE.sovMulti)); e.currentTarget.textContent = `Multi-select: ${STATE.sovMulti ? "ON" : "OFF"}`; if (!STATE.sovMulti && STATE.sovHorizons.length > 1) STATE.sovHorizons = [STATE.sovHorizons[0]]; if (STATE.viewData) renderSovereignCurveChart(STATE.viewData); });
-    document.querySelectorAll("#sovCurveButtons .chip").forEach(b => b.addEventListener("click", () => { const hk = b.getAttribute("data-shorizon"); if (STATE.sovMulti) { if (STATE.sovHorizons.includes(hk)) { if (STATE.sovHorizons.length > 1) STATE.sovHorizons = STATE.sovHorizons.filter(x => x !== hk); } else { STATE.sovHorizons.push(hk); } } else { STATE.sovHorizons = [hk]; } document.querySelectorAll("#sovCurveButtons .chip").forEach(x => x.classList.toggle("active", STATE.sovHorizons.includes(x.getAttribute("data-shorizon")))); if (STATE.viewData) renderSovereignCurveChart(STATE.viewData); }));
+
     document.getElementById("calOlderWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraPastWeeks += 1; if (STATE.viewData) renderCalendar(STATE.viewData); });
     document.getElementById("calNewerWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraFutureWeeks += 1; if (STATE.viewData) renderCalendar(STATE.viewData); });
     document.getElementById("calResetWindowBtn").addEventListener("click", () => { STATE.calActiveTier = "ALL"; STATE.calActiveType = "ALL"; STATE.calActiveRegion = "ALL"; STATE.calExtraPastWeeks = 0; STATE.calExtraFutureWeeks = 0; if (STATE.viewData) renderCalendar(STATE.viewData); });
-    document.getElementById("loadMoreBtn").addEventListener("click", async () => { try { await ensureStore("news", "news_history.json"); } catch {} STATE.newsStep += 1; renderNews(STATE.viewData); });
-    document.getElementById("resetLatestBtn").addEventListener("click", () => { STATE.activeAsOf = null; document.getElementById("asOfDate").value = ""; renderAll(STATE.data, false); });
-    document.querySelectorAll("#marketsJump .chip").forEach(b => b.addEventListener("click", () => { const el = document.getElementById(b.getAttribute("data-jump")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
-    document.querySelectorAll("#ratesJump .chip").forEach(b => b.addEventListener("click", () => { const el = document.getElementById(b.getAttribute("data-jump")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    document.getElementById("loadMoreBtn").addEventListener("click", async () => { try { await ensureStore("news", "news_history.json"); } catch {} STATE.newsStep += 1; if (STATE.viewData) renderNews(STATE.viewData); });
+    document.getElementById("applyAsOfBtn").addEventListener("click", applyAsOfSelection);
+    document.getElementById("resetLatestBtn").addEventListener("click", () => { STATE.activeAsOf = null; document.getElementById("asOfDate").value = ""; if (STATE.data) { STATE.viewData = JSON.parse(JSON.stringify(STATE.data)); renderAll(STATE.viewData, false); } });
+    document.querySelectorAll("#marketsJump .chip, #ratesJump .chip").forEach(b => b.addEventListener("click", () => { const el = document.getElementById(b.getAttribute("data-jump")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
 
-    let zoomPct = 100;
-    const applyZoom = p => { zoomPct = Math.max(70, Math.min(200, Math.round(p / 2) * 2)); document.querySelectorAll(".tab-panel").forEach(el => el.style.setProperty("--tab-scale", String(zoomPct / 100))); document.getElementById("zoomLbl").textContent = `${zoomPct}%`; syncStickyOffsets(); };
+    let zoomPct = 100, resizeTimer = null;
+    const applyZoom = p => {
+      zoomPct = Math.max(70, Math.min(200, Math.round(p / 2) * 2));
+      document.querySelectorAll(".tab-panel").forEach(el => el.style.setProperty("--tab-scale", String(zoomPct / 100)));
+      document.getElementById("zoomLbl").textContent = `${zoomPct}%`;
+      try { localStorage.setItem(ZOOM_KEY, String(zoomPct)); } catch {}
+      syncStickyOffsets();
+      setTimeout(redrawCharts, 120);
+    };
     document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomPct + 2));
     document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomPct - 2));
-    window.addEventListener("resize", syncStickyOffsets);
+    try { applyZoom(Number(localStorage.getItem(ZOOM_KEY)) || 100); } catch { applyZoom(100); }
+
+    window.addEventListener("resize", () => {
+      syncStickyOffsets();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(redrawCharts, 150);
+    });
     if (typeof ResizeObserver !== "undefined") { const ro = new ResizeObserver(syncStickyOffsets); ["topStickyWrap", "calStickyHead"].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); }); }
     syncStickyOffsets();
     loadData(false);
