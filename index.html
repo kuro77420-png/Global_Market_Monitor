@@ -943,11 +943,11 @@
         <div class="tbl-wrap">
           <table>
             <colgroup>
-              <col style="width: 28%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 12%;" />
+              <col style="width: 36%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 13.33%;" /><col style="width: 13.34%;" /><col style="width: 13.33%;" />    
             </colgroup>
             <thead>
               <tr>
-                <th>Indicator</th><th>Ctry</th><th>Date</th><th>Time</th><th>Act</th><th>Fcst</th><th>Prior</th>
+                <th>Indicator</th><th>Date</th><th>Time</th><th>Actual</th><th>Forecast</th><th>Prior</th>
               </tr>
             </thead>
             <tbody id="calendarBody"></tbody>
@@ -2238,27 +2238,37 @@
           return true;
         });
 
-        rows.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
+        rows.push(`<tr class="grp-row"><td colspan="6">${escapeHtml(grp)} (${list.length})</td></tr>`);
         if (!list.length) {
-          rows.push(`<tr><td colspan="7" class="muted">No events in window</td></tr>`);
+          rows.push(`<tr><td colspan="6" class="muted">No events in window</td></tr>`);
           continue;
         }
+
+        const byCountry = new Map();
         for (const ev of list) {
-          const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
-          const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
-          const isFut = Boolean(ev.is_future);
-          const rowClass = isFut ? "cal-up" : "cal-act";
-          rows.push(`
-            <tr class="${rowClass}">
-              <td title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
-              <td>${escapeHtml(ev.country || "--")}</td>
-              <td>${escapeHtml(datePart)}</td>
-              <td>${escapeHtml(timePart)}</td>
-              <td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, isFut))}</td>
-              <td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td>
-              <td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td>
-            </tr>
-          `);
+          const cc = String(ev.country || "--").trim().toUpperCase() || "--";
+          if (!byCountry.has(cc)) byCountry.set(cc, []);
+          byCountry.get(cc).push(ev);
+        }
+
+        for (const [cc, cList] of byCountry.entries()) {
+          rows.push(`<tr class="sub-grp-row"><td colspan="6">${escapeHtml(cc)} (${cList.length})</td></tr>`);
+          for (const ev of cList) {
+            const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
+            const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
+            const isFut = Boolean(ev.is_future);
+            const rowClass = isFut ? "cal-up" : "cal-act";
+            rows.push(`
+              <tr class="${rowClass}">
+                <td title="${escapeHtml(indWithUnit)}">${escapeHtml(indWithUnit)}</td>
+                <td>${escapeHtml(datePart)}</td>
+                <td>${escapeHtml(timePart)}</td>
+                <td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, isFut))}</td>
+                <td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td>
+                <td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td>
+              </tr>
+            `);
+          }
         }
       }
       document.getElementById("calendarBody").innerHTML = rows.join("");
