@@ -396,11 +396,11 @@
     .expectations-note { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: calc(12px * var(--tab-scale)); color: var(--muted); }
     /* 3-tier conditional formatting tints (muted for readability) */
     .cf-pos-1 { background-color: rgba(21, 128, 61, 0.12) !important; color: #14532d; }
-    .cf-pos-2 { background-color: rgba(21, 128, 61, 0.24) !important; color: #14532d; font-weight: 600; }
-    .cf-pos-3 { background-color: rgba(21, 128, 61, 0.36) !important; color: #052e16; font-weight: 700; }
+    .cf-pos-2 { background-color: rgba(21, 128, 61, 0.24) !important; color: #14532d; }
+    .cf-pos-3 { background-color: rgba(21, 128, 61, 0.36) !important; color: #052e16; }
     .cf-neg-1 { background-color: rgba(185, 28, 28, 0.12) !important; color: #7f1d1d; }
-    .cf-neg-2 { background-color: rgba(185, 28, 28, 0.24) !important; color: #7f1d1d; font-weight: 600; }
-    .cf-neg-3 { background-color: rgba(185, 28, 28, 0.36) !important; color: #450a0a; font-weight: 700; }
+    .cf-neg-2 { background-color: rgba(185, 28, 28, 0.24) !important; color: #7f1d1d; }
+    .cf-neg-3 { background-color: rgba(185, 28, 28, 0.36) !important; color: #450a0a; }
 
     /* Grouped Policy Expectations */
     .exp-group-title {
@@ -1121,7 +1121,7 @@
           }).join("");
 
           const cdsCells = [it.cds_chg_1m, it.cds_chg_6m].map(v => {
-            return `<td class="col-even ${cfClass(v, 10, true)}">${fmtSigned(v, 1, "%", true, true)}</td>`;
+            return `<td class="col-even ${cfClass(v, 15, true)}">${fmtSigned(v, 1, "%", true, true)}</td>`;
           }).join("");
 
           html.push(
