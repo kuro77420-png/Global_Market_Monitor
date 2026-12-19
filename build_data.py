@@ -7,6 +7,11 @@ import re
 import time
 from zoneinfo import ZoneInfo
 
+# ============================================================================
+# 1.0 COMMON AREA
+# ============================================================================
+
+# 1.1 File Paths, Retention & Constants
 IST = ZoneInfo("Asia/Kolkata")
 START_TS = time.monotonic()
 
@@ -77,6 +82,7 @@ CODE_TO_CANONICAL_COUNTRY = {
     "US": "United States",
     "CA": "Canada",
     "EA": "Euro Area",
+    "EU": "Euro Area",
     "DE": "Germany",
     "FR": "France",
     "IT": "Italy",
@@ -174,6 +180,7 @@ ANALYST_NOISE_RE = re.compile(
 ECB_ARROW_RE = re.compile(r"\bECB\s*(?:→|->|=>)\s*[A-Z]{2}\b", re.I)
 
 
+# 1.2 Text, JSON & Normalization Helpers
 def clean_txt(val: object) -> str:
     if val is None:
         return ""
@@ -260,7 +267,7 @@ def classify_sov_region(country_code: str, raw_region: object = "") -> str:
         return "MENA"
     if reg in ("LATAM", "LTAM", "Latin America"):
         return "Latin America"
-    if reg in ("EURO", "EURZ", "Europe"):
+    if reg in ("EURO", "Europe"):
         return "Europe"
     if reg in ("NTAM", "North America"):
         return "North America"
@@ -311,223 +318,11 @@ def save_json_dict(path: str, payload: dict) -> None:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
 
-def is_strict_rating_story(title: str, summary: str) -> bool:
-    if ANALYST_NOISE_RE.search(title or ""):
-        return False
-    combined = f"{title or ''} {summary or ''}"
-    return bool(ALLOWED_RATING_AGENCY_RE.search(combined) and RATING_ACTION_WORDS_RE.search(combined))
+# ============================================================================
+# 2.0 MARKETS
+# ============================================================================
 
-
-def _policy_map_from_store(news_store: dict) -> dict[str, str]:
-    tk = news_store.get("takeaways")
-    pol = tk.get("policy") if isinstance(tk, dict) else {}
-    if not isinstance(pol, dict):
-        return {}
-    out: dict[str, str] = {}
-    for k, v in pol.items():
-        code = resolve_country_code(k)
-        if isinstance(v, dict) and clean_txt(v.get("text")):
-            out[code] = clean_txt(v.get("text"))
-        elif isinstance(v, str) and clean_txt(v):
-            out[code] = clean_txt(v)
-    return out
-
-
-def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
-    tk = news_store.get("takeaways")
-    pol = tk.get("policy") if isinstance(tk, dict) else {}
-    out: dict[str, list[dict]] = {}
-    if isinstance(pol, dict):
-        for k, v in pol.items():
-            code = resolve_country_code(k)
-            if isinstance(v, dict) and isinstance(v.get("sources"), list):
-                out[code] = [
-                    {
-                        "title": clean_txt(x.get("title")),
-                        "source": clean_txt(x.get("source")),
-                        "link": clean_txt(x.get("link")),
-                        "when": clean_txt(x.get("when")),
-                    }
-                    for x in v["sources"]
-                    if isinstance(x, dict) and clean_txt(x.get("link"))
-                ]
-    return out
-
-
-def _policy_meta_from_store(news_store: dict) -> dict[str, dict]:
-    tk = news_store.get("takeaways")
-    pol = tk.get("policy") if isinstance(tk, dict) else {}
-    out: dict[str, dict] = {}
-    if isinstance(pol, dict):
-        for k, v in pol.items():
-            code = resolve_country_code(k)
-            if isinstance(v, dict) and clean_txt(v.get("text")):
-                out[code] = {
-                    "stance": clean_txt(v.get("stance")).lower(),
-                    "mode": clean_txt(v.get("mode")) or "policy",
-                }
-    return out
-
-
-def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, object]]:
-    cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
-    raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
-    policy_texts = _policy_map_from_store(news_store)
-    policy_srcs = _policy_sources_from_store(news_store)
-    policy_meta = _policy_meta_from_store(news_store)
-
-    cleaned: list[dict] = []
-    country_bucket: dict[str, object] = {}
-
-    for it in raw_items:
-        ts = int(it.get("ts_epoch") or 0)
-        if ts and ts < cutoff_ts:
-            continue
-        title = clean_txt(it.get("title"))
-        if not title:
-            continue
-        summ = clean_txt(it.get("summary"))
-        if it.get("origin") == "calendar" or not summ:
-            continue
-        raw_cc = clean_txt(it.get("country")).upper()
-        cc = "GLOBAL" if raw_cc in ("GLOBAL", "OTHER", "") else (resolve_country_code(raw_cc) or raw_cc)
-        reg = normalize_region_code(it.get("region"), country_code=cc)
-        top = normalize_topic_code(it.get("topic"), title, summ)
-        tags = [clean_txt(t) for t in (it.get("tags") or []) if clean_txt(t)]
-        imp = int(it.get("importance") or 2)
-
-        rel_out = [
-            {"source": clean_txt(r.get("source")), "link": clean_txt(r.get("link"))}
-            for r in (it.get("related_sources") or [])
-            if isinstance(r, dict) and clean_txt(r.get("source"))
-        ]
-
-        cleaned.append({
-            "id": clean_txt(it.get("id")) or f"{ts}-{abs(hash(title))}",
-            "region": reg,
-            "topic": top,
-            "country": cc,
-            "bank": _clean_cb_name(it.get("bank")) or None,
-            "commodity": it.get("commodity"),
-            "title": title,
-            "summary": summ,
-            "tags": tags,
-            "source": clean_txt(it.get("source")) or "News",
-            "published_ist": clean_txt(it.get("published_ist")) or "--",
-            "ts_epoch": ts,
-            "link": clean_txt(it.get("link")),
-            "importance": imp,
-            "related_sources": rel_out[:5],
-        })
-
-        if cc not in ("GLOBAL", "OTHER", ""):
-            entry = country_bucket.setdefault(
-                cc,
-                {
-                    "country": cc,
-                    "region": reg,
-                    "item_count": 0,
-                    "latest_headline": title,
-                    "latest_summary": summ,
-                    "policy_summary": "",
-                    "latest_ts_epoch": ts,
-                    "stance": "",
-                },
-            )
-            if isinstance(entry, dict):
-                entry["item_count"] = int(entry.get("item_count") or 0) + 1
-                if ts >= int(entry.get("latest_ts_epoch") or 0):
-                    entry["latest_ts_epoch"] = ts
-                    entry["latest_headline"] = title
-                    entry["latest_summary"] = summ
-
-    for cc in policy_texts:
-        if cc not in country_bucket and cc not in ("GLOBAL", "OTHER", ""):
-            country_bucket[cc] = {
-                "country": cc,
-                "region": normalize_region_code(None, country_code=cc),
-                "item_count": 0,
-                "latest_headline": "",
-                "latest_summary": "",
-                "policy_summary": "",
-                "latest_ts_epoch": 0,
-                "stance": "",
-            }
-
-    for cc, entry in country_bucket.items():
-        if not isinstance(entry, dict):
-            continue
-        entry["policy_summary"] = policy_texts.get(cc, "")
-        pm = policy_meta.get(cc)
-        entry["stance"] = (pm["stance"] if pm and pm["mode"] != "spread" else "")
-        entry["policy_sources"] = policy_srcs.get(cc, [])
-
-    pol_missing = (news_store.get("takeaways") or {}).get("policy_missing")
-    if isinstance(pol_missing, list):
-        country_bucket["_missing_countries"] = [clean_txt(x) for x in pol_missing if clean_txt(x)]
-
-    cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
-    return cleaned[:180], country_bucket
-
-
-def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[str, list[dict]]:
-    grouped: dict[str, list[dict]] = {g: [] for g in CAL_REGION_GROUPS}
-    grp_src = bq_store.get("groups") if isinstance(bq_store.get("groups"), dict) else {}
-    raw_events = [ev for g in grp_src.values() for ev in (g or []) if isinstance(ev, dict)]
-    if not raw_events and isinstance(bq_store.get("events"), list):
-        raw_events = [ev for ev in bq_store["events"] if isinstance(ev, dict)]
-
-    now_epoch = int(now_utc.timestamp())
-    seen: set[str] = set()
-
-    for ev in raw_events:
-        indicator = clean_txt(ev.get("indicator") or ev.get("name"))
-        if not indicator:
-            continue
-        ts = int(ev.get("ts_epoch") or 0)
-        is_future = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
-        if SPEECH_SUMMIT_RE.search(indicator) and not is_future:
-            continue
-
-        raw_c = clean_txt(ev.get("country")).upper()
-        cc = "SA" if raw_c == "SA" else (resolve_country_code(raw_c) or raw_c)
-        reg = normalize_region_code(ev.get("region_group"), country_code=cc)
-        if reg not in grouped:
-            reg = "OTH"
-
-        eid = clean_txt(ev.get("event_id")) or f"{reg}|{ts}|{indicator}"
-        if eid in seen:
-            continue
-        seen.add(eid)
-
-        grouped[reg].append({
-            "event_id": eid,
-            "ts_epoch": ts,
-            "date_ist": clean_txt(ev.get("date_ist")) or "--",
-            "is_future": is_future,
-            "country": cc or "--",
-            "currency": clean_txt(ev.get("currency")) or "--",
-            "region_group": reg,
-            "indicator": indicator,
-            "type": clean_txt(ev.get("type")) or "Others",
-            "actual": "--" if is_future else (clean_txt(ev.get("actual")) or "--"),
-            "forecast": clean_txt(ev.get("forecast")) or "--",
-            "prior": clean_txt(ev.get("prior")) or "--",
-            "unit": clean_txt(ev.get("unit")),
-            "multiplier": clean_txt(ev.get("multiplier")),
-        })
-
-    for g in CAL_REGION_GROUPS:
-        grouped[g].sort(key=lambda r: (
-            SOV_IMPORTANCE_RANK.get(str(r.get("country") or "").upper(), 999),
-            str(r.get("country") or ""),
-            int(r.get("ts_epoch") or 0),
-            str(r.get("indicator") or ""),
-        ))
-
-    return grouped
-
-
+# 2.1 FED, UST Curve, Spreads & Credit OAS
 def _compute_series_stats_from_obs(obs_map: dict, is_bps_diff: bool = False, whole_bps: bool = False) -> dict:
     ordered = []
     for k, v in (obs_map or {}).items():
@@ -707,6 +502,53 @@ def build_fed_sections(fed_store: dict) -> tuple[dict, dict, dict, dict, dict, s
     )
 
 
+# 2.2 Yahoo Finance Assets & Ratios
+def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
+    snap = yf_store.get("latest_snapshot") or {}
+    meta_as_of = yf_store.get("common_as_of") or ((yf_store.get("meta") or {}).get("common_as_of")) or {}
+    sections: dict[str, object] = {}
+    common_as_of: dict[str, str | None] = {}
+
+    for cat in ("equities", "commodities", "fx"):
+        rows = snap.get(cat) if isinstance(snap.get(cat), list) else []
+        cat_header_date = meta_as_of.get(cat)
+        row_dates = [str(r.get("as_of")) for r in rows if isinstance(r, dict) and r.get("as_of")]
+        if not cat_header_date and row_dates:
+            cat_header_date = max(row_dates)
+
+        cleaned_rows = []
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            d_as = str(r.get("as_of") or cat_header_date or "") or None
+            date_mismatch = bool(cat_header_date and d_as and d_as != str(cat_header_date))
+            cleaned_rows.append({
+                "symbol": clean_txt(r.get("symbol")),
+                "name": clean_txt(r.get("name")),
+                "detail": clean_txt(r.get("detail")),
+                "current": r.get("current"),
+                "as_of": d_as,
+                "header_date": cat_header_date,
+                "date_mismatch": date_mismatch,
+                "pct_1d": r.get("pct_1d"),
+                "pct_1w": r.get("pct_1w"),
+                "pct_1m": r.get("pct_1m"),
+                "pct_3m": r.get("pct_3m"),
+                "pct_1y": r.get("pct_1y"),
+            })
+        sections[cat] = cleaned_rows
+        common_as_of[cat] = cat_header_date
+
+    ratios = snap.get("ratios") if isinstance(snap.get("ratios"), dict) else {}
+    sections["ratios"] = ratios
+    return sections, common_as_of
+
+
+# ============================================================================
+# 3.0 RATES
+# ============================================================================
+
+# 3.1 Sovereign Rates, BIS Policy & WGB Curves
 def build_merged_rates_and_wgb_sections(
     wgb_store: dict,
     ust_curve: dict,
@@ -953,47 +795,244 @@ def build_merged_rates_and_wgb_sections(
     return merged_rows, sovereign_curves
 
 
-def build_yfinance_sections(yf_store: dict) -> tuple[dict, dict]:
-    snap = yf_store.get("latest_snapshot") or {}
-    meta_as_of = yf_store.get("common_as_of") or ((yf_store.get("meta") or {}).get("common_as_of")) or {}
-    sections: dict[str, object] = {}
-    common_as_of: dict[str, str | None] = {}
+# ============================================================================
+# 4.0 CALENDAR
+# ============================================================================
 
-    for cat in ("equities", "commodities", "fx"):
-        rows = snap.get(cat) if isinstance(snap.get(cat), list) else []
-        cat_header_date = meta_as_of.get(cat)
-        row_dates = [str(r.get("as_of")) for r in rows if isinstance(r, dict) and r.get("as_of")]
-        if not cat_header_date and row_dates:
-            cat_header_date = max(row_dates)
+# 4.1 Calendar Builder, Tier Backfill & Sorting
+def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[str, list[dict]]:
+    grouped: dict[str, list[dict]] = {g: [] for g in CAL_REGION_GROUPS}
+    grp_src = bq_store.get("groups") if isinstance(bq_store.get("groups"), dict) else {}
+    raw_events = [ev for g in grp_src.values() for ev in (g or []) if isinstance(ev, dict)]
+    if not raw_events and isinstance(bq_store.get("events"), list):
+        raw_events = [ev for ev in bq_store["events"] if isinstance(ev, dict)]
 
-        cleaned_rows = []
-        for r in rows:
-            if not isinstance(r, dict):
-                continue
-            d_as = str(r.get("as_of") or cat_header_date or "") or None
-            date_mismatch = bool(cat_header_date and d_as and d_as != str(cat_header_date))
-            cleaned_rows.append({
-                "symbol": clean_txt(r.get("symbol")),
-                "name": clean_txt(r.get("name")),
-                "detail": clean_txt(r.get("detail")),
-                "current": r.get("current"),
-                "as_of": d_as,
-                "header_date": cat_header_date,
-                "date_mismatch": date_mismatch,
-                "pct_1d": r.get("pct_1d"),
-                "pct_1w": r.get("pct_1w"),
-                "pct_1m": r.get("pct_1m"),
-                "pct_3m": r.get("pct_3m"),
-                "pct_1y": r.get("pct_1y"),
-            })
-        sections[cat] = cleaned_rows
-        common_as_of[cat] = cat_header_date
+    now_epoch = int(now_utc.timestamp())
+    seen: set[str] = set()
 
-    ratios = snap.get("ratios") if isinstance(snap.get("ratios"), dict) else {}
-    sections["ratios"] = ratios
-    return sections, common_as_of
+    for ev in raw_events:
+        indicator = clean_txt(ev.get("indicator") or ev.get("name"))
+        if not indicator:
+            continue
+        ts = int(ev.get("ts_epoch") or 0)
+        is_future = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
+        if SPEECH_SUMMIT_RE.search(indicator) and not is_future:
+            continue
+
+        raw_c = clean_txt(ev.get("country")).upper()
+        cc = "SA" if raw_c == "SA" else (resolve_country_code(raw_c) or raw_c)
+        reg = normalize_region_code(ev.get("region_group"), country_code=cc)
+        if reg not in grouped:
+            reg = "OTH"
+
+        raw_tier = ev.get("tier")
+        tier = int(raw_tier) if raw_tier in (1, 2, "1", "2") else (1 if cc == "US" else 2)
+
+        eid = clean_txt(ev.get("event_id")) or f"{reg}|{ts}|{indicator}"
+        if eid in seen:
+            continue
+        seen.add(eid)
+
+        grouped[reg].append({
+            "event_id": eid,
+            "tier": tier,
+            "ts_epoch": ts,
+            "date_ist": clean_txt(ev.get("date_ist")) or "--",
+            "is_future": is_future,
+            "country": cc or "--",
+            "currency": clean_txt(ev.get("currency")) or "--",
+            "region_group": reg,
+            "indicator": indicator,
+            "type": clean_txt(ev.get("type")) or "Others",
+            "actual": "--" if is_future else (clean_txt(ev.get("actual")) or "--"),
+            "forecast": clean_txt(ev.get("forecast")) or "--",
+            "prior": clean_txt(ev.get("prior")) or "--",
+            "unit": clean_txt(ev.get("unit")),
+            "multiplier": clean_txt(ev.get("multiplier")),
+        })
+
+    for g in CAL_REGION_GROUPS:
+        grouped[g].sort(key=lambda r: (
+            CAL_REGION_GROUPS.index(str(r.get("region_group") or "OTH"))
+            if str(r.get("region_group") or "OTH") in CAL_REGION_GROUPS
+            else len(CAL_REGION_GROUPS),
+            SOV_IMPORTANCE_RANK.get(str(r.get("country") or "").upper(), 999),
+            int(r.get("ts_epoch") or 0),
+            str(r.get("indicator") or ""),
+        ))
+
+    return grouped
 
 
+# ============================================================================
+# 5.0 NEWS
+# ============================================================================
+
+# 5.1 News Feed, Rating Filter & Policy Expectations
+def is_strict_rating_story(title: str, summary: str) -> bool:
+    if ANALYST_NOISE_RE.search(title or ""):
+        return False
+    combined = f"{title or ''} {summary or ''}"
+    return bool(ALLOWED_RATING_AGENCY_RE.search(combined) and RATING_ACTION_WORDS_RE.search(combined))
+
+
+def _policy_map_from_store(news_store: dict) -> dict[str, str]:
+    tk = news_store.get("takeaways")
+    pol = tk.get("policy") if isinstance(tk, dict) else {}
+    if not isinstance(pol, dict):
+        return {}
+    out: dict[str, str] = {}
+    for k, v in pol.items():
+        code = resolve_country_code(k)
+        if isinstance(v, dict) and clean_txt(v.get("text")):
+            out[code] = clean_txt(v.get("text"))
+        elif isinstance(v, str) and clean_txt(v):
+            out[code] = clean_txt(v)
+    return out
+
+
+def _policy_sources_from_store(news_store: dict) -> dict[str, list[dict]]:
+    tk = news_store.get("takeaways")
+    pol = tk.get("policy") if isinstance(tk, dict) else {}
+    out: dict[str, list[dict]] = {}
+    if isinstance(pol, dict):
+        for k, v in pol.items():
+            code = resolve_country_code(k)
+            if isinstance(v, dict) and isinstance(v.get("sources"), list):
+                out[code] = [
+                    {
+                        "title": clean_txt(x.get("title")),
+                        "source": clean_txt(x.get("source")),
+                        "link": clean_txt(x.get("link")),
+                        "when": clean_txt(x.get("when")),
+                    }
+                    for x in v["sources"]
+                    if isinstance(x, dict) and clean_txt(x.get("link"))
+                ]
+    return out
+
+
+def _policy_meta_from_store(news_store: dict) -> dict[str, dict]:
+    tk = news_store.get("takeaways")
+    pol = tk.get("policy") if isinstance(tk, dict) else {}
+    out: dict[str, dict] = {}
+    if isinstance(pol, dict):
+        for k, v in pol.items():
+            code = resolve_country_code(k)
+            if isinstance(v, dict) and clean_txt(v.get("text")):
+                out[code] = {
+                    "stance": clean_txt(v.get("stance")).lower(),
+                    "mode": clean_txt(v.get("mode")) or "policy",
+                }
+    return out
+
+
+def build_news_section(news_store: dict, now_utc: datetime.datetime) -> tuple[list[dict], dict[str, object]]:
+    cutoff_ts = int((now_utc - datetime.timedelta(days=WINDOW_RETENTION_DAYS)).timestamp())
+    raw_items = [it for it in (news_store.get("items") or []) if isinstance(it, dict)]
+    policy_texts = _policy_map_from_store(news_store)
+    policy_srcs = _policy_sources_from_store(news_store)
+    policy_meta = _policy_meta_from_store(news_store)
+
+    cleaned: list[dict] = []
+    country_bucket: dict[str, object] = {}
+
+    for it in raw_items:
+        ts = int(it.get("ts_epoch") or 0)
+        if ts and ts < cutoff_ts:
+            continue
+        title = clean_txt(it.get("title"))
+        if not title:
+            continue
+        summ = clean_txt(it.get("summary"))
+        if it.get("origin") == "calendar" or not summ:
+            continue
+        raw_cc = clean_txt(it.get("country")).upper()
+        cc = "GLOBAL" if raw_cc in ("GLOBAL", "OTHER", "") else (resolve_country_code(raw_cc) or raw_cc)
+        reg = normalize_region_code(it.get("region"), country_code=cc)
+        top = normalize_topic_code(it.get("topic"), title, summ)
+        tags = [clean_txt(t) for t in (it.get("tags") or []) if clean_txt(t)]
+        imp = int(it.get("importance") or 2)
+
+        rel_out = [
+            {"source": clean_txt(r.get("source")), "link": clean_txt(r.get("link"))}
+            for r in (it.get("related_sources") or [])
+            if isinstance(r, dict) and clean_txt(r.get("source"))
+        ]
+
+        cleaned.append({
+            "id": clean_txt(it.get("id")) or f"{ts}-{abs(hash(title))}",
+            "region": reg,
+            "topic": top,
+            "country": cc,
+            "bank": _clean_cb_name(it.get("bank")) or None,
+            "commodity": it.get("commodity"),
+            "title": title,
+            "summary": summ,
+            "tags": tags,
+            "source": clean_txt(it.get("source")) or "News",
+            "published_ist": clean_txt(it.get("published_ist")) or "--",
+            "ts_epoch": ts,
+            "link": clean_txt(it.get("link")),
+            "importance": imp,
+            "related_sources": rel_out[:5],
+        })
+
+        if cc not in ("GLOBAL", "OTHER", ""):
+            entry = country_bucket.setdefault(
+                cc,
+                {
+                    "country": cc,
+                    "region": reg,
+                    "item_count": 0,
+                    "latest_headline": title,
+                    "latest_summary": summ,
+                    "policy_summary": "",
+                    "latest_ts_epoch": ts,
+                    "stance": "",
+                },
+            )
+            if isinstance(entry, dict):
+                entry["item_count"] = int(entry.get("item_count") or 0) + 1
+                if ts >= int(entry.get("latest_ts_epoch") or 0):
+                    entry["latest_ts_epoch"] = ts
+                    entry["latest_headline"] = title
+                    entry["latest_summary"] = summ
+
+    for cc in policy_texts:
+        if cc not in country_bucket and cc not in ("GLOBAL", "OTHER", ""):
+            country_bucket[cc] = {
+                "country": cc,
+                "region": normalize_region_code(None, country_code=cc),
+                "item_count": 0,
+                "latest_headline": "",
+                "latest_summary": "",
+                "policy_summary": "",
+                "latest_ts_epoch": 0,
+                "stance": "",
+            }
+
+    for cc, entry in country_bucket.items():
+        if not isinstance(entry, dict):
+            continue
+        entry["policy_summary"] = policy_texts.get(cc, "")
+        pm = policy_meta.get(cc)
+        entry["stance"] = (pm["stance"] if pm and pm["mode"] != "spread" else "")
+        entry["policy_sources"] = policy_srcs.get(cc, [])
+
+    pol_missing = (news_store.get("takeaways") or {}).get("policy_missing")
+    if isinstance(pol_missing, list):
+        country_bucket["_missing_countries"] = [clean_txt(x) for x in pol_missing if clean_txt(x)]
+
+    cleaned.sort(key=lambda x: -int(x.get("ts_epoch") or 0))
+    return cleaned[:180], country_bucket
+
+
+# ============================================================================
+# 6.0 ORCHESTRATOR
+# ============================================================================
+
+# 6.1 Payload Assembly & Output
 def main() -> None:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
