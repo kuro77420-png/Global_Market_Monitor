@@ -31,7 +31,7 @@ TIER_2_COUNTRIES = {
 
 CAL_SLICES = [
     ("TIER_1", "US"),
-    ("TIER_2_A", "EA,GB,IN,AE,SA"),
+    ("TIER_2_A", "EU,GB,IN,AE,SA"),
     ("TIER_2_B", "CA,AU,CN,JP,NZ,CH"),
     ("TIER_2_C", "DE,ES,FR,IT,NO,SE"),
     ("TIER_2_D", "KR,BR,MX,EG,TR"),
@@ -42,7 +42,7 @@ MENA_CODES = {"SA", "AE", "TR", "EG"}
 NA_CODES = {"US", "CA"}
 APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
 LATAM_CODES = {"BR", "MX"}
-EUROPE_CODES = {"EA", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
+EUROPE_CODES = {"EU", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
 
 NSA_OR_SA_RE = re.compile(r"\b(?:n\.?\s*s\.?\s*a\.?|s\.?\s*a\.?)\b", re.I)
 PPI_NAME_RE = re.compile(r"(?<![A-Za-z0-9])ppi(?![A-Za-z0-9])", re.I)
@@ -87,6 +87,7 @@ PMI_RE = re.compile(r"\bpmi\b", re.I)
 GDP_RE = re.compile(r"\bgdp\b", re.I)
 HICP_RE = re.compile(r"\bhicp\b", re.I)
 PERCENT_WORD_RE = re.compile(r"\bpercent(?:age(?:\s+points?)?)?\b", re.I)
+UNEMPLOYMENT_RE = re.compile(r"\bunemployment\b", re.I)
 
 UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
 MULTIPLIER_KEYS = (
@@ -142,7 +143,7 @@ def clean_txt(val: object) -> str:
 def normalize_country_code(raw_code: object) -> str:
     c = clean_txt(raw_code).upper()
     if c in ("EU", "XM", "EURO", "ECB"):
-        return "EA"
+        return "EU"
     if c == "UK":
         return "GB"
     return c
@@ -283,8 +284,8 @@ def classify_event_type(indicator: str, sector: str) -> str:
         return "Inflation"
     if GDP_RE.search(indicator) or sec_low == "gdp":
         return "GDP"
-    if sec_low == "jobs":
-        return "Labor"
+    if sec_low == "jobs" or UNEMPLOYMENT_RE.search(indicator):
+    return "Labor"
     return "Others"
 
 
@@ -334,7 +335,7 @@ def evaluate_event_rules(
     # Tier 2 (merged non-US)
     if TIER2_EXCLUDED_RE.search(indicator):
         return False, event_type
-    if HICP_RE.search(indicator) and c_up != "EA":
+    if HICP_RE.search(indicator) and c_up != "EU":
         return False, event_type
 
     has_pmi = bool(PMI_RE.search(indicator))
@@ -342,7 +343,8 @@ def evaluate_event_rules(
         (sec_low == "prices" or "price" in indicator.lower())
         and ("%" in indicator or unit_norm == "%")
     )
-    keep = has_pmi or has_price_pct_in_name or has_gdp or has_ird
+    has_tier2_unemployment = bool(UNEMPLOYMENT_RE.search(indicator) and unit_norm == "%")
+    keep = has_pmi or has_price_pct_in_name or has_gdp or has_ird or has_tier2_unemployment
     return keep, event_type
 
 
