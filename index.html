@@ -21,6 +21,7 @@
       --panel-alt: #f3f5f8;
       --tint-soft: #fef9e7;
       --tint-warm: #f7ecc4;
+      --cal-country-bg: #e4e9f2;
       --grid-line: #c6cedb;
       --border: #b8c0ce;
       --text: #1f242d;
@@ -312,10 +313,30 @@
       align-items: center;
       gap: 5px;
       padding: 6px 8px;
-      margin-bottom: 8px;
+      margin-bottom: 2px;
       background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
+    }
+
+    /* Sticky Calendar Controls + Column Header */
+    .cal-sticky-head {
+      position: sticky;
+      top: 112px;
+      z-index: 30;
+      background: var(--panel);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    #tab-calendar .tbl-wrap {
+      overflow: visible;
+    }
+    #tab-calendar thead th {
+      position: sticky;
+      top: 244px;
+      z-index: 25;
+      background: var(--panel-2);
+      box-shadow: 0 1px 0 var(--border);
     }
 
     .lead-synthesis-box,
@@ -478,6 +499,12 @@
       font-weight: 700;
       font-size: calc(12.5px * var(--tab-scale));
       text-align: left;
+      padding-left: 10px;
+    }
+    #tab-calendar tr.sub-grp-row td {
+      background: var(--cal-country-bg);
+      color: var(--text);
+      border-top: 1px solid var(--border);
       padding-left: 10px;
     }
     tr.sub-row td:first-child { padding-left: 14px; color: var(--muted); }
@@ -929,25 +956,28 @@
     <!-- TAB 3: CALENDAR -->
     <section id="tab-calendar" class="tab-panel">
       <div class="card">
-        <div class="card-title-row">
-          <h2>Economic Calendar</h2>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span class="sec-desc" id="calWindowDesc" style="margin:0;">7d past · today · 7d ahead</span>
-            <button type="button" class="action-btn" id="calOlderWeekBtn">Load -7d</button>
-            <button type="button" class="action-btn" id="calNewerWeekBtn">Load +7d</button>
-            <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
+        <div class="cal-sticky-head">
+          <div class="card-title-row">
+            <h2>Economic Calendar</h2>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="sec-desc" id="calWindowDesc" style="margin:0;">7d past · today · 7d ahead</span>
+              <button type="button" class="action-btn" id="calOlderWeekBtn">Load -7d</button>
+              <button type="button" class="action-btn" id="calNewerWeekBtn">Load +7d</button>
+              <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
+            </div>
           </div>
+          <div class="filter-row" id="calRegionFilters"></div>
+          <div class="filter-row" id="calTypeFilters"></div>
+          <div class="cal-country-box" id="calCountryFilters"></div>
         </div>
-        <div class="filter-row" id="calRegionFilters"></div>
-        <div class="cal-country-box" id="calCountryFilters"></div>
         <div class="tbl-wrap">
           <table>
             <colgroup>
-              <col style="width: 36%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 13.33%;" /><col style="width: 13.34%;" /><col style="width: 13.33%;" />    
+              <col style="width: 36%;" /><col style="width: 12%;" /><col style="width: 12%;" /><col style="width: 13.33%;" /><col style="width: 13.33%;" /><col style="width: 13.34%;" />
             </colgroup>
             <thead>
               <tr>
-                <th>Indicator</th><th>Date</th><th>Time</th><th>Actual</th><th>Forecast</th><th>Prior</th>
+                <th>Indicator</th><th>Date</th><th>Time</th><th>Act</th><th>Fcst</th><th>Prior</th>
               </tr>
             </thead>
             <tbody id="calendarBody"></tbody>
@@ -969,8 +999,8 @@
                 <span class="filter-label">Region:</span>
                 <button type="button" class="chip active" data-region="ALL">ALL</button>
                 <button type="button" class="chip" data-region="NTAM">NTAM</button>
+                <button type="button" class="chip" data-region="EURO">EURO</button>
                 <button type="button" class="chip" data-region="MENA">MENA</button>
-                <button type="button" class="chip" data-region="EURZ">EURZ</button>
                 <button type="button" class="chip" data-region="APAC">APAC</button>
                 <button type="button" class="chip" data-region="LTAM">LTAM</button>
                 <button type="button" class="chip" data-region="OTH">OTH</button>
@@ -1005,21 +1035,37 @@
   <script>
     const TAB_ORDER = ["markets", "rates", "calendar", "news"];
     const REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
-    const LEGACY_CAL_REGION_MAP = {
-      "EURO": "EURO",
-      "EURZ": "EURO",
-      "EU": "EURO",
-      "EA": "EURO",
-      "EUROPE": "EURO",
-      "NORTH AMERICA": "NTAM",
-      "LATIN AMERICA": "LTAM",
-      "LATAM": "LTAM",
-      "OTHER": "OTH",
+    const CAL_TYPES = ["GDP", "Inflation", "Labor", "Policy Rate", "Sentiment", "Others"];
+    const COUNTRY_NAMES = {
+      US: "United States",
+      CA: "Canada",
+      EA: "Euro Area",
+      EU: "Euro Area",
+      GB: "United Kingdom",
+      DE: "Germany",
+      FR: "France",
+      IT: "Italy",
+      ES: "Spain",
+      CH: "Switzerland",
+      NO: "Norway",
+      SE: "Sweden",
+      IN: "India",
+      JP: "Japan",
+      AU: "Australia",
+      NZ: "New Zealand",
+      CN: "China",
+      KR: "South Korea",
+      BR: "Brazil",
+      MX: "Mexico",
+      SA: "Saudi Arabia",
+      AE: "United Arab Emirates",
+      EG: "Egypt",
+      TR: "Turkey",
     };
     const SOV_REGIONS = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"];
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
-    const NEWS_REGIONS = ["NTAM", "MENA", "EURZ", "APAC", "LTAM", "OTH"];
+    const NEWS_REGIONS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
     const NEWS_TOPICS = ["MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"];
     const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
     const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
@@ -1073,6 +1119,7 @@
       ustMulti: false,
       sovMulti: false,
       calActiveRegion: "ALL",
+      calActiveType: "ALL",
       calUnselectedCountries: new Set(),
       calExtraPastWeeks: 0,
       calExtraFutureWeeks: 0,
@@ -1135,6 +1182,12 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function countryFullName(code) {
+      const c = String(code || "").trim().toUpperCase();
+      if (!c || c === "--") return "Other";
+      return COUNTRY_NAMES[c] || c;
     }
 
     function splitSentencesSafe(txt) {
@@ -2133,39 +2186,40 @@
       return reEnd.test(s) ? s : `${s}${m}`;
     }
 
-    function normalizeCalRegion(rawReg) {
-      const u = String(rawReg || "").trim().toUpperCase();
-      if (REGION_GROUPS.includes(u)) return u;
-      return LEGACY_CAL_REGION_MAP[u] || "OTH";
-    }
-
     function normalizeCalendarGroups(rawGroups) {
       const out = {};
       REGION_GROUPS.forEach(g => { out[g] = []; });
       if (!rawGroups || typeof rawGroups !== "object") return out;
       Object.entries(rawGroups).forEach(([k, arr]) => {
-        const reg = normalizeCalRegion(k);
-        if (Array.isArray(arr)) {
-          arr.filter(Boolean).forEach(ev => {
-            out[reg].push({ ...ev, region_group: reg });
-          });
-        }
+        const reg = String(k || "").trim().toUpperCase();
+        if (!REGION_GROUPS.includes(reg) || !Array.isArray(arr)) return;
+        arr.filter(Boolean).forEach(ev => {
+          out[reg].push({ ...ev, region_group: reg });
+        });
       });
       return out;
     }
 
-    function renderCalendarTwoLevelFilters(groups) {
+    function renderCalendarFilters(groups) {
       const regWrap = document.getElementById("calRegionFilters");
+      const typeWrap = document.getElementById("calTypeFilters");
       const ctryWrap = document.getElementById("calCountryFilters");
-      if (!regWrap || !ctryWrap) return;
+      if (!regWrap || !typeWrap || !ctryWrap) return;
 
       const activeReg = STATE.calActiveRegion || "ALL";
-      const regionChoices = ["ALL", ...REGION_GROUPS];
       regWrap.innerHTML =
         `<span class="filter-label">Region:</span>` +
-        regionChoices.map(reg => {
+        ["ALL", ...REGION_GROUPS].map(reg => {
           const isAct = activeReg === reg;
           return `<button type="button" class="chip ${isAct ? "active" : ""}" data-calreg="${escapeHtml(reg)}">${escapeHtml(reg)}</button>`;
+        }).join("");
+
+      const activeType = STATE.calActiveType || "ALL";
+      typeWrap.innerHTML =
+        `<span class="filter-label">Type:</span>` +
+        ["ALL", ...CAL_TYPES].map(t => {
+          const isAct = activeType === t;
+          return `<button type="button" class="chip ${isAct ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
         }).join("");
 
       const targetRegions = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
@@ -2184,7 +2238,8 @@
           `<span class="filter-label">Country (${escapeHtml(activeReg)}):</span>` +
           countryCodes.map(c => {
             const isSel = !STATE.calUnselectedCountries.has(c);
-            return `<button type="button" class="chip cal-ctry-chip ${isSel ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+            const fullLbl = countryFullName(c);
+            return `<button type="button" class="chip cal-ctry-chip ${isSel ? "active" : ""}" data-calctry="${escapeHtml(c)}" title="${escapeHtml(c)}">${escapeHtml(fullLbl)}</button>`;
           }).join("");
       }
 
@@ -2192,6 +2247,13 @@
         btn.addEventListener("click", () => {
           STATE.calActiveRegion = btn.getAttribute("data-calreg") || "ALL";
           STATE.calUnselectedCountries.clear();
+          if (STATE.viewData) renderCalendar(STATE.viewData);
+        });
+      });
+
+      typeWrap.querySelectorAll("[data-caltype]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          STATE.calActiveType = btn.getAttribute("data-caltype") || "ALL";
           if (STATE.viewData) renderCalendar(STATE.viewData);
         });
       });
@@ -2213,8 +2275,7 @@
         rawGroups = STATE.histCache.bq.groups;
       }
       const groups = normalizeCalendarGroups(rawGroups);
-
-      renderCalendarTwoLevelFilters(groups);
+      renderCalendarFilters(groups);
 
       const nowSec = Math.floor(Date.now() / 1000);
       const pastDays = 7 + (STATE.calExtraPastWeeks || 0) * 7;
@@ -2223,8 +2284,9 @@
       const maxTs = nowSec + futureDays * 86400;
 
       document.getElementById("calWindowDesc").textContent = `${pastDays}d past · today · ${futureDays}d ahead`;
-      
+
       const activeReg = STATE.calActiveRegion || "ALL";
+      const activeType = STATE.calActiveType || "ALL";
       const shown = activeReg === "ALL" ? REGION_GROUPS : [activeReg];
       const rows = [];
 
@@ -2235,6 +2297,7 @@
           if (ts > 0 && (ts < minTs || ts > maxTs)) return false;
           const cc = String(ev.country || "").trim().toUpperCase();
           if (cc && cc !== "--" && STATE.calUnselectedCountries.has(cc)) return false;
+          if (activeType !== "ALL" && String(ev.type || "Others") !== activeType) return false;
           return true;
         });
 
@@ -2252,7 +2315,8 @@
         }
 
         for (const [cc, cList] of byCountry.entries()) {
-          rows.push(`<tr class="sub-grp-row"><td colspan="6">${escapeHtml(cc)} (${cList.length})</td></tr>`);
+          const cName = countryFullName(cc);
+          rows.push(`<tr class="sub-grp-row"><td colspan="6">${escapeHtml(cName)} (${cList.length})</td></tr>`);
           for (const ev of cList) {
             const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
             const indWithUnit = formatIndicatorWithUnit(ev.indicator, ev.unit);
@@ -2272,7 +2336,7 @@
         }
       }
       document.getElementById("calendarBody").innerHTML = rows.join("");
-      setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (14d past, 14d ahead; step back week by week).");
+      setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (7d past, today, 7d ahead; step in 7d increments).");
     }
 
     async function loadOlderCalendarWeek() {
@@ -2292,9 +2356,10 @@
       STATE.calExtraFutureWeeks += 1;
       if (STATE.viewData) renderCalendar(STATE.viewData);
     }
-    
+
     function resetCalendarWindow() {
       STATE.calActiveRegion = "ALL";
+      STATE.calActiveType = "ALL";
       STATE.calUnselectedCountries.clear();
       STATE.calExtraPastWeeks = 0;
       STATE.calExtraFutureWeeks = 0;
