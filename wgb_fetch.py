@@ -61,24 +61,15 @@ SOVEREIGN_SPECS = [
 ]
 
 TENOR_NORMALIZE = {
-    "1 month": "1M",
-    "1 months": "1M",
-    "3 months": "3M",
-    "3 month": "3M",
-    "6 months": "6M",
-    "6 month": "6M",
-    "1 year": "1Y",
-    "1 years": "1Y",
-    "3 years": "3Y",
-    "3 year": "3Y",
-    "5 years": "5Y",
-    "5 year": "5Y",
-    "7 years": "7Y",
-    "7 year": "7Y",
-    "10 years": "10Y",
-    "10 year": "10Y",
-    "20 years": "20Y",
-    "20 year": "20Y",
+    "1 month": "1M", "1 months": "1M",
+    "3 months": "3M", "3 month": "3M",
+    "6 months": "6M", "6 month": "6M",
+    "1 year": "1Y", "1 years": "1Y",
+    "3 years": "3Y", "3 year": "3Y",
+    "5 years": "5Y", "5 year": "5Y",
+    "7 years": "7Y", "7 year": "7Y",
+    "10 years": "10Y", "10 year": "10Y",
+    "20 years": "20Y", "20 year": "20Y",
 }
 
 HTTP_HEADERS = {
@@ -348,13 +339,25 @@ def parse_cb_rates_table(html_str: str) -> dict[str, dict]:
                 continue
             c_name = cells[c_idx].lower()
             rate_val = None
+            rate_idx = None
             for i in range(c_idx + 1, len(cells)):
                 f_v = parse_float(cells[i])
-                if f_v is not None:
+                if f_v is not None and "%" in cells[i]:
                     rate_val = f_v
+                    rate_idx = i
                     break
+            if rate_val is None:
+                for i in range(c_idx + 1, len(cells)):
+                    f_v = parse_float(cells[i])
+                    if f_v is not None:
+                        rate_val = f_v
+                        rate_idx = i
+                        break
+            period_str = ""
+            if rate_idx is not None and len(cells) > rate_idx + 2:
+                period_str = cells[-1]
             if c_name and rate_val is not None:
-                out[c_name] = {"rate_pct": rate_val}
+                out[c_name] = {"rate_pct": rate_val, "period": period_str}
         if out:
             break
     return out
@@ -363,30 +366,25 @@ def parse_cb_rates_table(html_str: str) -> dict[str, dict]:
 def parse_cds_table(html_str: str) -> dict[str, dict]:
     soup = BeautifulSoup(html_str, "html.parser")
     by_country: dict[str, dict] = {}
-
     for tbl in soup.find_all("table"):
         headers = [clean_txt(th.get_text()).lower() for th in tbl.find_all("th")]
         joined_hdr = " ".join(headers)
         if "cds" not in joined_hdr and "credit default swaps" not in joined_hdr:
             continue
-
         tbody = tbl.find("tbody") or tbl
         for tr in tbody.find_all("tr"):
             cells = [clean_txt(td.get_text()) for td in tr.find_all("td")]
             if len(cells) < 3:
                 continue
-
             country_idx = next(
                 (i for i, c in enumerate(cells) if c and parse_float(c) is None and not c.endswith("%")),
                 None,
             )
             if country_idx is None:
                 continue
-
             country_name = cells[country_idx]
             if not country_name:
                 continue
-
             sp_rating = "--"
             cds_idx = None
             for i in range(country_idx + 1, len(cells)):
@@ -396,21 +394,17 @@ def parse_cds_table(html_str: str) -> dict[str, dict]:
                     break
                 if sp_rating == "--" and cells[i] and "%" not in cells[i]:
                     sp_rating = cells[i]
-
             if cds_idx is None:
                 continue
-
             cds_5y_bp = parse_float(cells[cds_idx])
             var_1m_pct = parse_float(cells[cds_idx + 1]) if len(cells) > cds_idx + 1 else None
             var_6m_pct = parse_float(cells[cds_idx + 2]) if len(cells) > cds_idx + 2 else None
             cds_pd_pct = parse_float(cells[cds_idx + 3]) if len(cells) > cds_idx + 3 else None
-
             cds_as_of = "--"
             for c in reversed(cells):
                 if c and parse_float(c) is None and "%" not in c and c != sp_rating and c != country_name:
                     cds_as_of = c
                     break
-
             by_country[country_name.lower()] = {
                 "country": country_name,
                 "sp_rating": sp_rating,
@@ -420,54 +414,32 @@ def parse_cds_table(html_str: str) -> dict[str, dict]:
                 "cds_pd_pct": cds_pd_pct,
                 "cds_as_of": cds_as_of,
             }
-
         if by_country:
             break
-
     return by_country
 
 
 def parse_rendered_country(html_str: str, code: str, country_name: str, slug: str, region: str) -> dict:
     soup = BeautifulSoup(html_str, "html.parser")
     full_text = clean_txt(soup.get_text(" "))
-
     rec = {
-        "code": code,
-        "country": country_name,
-        "slug": slug,
-        "region": region,
-        "sp_rating": "--",
-        "yield_1m_pct": None,
-        "yield_3m_pct": None,
-        "yield_6m_pct": None,
-        "yield_1y_pct": None,
-        "yield_10y_pct": None,
-        "y10_chg_1m_bp": None,
-        "y10_chg_6m_bp": None,
-        "y10_chg_12m_bp": None,
-        "policy_gap_1m_bps": None,
-        "policy_gap_3m_bps": None,
-        "policy_gap_6m_bps": None,
-        "policy_gap_1y_bps": None,
-        "cds_5y_bp": None,
-        "cds_var_1m_pct": None,
-        "cds_var_6m_pct": None,
-        "cds_pd_pct": None,
-        "as_of_wgb": "--",
-        "available_tenors": [],
-        "curve": [],
+        "code": code, "country": country_name, "slug": slug, "region": region,
+        "sp_rating": "--", "yield_1m_pct": None, "yield_3m_pct": None,
+        "yield_6m_pct": None, "yield_1y_pct": None, "yield_10y_pct": None,
+        "y10_chg_1m_bp": None, "y10_chg_6m_bp": None, "y10_chg_12m_bp": None,
+        "policy_gap_1m_bps": None, "policy_gap_3m_bps": None,
+        "policy_gap_6m_bps": None, "policy_gap_1y_bps": None,
+        "cds_5y_bp": None, "cds_var_1m_pct": None, "cds_var_6m_pct": None,
+        "cds_pd_pct": None, "as_of_wgb": "--", "available_tenors": [], "curve": [],
     }
-
     m_sp = re.search(r"S&P\s*Rating[:\s]*([A-Za-z0-9+\-]+)", full_text, re.I)
     if m_sp:
         rec["sp_rating"] = clean_txt(m_sp.group(1))
-
     curve_by_tenor: dict[str, dict] = {}
     for tbl in soup.find_all("table"):
         hdr_txt = clean_txt(tbl.get_text(" ")).lower()
         if "residual maturity" not in hdr_txt or "annualized yield" not in hdr_txt:
             continue
-
         tbody = tbl.find("tbody") or tbl
         for tr in tbody.find_all("tr"):
             cells = [clean_txt(td.get_text()) for td in tr.find_all("td")]
@@ -477,49 +449,32 @@ def parse_rendered_country(html_str: str, code: str, country_name: str, slug: st
             )
             if maturity_idx is None or len(cells) <= maturity_idx + 1:
                 continue
-
             tenor_lbl = normalize_tenor(cells[maturity_idx])
             if tenor_lbl not in CURVE_TENORS:
                 continue
-
             y_last = parse_float(cells[maturity_idx + 1])
             c_1m = parse_float(cells[maturity_idx + 2]) if len(cells) > maturity_idx + 2 else None
             c_6m = parse_float(cells[maturity_idx + 3]) if len(cells) > maturity_idx + 3 else None
             c_12m = parse_float(cells[maturity_idx + 4]) if len(cells) > maturity_idx + 4 else None
             upd_str = cells[-1] if cells else "--"
-
             if y_last is None:
                 continue
-
             curve_by_tenor[tenor_lbl] = {
-                "tenor": tenor_lbl,
-                "raw_maturity": cells[maturity_idx],
-                "yield_pct": y_last,
-                "chg_1m_bp": c_1m,
-                "chg_6m_bp": c_6m,
-                "chg_12m_bp": c_12m,
-                "last_update": upd_str,
+                "tenor": tenor_lbl, "raw_maturity": cells[maturity_idx],
+                "yield_pct": y_last, "chg_1m_bp": c_1m, "chg_6m_bp": c_6m,
+                "chg_12m_bp": c_12m, "last_update": upd_str,
             }
-
-            tenor_field_map = {
-                "1M": "yield_1m_pct",
-                "3M": "yield_3m_pct",
-                "6M": "yield_6m_pct",
-                "1Y": "yield_1y_pct",
-            }
+            tenor_field_map = {"1M": "yield_1m_pct", "3M": "yield_3m_pct", "6M": "yield_6m_pct", "1Y": "yield_1y_pct"}
             if tenor_lbl in tenor_field_map:
                 rec[tenor_field_map[tenor_lbl]] = y_last
-
             if tenor_lbl == "10Y":
                 rec["yield_10y_pct"] = y_last
                 rec["y10_chg_1m_bp"] = c_1m
                 rec["y10_chg_6m_bp"] = c_6m
                 rec["y10_chg_12m_bp"] = c_12m
                 rec["as_of_wgb"] = upd_str
-
         if curve_by_tenor:
             break
-
     ordered_tenors = [t for t in CURVE_TENORS if t in curve_by_tenor]
     rec["available_tenors"] = ordered_tenors
     rec["curve"] = [curve_by_tenor[t] for t in ordered_tenors]
@@ -577,24 +532,17 @@ def run_wgb_rates_fetch() -> dict:
         return cells.some(td => /united states/i.test(td.innerText)) &&
                cells.filter(td => /^\\d+\\.\\d+$/.test(td.innerText.trim())).length >= 5;
     }"""
-
     cb_wait_js = """() => {
         const cells = Array.from(document.querySelectorAll('table td'));
         return cells.some(td => /united states/i.test(td.innerText)) &&
                cells.filter(td => /%/.test(td.innerText)).length >= 5;
     }"""
-
     country_wait_js = """() => {
         const rows = Array.from(document.querySelectorAll('table tr'));
         return rows.some(r => /10\\s*years?/i.test(r.innerText) && /\\d+\\.\\d+%/.test(r.innerText));
     }"""
 
-    tenor_yield_keys = {
-        "1M": "yield_1m_pct",
-        "3M": "yield_3m_pct",
-        "6M": "yield_6m_pct",
-        "1Y": "yield_1y_pct",
-    }
+    tenor_yield_keys = {"1M": "yield_1m_pct", "3M": "yield_3m_pct", "6M": "yield_6m_pct", "1Y": "yield_1y_pct"}
 
     try:
         with sync_playwright() as p:
@@ -629,7 +577,6 @@ def run_wgb_rates_fetch() -> dict:
                 if (time.monotonic() - START_TS) > (SCRIPT_BUDGET_SEC - 15):
                     errors.append(f"Stopped at {slug}: time budget reached")
                     break
-
                 url = WGB_COUNTRY_URL_TMPL.format(slug=slug)
                 prior_c = prev_countries.get(country_name) if isinstance(prev_countries.get(country_name), dict) else {}
                 try:
@@ -650,18 +597,13 @@ def run_wgb_rates_fetch() -> dict:
                                 rec[y_key] = prior_c[y_key]
                             elif t_lbl in prior_curve_map and prior_curve_map[t_lbl].get("yield_pct") is not None:
                                 rec[y_key] = prior_curve_map[t_lbl]["yield_pct"]
-
                         if t_lbl not in cur_curve_map and rec.get(y_key) is not None:
                             cur_curve_map[t_lbl] = (
                                 dict(prior_curve_map[t_lbl])
                                 if t_lbl in prior_curve_map
                                 else {
-                                    "tenor": t_lbl,
-                                    "raw_maturity": t_lbl,
-                                    "yield_pct": rec[y_key],
-                                    "chg_1m_bp": None,
-                                    "chg_6m_bp": None,
-                                    "chg_12m_bp": None,
+                                    "tenor": t_lbl, "raw_maturity": t_lbl, "yield_pct": rec[y_key],
+                                    "chg_1m_bp": None, "chg_6m_bp": None, "chg_12m_bp": None,
                                     "last_update": prior_c.get("as_of_wgb") or "--",
                                 }
                             )
@@ -683,15 +625,10 @@ def run_wgb_rates_fetch() -> dict:
                     if rec["yield_10y_pct"] is not None:
                         wgb_10y_overwritten += 1
                         latest_10y_out[code] = {
-                            "code": code,
-                            "country": country_name,
-                            "region": region,
-                            "source": "worldgovernmentbonds",
-                            "current": rec["yield_10y_pct"],
-                            "as_of": rec["as_of_wgb"],
-                            "chg_1m_bps": rec["y10_chg_1m_bp"],
-                            "chg_6m_bps": rec["y10_chg_6m_bp"],
-                            "chg_1y_bps": rec["y10_chg_12m_bp"],
+                            "code": code, "country": country_name, "region": region,
+                            "source": "worldgovernmentbonds", "current": rec["yield_10y_pct"],
+                            "as_of": rec["as_of_wgb"], "chg_1m_bps": rec["y10_chg_1m_bp"],
+                            "chg_6m_bps": rec["y10_chg_6m_bp"], "chg_1y_bps": rec["y10_chg_12m_bp"],
                         }
                     else:
                         if prior_c.get("yield_10y_pct") is not None:
@@ -714,15 +651,10 @@ def run_wgb_rates_fetch() -> dict:
                         if rec["cds_pd_pct"] is not None:
                             wgb_pd_present += 1
                         latest_cds_out[code] = {
-                            "code": code,
-                            "country": country_name,
-                            "region": region,
-                            "source": "worldgovernmentbonds",
-                            "sp_rating": rec["sp_rating"],
-                            "cds_5y_bp": rec["cds_5y_bp"],
-                            "var_1m_pct": rec["cds_var_1m_pct"],
-                            "var_6m_pct": rec["cds_var_6m_pct"],
-                            "cds_pd_pct": rec["cds_pd_pct"],
+                            "code": code, "country": country_name, "region": region,
+                            "source": "worldgovernmentbonds", "sp_rating": rec["sp_rating"],
+                            "cds_5y_bp": rec["cds_5y_bp"], "var_1m_pct": rec["cds_var_1m_pct"],
+                            "var_6m_pct": rec["cds_var_6m_pct"], "cds_pd_pct": rec["cds_pd_pct"],
                             "as_of": (cds_row or {}).get("cds_as_of") or rec["as_of_wgb"],
                         }
                     else:
@@ -776,9 +708,11 @@ def run_wgb_rates_fetch() -> dict:
         time.sleep(BIS_SLEEP_SEC)
 
     xm_wgb_rate = None
+    xm_wgb_period = ""
     for lookup_key in ("euro area", "european central bank", "europe", "germany"):
         if lookup_key in cb_rates_by_country:
             xm_wgb_rate = cb_rates_by_country[lookup_key].get("rate_pct")
+            xm_wgb_period = cb_rates_by_country[lookup_key].get("period") or ""
             break
 
     bis_merged_series: dict[str, dict] = {}
@@ -792,8 +726,11 @@ def run_wgb_rates_fetch() -> dict:
 
         wgb_cb_hit = cb_rates_by_country.get(str(wgb_cb_name or "").lower())
         wgb_fresh_rate = wgb_cb_hit.get("rate_pct") if isinstance(wgb_cb_hit, dict) else None
+        wgb_fresh_period = (wgb_cb_hit.get("period") or "") if isinstance(wgb_cb_hit, dict) else ""
         if wgb_fresh_rate is None and code in ("XM", *EURO_AREA_MEMBER_CODES):
             wgb_fresh_rate = xm_wgb_rate
+            if not wgb_fresh_period:
+                wgb_fresh_period = xm_wgb_period
 
         heuristic_note = None
         if wgb_fresh_rate is not None and code == "US":
@@ -807,6 +744,7 @@ def run_wgb_rates_fetch() -> dict:
 
         wgb_rate_val = wgb_fresh_rate if wgb_fresh_rate is not None else prev_entry.get("wgb_latest_policy_rate")
         wgb_as_of_val = today_ist_iso if wgb_fresh_rate is not None else prev_entry.get("wgb_latest_as_of")
+        wgb_period_val = wgb_fresh_period or prev_entry.get("wgb_period") or ""
 
         fetched_obs, used_key = fetched_bis_by_code.get(bis_c, ({}, f"D.{bis_c}"))
         if not fetched_obs and prev_entry.get("series_key"):
@@ -820,33 +758,23 @@ def run_wgb_rates_fetch() -> dict:
             cutoff_iso=cutoff_iso,
             max_iso=max_iso,
         )
-
         if not merged_n2o and prev_n2o:
             merged_n2o = prev_n2o
 
         st = compute_policy_stats_from_series(merged_n2o)
 
         bis_merged_series[code] = {
-            "code": code,
-            "country": country_name,
-            "central_bank": cb_name,
-            "region": region,
-            "bis_code": bis_c,
-            "series_key": used_key,
+            "code": code, "country": country_name, "central_bank": cb_name,
+            "region": region, "bis_code": bis_c, "series_key": used_key,
             "bis_overwritten": used_fresh,
             "heuristic_alignment": heuristic_note or prev_entry.get("heuristic_alignment"),
-            "wgb_latest_policy_rate": wgb_rate_val,
-            "wgb_latest_as_of": wgb_as_of_val,
-            "series_new_to_old": merged_n2o,
+            "wgb_latest_policy_rate": wgb_rate_val, "wgb_latest_as_of": wgb_as_of_val,
+            "wgb_period": wgb_period_val, "series_new_to_old": merged_n2o,
         }
 
         snap_row = {
-            "code": code,
-            "country": country_name,
-            "central_bank": cb_name,
-            "region": region,
-            "series_key": used_key,
-            **st,
+            "code": code, "country": country_name, "central_bank": cb_name,
+            "region": region, "series_key": used_key, "period": wgb_period_val, **st,
         }
         bis_snapshot_rows.append(snap_row)
         if code == "XM":
@@ -856,11 +784,8 @@ def run_wgb_rates_fetch() -> dict:
         member_names = {"DE": "Germany", "FR": "France", "IT": "Italy", "ES": "Spain"}
         for m_code in EURO_AREA_MEMBER_CODES:
             euro_aliases[m_code] = {
-                **xm_snap_row,
-                "code": m_code,
-                "country": member_names[m_code],
-                "central_bank": "ECB",
-                "policy_source": "WGB_LATEST+BIS:XM",
+                **xm_snap_row, "code": m_code, "country": member_names[m_code],
+                "central_bank": "ECB", "policy_source": "WGB_LATEST+BIS:XM",
             }
 
     policy_rate_by_code: dict[str, float | None] = {}
@@ -893,8 +818,7 @@ def run_wgb_rates_fetch() -> dict:
             "6M": ("policy_gap_6m_bps", "yield_6m_pct"),
             "1Y": ("policy_gap_1y_bps", "yield_1y_pct"),
         }
-
-        for t_lbl, (gap_key, y_key) in gap_map.items():
+        for _, (gap_key, y_key) in gap_map.items():
             computed_gap = calc_gap_bps_int(c_rec.get(y_key), overnight_rate)
             if computed_gap is not None:
                 c_rec[gap_key] = computed_gap
@@ -905,16 +829,11 @@ def run_wgb_rates_fetch() -> dict:
                     c_rec[gap_key] = int(round(float(prior_gap[gap_key])))
 
         policy_gaps_out[country_name] = {
-            "code": code,
-            "country": country_name,
-            "central_bank": cb_name,
-            "region": region,
-            "policy_rate_pct": pol_rate,
+            "code": code, "country": country_name, "central_bank": cb_name,
+            "region": region, "policy_rate_pct": pol_rate,
             "as_of_wgb": c_rec.get("as_of_wgb") or "--",
-            "yield_1m_pct": c_rec.get("yield_1m_pct"),
-            "yield_3m_pct": c_rec.get("yield_3m_pct"),
-            "yield_6m_pct": c_rec.get("yield_6m_pct"),
-            "yield_1y_pct": c_rec.get("yield_1y_pct"),
+            "yield_1m_pct": c_rec.get("yield_1m_pct"), "yield_3m_pct": c_rec.get("yield_3m_pct"),
+            "yield_6m_pct": c_rec.get("yield_6m_pct"), "yield_1y_pct": c_rec.get("yield_1y_pct"),
             "policy_gap_1m_bps": c_rec.get("policy_gap_1m_bps"),
             "policy_gap_3m_bps": c_rec.get("policy_gap_3m_bps"),
             "policy_gap_6m_bps": c_rec.get("policy_gap_6m_bps"),
