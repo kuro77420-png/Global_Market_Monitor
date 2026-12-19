@@ -1014,11 +1014,11 @@
         ).join("");
 
       trWrap.innerHTML =
-        `<span class="filter-label">Tier:</span>` +
+        `<span class="filter-label">Region:</span>` +
         [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) =>
           `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`
         ).join("") +
-        `<span class="filter-label" style="margin-left:10px;">Region:</span>` +
+        `<span class="filter-label" style="margin-left:10px;"> | </span>` +
         REGION_GROUPS.map(r =>
           `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`
         ).join("");
