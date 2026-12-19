@@ -424,23 +424,6 @@
     .cf-neg-2 { background-color: rgba(185, 28, 28, 0.24) !important; color: #7f1d1d; }
     .cf-neg-3 { background-color: rgba(185, 28, 28, 0.36) !important; color: #450a0a; }
 
-    /* Grouped Policy Expectations */
-    .exp-group-title {
-      font-size: calc(12px * var(--tab-scale));
-      font-weight: 700;
-      color: var(--tab-accent);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin: 10px 0 4px;
-    }
-    .exp-group-list {
-      margin: 0 0 6px 16px;
-      padding: 0;
-      font-size: calc(12.8px * var(--tab-scale));
-      line-height: 1.42;
-    }
-    .exp-group-list li { margin-bottom: 4px; }
-
     /* 4.0 CALENDAR TAB STYLES */
     #tab-calendar { --tab-accent: #0369a1; }
     #tab-calendar .chip.active { background: var(--tab-accent); border-color: var(--tab-accent); }
@@ -539,6 +522,7 @@
 </head>
 <body>
   <div class="container" id="appContainer">
+   
     <!-- 1.0 COMMON TOP CHROME -->
     <div class="sticky-header-wrap" id="topStickyWrap">
       <header class="topbar">
@@ -583,6 +567,8 @@
           <button type="button" class="chip" data-jump="sec-sovcurve">Curve Analysis</button>
         </div>
       </div>
+    </div>
+
 
     <!-- 2.0 MARKETS TAB -->
     <section id="tab-markets" class="tab-panel active">
@@ -1162,11 +1148,19 @@
       }
     }
 
+    function cfClass(val, step, inv = true) {
+      if (val == null || val === "" || Number.isNaN(Number(val))) return "";
+      const n = Number(val), abs = Math.abs(n);
+      if (abs < 1e-9 || abs < step) return "";
+      const tier = abs >= step * 3 ? 3 : (abs >= step * 2 ? 2 : 1);
+      return `${inv ? (n < 0 ? "cf-pos-" : "cf-neg-") : (n > 0 ? "cf-pos-" : "cf-neg-")}${tier}`;
+    }
+        
     function renderPolicyYields(d) {
       const rows = ((d && d.sovereign_rates) || []).filter(it => it && String(it.code || "").toUpperCase() !== "SA");
       document.getElementById("policyTableTitle").textContent = `Sovereign Rates & Risk — As of ${(d && d.as_of && d.as_of.wgb_rates) || "--"}`;
       const body = document.getElementById("policyYieldBody");
-      if (!rows.length) { body.innerHTML = `<tr><td colspan="19" class="muted">No data</td></tr>`; return; }
+      if (!rows.length) { body.innerHTML = `<tr><td colspan="17" class="muted">No data</td></tr>`; return; }
 
       const grouped = {}; SOV_REGIONS.forEach(r => grouped[r] = []);
       rows.forEach(it => (grouped[SOV_REGIONS.includes(it.region) ? it.region : "Other"]).push(it));
@@ -1174,7 +1168,7 @@
       const html = [];
       SOV_REGIONS.forEach(reg => {
         const list = grouped[reg] || []; if (!list.length) return;
-        html.push(`<tr class="grp-row"><td class="sticky-col-1">${escapeHtml(reg)} (${list.length})</td><td colspan="18"></td></tr>`);
+        html.push(`<tr class="grp-row"><td class="sticky-col-1">${escapeHtml(reg)} (${list.length})</td><td colspan="17"></td></tr>`);
         list.forEach(it => {
           const codeU = String(it.code || "").toUpperCase(), noPolicyOrGap = NO_POLICY_GAP_CODES.has(codeU);
           const polCells = [it.policy_chg_1m_bps, it.policy_chg_3m_bps, it.policy_chg_6m_bps, it.policy_chg_1y_bps].map(v =>
