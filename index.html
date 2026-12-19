@@ -939,11 +939,12 @@
         bar.innerHTML = `<strong>${escapeHtml(prefix)} ${escapeHtml(tenor)}</strong> · Yield: <strong>${fmtNum(c.yield_pct, 2, "%")}</strong> · 1M: ${fb(c.chg_1m_bp)} · 6M: ${fb(c.chg_6m_bp)} · 1Y: ${fb(c.chg_12m_bp)}`;
       }
     }
-    function renderCurveSvg(args) {
+
+        function renderCurveSvg(args) {
       const { svgId, legendId, points, activeHorizons, horizonLabels, inspectedTenor, onSelectTenor, emptyMsg } = args;
       CHART_ARGS[svgId] = args;
       const horizons = (activeHorizons && activeHorizons.length) ? activeHorizons : [Object.keys(horizonLabels)[0]];
-      const accentCol = cssVar("--tab-accent", "#b45309"), fallbackCol = cssVar("--muted", "#5a6475"), gridCol = cssVar("--grid-line", "#c6cedb"), panelCol = cssVar("--panel", "#e9ecf1"), chromeCol = cssVar("--chrome", "#232730"), textCol = cssVar("--text", "#1f242d"), lightCol = cssVar("--panel-alt", "#f3f5f8");
+      const accentCol = cssVar("--tab-accent", "#b45309"), fallbackCol = cssVar("--muted", "#5a6475"), gridCol = cssVar("--grid-line", "#c6cedb"), panelCol = cssVar("--panel", "#e9ecf1"), textCol = cssVar("--text", "#1f242d");
       const leg = document.getElementById(legendId);
       if (leg) leg.innerHTML = `<span><i style="background:${accentCol};"></i>Latest</span>` + horizons.map(hk => `<span><i style="background:${HORIZON_COLORS[hk] || fallbackCol};"></i>${horizonLabels[hk] || hk} ago</span>`).join("");
       const svg = document.getElementById(svgId);
@@ -955,15 +956,53 @@
       const minV = Math.floor(Math.min(...vals) * 20) / 20, maxV = Math.max(minV + 0.1, Math.ceil(Math.max(...vals) * 20) / 20), span = maxV - minV;
       const padL = 56, padR = 20, padT = 22, padB = 28, w = W - padL - padR, h = H - padT - padB;
       const yCoord = v => padT + (1 - (v - minV) / span) * h;
+
       let grid = "";
-      for (let i = 0; i <= 4; i++) { const tv = minV + (span * i) / 4, ty = yCoord(tv); grid += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="${gridCol}" stroke-width="1" /><text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="${fallbackCol}" font-size="11.5">${tv.toFixed(2)}%</text>`; }
+      for (let i = 0; i <= 4; i++) {
+        const tv = minV + (span * i) / 4, ty = yCoord(tv);
+        grid += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${padL + w}" y2="${ty.toFixed(1)}" stroke="${gridCol}" stroke-width="1" /><text x="${padL - 8}" y="${(ty + 4).toFixed(1)}" text-anchor="end" fill="${fallbackCol}" font-size="11.5">${tv.toFixed(2)}%</text>`;
+      }
+
       const coords = points.map((p, i) => ({ ...p, x: padL + (i / Math.max(1, points.length - 1)) * w, y: yCoord(p.val) }));
-      const priorPoly = horizons.map(hk => { const col = HORIZON_COLORS[hk] || fallbackCol; const pPts = coords.filter(c => c.priors && c.priors[hk] != null); return pPts.length >= 2 ? `<polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5,4" points="${pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ")}" />` : ""; }).join("");
-      const dots = coords.map(c => `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${inspectedTenor === c.tenor ? 6 : 4.5}" fill="${inspectedTenor === c.tenor ? textCol : accentCol}"></circle><circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`).join("");
+      const isCountryCompare = svgId === "sovCurveSvg" && STATE.sovMode === "countries";
+
+      const priorPoly = horizons.map(hk => {
+        const col = HORIZON_COLORS[hk] || fallbackCol;
+        const pPts = coords.filter(c => c.priors && c.priors[hk] != null);
+        if (pPts.length < 2) return "";
+        const dashAttr = isCountryCompare ? "" : ` stroke-dasharray="5,4"`;
+        return `<polyline fill="none" stroke="${col}" stroke-width="1.8"${dashAttr} points="${pPts.map(c => `${c.x.toFixed(1)},${yCoord(c.priors[hk]).toFixed(1)}`).join(" ")}" />`;
+      }).join("");
+
+      const priorDots = horizons.flatMap(hk => {
+        const col = HORIZON_COLORS[hk] || fallbackCol;
+        return coords
+          .filter(c => c.priors && c.priors[hk] != null)
+          .map(c => {
+            const py = yCoord(c.priors[hk]);
+            const isSel = inspectedTenor === c.tenor;
+            return `<circle class="svg-pt prior-pt" data-hk="${escapeHtml(hk)}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py.toFixed(1)}" r="${isSel ? 5.5 : 3.8}" fill="${isCountryCompare ? col : panelCol}" stroke="${col}" stroke-width="1.8"></circle>` +
+                   `<circle class="svg-pt prior-pt" data-hk="${escapeHtml(hk)}" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="transparent" style="cursor:pointer;"></circle>`;
+          });
+      }).join("");
+
+      const dots = coords.map(c =>
+        `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${inspectedTenor === c.tenor ? 6 : 4.5}" fill="${inspectedTenor === c.tenor ? textCol : accentCol}"></circle>` +
+        `<circle class="svg-pt" data-tenor="${escapeHtml(c.tenor)}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;"></circle>`
+      ).join("");
+
       const ticks = coords.map(c => `<text x="${c.x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${fallbackCol}" font-size="11.5">${escapeHtml(c.tenor)}</text>`).join("");
-      svg.innerHTML = `${grid}${priorPoly}<polyline fill="none" stroke="${accentCol}" stroke-width="2.6" points="${coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")}" />${dots}${ticks}`;
-      svg.querySelectorAll(".svg-pt").forEach(dot => dot.addEventListener("click", ev => { ev.stopPropagation(); onSelectTenor(dot.getAttribute("data-tenor")); }));
+
+      svg.innerHTML = `${grid}${priorPoly}<polyline fill="none" stroke="${accentCol}" stroke-width="2.6" points="${coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")}" />${priorDots}${dots}${ticks}`;
+
+      svg.querySelectorAll(".svg-pt").forEach(dot => dot.addEventListener("click", ev => {
+        ev.stopPropagation();
+        const tenor = dot.getAttribute("data-tenor");
+        POPUP[svgId] = { hk: dot.getAttribute("data-hk") || "latest", tenor };
+        onSelectTenor(tenor);
+      }));
     }
+
     function renderUstCurveChart(curveMap, activeHorizons) {
       const pts = CHART_TENORS.map(t => { const o = (curveMap && curveMap[t]) || {}; if (o.close == null) return null; const priors = {}; ["chg_1d","chg_1w","chg_1m","chg_3m","chg_1y"].forEach(hk => { if (o[hk] != null) priors[hk] = Number((Number(o.close) - Number(o[hk])).toFixed(4)); }); return { tenor: t, val: Number(o.close), priors }; }).filter(Boolean);
       renderCurveSvg({ svgId: "ustCurveSvg", legendId: "curveLegend", points: pts, activeHorizons, horizonLabels: { chg_1d: "1D", chg_1w: "1W", chg_1m: "1M", chg_3m: "3M", chg_1y: "1Y" }, inspectedTenor: STATE.inspectedTenor, onSelectTenor: t => { STATE.inspectedTenor = t; renderUstCurveChart(curveMap, STATE.ustHorizons); updateInspectBar(curveMap, t, "UST", "curveInspectBar"); } });
