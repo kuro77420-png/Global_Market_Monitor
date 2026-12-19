@@ -461,14 +461,21 @@
     .news-frozen-footer.active { display: block; }
     .news-frozen-footer-inner { width: 100%; margin: 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Side Tab Buttons & Toast */
+    /* Side Tab Buttons (transparent, bottom-anchored, +25% larger) */
     .side-nav {
-      position: fixed; top: 50%; transform: translateY(-50%); z-index: 60;
-      width: 42px; height: 58px; border: 1px solid var(--chrome-border);
-      background: var(--chrome); color: var(--panel-alt); font-size: 24px; cursor: pointer;
+      position: fixed; bottom: 64px; top: auto; transform: none; z-index: 60;
+      width: 53px; height: 73px;
+      border: 1px solid rgba(243, 245, 248, 0.28);
+      background: rgba(35, 39, 48, 0.28);
+      color: rgba(243, 245, 248, 0.85);
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+      backdrop-filter: blur(2px);
     }
-    .side-nav.prev { right: 48px; border-radius: 10px 0 0 10px; }
-    .side-nav.next { right: 4px; border-radius: 0 10px 10px 0; }
+    .side-nav.prev { right: 61px; border-radius: 12px 0 0 12px; }
+    .side-nav.next { right: 6px; border-radius: 0 12px 12px 0; }
+    .side-nav:active { background: rgba(180, 83, 9, 0.65); }
     .toast {
       position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
       background: var(--chrome-deep); color: var(--panel-alt); padding: 9px 16px;
@@ -962,8 +969,12 @@
       const str = String(s || "").trim();
       if (!str || str === "--") return { datePart: "--", timePart: "--" };
       const i = str.indexOf(",");
-      return { datePart: (i !== -1 ? str.slice(0, i) : str).replace(/\s+\d{4}$/, "").trim() || "--", timePart: (i !== -1 ? str.slice(i + 1) : "--").replace(/\s+IST$/i, "").trim() || "--" };
+      return {
+        datePart: (i !== -1 ? str.slice(0, i) : str).replace(/\s+\d{4}$/, "").trim() || "--",
+        timePart: (i !== -1 ? str.slice(i + 1) : "--").replace(/\s+IST$/i, "").trim() || "--"
+      };
     }
+
     function fmtCalVal(v, mult, isFut) {
       if (isFut) return "--";
       const s = String(v == null ? "" : v).trim();
@@ -971,36 +982,30 @@
       const m = String(mult == null ? "" : mult).trim();
       return (!m || m === "--" || new RegExp(`${m}$`, "i").test(s)) ? s : `${s}${m}`;
     }
+
     function getCalTier(ev, cc) {
       if (cc === "US") return 1;
       const t = Number(ev && ev.tier);
       return (t === 1 || t === 2) ? t : 2;
     }
+
     function normalizeCalendarGroups(raw) {
-      const out = {}; REGION_GROUPS.forEach(g => out[g] = []);
+      const out = {};
+      REGION_GROUPS.forEach(g => out[g] = []);
       if (!raw || typeof raw !== "object") return out;
       Object.entries(raw).forEach(([k, arr]) => {
         const reg = String(k || "").trim().toUpperCase();
-        if (REGION_GROUPS.includes(reg) && Array.isArray(arr)) arr.filter(Boolean).forEach(ev => out[reg].push({ ...ev, region_group: reg }));
+        if (REGION_GROUPS.includes(reg) && Array.isArray(arr)) {
+          arr.filter(Boolean).forEach(ev => out[reg].push({ ...ev, region_group: reg }));
+        }
       });
       return out;
     }
-    function renderCalendarFilters(groups) {
+
+    function renderCalendarFilters() {
       const typeWrap = document.getElementById("calTypeFilters");
       const trWrap = document.getElementById("calTierRegionFilters");
       if (!typeWrap || !trWrap) return;
-
-      const allEv = REGION_GROUPS.flatMap(g => groups[g] || []);
-      const tierScoped = allEv.filter(ev => {
-        const cc = String(ev.country || "").trim().toUpperCase();
-        return STATE.calActiveTier === "ALL" || String(getCalTier(ev, cc)) === STATE.calActiveTier;
-      });
-      const availRegions = REGION_GROUPS.filter(g =>
-        STATE.calActiveTier === "ALL" || tierScoped.some(ev => (ev.region_group || g) === g)
-      );
-      if (STATE.calActiveRegion !== "ALL" && !availRegions.includes(STATE.calActiveRegion)) {
-        STATE.calActiveRegion = "ALL";
-      }
 
       typeWrap.innerHTML =
         `<span class="filter-label">Type:</span>` +
@@ -1021,34 +1026,37 @@
       typeWrap.querySelectorAll("[data-caltype]").forEach(b =>
         b.addEventListener("click", () => {
           STATE.calActiveType = b.getAttribute("data-caltype");
-          renderCalendar(STATE.viewData);
+          if (STATE.viewData) renderCalendar(STATE.viewData);
         })
       );
       trWrap.querySelectorAll("[data-caltier]").forEach(b =>
         b.addEventListener("click", () => {
           STATE.calActiveTier = b.getAttribute("data-caltier");
           STATE.calActiveRegion = "ALL";
-          renderCalendar(STATE.viewData);
+          if (STATE.viewData) renderCalendar(STATE.viewData);
         })
       );
       trWrap.querySelectorAll("[data-calreg]").forEach(b =>
         b.addEventListener("click", () => {
           STATE.calActiveRegion = b.getAttribute("data-calreg");
-          renderCalendar(STATE.viewData);
+          if (STATE.viewData) renderCalendar(STATE.viewData);
         })
       );
       syncStickyOffsets();
     }
+
     function renderCalendar(d) {
-      let rawGroups = (d && d.calendar_groups) || {};
+      if (!d) return;
+      let rawGroups = d.calendar_groups || {};
       if (STATE.histCache.bq && STATE.histCache.bq.groups) rawGroups = STATE.histCache.bq.groups;
       const groups = normalizeCalendarGroups(rawGroups);
-      renderCalendarFilters(groups);
+      renderCalendarFilters();
 
       const nowSec = Math.floor(Date.now() / 1000);
       const pastDays = 7 + (STATE.calExtraPastWeeks || 0) * 7;
       const futureDays = 7 + (STATE.calExtraFutureWeeks || 0) * 7;
-      const minTs = nowSec - pastDays * 86400, maxTs = nowSec + futureDays * 86400;
+      const minTs = nowSec - pastDays * 86400;
+      const maxTs = nowSec + futureDays * 86400;
       document.getElementById("calWindowDesc").textContent = `${pastDays}d past · today · ${futureDays}d ahead`;
 
       const filtered = [];
@@ -1061,7 +1069,6 @@
           const cc = String(ev.country || "").trim().toUpperCase();
           const tier = getCalTier(ev, cc);
           if (STATE.calActiveTier !== "ALL" && String(tier) !== STATE.calActiveTier) continue;
-          if (STATE.calActiveCountry !== "ALL" && cc !== STATE.calActiveCountry) continue;
           if (STATE.calActiveType !== "ALL" && String(ev.type || "Others") !== STATE.calActiveType) continue;
           filtered.push({ ...ev, country: cc || "--", region_group: grp, tier });
         }
@@ -1077,7 +1084,15 @@
       const renderEventRow = ev => {
         const { datePart, timePart } = splitDateTimeCompact(ev.date_ist);
         const ind = ev.unit && ev.unit !== "--" ? `${ev.indicator} (${ev.unit})` : ev.indicator;
-        return `<tr class="${ev.is_future ? "cal-up" : "cal-act"}"><td title="${escapeHtml(ind)}">${escapeHtml(ind)}</td><td>${escapeHtml(ev.country)}</td><td>${escapeHtml(datePart)}</td><td>${escapeHtml(timePart)}</td><td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, ev.is_future))}</td><td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td><td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td></tr>`;
+        return `<tr class="${ev.is_future ? "cal-up" : "cal-act"}">` +
+          `<td title="${escapeHtml(ind)}">${escapeHtml(ind)}</td>` +
+          `<td>${escapeHtml(ev.country)}</td>` +
+          `<td>${escapeHtml(datePart)}</td>` +
+          `<td>${escapeHtml(timePart)}</td>` +
+          `<td>${escapeHtml(fmtCalVal(ev.actual, ev.multiplier, ev.is_future))}</td>` +
+          `<td>${escapeHtml(fmtCalVal(ev.forecast, ev.multiplier, false))}</td>` +
+          `<td>${escapeHtml(fmtCalVal(ev.prior, ev.multiplier, false))}</td>` +
+          `</tr>`;
       };
 
       const rows = [];
@@ -1107,7 +1122,7 @@
       setSectionFooter("footer-calendar", "Source: Biquote Calendar API & biquote_history.json (sorted by Region, Country importance, Date & Time, Indicator).");
       syncStickyOffsets();
     }
-
+    
     // ========================================================================
     // 5.0 NEWS SECTION
     // ========================================================================
@@ -1154,12 +1169,13 @@
     document.querySelectorAll("#regionFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.region = b.getAttribute("data-region"); STATE.newsStep = 1; document.querySelectorAll("#regionFilters .chip").forEach(x => x.classList.toggle("active", x === b)); renderNews(STATE.viewData); }));
     document.querySelectorAll("#topicFilters .chip").forEach(b => b.addEventListener("click", () => { STATE.topic = b.getAttribute("data-topic"); STATE.newsStep = 1; document.querySelectorAll("#topicFilters .chip").forEach(x => x.classList.toggle("active", x === b)); renderNews(STATE.viewData); }));
     document.getElementById("sovCountrySelect").addEventListener("change", e => { STATE.sovCountry = e.target.value; renderSovereignCurveChart(STATE.viewData); });
-    document.getElementById("calOlderWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraPastWeeks += 1; renderCalendar(STATE.viewData); });
-    document.getElementById("calNewerWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraFutureWeeks += 1; renderCalendar(STATE.viewData); });
-    document.getElementById("calResetWindowBtn").addEventListener("click", () => { STATE.calActiveTier = "ALL"; STATE.calActiveType = "ALL"; STATE.calActiveRegion = "ALL"; STATE.calExtraPastWeeks = 0; STATE.calExtraFutureWeeks = 0; renderCalendar(STATE.viewData); });
+    document.getElementById("calOlderWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraPastWeeks += 1; if (STATE.viewData) renderCalendar(STATE.viewData); });
+    document.getElementById("calNewerWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraFutureWeeks += 1; if (STATE.viewData) renderCalendar(STATE.viewData); });
+    document.getElementById("calResetWindowBtn").addEventListener("click", () => { STATE.calActiveTier = "ALL"; STATE.calActiveType = "ALL"; STATE.calActiveRegion = "ALL"; STATE.calExtraPastWeeks = 0; STATE.calExtraFutureWeeks = 0; if (STATE.viewData) renderCalendar(STATE.viewData); });
     document.getElementById("loadMoreBtn").addEventListener("click", async () => { try { await ensureStore("news", "news_history.json"); } catch {} STATE.newsStep += 1; renderNews(STATE.viewData); });
     document.getElementById("resetLatestBtn").addEventListener("click", () => { STATE.activeAsOf = null; document.getElementById("asOfDate").value = ""; renderAll(STATE.data, false); });
     document.querySelectorAll("#marketsJump .chip").forEach(b => b.addEventListener("click", () => { const el = document.getElementById(b.getAttribute("data-jump")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+
 
     let zoomPct = 100;
     const applyZoom = p => { zoomPct = Math.max(70, Math.min(200, Math.round(p / 2) * 2)); document.querySelectorAll(".tab-panel").forEach(el => el.style.setProperty("--tab-scale", String(zoomPct / 100))); document.getElementById("zoomLbl").textContent = `${zoomPct}%`; syncStickyOffsets(); };
