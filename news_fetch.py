@@ -1,4 +1,3 @@
-"""news_fetch.py - scheduled news pipeline."""
 import datetime
 import os
 import re
@@ -17,10 +16,11 @@ from news_config import (
     GEO_RE,
     IST,
     MACRO_FINANCE_RE,
-    POLICY_TAKEAWAY_CODES,
+    MAX_RELATED_SOURCES,
     SCHEMA_VERSION,
     WINDOW_RETENTION_DAYS,
     clean_txt,
+    commodity_key,
     detect_country,
     domain_of,
     gemini_json,
@@ -32,9 +32,10 @@ from news_config import (
     load_json_dict,
     normalize_link,
     passes_rating_scope,
-    prefilter_new,
+    prefilter_and_merge_fetch,
     prune_store,
     region_of,
+    rule_tags,
     rule_topic,
     save_json_dict,
     sig_of,
@@ -49,16 +50,25 @@ START_TS = time.monotonic()
 BUDGET_SEC = float(os.environ.get("NEWS_BUDGET_SEC", os.environ.get("MAINT_BUDGET_SEC", "480")))
 DEFAULT_MAX_BATCHES = FIXED_TRIAGE_BATCHES
 SEED_MAX_BATCHES = 20
-RSS_SLEEP_SEC = 0.35
+RSS_SLEEP_SEC = 0.55
 MAX_ENTRIES_PER_QUERY = 50
 TAKEAWAY_WINDOW_DAYS = 3
 TAKEAWAY_ITEMS_PER_SECTION = 12
 POLICY_LOOKBACK_DAYS = 15
 POLICY_ITEMS = 10
-POLICY_CHUNK = 12
-PROMPT_VERSION = "v9"
-EURO_RE = re.compile(r"\b(?:ecb|lagarde|euro\s*zone|euro\s*area|euro[- ]area|eurz|bunds?|hicp|euro\s*stoxx|\beu\b|\bea\b)\b", re.I)
+POLICY_CHUNK = 7
+PROMPT_VERSION = "v10"
+
 SPREAD_MODE_CODES = {"DE", "FR", "IT", "ES"}
+POLICY_GROUPS: list[tuple[str, str, list[str], str]] = [
+    ("NORTH_AMERICA", "North America", ["US", "CA"], "policy"),
+    ("EURO_AREA", "Euro Area", ["EU", "DE", "FR", "IT", "ES"], "mixed"),
+    ("REST_OF_EUROPE", "Rest of Europe", ["GB", "CH", "SE", "NO"], "policy"),
+    ("APAC_DM", "APAC-DM", ["AU", "NZ", "KR", "JP"], "policy"),
+    ("APAC_EM", "APAC-EM", ["IN", "CN"], "policy"),
+    ("MENA", "MENA", ["AE", "QA", "SA", "KW", "OM", "BH"], "policy"),
+    ("LATAM", "LATAM", ["MX", "BR"], "policy"),
+]
 
 HEADERS = {
     "User-Agent": (
@@ -74,57 +84,47 @@ def time_left() -> float:
     return BUDGET_SEC - (time.monotonic() - START_TS)
 
 
-_AGENCIES = "(Moody's OR Fitch OR \"S&P Global Ratings\" OR DBRS)"
+_AGENCIES = "(Moody's OR Fitch OR \"S&P Global Ratings\")"
 _GCC = [
     ("SA", "Saudi Arabia"), ("AE", "UAE OR \"United Arab Emirates\" OR Dubai OR \"Abu Dhabi\""),
     ("QA", "Qatar"), ("KW", "Kuwait"), ("OM", "Oman"), ("BH", "Bahrain"),
 ]
-_GCC_TERMS = (
-    "(economy OR \"central bank\" OR bonds OR sukuk OR yields OR rating OR inflation OR GDP OR budget OR PMI "
-    "OR CDS OR \"credit default\" OR spreads OR outlook)"
-)
+_GCC_TERMS = "(economy OR \"central bank\" OR bonds OR sukuk OR yields OR rating OR inflation OR GDP OR budget OR PMI OR CDS OR spreads)"
 
 CORE_QUERIES: list[tuple[str, str, str]] = [
-    ("us_rates", "Fed OR FOMC OR \"Treasury yields\" OR Treasuries OR FedWatch OR \"rate cut\" OR \"rate hike\" {W}", "US"),
+    ("us_rates", "Fed OR FOMC OR \"Treasury yields\" OR Treasuries OR \"rate cut\" OR \"rate hike\" {W}", "US"),
     ("cb_global", "\"central bank\" OR \"policy rate\" OR \"rate decision\" OR ECB OR \"Bank of England\" OR \"Bank of Japan\" OR RBI {W}", "US"),
-    ("eu_uk_yields", "Bund OR Gilt OR gilts OR \"euro zone\" OR eurozone OR \"UK inflation\" OR \"BoE\" yields {W}", "US"),
-    ("india_macro", "RBI OR \"G-sec\" OR \"India bond yield\" OR rupee OR \"India inflation\" OR \"India GDP\" OR Sensex OR Nifty {W}", "IN"),
-    ("mcx", "MCX gold OR MCX silver OR \"gold futures\" OR \"silver futures\" India {W}", "IN"),
+    ("eu_uk_bonds", "(Bund OR Gilt OR OAT OR BTP OR \"euro area\" OR \"UK inflation\" OR BoE) yields OR spreads {W}", "US"),
+    ("india_macro", "RBI OR \"G-sec\" OR rupee OR \"India inflation\" OR \"India GDP\" OR Sensex OR Nifty {W}", "IN"),
     ("ratings_sov", "sovereign rating OR \"sovereign outlook\" OR downgrade OR upgrade " + _AGENCIES + " {W}", "US"),
-    ("ratings_agency", _AGENCIES + " (outlook OR report OR \"credit research\" OR banks OR insurers OR sukuk OR \"sector outlook\") {W}", "US"),
-    ("credit_events", "default OR restructuring OR \"credit event\" OR \"bank rescue\" OR \"debt distress\" OR bankruptcy sovereign OR bank {W}", "US"),
-    ("cds_spreads", "CDS OR \"credit default swaps\" OR \"credit spreads\" OR \"sovereign spreads\" OR \"bond spreads\" OR \"high yield spreads\" {W}", "US"),
-    ("gcc_credit", "Gulf OR GCC sukuk OR bonds OR spreads OR CDS OR \"credit rating\" {W}", "US"),
-    ("gcc_equity", "Tadawul OR \"Saudi stocks\" OR \"Dubai index\" OR \"Abu Dhabi index\" OR \"Qatar index\" OR \"Gulf stocks\" OR \"Gulf bourses\" {W}", "US"),
-    ("oil", "oil prices OR Brent OR WTI OR OPEC+ {W}", "US"),
-    ("metals_gas", "gold OR silver OR copper OR \"natural gas\" prices {W}", "US"),
-    ("fx", "dollar OR DXY OR yen OR euro OR sterling OR rupee OR yuan currency forex {W}", "US"),
+    ("ratings_agency", _AGENCIES + " (outlook OR report OR \"credit research\" OR banks OR sukuk OR \"sector outlook\") {W}", "US"),
+    ("credit_events", "default OR restructuring OR \"credit event\" OR \"bank rescue\" OR \"debt distress\" {W}", "US"),
+    ("cds_spreads", "CDS OR \"credit default swaps\" OR \"credit spreads\" OR \"sovereign spreads\" OR \"bond spreads\" {W}", "US"),
+    ("gcc_debt_eq", "(Gulf OR GCC) (sukuk OR bonds OR spreads OR CDS OR Tadawul OR Dubai OR \"Abu Dhabi\") {W}", "US"),
+    ("commodities_global", "(oil OR Brent OR WTI OR OPEC+ OR gold OR silver OR copper OR \"natural gas\") prices {W}", "US"),
+    ("fx", "dollar OR DXY OR yen OR euro OR sterling OR rupee OR yuan currency forex reserves {W}", "US"),
     ("equities", "stocks OR equities Wall Street OR Nasdaq OR Nikkei OR Kospi OR DAX OR FTSE OR \"Euro Stoxx\" {W}", "US"),
     ("macro_data", "CPI OR inflation OR GDP OR payrolls OR PMI OR \"retail sales\" OR \"trade balance\" data {W}", "US"),
-    ("macro_news", "\"economic growth\" OR slowdown OR recession OR \"fiscal policy\" OR budget OR \"consumer spending\" OR \"wage growth\" economists {W}", "US"),
-    ("outlook", "\"global outlook\" OR \"economic outlook\" OR IMF OR OECD OR \"World Bank\" OR \"house view\" OR strategists forecast {W}", "US"),
-    ("geopolitics", "war OR ceasefire OR sanctions OR tariffs OR \"Strait of Hormuz\" OR \"Red Sea\" OR election markets {W}", "US"),
-    ("ez_ecb_bund", "(Germany (Bund OR \"German yields\" OR \"German inflation\" OR Destatis)) OR (ECB (\"rate decision\" OR \"rate path\" OR \"euro zone inflation\")) {W}", "US"),
-    ("fr_bonds", "France (OAT OR \"French yields\" OR \"French bond\" OR \"spread to Bunds\" OR \"French inflation\" OR INSEE) {W}", "US"),
-    ("it_bonds", "Italy (BTP OR \"Italian yields\" OR \"Italian bond\" OR \"BTP-Bund spread\" OR \"Italian inflation\" OR ISTAT) {W}", "US"),
-    ("es_bonds", "Spain (\"Spanish yields\" OR \"Spanish bond\" OR \"spread to Bunds\" OR \"Spanish inflation\" OR \"Spain CPI\") {W}", "US"),
+    ("macro_news", "\"economic growth\" OR slowdown OR recession OR \"fiscal policy\" OR budget OR \"wage growth\" {W}", "US"),
+    ("outlook", "\"global outlook\" OR \"economic outlook\" OR IMF OR OECD OR \"World Bank\" OR \"house view\" {W}", "US"),
+    ("geopolitics", "war OR ceasefire OR sanctions OR tariffs OR \"Strait of Hormuz\" OR \"Red Sea\" OR election {W}", "US"),
 ] + [
     (f"gcc_{code.lower()}", f"{names} {_GCC_TERMS} {{W}}", "US") for code, names in _GCC
 ]
 
 ROTATING_QUERIES: dict[str, list[tuple[str, str, str]]] = {
     "A": [
-        ("t3_cn", "China (PBoC OR yuan OR \"China economy\" OR \"China GDP\" OR \"China property\" OR \"China inflation\") {W}", "US"),
+        ("t3_cn", "China (PBoC OR yuan OR \"China economy\" OR \"China GDP\" OR \"China inflation\") {W}", "US"),
         ("t3_jp", "Japan (BoJ OR JGB OR yen OR Nikkei OR \"Japan inflation\") {W}", "US"),
-        ("t3_kr", "(\"South Korea\" OR \"Bank of Korea\" OR KOSPI OR won) economy OR rates OR stocks {W}", "US"),
-        ("t3_aunz", "(RBA OR RBNZ OR \"Australian dollar\" OR \"New Zealand dollar\" OR ASX) rates OR inflation OR economy {W}", "US"),
+        ("t3_kr", "(\"South Korea\" OR \"Bank of Korea\" OR KOSPI OR won) economy OR rates {W}", "US"),
+        ("t3_aunz", "(RBA OR RBNZ OR \"Australian dollar\" OR \"New Zealand dollar\" OR ASX) rates OR inflation {W}", "US"),
     ],
     "B": [
         ("t3_ca", "(\"Bank of Canada\" OR \"Canadian dollar\" OR TSX OR \"Canada inflation\") {W}", "US"),
         ("t3_chnose", "(SNB OR \"Swiss franc\" OR \"Norges Bank\" OR Riksbank OR krona OR krone) rates OR inflation {W}", "US"),
-        ("t3_ezmembers", "(Germany OR France OR Italy OR Spain) (economy OR Bund OR BTP OR OAT OR \"bond spread\" OR inflation OR budget) {W}", "US"),
-        ("t3_ltam", "(Brazil OR Mexico) (Selic OR Banxico OR \"central bank\" OR real OR peso OR inflation OR rating) {W}", "US"),
-        ("t3_egtr", "(Egypt OR Turkey) (\"central bank\" OR lira OR \"Egyptian pound\" OR inflation OR rating OR IMF) {W}", "US"),
+        ("t3_ezmembers", "(Germany OR France OR Italy OR Spain) (Bund OR BTP OR OAT OR \"bond spread\" OR inflation OR budget) {W}", "US"),
+        ("t3_ltam", "(Brazil OR Mexico) (Selic OR Banxico OR \"central bank\" OR real OR peso OR inflation) {W}", "US"),
+        ("t3_egtr", "(Egypt OR Turkey) (\"central bank\" OR lira OR \"Egyptian pound\" OR inflation OR IMF) {W}", "US"),
     ],
 }
 
@@ -160,8 +160,11 @@ def parse_entry(e, now_ts: int, min_ts: int) -> dict | None:
     if len(snippet) < 25:
         snippet = ""
     domain = domain_of(href)
-    country = detect_country(title, snippet) or ""
+    country = detect_country(title, snippet) or "GLOBAL"
+    if country in ("EA", "XM"):
+        country = "EU"
     topic = rule_topic(title, snippet)
+    tags = rule_tags(title, snippet, topic)
     return {
         "id": item_id(link, title),
         "origin": "rss",
@@ -175,15 +178,16 @@ def parse_entry(e, now_ts: int, min_ts: int) -> dict | None:
         "published_ist": datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).astimezone(IST).strftime("%d %b %Y, %I:%M %p IST"),
         "country": country,
         "topic": topic,
-        "region": region_of(country, "OTH") if country else "OTH",
+        "region": region_of(country, "OTH"),
+        "tags": tags,
+        "commodity": commodity_key(title),
+        "triage_flag": "new",
     }
 
 
 def is_candidate(it: dict) -> bool:
     title = it["title"]
-    if is_blocked_source(it["source"], it["link"], it["domain"]) or is_noise_title(title):
-        return False
-    if is_structured_rating_noise(title):
+    if is_blocked_source(it["source"], it["link"], it["domain"]) or is_noise_title(title) or is_structured_rating_noise(title):
         return False
     if not (MACRO_FINANCE_RE.search(title) or GEO_RE.search(title)):
         return False
@@ -195,14 +199,20 @@ def fetch_rss(queries: list[tuple[str, str, str]], when: str, now_ts: int, max_a
     per_query: dict[str, int] = {}
     raw_total = 0
     min_ts = now_ts - max_age_days * 86400
+    backoff = 0.0
     for label, qtpl, edition in queries:
-        if time_left() < 200:
-            errors.append(f"RSS paused at '{label}': time budget (rest runs next time)")
+        if time_left() < 150:
+            errors.append(f"RSS paused at '{label}': time budget")
             break
         url = rss_url(qtpl.replace("{W}", when), edition)
         try:
             resp = requests.get(url, headers=HEADERS, timeout=(6, 15))
+            if resp.status_code == 429:
+                backoff = min(12.0, (backoff or 2.0) * 1.8)
+                time.sleep(backoff)
+                resp = requests.get(url, headers=HEADERS, timeout=(6, 15))
             resp.raise_for_status()
+            backoff = max(0.0, backoff - 0.5)
             feed = feedparser.parse(resp.content)
         except Exception as exc:
             errors.append(f"RSS {label}: {str(exc)[:120]}")
@@ -215,7 +225,7 @@ def fetch_rss(queries: list[tuple[str, str, str]], when: str, now_ts: int, max_a
                 out[it["id"]] = it
                 n += 1
         per_query[label] = n
-        time.sleep(RSS_SLEEP_SEC)
+        time.sleep(RSS_SLEEP_SEC + backoff * 0.25)
     return list(out.values()), per_query, raw_total
 
 
@@ -224,65 +234,51 @@ def _tags(it: dict) -> set[str]:
 
 
 SECTION_DEFS = [
-    ("consolidation", "Market Consolidation",
-     "cross-asset wrap: how policy expectations, rates/curve, spreads/CDS, FX, commodities and equities fit together, "
-     "plus the most material macro, sovereign ratings/credit and geopolitical developments"),
-    ("ust", "UST", "US Treasury yields, curve shape and auction/flow drivers"),
-    ("ust_expectations", "UST Expectations", "Fed policy path, rate-cut/hike pricing and the US inflation/labour/growth data shaping it"),
-    ("spreads", "Spreads", "sovereign/GCC credit spreads, CDS, sukuk/bond issuance, sovereign ratings actions and credit events"),
-    ("equity", "Equity", "equity index moves and what drove them"),
-    ("commodities", "Commodities", "oil, gas, gold, silver, copper and India MCX gold/silver"),
-    ("currencies", "Currencies", "DXY, majors, INR, and GCC/EM currency moves"),
-    ("policy_rates", "Policy Rates", "non-US central-bank decisions, guidance and rate expectations"),
+    ("consolidation", "Market Consolidation", "cross-asset wrap combining rates/policy, bonds/spreads, FX, commodities, equities, and top macro/credit/geo catalysts"),
+    ("ust", "UST", "US Treasury yields, curve shape, and drivers"),
+    ("ust_expectations", "UST Expectations", "Fed policy path, rate expectations, and US inflation/labour/growth data"),
+    ("spreads", "Spreads", "sovereign/GCC bond issuance, spreads, CDS, ratings actions, and credit events"),
+    ("equity", "Equity", "equity index moves and market wraps"),
+    ("commodities", "Commodities", "global oil, gas, gold, silver, copper, and MCX moves"),
+    ("currencies", "Currencies", "DXY, majors, INR, and EM/GCC FX moves"),
+    ("policy_rates", "Policy Rates", "consolidated global policy-rate moves, guidance, and divergences"),
 ]
 
 SELECTORS = {
-    "ust": lambda it: it.get("country") == "US" and bool(_tags(it) & {"Yields", "Curve"}),
-    "ust_expectations": lambda it: it.get("country") == "US" and (
-        "Policy Rate" in _tags(it) or it.get("bank") == "Fed" or bool(_tags(it) & {"Inflation", "Labour", "Growth"})
-    ),
-    "spreads": lambda it: bool(_tags(it) & {"Spreads", "CDS", "Sukuk/Issuance", "Default/Distress"}) or it.get("topic") == "CRED",
+    "ust": lambda it: it.get("country") == "US" and it.get("topic") == "BOND" and bool(_tags(it) & {"Yields", "Curve"}),
+    "ust_expectations": lambda it: it.get("country") == "US" and (it.get("topic") == "RATE" or bool(_tags(it) & {"Inflation", "Labour", "Growth"})),
+    "spreads": lambda it: it.get("topic") in {"BOND", "CRED"} and bool(_tags(it) & {"Spreads", "CDS", "Sukuk/Issuance", "Sovereign Rating", "Default/Distress"}),
     "equity": lambda it: it.get("topic") == "EQTY",
-    "commodities": lambda it: bool(it.get("commodity")) or bool(_tags(it) & {"Oil", "Gas", "Gold", "Silver", "Copper", "MCX"}),
-    "currencies": lambda it: "FX" in _tags(it),
-    "policy_rates": lambda it: "Policy Rate" in _tags(it) and it.get("country") != "US",
+    "commodities": lambda it: it.get("topic") == "CMDY" or bool(it.get("commodity")),
+    "currencies": lambda it: it.get("topic") == "CRCY",
+    "policy_rates": lambda it: it.get("topic") == "RATE" and it.get("country") != "US",
 }
 
 
 def usable_for_summary(it: dict) -> bool:
-    return (
-        it.get("origin") != "calendar"
-        and bool(it.get("summarized"))
-        and bool(clean_txt(it.get("summary")))
-        and not is_corporate_item(it)
-    )
+    return it.get("origin") != "calendar" and bool(it.get("summarized")) and bool(clean_txt(it.get("summary"))) and not is_corporate_item(it)
 
 
 def _brief(it: dict) -> dict:
     return {
         "headline": it.get("title", "")[:180],
-        "summary": clean_txt(it.get("summary"))[:450],
+        "summary": clean_txt(it.get("summary"))[:420],
         "country": it.get("country"),
-        "when": it.get("published_ist"),
+        "published_ist": it.get("published_ist"),
+        "event_date": it.get("event_date") or "",
+        "tier": it.get("tier") or source_tier(it.get("source"), it.get("domain", "")),
+        "corr": int(it.get("corr") or 0),
         "importance": it.get("importance"),
     }
 
 
 def _rank(items: list[dict], n: int) -> list[dict]:
-    return sorted(items, key=lambda x: (-int(x.get("importance") or 2), -int(x.get("ts_epoch") or 0)))[:n]
+    return sorted(items, key=lambda x: (-int(x.get("importance") or 2), int(x.get("tier") or 3), -int(x.get("ts_epoch") or 0)))[:n]
 
 
-def _policy_pick(sel: list[dict], cb: str, n: int = POLICY_ITEMS) -> list[dict]:
-    def key(it: dict):
-        decision = "Policy Rate" in _tags(it) or bool(cb and it.get("bank") == cb)
-        return (0 if decision else 1, -int(it.get("ts_epoch") or 0))
-    return sorted(sorted(sel, key=key)[:n], key=lambda x: -int(x.get("ts_epoch") or 0))
-
-
-def _sources(items: list[dict], n: int = 5) -> list[dict]:
+def _sources(items: list[dict], n: int = MAX_RELATED_SOURCES) -> list[dict]:
     return [
-        {"title": clean_txt(it.get("title"))[:160], "source": clean_txt(it.get("source")), "link": clean_txt(it.get("link")),
-         "when": it.get("published_ist")}
+        {"title": clean_txt(it.get("title"))[:160], "source": clean_txt(it.get("source")), "link": clean_txt(it.get("link")), "when": it.get("published_ist")}
         for it in items[:n] if clean_txt(it.get("link"))
     ]
 
@@ -291,25 +287,17 @@ def select_section_items(key: str, pool: list[dict]) -> list[dict]:
     if key == "consolidation":
         picked: dict[str, dict] = {}
         for topic in FEED_TOPICS:
-            for it in _rank([x for x in pool if x.get("topic") == topic and int(x.get("importance") or 2) >= 2], 5):
+            for it in _rank([x for x in pool if x.get("topic") == topic and int(x.get("importance") or 2) >= 2], 4):
                 picked[it["id"]] = it
         return _rank(list(picked.values()), 26)
     return _rank([x for x in pool if SELECTORS[key](x)], TAKEAWAY_ITEMS_PER_SECTION)
 
 
-STYLE_RULES = (
-    "STYLE (applies to every text): crisp, one flowing passage of plain prose, never bullets, labels or headings. "
-    "Use clear, accessible plain English rather than overly dense jargon, and use standard worldwide abbreviations "
-    "(such as CPI, Inflation, GDP, PMI, FOMC, ECB, RBI, BoE, BoJ, UST, CDS, OAS, FX) instead of spelled-out terms "
-    "(e.g., write CPI rather than consumer price inflation). Use dd-mmm for occurred events (policy decisions, meetings) "
-    "and mmm-yy for data releases when stated in the input; never invent dates. "
-    "Move naturally from WHAT happened and WHY/HOW, to the IMPACT, joining sentences with connectors (as, which, so, while) "
-    "instead of restarting each sentence with the same lead-in. Every sentence must carry datapoints that appear in the input "
-    "(levels, % or bp moves, prints vs forecast/prior, rating/outlook); no scene-setting or filler. "
-    "Every number and name must come from the input; never invent any and never use outside knowledge. "
-    "If the input does not support a driver or impact, say only what is known or use clearly hedged market logic "
-    "('likely', 'typically'). Do not mention 'the input', 'headlines', 'articles' or sources. Sovereign, central-bank, "
-    "macro and market-wide developments only; ignore any single-company story."
+DATE_TRUTH_RULES = (
+    "DATE ACCURACY: Separate article publish date from actual event date. Use dd-mmm ONLY when the item explicitly states "
+    "the meeting/decision/effective date (never infer from 'today'/'yesterday' or copy published_ist). Use mmm-yy for data releases. "
+    "Use standard abbreviations (CPI, Inflation, GDP, PMI, FOMC, ECB, RBI, BoE, BoJ, UST, CDS, OAS, FX) and plain English. "
+    "Prioritize higher-tier / corroborated / newest items on conflicts. No bullets, no source names, no URLs."
 )
 
 
@@ -317,118 +305,68 @@ def gen_sections(todo: dict[str, list[dict]], api_key: str):
     briefs = {k: [_brief(it) for it in v] for k, v in todo.items()}
     guide = {key: desc for key, _, desc in SECTION_DEFS if key in todo}
     prompt = (
-        "You are a senior cross-asset strategist writing desk takeaways for fixed-income and credit analysts.\n"
-        f"All items below are from the LAST {TAKEAWAY_WINDOW_DAYS} DAYS; treat the newest as the current state and use "
-        "older ones only for context or to show how a move developed.\n"
-        f"{STYLE_RULES}\n"
-        "Return ONLY a JSON object whose keys are exactly the section keys below and whose values are plain-text strings.\n"
-        "- 'consolidation': exactly 3 sentences, MAX 75 words in total. Sentence 1: policy expectations and rates/curve. "
-        "Sentence 2: spreads/CDS, FX/commodities and equities. Sentence 3: the macro or geopolitical factor that matters most next. "
-        "It must agree with the direction of the other sections.\n"
-        "- every other section: exactly 2 sentences, MAX 45 words in total (what happened and why, then the impact).\n\n"
-        f"Section guide: {guide}\n\nInput:\n{briefs}"
+        f"Write crisp cross-asset desk takeaways from the last {TAKEAWAY_WINDOW_DAYS} days.\n"
+        f"{DATE_TRUTH_RULES}\n"
+        "Return ONLY JSON mapping section keys to plain-text strings.\n"
+        "- 'consolidation': 3 sentences (max 75 words) covering policy/rates, bonds/spreads/FX/commodities/equities, and top catalyst.\n"
+        "- 'policy_rates': 3 sentences (max 75 words) synthesizing the latest policy moves by sovereign significance & recency.\n"
+        "- others: 2 sentences (max 45 words).\n\n"
+        f"Guide: {guide}\n\nInput: {briefs}"
     )
     parsed, err = gemini_json(prompt, api_key, max_tokens=3000, read_timeout=60, time_left=time_left)
-    if err:
-        return {}, err
-    if not isinstance(parsed, dict):
-        return {}, "Gemini returned non-object JSON for sections"
+    if err or not isinstance(parsed, dict):
+        return {}, err or "Non-object JSON"
     return {k: clean_txt(v) for k, v in parsed.items() if k in todo and clean_txt(v)}, None
 
 
-def gen_policy(todo: dict[str, dict], api_key: str):
+def gen_policy_groups(todo: dict[str, dict], api_key: str):
     payload = {
-        code: {
-            "central_bank": spec["cb"],
-            "mode": spec["mode"],
-            "items": [_brief(it) for it in spec["items"]],
-        }
-        for code, spec in todo.items()
+        gid: {"label": spec["label"], "codes": spec["codes"], "mode": spec["mode"], "items": [_brief(it) for it in spec["items"]]}
+        for gid, spec in todo.items()
     }
     prompt = (
-        "You are a fixed-income and central-bank strategist. For each code write the policy-expectations text from the "
-        f"items provided (news from the LAST {POLICY_LOOKBACK_DAYS} DAYS, listed newest first). "
-        "Write EXACTLY 2 sentences per code, MAX 50 words in total.\n"
-        "Use dd-mmm for occurred policy decisions or meetings and mmm-yy for data releases when stated in the input; "
-        "use standard abbreviations (CPI, Inflation, etc.) and clear plain English.\n"
-        f"{STYLE_RULES}\n"
-        "FACT RULES: a decision (hike, cut or hold) may be stated ONLY if an item states it. If items conflict, the most "
-        "recent item wins; a later hike or cut overrides an earlier 'hold' or expectation. Never write 'maintained' or 'held' "
-        "unless an item says so, and take the rate level only from the items. If no item reports a decision, say 'no policy "
-        "decision reported in the last 15 days' instead of assuming a hold.\n"
-        "RELEVANCE: use only items about policy rates, sovereign yields/spreads/CDS or inflation. Ignore everything else "
-        "(EU budget talks, fiscal announcements, politics) unless an item itself states its effect on yields or spreads; never "
-        "present such news as a yield or inflation driver on your own.\n"
-        'mode "policy":\n'
-        "  1. the most recent policy decision (rate level or change, when) and the expected policy move (pricing, guidance);\n"
-        "  2. the sovereign yield movement (benchmark yield level or bp change) together with inflation (latest actual or expectation).\n"
-        'mode "spread" (Germany, France, Italy, Spain: discuss yield/spread/inflation without policy rate):\n'
-        "  1. the government-bond yield movement (10Y level or bp change), the spread vs Germany/Bunds and what drove it;\n"
-        "  2. inflation, actual or expected, and what it implies for yields/spreads. Items with country EA or DE are euro-area / "
-        "Bund figures: label them 'euro-area' or 'Bund' and use them only if no country figure is given.\n"
-        "If an element is absent from the items, say so in a few words (e.g. 'no yield or spread move reported in the last "
-        "15 days'); never fill the gap with unrelated news and never add a third sentence.\n"
-        "Return ONLY a JSON object mapping each code to:\n"
-        '{"stance": "HAWKISH" | "DOVISH" | "NEUTRAL", "summary": "the 2 sentences"} '
-        '(the stance must match the latest decision/guidance; for mode "spread" the stance MUST be NEUTRAL).\n\n'
-        f"Input:\n{payload}"
+        f"Write consolidated regional policy expectations from the last {POLICY_LOOKBACK_DAYS} days.\n"
+        f"{DATE_TRUTH_RULES}\n"
+        "For each group, write 3 to 4 crisp sentences (max 95 words) summarizing the group as a whole (do NOT repeat the rates table). "
+        "For EURO_AREA, cover EU/ECB policy rate/guidance and DE/FR/IT/ES yield/spread/inflation context. "
+        "Return ONLY JSON: {\"GROUP_ID\": {\"stance\": \"HAWKISH\"|\"DOVISH\"|\"NEUTRAL\"|\"MIXED\", \"summary\": \"...\"}}\n\n"
+        f"Input: {payload}"
     )
-    parsed, err = gemini_json(prompt, api_key, max_tokens=3600, read_timeout=60, time_left=time_left)
-    if err:
-        return {}, err
-    if not isinstance(parsed, dict):
-        return {}, "Gemini returned non-object JSON for policy"
-
-    out: dict[str, dict] = {}
-    for code in todo:
-        val = parsed.get(code)
-        if isinstance(val, dict):
-            st = str(val.get("stance") or "NEUTRAL").strip().upper()
-            if st not in {"HAWKISH", "DOVISH", "NEUTRAL"} or todo[code].get("mode") == "spread":
+    parsed, err = gemini_json(prompt, api_key, max_tokens=3200, read_timeout=60, time_left=time_left)
+    if err or not isinstance(parsed, dict):
+        return {}, err or "Non-object JSON"
+    out = {}
+    for gid in todo:
+        val = parsed.get(gid)
+        if isinstance(val, dict) and clean_txt(val.get("summary")):
+            st = str(val.get("stance") or "NEUTRAL").upper()
+            if st not in {"HAWKISH", "DOVISH", "NEUTRAL", "MIXED"}:
                 st = "NEUTRAL"
-            txt = clean_txt(val.get("summary") or val.get("text"))
-            if txt:
-                out[code] = {"stance": st, "text": txt}
-        elif isinstance(val, str) and clean_txt(val):
-            out[code] = {"stance": "NEUTRAL", "text": clean_txt(val)}
+            out[gid] = {"stance": st, "text": clean_txt(val.get("summary"))}
     return out, None
 
 
 def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_str: str) -> dict:
-    diag = {"sections_regenerated": 0, "policy_regenerated": 0, "errors": []}
+    diag = {"sections_regenerated": 0, "policy_groups_regenerated": 0, "errors": []}
     now_ts = int(now_utc.timestamp())
     items = [it for it in (store.get("items") or []) if usable_for_summary(it)]
-    start_ts = now_ts - TAKEAWAY_WINDOW_DAYS * 86400
-    window_items = [it for it in items if int(it.get("ts_epoch") or 0) >= start_ts]
+    window_items = [it for it in items if int(it.get("ts_epoch") or 0) >= now_ts - TAKEAWAY_WINDOW_DAYS * 86400]
 
-    tk = store.get("takeaways")
-    if not isinstance(tk, dict):
-        tk = {}
-        store["takeaways"] = tk
-    sections = tk.get("sections")
-    if not isinstance(sections, dict):
-        sections = {}
-        tk["sections"] = sections
-    policy = tk.get("policy")
-    if not isinstance(policy, dict):
-        policy = {}
-        tk["policy"] = policy
-    sigs = store.get("takeaway_sigs")
-    if not isinstance(sigs, dict):
-        sigs = {}
-        store["takeaway_sigs"] = sigs
+    tk = store.setdefault("takeaways", {})
+    sections = tk.setdefault("sections", {})
+    policy_groups = tk.setdefault("policy_groups", {})
+    sigs = store.setdefault("takeaway_sigs", {})
 
     tk["window_date"] = now_utc.astimezone(IST).date().isoformat()
     tk["window_days"] = TAKEAWAY_WINDOW_DAYS
-    tk["window_start_ist"] = datetime.datetime.fromtimestamp(start_ts, tz=IST).strftime("%d %b %Y, %I:%M %p IST")
     tk["updated_ist"] = ist_str
     tk["order"] = [k for k, _, _ in SECTION_DEFS]
     titles = {k: t for k, t, _ in SECTION_DEFS}
 
-    todo: dict[str, list[dict]] = {}
+    todo = {}
     for key, title, _ in SECTION_DEFS:
         sel = select_section_items(key, window_items)
-        sig = sig_of([f"{it['id']}:{it.get('importance')}" for it in sel] + [PROMPT_VERSION]) if sel else f"empty:{PROMPT_VERSION}"
+        sig = sig_of([f"{it['id']}:{it.get('importance')}:{it.get('ts_epoch')}" for it in sel] + [PROMPT_VERSION]) if sel else f"empty:{PROMPT_VERSION}"
         if sigs.get(f"sec:{key}") == sig and key in sections:
             continue
         if not sel:
@@ -437,7 +375,6 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
             continue
         todo[key] = sel
         sigs[f"sec:{key}"] = "pending:" + sig
-        sections.setdefault(key, {"title": title, "text": "", "n_items": 0, "updated_ist": ""})
 
     if todo and api_key and time_left() > 60:
         texts, err = gen_sections(todo, api_key)
@@ -450,99 +387,50 @@ def update_takeaways(store: dict, api_key: str, now_utc: datetime.datetime, ist_
                 diag["sections_regenerated"] += 1
             else:
                 sigs.pop(f"sec:{key}", None)
-    elif todo:
-        diag["errors"].append("takeaway sections skipped (no API key or time budget)")
-        for key in todo:
-            sigs.pop(f"sec:{key}", None)
 
     pol_cut = now_ts - POLICY_LOOKBACK_DAYS * 86400
     pool15 = [it for it in items if int(it.get("ts_epoch") or 0) >= pol_cut]
-    groups: dict[str, dict] = {}
-    for code in ["EA"] + POLICY_TAKEAWAY_CODES:
-        if code in SPREAD_MODE_CODES:
-            g, mode, countries = code, "spread", {code}
-        elif code in EURO_MEMBER_CODES:
-            g, mode, countries = "EA", "policy", {"EA"}
-        else:
-            g, mode, countries = code, "policy", {code}
-        if g in groups:
-            continue
-        cb = "ECB" if g == "EA" else (CB_BY_CODE.get(g) or CB_BY_CODE.get(code, ""))
-        if mode == "spread":
-            core = {"Yields", "Spreads", "CDS", "Curve", "Inflation"}
-            own = [it for it in pool15 if it.get("country") in countries and _tags(it) & (core | {"Sovereign Rating"})]
-            has_core = any(_tags(it) & core for it in own)
-            ea_infl = _rank([it for it in pool15 if it.get("country") in {"EA", "DE"} and _tags(it) & {"Inflation", "Yields"}], 3) if has_core else []
-            sel = (own + ea_infl) if has_core else []
-        else:
-            want = {"Policy Rate", "Inflation", "Yields", "Curve", "Outlook"}
-            if g == "EA":
-                loose = {"EA", "DE", "FR", "IT", "ES", "GLOBAL"}
-                sel = [
-                    it for it in pool15
-                    if (it.get("bank") == "ECB")
-                    or (it.get("country") == "EA" and _tags(it) & want)
-                    or (it.get("country") in loose and _tags(it) & want
-                        and EURO_RE.search(f"{it.get('title', '')} {it.get('summary', '')}"))
-                ]
-            else:
-                sel = [
-                    it for it in pool15
-                    if it.get("country") in countries and (_tags(it) & want or (cb and it.get("bank") == cb))
-                ]
-        groups[g] = {"cb": cb, "mode": mode, "items": _policy_pick(sel, cb)}
-
-    diag["policy_group_items"] = {g: len(spec["items"]) for g, spec in groups.items()}
-    pol_todo: dict[str, dict] = {}
-    for g, spec in groups.items():
-        sel = spec["items"]
+    group_specs = {}
+    missing_codes = []
+    for gid, label, codes, mode in POLICY_GROUPS:
+        sel = _rank([it for it in pool15 if it.get("country") in set(codes) and (it.get("topic") in {"RATE", "BOND", "CRED", "MACRO"} or it.get("bank") in set(CB_BY_CODE.values()))], POLICY_ITEMS)
         if not sel:
-            policy.pop(g, None)
-            sigs[f"pol:{g}"] = "empty"
+            policy_groups.pop(gid, None)
+            missing_codes.append(label)
             continue
-        sig = sig_of([f"{it['id']}:{it.get('importance')}" for it in sel] + [PROMPT_VERSION, spec["mode"]])
-        if sigs.get(f"pol:{g}") == sig and g in policy:
+        group_specs[gid] = {"label": label, "codes": codes, "mode": mode, "items": sel}
+
+    pol_todo = {}
+    for gid, spec in group_specs.items():
+        sig = sig_of([f"{it['id']}:{it.get('importance')}:{it.get('ts_epoch')}" for it in spec["items"]] + [PROMPT_VERSION, spec["mode"]])
+        if sigs.get(f"polg:{gid}") == sig and gid in policy_groups:
             continue
-        pol_todo[g] = spec
-        sigs[f"pol:{g}"] = "pending:" + sig
+        pol_todo[gid] = spec
+        sigs[f"polg:{gid}"] = "pending:" + sig
+
     if pol_todo and api_key:
-        codes = list(pol_todo)
-        for i in range(0, len(codes), POLICY_CHUNK):
-            chunk = {c: pol_todo[c] for c in codes[i:i + POLICY_CHUNK]}
+        gids = list(pol_todo)
+        for i in range(0, len(gids), POLICY_CHUNK):
             if time_left() < 45:
-                diag["errors"].append("policy takeaways paused: time budget")
-                for c in chunk:
-                    sigs.pop(f"pol:{c}", None)
-                continue
-            texts, err = gen_policy(chunk, api_key)
+                break
+            chunk = {g: pol_todo[g] for g in gids[i : i + POLICY_CHUNK]}
+            texts, err = gen_policy_groups(chunk, api_key)
             if err:
-                diag["errors"].append(f"policy takeaways: {err}")
-            for c, spec in chunk.items():
-                if c in texts:
-                    policy[c] = {
-                        "cb": spec["cb"], "mode": spec["mode"], "stance": texts[c]["stance"], "text": texts[c]["text"],
+                diag["errors"].append(f"policy groups: {err}")
+            for g, spec in chunk.items():
+                if g in texts:
+                    policy_groups[g] = {
+                        "label": spec["label"], "codes": spec["codes"], "mode": spec["mode"],
+                        "stance": texts[g]["stance"], "text": texts[g]["text"],
                         "n_items": len(spec["items"]), "updated_ist": ist_str,
                         "sources": _sources(spec["items"]),
                     }
-                    sigs[f"pol:{c}"] = sigs[f"pol:{c}"].replace("pending:", "", 1)
-                    diag["policy_regenerated"] += 1
+                    sigs[f"polg:{g}"] = sigs[f"polg:{g}"].replace("pending:", "", 1)
+                    diag["policy_groups_regenerated"] += 1
                 else:
-                    sigs.pop(f"pol:{c}", None)
-    elif pol_todo:
-        for c in pol_todo:
-            sigs.pop(f"pol:{c}", None)
+                    sigs.pop(f"polg:{g}", None)
 
-    for code in POLICY_TAKEAWAY_CODES:
-        if code in EURO_MEMBER_CODES and code not in SPREAD_MODE_CODES:
-            policy.pop(code, None)
-
-    expected_labels = {"EA": "ECB"}
-    for code in POLICY_TAKEAWAY_CODES:
-        if code in SPREAD_MODE_CODES or code not in EURO_MEMBER_CODES:
-            expected_labels[code] = code
-
-    tk["policy_missing"] = [lbl for k, lbl in expected_labels.items() if k not in policy]
-
+    tk["policy_missing"] = missing_codes
     for k in [k for k, v in sigs.items() if isinstance(v, str) and v.startswith("pending:")]:
         sigs.pop(k, None)
     return diag
@@ -557,10 +445,7 @@ def run() -> dict:
     errors: list[str] = []
 
     overwrite = seed and os.environ.get("OVERWRITE_ON_SEED", "true").strip().lower() in ("1", "true", "yes")
-    if overwrite:
-        store = {"meta": {}, "items": [], "pending": [], "rejected": [], "takeaways": {}, "takeaway_sigs": {}}
-    else:
-        store = load_json_dict(NEWS_HISTORY_FILE, {})
+    store = {"meta": {}, "items": [], "pending": [], "rejected": [], "takeaways": {}, "takeaway_sigs": {}} if overwrite else load_json_dict(NEWS_HISTORY_FILE, {})
     store.setdefault("meta", {})
     store.setdefault("items", [])
     store.setdefault("pending", [])
@@ -571,22 +456,15 @@ def run() -> dict:
     prune = prune_store(store, now_ts)
 
     when, max_age = ("when:7d", 8) if seed else ("when:1d", 2)
-    queries = list(CORE_QUERIES)
-    if seed:
-        queries += ROTATING_QUERIES["A"] + ROTATING_QUERIES["B"]
-    else:
-        queries += ROTATING_QUERIES["A" if rotation % 2 == 0 else "B"]
+    queries = list(CORE_QUERIES) + (ROTATING_QUERIES["A"] + ROTATING_QUERIES["B"] if seed else ROTATING_QUERIES["A" if rotation % 2 == 0 else "B"])
     cands, per_query, raw_total = fetch_rss(queries, when, now_ts, max_age, errors)
-    accepted, pre = prefilter_new(cands, store, now_ts)
+    accepted, pre = prefilter_and_merge_fetch(cands, store, now_ts)
     for c in accepted:
         c["queued_ts"] = now_ts
         store["pending"].append(c)
 
     max_batches = int(os.environ.get("MAX_BATCHES", "0") or 0) or (SEED_MAX_BATCHES if seed else DEFAULT_MAX_BATCHES)
-    tri = triage_and_dedupe(
-        store, api_key, max_batches, now_ts, time_left=time_left,
-        retag_days=14 if seed else 0,
-    )
+    tri = triage_and_dedupe(store, api_key, max_batches, now_ts, time_left=time_left, retag_days=14 if seed else 0)
     errors.extend(tri.pop("errors"))
     tk = update_takeaways(store, api_key, now_utc, ist_str)
     errors.extend(tk.pop("errors"))
@@ -601,26 +479,13 @@ def run() -> dict:
         "retention_days": WINDOW_RETENTION_DAYS,
         "taxonomy": taxonomy_meta(),
         "diagnostics": {
-            "seed_history": seed,
-            "history_overwritten": overwrite,
-            "queries_run": len(per_query),
-            "rss_raw_entries": raw_total,
-            "rss_candidates": len(cands),
-            "per_query_candidates": per_query,
-            "prune": prune,
-            "prefilter": pre,
-            "triage": tri,
-            "takeaways": tk,
-            "errors": errors,
+            "seed_history": seed, "queries_run": len(per_query), "rss_raw_entries": raw_total,
+            "rss_candidates": len(cands), "per_query_candidates": per_query, "prune": prune,
+            "prefilter": pre, "triage": tri, "takeaways": tk, "errors": errors,
             "elapsed_sec": round(time.monotonic() - START_TS, 1),
         },
     })
     save_json_dict(NEWS_HISTORY_FILE, store)
-    print(
-        f"Wrote {NEWS_HISTORY_FILE}: items={len(items)} pending={len(store['pending'])} "
-        f"rss={len(cands)} new={pre['accepted']} merged={pre['merged']} kept={tri['kept_from_pending']} "
-        f"rejected={tri['rejected']} errors={len(errors)}"
-    )
     return store
 
 
