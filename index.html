@@ -951,6 +951,7 @@
     function applyAsOfToView(raw, asOfIso) {
       const clone = JSON.parse(JSON.stringify(raw || {}));
       if (!asOfIso) return clone;
+
       const fedStore = STATE.histCache.fed;
       if (fedStore) {
         const tenorsStore = (fedStore.ust_par && fedStore.ust_par.tenors) || {};
@@ -960,6 +961,35 @@
           if (st) clone.ust_curve[t] = Object.assign({}, clone.ust_curve[t] || {}, st);
         });
       }
+
+      const yfStore = STATE.histCache.yf;
+      const yfTickers = (yfStore && yfStore.tickers) || {};
+      ["equities", "commodities", "fx"].forEach(cat => {
+        const rows = Array.isArray(clone[cat]) ? clone[cat] : [];
+        let updatedAny = false;
+        rows.forEach(r => {
+          if (!r || !r.symbol) return;
+          const prices = yfTickers[r.symbol] && yfTickers[r.symbol].prices;
+          const st = prices ? computeObsStats(prices, asOfIso, true) : null;
+          if (st) {
+            r.current = st.current;
+            r.as_of = st.as_of;
+            r.pct_1d = st.pct_1d;
+            r.pct_1w = st.pct_1w;
+            r.pct_1m = st.pct_1m;
+            r.pct_3m = st.pct_3m;
+            r.pct_1y = st.pct_1y;
+            updatedAny = true;
+          } else if (r.as_of && String(r.as_of) > String(asOfIso)) {
+            // Prevent showing a newer/latest date when history store isn't available
+            r.as_of = asOfIso;
+          }
+        });
+        if (updatedAny) {
+          clone.as_of = Object.assign({}, clone.as_of || {}, { [cat]: asOfIso });
+        }
+      });
+
       return clone;
     }
 
@@ -1246,15 +1276,16 @@
       const spreads = (d && d.yield_spreads && typeof d.yield_spreads === "object") ? d.yield_spreads : {};
       const curveMove = (d && d.curve_movement && typeof d.curve_movement === "object") ? d.curve_movement : {};
       const asOfObj = (d && d.as_of && typeof d.as_of === "object") ? d.as_of : {};
-      const ustAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--");
+      const activeIso = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : null;
+      const ustAsOf = activeIso || asOfObj.ust_par || (curve["10Y"] && curve["10Y"].as_of) || "--";
       const oas = (d && d.credit_oas && typeof d.credit_oas === "object") ? d.credit_oas : {};
-      const oasAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.credit_oas || "--");
+      const oasAsOf = activeIso || asOfObj.credit_oas || "--";
       const eqRows = (d && Array.isArray(d.equities)) ? d.equities.filter(Boolean) : [];
-      const eqAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.equities || "--");
+      const eqAsOf = activeIso || asOfObj.equities || "--";
       const fxRows = (d && Array.isArray(d.fx)) ? d.fx.filter(Boolean) : [];
-      const fxAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.fx || "--");
+      const fxAsOf = activeIso || asOfObj.fx || "--";
       const commRows = (d && Array.isArray(d.commodities)) ? d.commodities.filter(Boolean) : [];
-      const commAsOf = (isBackdated && STATE.activeAsOf) ? STATE.activeAsOf : (asOfObj.commodities || "--");
+      const commAsOf = activeIso || asOfObj.commodities || "--";
 
       renderLeadSynthesis(d);
 
