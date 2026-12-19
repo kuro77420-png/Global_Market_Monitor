@@ -238,6 +238,27 @@ SOVEREIGN_HINT_RE = re.compile(
     r"foreign[- ]currency (?:issuer )?(?:default )?rating|idr|country ceiling)\b",
     re.I,
 )
+GCC_CODES = {"SA", "AE", "QA", "KW", "OM", "BH"}
+
+GCC_BANK_RE = re.compile(
+    r"\b(?:"
+    r"bank|banks|banking|islamic\s+bank|"
+    # UAE
+    r"fab|first\s+abu\s+dhabi|enbd|emirates\s+nbd|adcb|dib|mashreq|cbd|commercial\s+bank\s+of\s+dubai|rakbank|sib|sharjah\s+islamic|ajman\s+bank|"
+    # Saudi Arabia
+    r"snb|saudi\s+national|al\s+rajhi|riyad\s+bank|bsf|banque\s+saudi\s+fransi|anb|arab\s+national|sabb|alinma|saib|saudi\s+investment|bank\s+aljazira|"
+    # Qatar
+    r"qnb|qatar\s+national|cbq|commercial\s+bank\s+of\s+qatar|qib|qatar\s+islamic|masraf\s+al\s+rayan|dukhan\s+bank|doha\s+bank|"
+    # Kuwait
+    r"nbk|national\s+bank\s+of\s+kuwait|kfh|kuwait\s+finance\s+house|burgan|gulf\s+bank|boubyan|warba\s+bank|abk|ahli\s+united|"
+    # Oman
+    r"bank\s+muscat|bank\s+dhofar|nbo|national\s+bank\s+of\s+oman|ahlibank|sohar\s+international|bank\s+nizwa|"
+    # Bahrain
+    r"aub|nbb|national\s+bank\s+of\s+bahrain|bbk|gfh|al\s+baraka|arab\s+banking\s+corporation|bank\s+abc"
+    r")\b",
+    re.I,
+)
+
 CORP_SUFFIX_RE = re.compile(
     r"\b(?:inc|ltd|llc|corp(?:oration)?|plc|holdings?|group|company|bank|bancorp|insurance|insurer|n\.?v|ag|"
     r"trust|fund|airlines?|energy|petroleum|oil|gas|telecom|utility|utilities|steel|cement|properties)\b",
@@ -479,12 +500,13 @@ def is_sovereign_rating_action(title: str, summary: str = "") -> bool:
         return False
     return bool(SOVEREIGN_HINT_RE.search(combined) or not CORP_SUFFIX_RE.search(title or ""))
 
-
 def passes_rating_scope(country: str, title: str, summary: str = "") -> bool:
     if not is_rating_story(title, summary):
         return True
     combined = f"{title or ''} {summary or ''}"
     has_event = bool(CREDIT_EVENT_RE.search(combined))
+    if country in GCC_CODES and GCC_BANK_RE.search(combined):
+        return True
     if is_sovereign_rating_action(title, summary):
         if country in TIERED_COUNTRY_CODES:
             return True
@@ -494,7 +516,6 @@ def passes_rating_scope(country: str, title: str, summary: str = "") -> bool:
     if is_agency_research(title, summary) or has_event:
         return True
     return country != "OTHER"
-
 
 def is_credit_story(title: str, summary: str = "") -> bool:
     if STRUCTURED_NOISE_RE.search(title or "") and not SOV_BANK_RE.search(title or ""):
@@ -733,7 +754,7 @@ COUNTRY CODES:
 Use EU for Euro Area / ECB.
 
 TOPIC PRIORITY (first match wins):
- 1. CRED  = Sovereign/corporate rating actions/outlooks (Moody's, S&P, Fitch), agency research/commentary, defaults/distress. Tiered countries bypass BB- sovereign floor; non-tiered sovereigns require BB-/Ba3+ unless distress/default.
+ 1. CRED  = Sovereign/corporate rating actions/outlooks (Moody's, S&P, Fitch), GCC bank rating actions/outlooks (always keep regardless of asset-size limit), agency research/commentary, defaults/distress. Tiered countries bypass BB- sovereign floor; non-tiered sovereigns require BB-/Ba3+ unless distress/default.
  2. RATE  = Central bank decisions, guidance, policy rates, dot plots/minutes.
  3. BOND  = Sovereign bond/sukuk issuance (all tiered countries), significant MENA/corporate bond/sukuk issuance (~$500M+ eq when stated), yields, curve, spreads/OAS, CDS, repo/funding.
  4. CRCY  = FX moves, intervention, reserves, FX forecasts.
@@ -746,7 +767,6 @@ TOPIC PRIORITY (first match wins):
 TAGS (0-3 from): {", ".join(TAGS)}
 DROP: retail gold/silver rates, crypto/meme coins, stock tips, structured/muni noise, duplicates of RECENTLY KEPT.
 CORPORATE: true for single-company stories, false for sovereign/macro/market-wide.
-
 SUMMARY (only when keep=true): 2-3 crisp sentences, MAX 60 words, plain prose, NO URLs, NO source names.
 - Use dd-mmm ONLY for the actual occurred event date stated in the text (never copy article publish date or guess from "today/yesterday").
 - Use mmm-yy for data releases.
