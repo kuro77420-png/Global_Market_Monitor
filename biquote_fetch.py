@@ -44,9 +44,14 @@ APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
 LATAM_CODES = {"BR", "MX"}
 EUROPE_CODES = {"EU", "EA", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
 
+NSA_NAME_RE = re.compile(r"\bn\.?\s*s\.?\s*a\.?\b", re.I)
 SA_NAME_RE = re.compile(r"\bs\.?\s*a\.?\b", re.I)
 ISM_US_PMI_RE = re.compile(
     r"\bism\b.*\bpmi\b.*\b(?:manufacturing|non-?manufacturing|services)\b|\b(?:manufacturing|non-?manufacturing|services)\b.*\bism\b.*\bpmi\b",
+    re.I,
+)
+NON_US_EXCLUDED_INDICATOR_RE = re.compile(
+    r"\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|tokyo|import|commodity|corporate|median|tobacco|trade|fgv\s+igp-?di|fipe)\b",
     re.I,
 )
 TIER23_EXCLUDED_INFLATION_RE = re.compile(
@@ -276,26 +281,27 @@ def evaluate_event_rules(
 ) -> tuple[bool, str]:
     c_up = normalize_country_code(country)
     tier = get_country_tier(c_up)
+    event_type = classify_event_type(indicator, sector)
     if tier is None or unit_norm in ("currency", "position"):
-        return False, "Others"
+        return False, event_type
+
+    if NSA_NAME_RE.search(indicator):
+        return False, event_type
 
     sec_low = clean_txt(sector).lower()
-    event_type = classify_event_type(indicator, sector)
-
-    if tier in (2, 3):
-        if SA_NAME_RE.search(indicator):
-            return False, event_type
-        if event_type == "Inflation":
-            if HICP_RE.search(indicator):
-                if c_up != "EA":
-                    return False, event_type
-            elif TIER23_EXCLUDED_INFLATION_RE.search(indicator):
-                return False, event_type
-        elif TIER23_EXCLUDED_INFLATION_RE.search(indicator) and c_up != "US":
-            return False, event_type
-
     if sec_low == "prices" and unit_norm != "%":
         return False, event_type
+
+    if c_up != "US" and NON_US_EXCLUDED_INDICATOR_RE.search(indicator):
+        return False, event_type
+
+    if tier != 1:
+        if SA_NAME_RE.search(indicator):
+            return False, event_type
+        if TIER23_EXCLUDED_INFLATION_RE.search(indicator):
+            return False, event_type
+        if event_type == "Inflation" and HICP_RE.search(indicator) and c_up != "EA":
+            return False, event_type
 
     imp_low = clean_txt(importance).lower()
     is_ird = event_type == "Policy Rate"
@@ -482,15 +488,13 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         ts = int(ev.get("ts_epoch") or 0)
         is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
         reg = ev.get("region_group") if ev.get("region_group") in REGION_GROUPS else classify_region(ev.get("country") or "")
-        if reg not in REGION_GROUPS:
-            reg = "OTH"
         ev["region_group"] = reg
         ev["is_future"] = is_fut
         ev["actual"] = "--" if is_fut else restrict_decimals_str(ev.get("actual"), 2)
         grouped[reg].append(ev)
 
     total_kept = sum(len(grouped[g]) for g in REGION_GROUPS)
-    prior_created_ist = None if seed_history else ((load_json_dict(BIQUOTE_HISTORY_FILE, {}).get("meta") or {}).get("created_at_ist"))
+    prior_created_ist = None if seed_history else (prev_store.get("meta") or {}).get("created_at_ist")
 
     store = {
         "meta": {
