@@ -15,11 +15,11 @@ SCRIPT_BUDGET_SEC = 240.0
 BIQUOTE_HISTORY_FILE = "biquote_history.json"
 BIQUOTE_CAL_URL = "https://biquote.io/api/calendar"
 
-INCREMENTAL_WINDOW_DAYS = 30
-SEED_WINDOW_DAYS = 60
-HISTORY_RETENTION_DAYS = 60
+INCREMENTAL_WINDOW_DAYS = 14
+SEED_WINDOW_DAYS = 28
+HISTORY_RETENTION_DAYS = 28
 FORWARD_WINDOW_DAYS = 14
-CHUNK_DAYS = 30
+CHUNK_DAYS = 28
 HTTP_SLEEP_SEC = 0.15
 
 TIER_1_COUNTRIES = {"US"}
@@ -37,24 +37,32 @@ CAL_SLICES = [
     ("TIER_3_C", "KR,BR,MX,EG,TR"),
 ]
 
-REGION_GROUPS = ["NTAM", "EURZ", "MENA", "APAC", "LTAM", "OTH"]
+REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"]
 MENA_CODES = {"SA", "AE", "TR", "EG"}
 NA_CODES = {"US", "CA"}
 APAC_CODES = {"IN", "JP", "AU", "NZ", "CN", "KR"}
 LATAM_CODES = {"BR", "MX"}
 EUROPE_CODES = {"EU", "EA", "GB", "CH", "DE", "ES", "FR", "IT", "NO", "SE"}
 
-NSA_NAME_RE = re.compile(r"\bn\.?\s*s\.?\s*a\.?\b", re.I)
+SA_NAME_RE = re.compile(r"\bs\.?\s*a\.?\b", re.I)
 ISM_US_PMI_RE = re.compile(
     r"\bism\b.*\bpmi\b.*\b(?:manufacturing|non-?manufacturing|services)\b|\b(?:manufacturing|non-?manufacturing|services)\b.*\bism\b.*\bpmi\b",
     re.I,
 )
-NON_US_EXCLUDED_INDICATOR_RE = re.compile(
-    r"\b(?:ppi|rmpi|common\s+cpi|wholesale\s+price|export|tokyo|import|commodity|corporate|median|tobacco|trade|fgv\s+igp-?di|fipe)\b",
+TIER23_EXCLUDED_INFLATION_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:"
+    r"ippi|ppi|wpi|rmpi|cfpi|"
+    r"gdt\s+price\s+index|food\s+price\s+index|"
+    r"energy|unprocessed\s+food|"
+    r"common\s+cpi|wholesale\s+price(?:\s+index)?|producer\s+price(?:\s+index)?|"
+    r"export|tokyo|import|commodity|corporate|median|tobacco|trade|fgv\s+igp-?di|fipe"
+    r")(?![A-Za-z0-9])",
     re.I,
 )
 INTEREST_RATE_DECISION_RE = re.compile(r"\binterest\s+rate\s+decision\b", re.I)
 PMI_RE = re.compile(r"\bpmi\b", re.I)
+GDP_RE = re.compile(r"\bgdp\b", re.I)
+HICP_RE = re.compile(r"\bhicp\b", re.I)
 PERCENT_WORD_RE = re.compile(r"\bpercent(?:age(?:\s+points?)?)?\b", re.I)
 
 UNIT_KEYS = ("unit", "units", "unitOfMeasure", "uom", "scale")
@@ -231,7 +239,7 @@ def classify_region(country_code: str) -> str:
     if c in LATAM_CODES:
         return "LTAM"
     if c in EUROPE_CODES:
-        return "EURZ"
+        return "EURO"
     return "OTH"
 
 
@@ -243,83 +251,68 @@ def format_ist_display(dt_utc: datetime.datetime | None, time_mode: str) -> str:
         return dt_ist.strftime("%d %b %Y")
     return dt_ist.strftime("%d %b %Y, %I:%M %p IST")
 
-def compute_event_is_future(
-    dt_utc: datetime.datetime | None,
-    ts_val: int,
-    now_utc: datetime.datetime,
-    now_epoch: int,
-    actual_val: object = None,
-    ev_date_ist_str: str | None = None,
-) -> bool:
-    act_clean = restrict_decimals_str(actual_val, 2)
-    if act_clean != "--":
-        return False
 
-    today_ist = now_utc.astimezone(IST).date()
-    if dt_utc is not None:
-        return dt_utc.astimezone(IST).date() >= today_ist
-    if ts_val and ts_val > 0:
-        return datetime.datetime.fromtimestamp(ts_val, tz=datetime.timezone.utc).astimezone(IST).date() >= today_ist
-    if ev_date_ist_str:
-        s = clean_txt(ev_date_ist_str).split(",")[0].strip()
-        for fmt in ("%d %b %Y", "%Y-%m-%d"):
-            try:
-                return datetime.datetime.strptime(s, fmt).date() >= today_ist
-            except ValueError:
-                continue
-    return ts_val > now_epoch if ts_val else False
-    
+def classify_event_type(indicator: str, sector: str) -> str:
+    sec_low = clean_txt(sector).lower()
+    if INTEREST_RATE_DECISION_RE.search(indicator):
+        return "Policy Rate"
+    if PMI_RE.search(indicator) or sec_low in ("consumer", "business", "housing"):
+        return "Sentiment"
+    if sec_low == "prices":
+        return "Inflation"
+    if GDP_RE.search(indicator) or sec_low == "gdp":
+        return "GDP"
+    if sec_low == "jobs":
+        return "Labor"
+    return "Others"
+
+
 def evaluate_event_rules(
     country: str,
     indicator: str,
     sector: str,
     unit_norm: str,
     importance: str,
-) -> tuple[bool, str | None]:
+) -> tuple[bool, str]:
     c_up = normalize_country_code(country)
     tier = get_country_tier(c_up)
     if tier is None or unit_norm in ("currency", "position"):
-        return False, None
-
-    if NSA_NAME_RE.search(indicator):
-        return False, None
+        return False, "Others"
 
     sec_low = clean_txt(sector).lower()
-    if sec_low == "prices" and unit_norm != "%":
-        return False, None
+    event_type = classify_event_type(indicator, sector)
 
-    if c_up != "US" and NON_US_EXCLUDED_INDICATOR_RE.search(indicator):
-        return False, None
+    if tier in (2, 3):
+        if SA_NAME_RE.search(indicator):
+            return False, event_type
+        if event_type == "Inflation":
+            if HICP_RE.search(indicator):
+                if c_up != "EA":
+                    return False, event_type
+            elif TIER23_EXCLUDED_INFLATION_RE.search(indicator):
+                return False, event_type
+        elif TIER23_EXCLUDED_INFLATION_RE.search(indicator) and c_up != "US":
+            return False, event_type
+
+    if sec_low == "prices" and unit_norm != "%":
+        return False, event_type
 
     imp_low = clean_txt(importance).lower()
-
-    is_ird = bool(INTEREST_RATE_DECISION_RE.search(indicator))
+    is_ird = event_type == "Policy Rate"
     if PMI_RE.search(indicator):
         is_pmi = bool(ISM_US_PMI_RE.search(indicator)) if c_up == "US" else True
     else:
-        is_pmi = False
+        is_pmi = event_type == "Sentiment"
 
-    is_inflation = sec_low == "prices" and unit_norm == "%"
-    is_gdp_allowed = sec_low == "gdp" and tier in (1, 2)
+    is_inflation = event_type == "Inflation" and unit_norm == "%"
+    is_gdp_allowed = event_type == "GDP" and tier in (1, 2)
+    is_labor = event_type == "Labor" and tier in (1, 2)
     is_t1_high = tier == 1 and imp_low == "high"
 
-    if not (is_ird or is_pmi or is_inflation or is_gdp_allowed or is_t1_high):
-        return False, None
+    if not (is_ird or is_pmi or is_inflation or is_gdp_allowed or is_labor or is_t1_high):
+        return False, event_type
 
-    if is_inflation:
-        tag = "inflation"
-    elif sec_low == "gdp":
-        tag = "gdp"
-    elif is_ird:
-        tag = "rates"
-    elif is_pmi:
-        tag = "pmi"
-    elif imp_low == "high":
-        tag = "high"
-    else:
-        tag = sec_low or "other"
-
-    return True, tag
+    return True, event_type
 
 
 def iter_date_chunks(
@@ -360,7 +353,7 @@ def fetch_calendar_slice(tag: str, params: dict, errors: list[str]) -> list[dict
 def run_biquote_fetch(seed_history: bool = False) -> dict:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_epoch = int(now_utc.timestamp())
-    cutoff_60d_epoch = int((now_utc - datetime.timedelta(days=HISTORY_RETENTION_DAYS)).timestamp())
+    cutoff_epoch = int((now_utc - datetime.timedelta(days=HISTORY_RETENTION_DAYS)).timestamp())
     ist_str = now_utc.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
     back_days = SEED_WINDOW_DAYS if seed_history else INCREMENTAL_WINDOW_DAYS
@@ -370,47 +363,46 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
     to_utc = to_dt.strftime("%Y-%m-%dT23:59:59Z")
     errors: list[str] = []
 
-    prev_store = load_json_dict(BIQUOTE_HISTORY_FILE, {})
+    prev_store = {} if seed_history else load_json_dict(BIQUOTE_HISTORY_FILE, {})
     prev_fallback = {
         "groups": prev_store.get("groups") if isinstance(prev_store.get("groups"), dict) else {},
         "last_updated_ist": (prev_store.get("meta") or {}).get("last_updated_ist"),
     }
 
     records_by_id: dict[str, dict] = {}
-    if not seed_history:
-        prev_events = prev_store.get("events") if isinstance(prev_store.get("events"), list) else []
-        if not prev_events and isinstance(prev_store.get("groups"), dict):
-            prev_events = [ev for grp_list in prev_store["groups"].values() for ev in (grp_list or []) if isinstance(ev, dict)]
-        for ev in prev_events:
-            if not isinstance(ev, dict):
-                continue
-            eid = clean_txt(ev.get("event_id"))
-            ts = int(ev.get("ts_epoch") or 0)
-            if not eid or (ts != 0 and ts < cutoff_60d_epoch):
-                continue
-            country = normalize_country_code(ev.get("country"))
-            name = clean_txt(ev.get("indicator"))
-            unit_norm = normalize_unit(ev.get("unit"))
-            sector_val = clean_txt(ev.get("sector"))
-            importance_val = clean_txt(ev.get("importance"))
-            keep, tag_val = evaluate_event_rules(country, name, sector_val, unit_norm, importance_val)
-            if not keep:
-                continue
-
-            is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
-            row = dict(ev)
-            row["country"] = country
-            row["tier"] = get_country_tier(country)
-            row["tag"] = tag_val
-            row["sector"] = sector_val
-            row["region_group"] = classify_region(country)
-            row["is_future"] = is_fut
-            row["actual"] = "--" if is_fut else restrict_decimals_str(row.get("actual"), 2)
-            row["forecast"] = restrict_decimals_str(row.get("forecast"), 2)
-            row["prior"] = restrict_decimals_str(row.get("prior"), 2)
-            row["unit"] = unit_norm
-            row["multiplier"] = normalize_multiplier(row.get("multiplier"))
-            records_by_id[eid] = row
+    if not seed_history and isinstance(prev_store.get("groups"), dict):
+        for grp_list in prev_store["groups"].values():
+            for ev in (grp_list or []):
+                if not isinstance(ev, dict):
+                    continue
+                eid = clean_txt(ev.get("event_id"))
+                ts = int(ev.get("ts_epoch") or 0)
+                if not eid or (ts != 0 and ts < cutoff_epoch):
+                    continue
+                country = normalize_country_code(ev.get("country"))
+                name = clean_txt(ev.get("indicator"))
+                unit_norm = normalize_unit(ev.get("unit"))
+                ev_type = clean_txt(ev.get("type")) or classify_event_type(name, "")
+                keep, resolved_type = evaluate_event_rules(country, name, ev_type, unit_norm, "")
+                if not keep:
+                    continue
+                is_fut = (ts > now_epoch) if ts > 0 else bool(ev.get("is_future"))
+                records_by_id[eid] = {
+                    "event_id": eid,
+                    "ts_epoch": ts,
+                    "date_ist": clean_txt(ev.get("date_ist")) or "--",
+                    "is_future": is_fut,
+                    "country": country or "--",
+                    "currency": clean_txt(ev.get("currency")) or "--",
+                    "region_group": classify_region(country),
+                    "indicator": name,
+                    "type": resolved_type,
+                    "actual": "--" if is_fut else restrict_decimals_str(ev.get("actual"), 2),
+                    "forecast": restrict_decimals_str(ev.get("forecast"), 2),
+                    "prior": restrict_decimals_str(ev.get("prior"), 2),
+                    "unit": unit_norm,
+                    "multiplier": normalize_multiplier(ev.get("multiplier")),
+                }
 
     chunks = iter_date_chunks(from_dt, to_dt, chunk_days=CHUNK_DAYS)
     raw_fetched_count = 0
@@ -438,7 +430,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
                 dt_utc = parse_event_dt(raw_ev.get("time") or raw_ev.get("date"))
                 ts_val = int(dt_utc.timestamp()) if dt_utc else 0
-                if ts_val != 0 and ts_val < cutoff_60d_epoch:
+                if ts_val != 0 and ts_val < cutoff_epoch:
                     continue
 
                 is_future = (dt_utc is not None) and (dt_utc > now_utc or ts_val > now_epoch)
@@ -447,7 +439,7 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
                 unit_val = _pick_normalized(raw_ev, UNIT_KEYS, normalize_unit)
                 mult_val = _pick_normalized(raw_ev, MULTIPLIER_KEYS, normalize_multiplier)
 
-                keep, tag_val = evaluate_event_rules(
+                keep, event_type = evaluate_event_rules(
                     country=country,
                     indicator=name,
                     sector=sector_val,
@@ -466,19 +458,14 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
 
                 records_by_id[dedup_key] = {
                     "event_id": dedup_key,
-                    "tier": get_country_tier(country),
-                    "tag": tag_val,
-                    "sector": sector_val,
                     "ts_epoch": ts_val,
-                    "time_utc": dt_utc.isoformat() if dt_utc else "",
                     "date_ist": format_ist_display(dt_utc, clean_txt(raw_ev.get("timeMode"))) if dt_utc else "--",
                     "is_future": is_future,
                     "country": country or "--",
                     "currency": clean_txt(raw_ev.get("currency")) or "--",
                     "region_group": classify_region(country),
                     "indicator": name,
-                    "type": clean_txt(raw_ev.get("type")) or "--",
-                    "importance": importance_val or "--",
+                    "type": event_type,
                     "actual": "--" if is_future else restrict_decimals_str(raw_ev.get("actual"), 2),
                     "forecast": restrict_decimals_str(raw_ev.get("forecast"), 2),
                     "prior": restrict_decimals_str(prior_raw, 2),
@@ -503,16 +490,17 @@ def run_biquote_fetch(seed_history: bool = False) -> dict:
         grouped[reg].append(ev)
 
     total_kept = sum(len(grouped[g]) for g in REGION_GROUPS)
+    prior_created_ist = None if seed_history else ((load_json_dict(BIQUOTE_HISTORY_FILE, {}).get("meta") or {}).get("created_at_ist"))
 
     store = {
         "meta": {
             "source": "biquote_calendar",
             "window": f"last_{back_days}d_to_next_{FORWARD_WINDOW_DAYS}d",
             "retention_days": HISTORY_RETENTION_DAYS,
-            "retention_policy": "keep_up_to_60d_delete_older",
+            "retention_policy": "wipe_on_seed_else_keep_retention_days",
             "from_utc": from_utc,
             "to_utc": to_utc,
-            "created_at_ist": ((prev_store.get("meta") or {}).get("created_at_ist")) or ist_str,
+            "created_at_ist": prior_created_ist or ist_str,
             "last_updated_ist": ist_str,
             "last_updated_utc": now_utc.isoformat(),
             "diagnostics": {
