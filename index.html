@@ -185,12 +185,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .action-btn.secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border-color: var(--border);
-      font-weight: 600;
-    }
 
     .tab-panel {
       display: none;
@@ -659,12 +653,11 @@
               <span class="sec-desc" id="calWindowDesc" style="margin:0;">7d past · today · 7d ahead</span>
               <button type="button" class="action-btn" id="calOlderWeekBtn">Load -7d</button>
               <button type="button" class="action-btn" id="calNewerWeekBtn">Load +7d</button>
-              <button type="button" class="action-btn secondary" id="calResetWindowBtn">Reset</button>
+              <button type="button" class="action-btn" id="calResetWindowBtn">Reset</button>
             </div>
           </div>
           <div class="filter-row" id="calTypeFilters"></div>
           <div class="filter-row" id="calTierRegionFilters"></div>
-          <div class="filter-row" id="calCountryFilters"></div>
         </div>
         <div class="tbl-wrap"><table>
           <colgroup>
@@ -758,7 +751,7 @@
       data: null, viewData: null, activeAsOf: null, tab: "markets",
       region: "ALL", topic: "ALL", newsStep: 1,
       ustHorizons: ["chg_1d"], ustMulti: false, sovMulti: false,
-      calActiveTier: "ALL", calActiveType: "ALL", calActiveRegion: "ALL", calActiveCountry: "ALL",
+      calActiveTier: "ALL", calActiveType: "ALL", calActiveRegion: "ALL",
       calExtraPastWeeks: 0, calExtraFutureWeeks: 0,
       inspectedTenor: null, sovCountry: null, sovHorizons: ["chg_1m_bp"], sovInspectedTenor: null,
       histCache: { fed: null, yf: null, bq: null, news: null, wgb: null }
@@ -995,40 +988,55 @@
     function renderCalendarFilters(groups) {
       const typeWrap = document.getElementById("calTypeFilters");
       const trWrap = document.getElementById("calTierRegionFilters");
-      const ctryWrap = document.getElementById("calCountryFilters");
-      const allEv = REGION_GROUPS.flatMap(g => groups[g] || []);
+      if (!typeWrap || !trWrap) return;
 
+      const allEv = REGION_GROUPS.flatMap(g => groups[g] || []);
       const tierScoped = allEv.filter(ev => {
         const cc = String(ev.country || "").trim().toUpperCase();
         return STATE.calActiveTier === "ALL" || String(getCalTier(ev, cc)) === STATE.calActiveTier;
       });
-      const availRegions = REGION_GROUPS.filter(g => tierScoped.some(ev => (ev.region_group || g) === g));
-      if (STATE.calActiveRegion !== "ALL" && !availRegions.includes(STATE.calActiveRegion)) STATE.calActiveRegion = "ALL";
-
-      const regScoped = tierScoped.filter(ev => STATE.calActiveRegion === "ALL" || ev.region_group === STATE.calActiveRegion);
-      const availCountries = [...new Set(
-        regScoped.map(ev => String(ev.country || "").trim().toUpperCase()).filter(c => c && c !== "--")
-      )].sort((a, b) => (SOV_IMPORTANCE_RANK[a] || 999) - (SOV_IMPORTANCE_RANK[b] || 999) || a.localeCompare(b));
-      if (STATE.calActiveCountry !== "ALL" && !availCountries.includes(STATE.calActiveCountry)) STATE.calActiveCountry = "ALL";
+      const availRegions = REGION_GROUPS.filter(g =>
+        STATE.calActiveTier === "ALL" || tierScoped.some(ev => (ev.region_group || g) === g)
+      );
+      if (STATE.calActiveRegion !== "ALL" && !availRegions.includes(STATE.calActiveRegion)) {
+        STATE.calActiveRegion = "ALL";
+      }
 
       typeWrap.innerHTML =
         `<span class="filter-label">Type:</span>` +
-        ["ALL", ...CAL_TYPES].map(t => `<button type="button" class="chip ${STATE.calActiveType === t ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
-      
+        ["ALL", ...CAL_TYPES].map(t =>
+          `<button type="button" class="chip ${STATE.calActiveType === t ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+        ).join("");
+
       trWrap.innerHTML =
         `<span class="filter-label">Tier:</span>` +
-        [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) => `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`).join("") +
+        [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) =>
+          `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`
+        ).join("") +
         `<span class="filter-label" style="margin-left:10px;">Region:</span>` +
-        availRegions.map(r => `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("");
-      
-      ctryWrap.innerHTML =
-        `<span class="filter-label">Country:</span>` +
-        ["ALL", ...availCountries].map(c => `<button type="button" class="chip ${STATE.calActiveCountry === c ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+        REGION_GROUPS.map(r =>
+          `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`
+        ).join("");
 
-      typeWrap.querySelectorAll("[data-caltype]").forEach(b => b.addEventListener("click", () => { STATE.calActiveType = b.getAttribute("data-caltype"); renderCalendar(STATE.viewData); }));
-      trWrap.querySelectorAll("[data-caltier]").forEach(b => b.addEventListener("click", () => { STATE.calActiveTier = b.getAttribute("data-caltier"); STATE.calActiveRegion = "ALL"; STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
-      trWrap.querySelectorAll("[data-calreg]").forEach(b => b.addEventListener("click", () => { STATE.calActiveRegion = b.getAttribute("data-calreg"); STATE.calActiveCountry = "ALL"; renderCalendar(STATE.viewData); }));
-      ctryWrap.querySelectorAll("[data-calctry]").forEach(b => b.addEventListener("click", () => { STATE.calActiveCountry = b.getAttribute("data-calctry"); renderCalendar(STATE.viewData); }));
+      typeWrap.querySelectorAll("[data-caltype]").forEach(b =>
+        b.addEventListener("click", () => {
+          STATE.calActiveType = b.getAttribute("data-caltype");
+          renderCalendar(STATE.viewData);
+        })
+      );
+      trWrap.querySelectorAll("[data-caltier]").forEach(b =>
+        b.addEventListener("click", () => {
+          STATE.calActiveTier = b.getAttribute("data-caltier");
+          STATE.calActiveRegion = "ALL";
+          renderCalendar(STATE.viewData);
+        })
+      );
+      trWrap.querySelectorAll("[data-calreg]").forEach(b =>
+        b.addEventListener("click", () => {
+          STATE.calActiveRegion = b.getAttribute("data-calreg");
+          renderCalendar(STATE.viewData);
+        })
+      );
       syncStickyOffsets();
     }
     function renderCalendar(d) {
@@ -1148,7 +1156,7 @@
     document.getElementById("sovCountrySelect").addEventListener("change", e => { STATE.sovCountry = e.target.value; renderSovereignCurveChart(STATE.viewData); });
     document.getElementById("calOlderWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraPastWeeks += 1; renderCalendar(STATE.viewData); });
     document.getElementById("calNewerWeekBtn").addEventListener("click", async () => { try { await ensureStore("bq", "biquote_history.json"); } catch {} STATE.calExtraFutureWeeks += 1; renderCalendar(STATE.viewData); });
-    document.getElementById("calResetWindowBtn").addEventListener("click", () => { STATE.calActiveTier = "ALL"; STATE.calActiveType = "ALL"; STATE.calActiveRegion = "ALL"; STATE.calActiveCountry = "ALL"; STATE.calExtraPastWeeks = 0; STATE.calExtraFutureWeeks = 0; renderCalendar(STATE.viewData); });
+    document.getElementById("calResetWindowBtn").addEventListener("click", () => { STATE.calActiveTier = "ALL"; STATE.calActiveType = "ALL"; STATE.calActiveRegion = "ALL"; STATE.calExtraPastWeeks = 0; STATE.calExtraFutureWeeks = 0; renderCalendar(STATE.viewData); });
     document.getElementById("loadMoreBtn").addEventListener("click", async () => { try { await ensureStore("news", "news_history.json"); } catch {} STATE.newsStep += 1; renderNews(STATE.viewData); });
     document.getElementById("resetLatestBtn").addEventListener("click", () => { STATE.activeAsOf = null; document.getElementById("asOfDate").value = ""; renderAll(STATE.data, false); });
     document.querySelectorAll("#marketsJump .chip").forEach(b => b.addEventListener("click", () => { const el = document.getElementById(b.getAttribute("data-jump")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
