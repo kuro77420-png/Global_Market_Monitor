@@ -20,7 +20,8 @@ OUT_DATA_FILE = "data.json"
 WINDOW_RETENTION_DAYS = 45
 NO_POLICY_GAP_CODES = {"FR", "IT", "ES"}
 
-CAL_REGION_GROUPS = ["NTAM", "EURZ", "MENA", "APAC", "LTAM", "OTH"]
+CAL_REGION_GROUPS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"]
+NEWS_REGIONS = ["NTAM", "LTAM", "MENA", "EURO", "APAC", "OTH"]
 SOV_REGION_ORDER = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
 SHORT_TENORS = ["1M", "3M", "6M", "1Y"]
 CURVE_TENORS = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
@@ -36,11 +37,12 @@ LEGACY_REGION_MAP = {
     "LAM": "LTAM",
     "LATAM": "LTAM",
     "LATIN AMERICA": "LTAM",
-    "EURO": "EURZ",
-    "EU": "EURZ",
-    "EA": "EURZ",
-    "EMEA": "EURZ",
-    "EUROPE": "EURZ",
+    "EURO": "EURO",
+    "EURZ": "EURO",
+    "EU": "EURO",
+    "EA": "EURO",
+    "EMEA": "EURO",
+    "EUROPE": "EURO",
     "GCC": "MENA",
     "OTHER": "OTH",
     "GLOBAL": "OTH",
@@ -273,13 +275,13 @@ def classify_sov_region(country_code: str, raw_region: object = "") -> str:
     if cc in {"BR", "MX", "CL", "CO", "AR", "PE"}:
         return "Latin America"
     if cc in {"EA", "DE", "FR", "IT", "ES", "GB", "CH", "SE", "NO"}:
-        return "Europe"
+        return "EURO"
     reg = clean_txt(raw_region)
     if reg in ("GCC", "MENA"):
         return "MENA"
     if reg in ("LATAM", "LTAM", "Latin America"):
         return "Latin America"
-    if reg in ("EURZ", "Europe"):
+    if reg in ("EURO", "Europe"):
         return "Europe"
     if reg in ("NTAM", "North America"):
         return "North America"
@@ -523,7 +525,6 @@ def build_calendar_section(bq_store: dict, now_utc: datetime.datetime) -> dict[s
             "currency": clean_txt(ev.get("currency")) or "--",
             "region_group": reg,
             "indicator": indicator,
-            "importance": clean_txt(ev.get("importance")) or "--",
             "actual": "--" if is_future else (clean_txt(ev.get("actual")) or "--"),
             "forecast": clean_txt(ev.get("forecast")) or "--",
             "prior": clean_txt(ev.get("prior")) or "--",
