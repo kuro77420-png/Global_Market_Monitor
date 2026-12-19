@@ -285,8 +285,8 @@ def classify_event_type(indicator: str, sector: str) -> str:
     if GDP_RE.search(indicator) or sec_low == "gdp":
         return "GDP"
     if sec_low == "jobs" or UNEMPLOYMENT_RE.search(indicator):
-    return "Labor"
-    return "Others"
+        return "Labor"
+        return "Others"
 
 
 def evaluate_event_rules(
