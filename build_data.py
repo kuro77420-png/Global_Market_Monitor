@@ -648,6 +648,7 @@ def build_merged_rates_and_wgb_sections(
         region = region_grp if region_grp in SOV_REGION_ORDER else "Other"
 
         policy_val = b_row.get("current") if b_row.get("current") is not None else g_row.get("policy_rate_pct")
+        policy_period = clean_txt(b_row.get("period") or b_row.get("wgb_period")) or "--"
         p_1m = b_row.get("chg_1m_bps")
         p_3m = b_row.get("chg_3m_bps")
         p_6m = b_row.get("chg_6m_bps")
@@ -757,6 +758,7 @@ def build_merged_rates_and_wgb_sections(
             "importance_rank": SOV_IMPORTANCE_RANK.get(code, 999),
             "rating": sp_rating,
             "policy_rate": policy_val,
+            "policy_period": policy_period,
             "policy_chg_1m_bps": p_1m,
             "policy_chg_3m_bps": p_3m,
             "policy_chg_6m_bps": p_6m,
