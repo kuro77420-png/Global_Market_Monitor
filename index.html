@@ -1014,13 +1014,13 @@
       typeWrap.innerHTML =
         `<span class="filter-label">Type:</span>` +
         ["ALL", ...CAL_TYPES].map(t => `<button type="button" class="chip ${STATE.calActiveType === t ? "active" : ""}" data-caltype="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
-
-      trWrap.innerHTML =
+      
+      rWrap.innerHTML =
         `<span class="filter-label">Tier:</span>` +
         [["ALL", "ALL"], ["1", "Tier 1"], ["2", "Tier 2"]].map(([v, l]) => `<button type="button" class="chip ${STATE.calActiveTier === v ? "active" : ""}" data-caltier="${v}">${l}</button>`).join("") +
         `<span class="filter-label" style="margin-left:10px;">Region:</span>` +
-        ["ALL", ...availRegions].map(r => `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("");
-
+        availRegions.map(r => `<button type="button" class="chip ${STATE.calActiveRegion === r ? "active" : ""}" data-calreg="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("");
+      
       ctryWrap.innerHTML =
         `<span class="filter-label">Country:</span>` +
         ["ALL", ...availCountries].map(c => `<button type="button" class="chip ${STATE.calActiveCountry === c ? "active" : ""}" data-calctry="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
