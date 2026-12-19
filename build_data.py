@@ -30,21 +30,20 @@ NEWS_REGIONS = ["NTAM", "LTAM", "MENA", "EURO", "APAC", "OTH"]
 SOV_REGION_ORDER = ["North America", "Europe", "MENA", "APAC", "Latin America", "Other"]
 SHORT_TENORS = ["1M", "3M", "6M", "1Y"]
 CURVE_TENORS = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"]
-NEWS_TOPICS = ["ALL", "MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"]
-
+NEWS_TOPICS = ["ALL", "MACRO", "RATE", "BOND", "CRCY", "CMDY", "CRED", "EQTY", "OTLK", "OTH"]
 LEGACY_TOPIC_MAP = {
     "RATC": "CRED",
     "CREDIT": "CRED",
-    "RATES": "FICC",
-    "FX": "FICC",
-    "CMD": "FICC",
-    "COMMODITIES": "FICC",
+    "FICC": "RATE",
+    "RATES": "RATE",
+    "FX": "CRCY",
+    "CMD": "CMDY",
+    "COMMODITIES": "CMDY",
     "EQUITY": "EQTY",
     "EQUITIES": "EQTY",
     "OUTLOOK": "OTLK",
     "OTHER": "OTH",
 }
-
 MENA_COUNTRY_CODES = {"SA", "AE", "QA", "KW", "OM", "BH", "EG", "TR"}
 
 SOV_IMPORTANCE_RANK = {
