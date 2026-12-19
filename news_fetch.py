@@ -97,6 +97,7 @@ CORE_QUERIES: list[tuple[str, str, str]] = [
     ("eu_uk_bonds", "(Bund OR Gilt OR OAT OR BTP OR \"euro area\" OR \"UK inflation\" OR BoE) yields OR spreads {W}", "US"),
     ("india_macro", "RBI OR \"G-sec\" OR rupee OR \"India inflation\" OR \"India GDP\" OR Sensex OR Nifty {W}", "IN"),
     ("ratings_sov", "sovereign rating OR \"sovereign outlook\" OR downgrade OR upgrade " + _AGENCIES + " {W}", "US"),
+    ("gcc_bank_ratings", "(GCC OR Gulf OR Saudi OR UAE OR Qatar OR Kuwait OR Oman OR Bahrain) bank (rating OR downgrade OR upgrade OR outlook OR affirms) " + _AGENCIES + " {W}", "US"),
     ("ratings_agency", _AGENCIES + " (outlook OR report OR \"credit research\" OR banks OR sukuk OR \"sector outlook\") {W}", "US"),
     ("credit_events", "default OR restructuring OR \"credit event\" OR \"bank rescue\" OR \"debt distress\" {W}", "US"),
     ("cds_spreads", "CDS OR \"credit default swaps\" OR \"credit spreads\" OR \"sovereign spreads\" OR \"bond spreads\" {W}", "US"),
