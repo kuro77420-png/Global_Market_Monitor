@@ -1,9 +1,9 @@
 {
   "meta": {
-    "rotation": 57,
-    "last_updated_ist": "19 Dec 2026, 09:40 AM IST",
-    "last_updated_utc": "2026-12-19T04:10:20.113992+00:00",
-    "total_items": 1383,
+    "rotation": 58,
+    "last_updated_ist": "19 Dec 2026, 10:36 AM IST",
+    "last_updated_utc": "2026-12-19T05:06:36.176352+00:00",
+    "total_items": 1393,
     "pending_items": 0,
     "schema_version": 6,
     "retention_days": 45,
@@ -273,33 +273,67 @@
     "diagnostics": {
       "seed_history": false,
       "history_overwritten": false,
-      "queries_run": 0,
-      "rss_raw_entries": 0,
-      "rss_candidates": 0,
-      "per_query_candidates": {},
+      "queries_run": 33,
+      "rss_raw_entries": 1247,
+      "rss_candidates": 665,
+      "per_query_candidates": {
+        "us_rates": 46,
+        "cb_global": 46,
+        "eu_uk_yields": 20,
+        "india_macro": 48,
+        "mcx": 20,
+        "ratings_sov": 27,
+        "ratings_agency": 22,
+        "credit_events": 12,
+        "cds_spreads": 27,
+        "gcc_credit": 12,
+        "gcc_equity": 0,
+        "oil": 35,
+        "metals_gas": 29,
+        "fx": 25,
+        "equities": 36,
+        "macro_data": 19,
+        "macro_news": 26,
+        "outlook": 29,
+        "geopolitics": 31,
+        "ez_ecb_bund": 0,
+        "fr_bonds": 6,
+        "it_bonds": 3,
+        "es_bonds": 0,
+        "gcc_sa": 22,
+        "gcc_ae": 2,
+        "gcc_qa": 10,
+        "gcc_kw": 8,
+        "gcc_om": 9,
+        "gcc_bh": 7,
+        "t3_cn": 7,
+        "t3_jp": 31,
+        "t3_kr": 34,
+        "t3_aunz": 16
+      },
       "prune": {
         "expired": 0,
         "pruned": 0,
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 0,
-        "merged": 0,
-        "rejected_dup": 0,
-        "accepted": 0
+        "seen": 533,
+        "merged": 14,
+        "rejected_dup": 76,
+        "accepted": 42
       },
       "triage": {
         "triaged_batches": 3,
         "kept_from_pending": 17,
         "retriaged_kept": 0,
-        "rejected": 26,
+        "rejected": 25,
         "pending_expired": 0,
-        "dedupe_removed": 10,
+        "dedupe_removed": 7,
         "pending_left": 0
       },
       "takeaways": {
-        "sections_regenerated": 2,
-        "policy_regenerated": 5,
+        "sections_regenerated": 4,
+        "policy_regenerated": 2,
         "policy_group_items": {
           "EA": 10,
           "US": 10,
@@ -328,43 +362,8 @@
           "BH": 1
         }
       },
-      "errors": [
-        "RSS us_rates: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Fed%20OR%20FOMC%20OR%20%22Treasury%2",
-        "RSS cb_global: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22central%20bank%22%20OR%20%22polic",
-        "RSS eu_uk_yields: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Bund%20OR%20Gilt%20OR%20gilts%20OR%2",
-        "RSS india_macro: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=RBI%20OR%20%22G-sec%22%20OR%20%22Ind",
-        "RSS mcx: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=MCX%20gold%20OR%20MCX%20silver%20OR%",
-        "RSS ratings_sov: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=sovereign%20rating%20OR%20%22soverei",
-        "RSS ratings_agency: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Moody%27s%20OR%20Fitch%20OR%20%22",
-        "RSS credit_events: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=default%20OR%20restructuring%20OR%20",
-        "RSS cds_spreads: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CDS%20OR%20%22credit%20default%20swa",
-        "RSS gcc_credit: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Gulf%20OR%20GCC%20sukuk%20OR%20bonds",
-        "RSS gcc_equity: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Tadawul%20OR%20%22Saudi%20stocks%22%",
-        "RSS oil: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=oil%20prices%20OR%20Brent%20OR%20WTI",
-        "RSS metals_gas: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=gold%20OR%20silver%20OR%20copper%20O",
-        "RSS fx: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=dollar%20OR%20DXY%20OR%20yen%20OR%20",
-        "RSS equities: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=stocks%20OR%20equities%20Wall%20Stre",
-        "RSS macro_data: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CPI%20OR%20inflation%20OR%20GDP%20OR",
-        "RSS macro_news: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22economic%20growth%22%20OR%20slowd",
-        "RSS outlook: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22global%20outlook%22%20OR%20%22eco",
-        "RSS geopolitics: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=war%20OR%20ceasefire%20OR%20sanction",
-        "RSS ez_ecb_bund: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Germany%20%28Bund%20OR%20%22Germa",
-        "RSS fr_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=France%20%28OAT%20OR%20%22French%20y",
-        "RSS it_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Italy%20%28BTP%20OR%20%22Italian%20y",
-        "RSS es_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Spain%20%28%22Spanish%20yields%22%20",
-        "RSS gcc_sa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Saudi%20Arabia%20%28economy%20OR%20%",
-        "RSS gcc_ae: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=UAE%20OR%20%22United%20Arab%20Emirat",
-        "RSS gcc_qa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Qatar%20%28economy%20OR%20%22central",
-        "RSS gcc_kw: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Kuwait%20%28economy%20OR%20%22centra",
-        "RSS gcc_om: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Oman%20%28economy%20OR%20%22central%",
-        "RSS gcc_bh: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Bahrain%20%28economy%20OR%20%22centr",
-        "RSS t3_ca: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28%22Bank%20of%20Canada%22%20OR%20%",
-        "RSS t3_chnose: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28SNB%20OR%20%22Swiss%20franc%22%20",
-        "RSS t3_ezmembers: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Germany%20OR%20France%20OR%20Ital",
-        "RSS t3_ltam: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Brazil%20OR%20Mexico%29%20%28Seli",
-        "RSS t3_egtr: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Egypt%20OR%20Turkey%29%20%28%22ce"
-      ],
-      "elapsed_sec": 273.1
+      "errors": [],
+      "elapsed_sec": 45.1
     },
     "last_manual_maintenance": {
       "ran_at_ist": "14 Dec 2026, 11:51 PM IST",
@@ -391,6 +390,34 @@
     }
   },
   "items": [
+    {
+      "id": "be69971580b78bbb",
+      "origin": "rss",
+      "title": "Nifty and Sensex End Week Lower Despite Friday Rebound",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOZTMzZWYybHNVU2dTZ1FkcXBvLU5OZUhEaXFXanBVVF9Mdm5tMS1rWVNRcUczS1BnckxkZ2JCblB5cHBXSU5YdGhYc0JVSWZ2VFVEUjl1UEFZeHp0NzdFQzlyUjRfSHVibWNTV19ucHBoRjhVc2pxeWF1aEc2dUFTRU9jTlpsSTQ",
+      "source": "Goa Chronicle",
+      "domain": "goachronicle.com",
+      "tier": 3,
+      "ts_epoch": 1797654579,
+      "published_ist": "19 Dec 2026, 09:59 AM IST",
+      "country": "IN",
+      "topic": "EQTY",
+      "region": "APAC",
+      "queued_ts": 1797656796,
+      "tags": [
+        "Index"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Indian benchmark indices Nifty and Sensex closed the week lower despite staging a modest rebound on Friday. Ongoing foreign fund outflows and cautious sentiment ahead of domestic macroeconomic releases weighed on broader equity valuations.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
     {
       "id": "25708879d4e2a470",
       "origin": "rss",
@@ -423,7 +450,9 @@
       "merged_ids": [
         "3f1e408a15b7e58e",
         "2ed504e98b8ec4cb",
-        "c7bf6f3163251e7e"
+        "c7bf6f3163251e7e",
+        "93bd9524183d1c2b",
+        "201a15279c40df3f"
       ],
       "related_sources": [
         {
@@ -437,6 +466,14 @@
         {
           "source": "EnergyNow.com",
           "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPNld2eUh3b2xTa2xnNTZRRUdGYXIxaEEyU2ZtX1owRWlxZDA3eG92U2F2SDR4dS1lRnRFQnZCaFlhelRYRW5WVVJnYU5lT1Q1X001TU8xaGVrZ0hJRHluOGhWN2ZKS3VMd1VZaGJBWDhkdUZ2MmZSOXYtRThWS0FiRWEwVm80a0dSQ295Y2IxX3FzRk5qemI0aGtjaS1nenhpU0xDdlBKVU1PQXVw"
+        },
+        {
+          "source": "CEOWORLD magazine",
+          "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPSEFLemhiaGlvV2U0T0xrMkpscjZNT2ZFZWktc0FJOHc3Yi1VVGduWEtNN1RkNWxRaDRYVzB5OVhKdlc1M3g4UlpfQ3kyWFVUZ2NyeTFlbUJkOER5NDcwalZaazhDU2pVcDRyaElBUUtfTnZmb1c0WHVUS0lFMkxhXy1FZWlSQzhuc01J"
+        },
+        {
+          "source": "EnergyNow",
+          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNUllsLTBGcFVrOU5haVVGczRCSldJbTQ3UkRCRjBkQlNsVFEtdGFIdkE5dk1wQldUYU05ZjVLMHBCdjBEWmRYNnNhZ3ZjbC04ZElqTm83bjNBZllzTk5UWTAzNmxWVzFBR2VKTXpQYTl5Y2lIanhmNU5oM01MclFyVEdkX1U4Z0dTbFNuOU1jRDMxdkZaeXl0MUtNOWE"
         }
       ],
       "corr": 3
@@ -610,6 +647,35 @@
       "v": 6,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "6477b19c9394df52",
+      "origin": "rss",
+      "title": "Sitharaman pushes for early India-US trade deal, wants nimbler IMF, World Bank",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOTDRaQzlpd2RBdTR4QWZtdm9BWS1rVWJFbFZwMGpyR0ZfRVljdGZwNzFhYUNGZ2RPN0x2RnM5RkE2QUdyaVRERGRlUjZNSUpRTEx5UWVmb2wwZ1loWHdMeTREWjdCNHdmbFpJYm84TU9GMmZLU2lKeVJGcHdabHpaN0VVSTdwZDRlQm9zQjI4U1BZMzFiV2hNVm9kUUdIanE0dVpFM1BLM0ZObUd2eHRhWE85VQ",
+      "source": "Industry Odisha",
+      "domain": "industryodisha.com",
+      "tier": 3,
+      "ts_epoch": 1797638405,
+      "published_ist": "19 Dec 2026, 05:30 AM IST",
+      "country": "IN",
+      "topic": "MACRO",
+      "region": "APAC",
+      "queued_ts": 1797656796,
+      "tags": [
+        "Trade",
+        "Fiscal"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "India's Finance Minister urged for an accelerated bilateral trade agreement with the US and pressed for more agile institutional frameworks at the IMF and World Bank. The push aims to strengthen trade ties and enhance multilateral crisis response capabilities amid evolving global economic shifts.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "693a8a45468f6c52",
@@ -907,6 +973,35 @@
       ]
     },
     {
+      "id": "8a3ca17d4cbe1a36",
+      "origin": "rss",
+      "title": "Iran War: The Strait of Hormuz Oil Shock Is Now Heading West",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPRUoyWnROemxWVUpiYzVCeEZDYlhIUFY2VUFhUmN1Z1FpcXlHcmh4UmNIOTlaZkdrUzlRMEkyUEtUYXVGb1lLTEFBQXQ5MUs3M1R0cjEtQkZkR1RSUW5rZF93LUZzTnl0MHZTdURvY1dDRkJ3NEFoVmE2dDRwXy1yME9NaHNkcUpCRXBiWVVqamVoOEtu",
+      "source": "EnergyNow.com",
+      "domain": "energynow.com",
+      "tier": 3,
+      "ts_epoch": 1797632595,
+      "published_ist": "19 Dec 2026, 03:53 AM IST",
+      "country": "IR",
+      "topic": "FICC",
+      "region": "MENA",
+      "queued_ts": 1797656796,
+      "tags": [
+        "Oil",
+        "War"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "The ongoing Iran conflict has expanded the Strait of Hormuz oil shock westward, threatening key transit routes and energy supply chains. This escalation drives persistent upward pressure on crude prices and stokes supply disruption fears across global markets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6
+    },
+    {
       "id": "1581d076d34db5a3",
       "origin": "rss",
       "title": "Chinese Yuan: Measured gains against US Dollar expected in 2027 - OCBC",
@@ -936,6 +1031,35 @@
       "v": 6,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "f6fbf877b2af1366",
+      "origin": "rss",
+      "title": "US Dollar Index (DXY) Surges Amid Fed’s Hawkish Stance",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQUUxjWDBZMkFzS21XYjVPY3QtLVJSVzA0NnNnQUFTZ1pmbWZST3N1ZmJDLWFzdG5YeWRxVUEtTG5VWEFLc1owcGNYNWpSZzhweWlKNmhHSTJMSUhNSHNabVlSTDEyak9IQ2xialh4V1FwNGpXUmNVMF9nZnJNVzd1ZlkyOHg",
+      "source": "FXDailyReport.Com",
+      "domain": "fxdailyreport.com",
+      "tier": 3,
+      "ts_epoch": 1797632119,
+      "published_ist": "19 Dec 2026, 03:45 AM IST",
+      "country": "US",
+      "topic": "FICC",
+      "region": "NTAM",
+      "queued_ts": 1797656796,
+      "tags": [
+        "FX",
+        "Policy Rate"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The US dollar index climbed higher as markets priced in a more hawkish Federal Reserve rate outlook. Stronger monetary policy expectations continue to bolster the greenback against major peers.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "2ea1c8c72fe20a7e",
@@ -1327,6 +1451,35 @@
       "v": 6,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "018db97fae3e37c2",
+      "origin": "rss",
+      "title": "FX Daily: Recovery in bonds and EUR/USD looking fragile",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNYVgyalBnTjh0bEdhdjNhd3ZJMHd3MmpjLTNLbjQtSnRFb1BFc2JKeThFclpUakpFMk5nZFJCSW5aNHUzMzVieFFoVllaUGVhUHlkc3hTaFpBNi1QZHNFRERJWlkxUnNwQS1DbXVYalJuOFJ3STd2NDV4VjNReGtPXzVCSENzcmpLdEdoenZUdTNkbUE5OFo5Ri15Ti1PdmZidGc",
+      "source": "ING Think",
+      "domain": "think.ing.com",
+      "tier": 3,
+      "ts_epoch": 1797627203,
+      "published_ist": "19 Dec 2026, 02:23 AM IST",
+      "country": "EA",
+      "topic": "FICC",
+      "region": "EURZ",
+      "queued_ts": 1797656796,
+      "tags": [
+        "FX",
+        "Yields"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "European bond markets and the EUR/USD exchange rate showed fragile recovery signs as investors reassessed cross-asset yield differentials and broader macroeconomic pressures. The currency pair remains sensitive to shifting monetary policy divergence between the Fed and the ECB.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "ea7cbfb2508dddb2",
@@ -2073,6 +2226,36 @@
       "corr": 0
     },
     {
+      "id": "053d47af6ee4c79b",
+      "origin": "rss",
+      "title": "Back to the 1970s? Investors Brace for a Return of Stagflation",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQUTNsemNZaTVrRkh2dzBHYzkzeDh5Q1JET09EUmxMOFFoVnFIbW5JeWdMMDFyQl9jbjZmbVlZdGFQU3JoRjdDQ3ZYVzc4OTdkZnp0LVlUZ25zdGFnZEd3VDRCcjZTVG9BTnVUT0Q5WFNyQVdicXo0UlhPRHZCMk5Gb1Zna0Fwa29kTzR5RGpNbURMc2x2aFE",
+      "source": "EnergyNow",
+      "domain": "energynow.ca",
+      "tier": 3,
+      "ts_epoch": 1797616241,
+      "published_ist": "18 Dec 2026, 11:20 PM IST",
+      "country": "GLOBAL",
+      "topic": "OTLK",
+      "region": "OTH",
+      "queued_ts": 1797656796,
+      "tags": [
+        "Inflation",
+        "Growth",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Global investors are increasingly bracing for a potential return to 1970s-style stagflation amid persistent price pressures and slowing economic momentum. This macroeconomic backdrop typically weighs on fixed-income valuations and equity multiples.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
       "id": "94b789726348486a",
       "origin": "rss",
       "title": "US consumer confidence improves but economic outlook remains uncertain",
@@ -2228,6 +2411,64 @@
       "v": 6,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "08c648f8517ad676",
+      "origin": "rss",
+      "title": "Euro 2027 Outlook: EUR/USD Near 21-Month Lows as Fed Eyes Two More Hikes",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOWUc5enJSbEhjR1BIZzBCNXhhX2JRNTZBWEczZGhkMjhvVm5FUmtxN2FaNFJudGdKaE5QU0wyLTBVRkNIdmpaTmdPNU1LT1NkaUlZeU0zS1U1OFZ1eUxmaXFLUkpDVXpIMC1POUNCYU45N2ZJcVpJXzUyWmZDbkJxRGNzNzhTVDhzMnNPNFFkNDBhdWN0VkZWTE1fU2xUc2lzaXFlWDFBVHBjLURIaHgyamVGdjVNNXRKenhZ",
+      "source": "www.stonex.com",
+      "domain": "stonex.com",
+      "tier": 3,
+      "ts_epoch": 1797613749,
+      "published_ist": "18 Dec 2026, 10:39 PM IST",
+      "country": "US",
+      "topic": "OTLK",
+      "region": "NTAM",
+      "queued_ts": 1797656796,
+      "tags": [
+        "FX",
+        "Policy Rate",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The EUR/USD exchange rate hovered near 21-month lows as the Federal Reserve weighed two additional rate hikes for 2027. Widening interest rate expectations continue to drive dollar outperformance across global FX markets.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
+      "id": "196eeef1f016d2cc",
+      "origin": "rss",
+      "title": "Bank of Italy confirms: GDP growth for 2026 at 1 per cent (+0.9 per cent, adjusted for working days)",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOQUlGRTUzdlhZTGRQWFE2eWxRNW9CTzBCWUx1ZW4wOExVM3ZENlZveENCRjJMZ1pGbVJIYnhYQ3FVUUoxNFVpNW9SRFJWTlJlVkR5Z1pVdG96UDNNcGlXMjNoNjQ2eXdQcHpjZnJ1OVVMLVFzZDZIY2wtUjVHWHlJUnhfWHJwQWNIYUo0cGNrY3RFZ2c0N3IzQVd2N3hXNWRyRV83Nlh1OWN4Vl9OSGMxekRMNEFaN01RT1lLa1NoUVRNQXVFNEw5SE41bWJaQQ",
+      "source": "Il Sole 24 ORE",
+      "domain": "en.ilsole24ore.com",
+      "tier": 3,
+      "ts_epoch": 1797613445,
+      "published_ist": "18 Dec 2026, 10:34 PM IST",
+      "country": "IT",
+      "topic": "MACRO",
+      "region": "EURZ",
+      "queued_ts": 1797656796,
+      "tags": [
+        "Growth"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "The Bank of Italy confirmed its full-year 2026 GDP growth forecast at 1 per cent, or 0.9 per cent adjusted for working days. The steady reading reflects resilient domestic economic activity despite broader euro area manufacturing headwinds.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "b722d80245d9df5d",
@@ -2777,7 +3018,11 @@
         "d7359b59b0dc0909",
         "a9d5dbb51b2c50e3",
         "e347b7da7b23eaf8",
-        "e9bda677cd1cbed1"
+        "e9bda677cd1cbed1",
+        "ca9018fa417e3062",
+        "ac17a6d0308e5ab6",
+        "d281db1ffa4ee0ed",
+        "2afec99b83110314"
       ],
       "related_sources": [
         {
@@ -2801,7 +3046,7 @@
           "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTl8wNXgzUXF0aXhNVk0zY0pjenJOODdfbUR6QkQxb04ycmg2Nk1YMEhHNHIxOGVFZllSTlhnZFZ4bXZNZHFOUU1YRVNOZldValpwY1pac0E1QmUzbUI2bGJFQXF2VURjRDhTVWRTemhtMnhISHZmRUdBMU41b1FFRXFvaGstVzROemJOM1J5ZWNwZWEzNWpycGtiRE8yZW9XaGtTNGs0dEREeExPWlUwa3hHVlVBczJ4RHp3eThJbks1M0l3Q2N6V2hzaU9oQ0dBWXhB"
         }
       ],
-      "corr": 5,
+      "corr": 9,
       "tags": [
         "Bank",
         "Corp Rating",
@@ -2877,8 +3122,16 @@
       "bank": null,
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "Times of Oman",
+          "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPbFhZclc0S2tyNkRqSGFLT1BhUjdMaWtPc01pS3JPSEFreHlZV3RBdE5kWkZEcGdCZDlqQlBINlhZMjAtQV8zdE5Da0lKR3FtLTdxWXlpVXVEZkVYNnRSX1Q4cEtib2s1YXVUaGxwSEhTd3Y5WEQzZWR4U2RHTGE4NzQ4MzRaeF9UNFRGeTJjWm5YM05SWGpyZXo2UmFDZXF6TlJnQjJtRGFseWFGTlRwbWd3"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "7d6a4e0d8e028191"
+      ]
     },
     {
       "id": "a35328d91792673b",
@@ -3042,6 +3295,55 @@
       "v": 6,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "ed2c167a74b2e3e4",
+      "origin": "rss",
+      "title": "Hormuz War Insurance Costs Rise After Latest Wave of Attacks",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPWHRvdWRFNE9pOUY2YnY3V2ZGTXotZ2g5OVVzSmFySmNKQnZ2OV9pWXR2QVItOXBJQUJNRWt6dWVWRFo1a2x3UlRDS3pRQkx3VlZaRlctcVREbzQzNEhNT01ZSng4eUpzbFZjOFk3TjF6UkFRaTNjYmUzNzRWdnhxblY0eGhpbS1iSERFalJ1YmtzcU9MZ0d5VkI4aWNlSVpZcFZ0ME9ieEpqemRQaTlwTQ",
+      "source": "Bloomberg",
+      "domain": "bloomberg.com",
+      "tier": 1,
+      "ts_epoch": 1797605585,
+      "published_ist": "18 Dec 2026, 08:23 PM IST",
+      "country": "IR",
+      "topic": "OTH",
+      "region": "MENA",
+      "queued_ts": 1797656796,
+      "tags": [
+        "War",
+        "Sanctions/Trade",
+        "Oil"
+      ],
+      "importance_base": 3,
+      "importance": 3,
+      "summary": "War insurance costs for vessels transiting the Strait of Hormuz spiked following a fresh wave of regional attacks. The escalation in maritime risk premiums threatens to compound upward pressure on global energy shipping and crude prices.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": "Oil",
+      "v": 6,
+      "merged_ids": [
+        "df21fb010450d216",
+        "be2189f3c1276dd1",
+        "ea10f39924e0dbbc"
+      ],
+      "related_sources": [
+        {
+          "source": "Crude Oil Prices Today | OilPrice.com",
+          "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPVG83dl90YXBmYkZBcG51d1FrNXZEQjQ0N0Z2WEtTNkNHOUI4TUxCcHhHRXJnUEdraEVadENJRVROWDlmT2RhWmt6QlRwbTJTTHZvNVRyS0xodXBTbVpxTmRBYUltUlo5dmZTbV9tbFFZcEltMFppbVVNNFVQNENueFNNdmNnV2xjNkVxRDMxaEtZNmwyX3ppdmVKQVA1QUJmTDBDR2930gGrAUFVX3lxTE8wUEpiWlRoQmtQcERGZjg1SnAwRUZ1bHZ2R2w4LTNLXzRhbnpKRlNPVjA2cFVtajRNTEg0dEgyRVgyX2RmS0xjcHBXenoxM3ltdmxKQjR4bVJZVVZrZEk3aHQzWGhYTy1WOVo5WVByS2VNMHhUMDFqMnlhUGRTMktXRGtmLTJsMWJuLVRPZ2pxX1FJZGpEWWc0cVBodG1VQzVwUlN3QzExc1BsMA"
+        },
+        {
+          "source": "EnergyNow.com",
+          "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNaVBlWG5DSkFCVzhjMTZxbjlfMkxvZXZwdmJrUlZEUkx2Nm8xRnJRZC0zZFhna0p6VHJ3WTFpSEpCbjN4UHBOQ25lTVNaTFh3RmtRNXl4cWpFZzVLNXJhQ0d3MHg4RHNqSWN6V1g0Q2Nhem16ZkhubU1oVjJyME1hakxRUF8xRVJuZHNGQU5NYk0zeWgzNkt4ZlFnR2hoVEVSV0VabXBNcmdBZw"
+        },
+        {
+          "source": "Ships & Ports",
+          "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPU1FRRTJIQ2ZUdGlPNWt5WThZdzJrRUVYY0hkTDRGTVB0YmFSUExhbGQxTzJYb0dCTzlBanhYaE9UOWY0TGl4aHptenEySWVPMzlzUXppaHVoR1owNS1Bb01OV0xzTjhRUlN3V3FUTzc0Wm1DQjViRkkyd19FMlYxVDEwY2NiZzhRU3hMTWVSV2JicVg5WDZ1dDFLSFJhTGlmUVZicjFn"
+        }
+      ]
     },
     {
       "id": "45c656f2904c810e",
@@ -3285,7 +3587,8 @@
       "queued_ts": 1797610001,
       "merged_ids": [
         "5f61097d8e511732",
-        "34f339ae8267d2ab"
+        "34f339ae8267d2ab",
+        "b6710d9ccf93e0f0"
       ],
       "related_sources": [
         {
@@ -3295,14 +3598,18 @@
         {
           "source": "The Times of India",
           "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOc0l5Vk0zLUt6ZWFLUWhHeWgtWEVrdXhLSjRpcHlfOFhfVVhSRHQxM1cxeG9PQzlOTExqbFlSbThXYkxqelZaeDJOajdrcUplWk5vVk1rdm85VG1nLTZ3ZUhvXzRLMU9YTUhBTWlSYVhsN2dOdFBQZFVVS2VLd1pLLVFja25Ra1U5UVFKWTBNSXhyLTNPTXEtR3NmS3ZBa1FKcS15NkVPcWdwZElxTHowNzhWWTdacVoyZjdjajJtS1o1TlVVWUlRN1hvX05mU0diTTZScjNMNGluRldSX1ZOeDJZcktSdHcxTXFTSUdDd9IB9AFBVV95cUxQaUNnTTFVUzluSHZDVzNUdzVfanBmZXBuUW9KTGY1MEFhNjM2OEtjaUdrWUpoY0w1Y2cyd01KSldmSkxEUGRWQmtjbDV5cEpmV2xKLXFWb3hKb2IzWVIwVWwwMGs0YXFVVlVBYm9BV1B1djRvb1hwNkEwS2N2ekw5WXQtSnNOVWQ5TjlGdWQ1Y2dGM0VRWjdNaU9CU2xXbkgtdC1JY2pUdi05R2FGT1lTdHhlV3ozTU9sVGl1TXZpREF2MVNrNmRWZFRvcktTQWo4TjYxVjRVOE1UVHVXaWY2Nm9FWEtmRGtNYmhSWm55QXFmWkl3"
+        },
+        {
+          "source": "prameyanews.com",
+          "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQWWc5TFVVNS0zbEh2TXFQZXdMcU9nWll1SXFJc1pVS1MyZ1ItTk1fNTRzMDFYTmZacXpjcHA1M19YRDRiclVFeE93dUI3TnpqeFJhbF9YZ21Ob28td1NuSUp4TmpicXlBUE5aQWN5MXBaOEZOLW5xNktIOVBmaU9pOUFzY25Xbm5KajVFa2ozRFJ4QmxlcWlKTlRNQXhWMXZ0TnN4VXRTNUl6TDducnpvSkl1QkVxT3pqWUVDR0YzVEZDNThjT3c"
         }
       ],
-      "corr": 1,
+      "corr": 2,
       "tags": [
         "FX"
       ],
       "importance_base": 2,
-      "importance": 2,
+      "importance": 3,
       "summary": "India's foreign exchange reserves rose by $3.45 billion to reach $702 billion, according to RBI data published on 18-dec-2026. The increase bolsters the central bank's intervention capacity to stabilize the rupee against external shocks.",
       "summarized": true,
       "corporate": false,
@@ -3790,7 +4097,8 @@
         "44e3dc40ade0c586",
         "99f034187481bd7e",
         "61f0ac50ee21afe3",
-        "80eea322afae42f3"
+        "80eea322afae42f3",
+        "3b6623f8f5b532a1"
       ],
       "related_sources": [
         {
@@ -4075,6 +4383,35 @@
       "v": 6,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "d861e428629f1653",
+      "origin": "rss",
+      "title": "Ethiopia Pushes for Eritrea’s Coast as Red Sea Tensions Build",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNRHFWN2w2QVY3QkpKOUZRTWg0MmpLa3J2UUlOMmN6UzJJZ0htN0gtaEI5TFQ4V2UwMHJVSWpVTzhBMXZMdXhIWkY3RmpsbXQ0bGktTktLNENQMGhHTnItZnlyQ1BxaDJwY1VzU0twaGxoMjBpbEFGOFBNSzVKbUduQVFPUXd0eFRjMDJ5dk5xV2w",
+      "source": "PrimeXBT",
+      "domain": "primexbt.com",
+      "tier": 3,
+      "ts_epoch": 1797598922,
+      "published_ist": "18 Dec 2026, 06:32 PM IST",
+      "country": "IR",
+      "topic": "OTH",
+      "region": "MENA",
+      "queued_ts": 1797656796,
+      "tags": [
+        "War",
+        "Sanctions/Trade"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "Ethiopia stepped up its push for Red Sea access via Eritrea as regional tensions escalate. This geopolitical maneuvering heightens sovereign risk and supply route vulnerabilities across the vital Middle East and East African trade corridors.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
     },
     {
       "id": "b771e49bf6d7de20",
@@ -4485,37 +4822,6 @@
       "merged_ids": [
         "e46f57cfe22b8c1f"
       ]
-    },
-    {
-      "id": "df21fb010450d216",
-      "origin": "rss",
-      "title": "Tanker Attacks Put Iraq's Oil Lifeline in the Crosshairs",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPVG83dl90YXBmYkZBcG51d1FrNXZEQjQ0N0Z2WEtTNkNHOUI4TUxCcHhHRXJnUEdraEVadENJRVROWDlmT2RhWmt6QlRwbTJTTHZvNVRyS0xodXBTbVpxTmRBYUltUlo5dmZTbV9tbFFZcEltMFppbVVNNFVQNENueFNNdmNnV2xjNkVxRDMxaEtZNmwyX3ppdmVKQVA1QUJmTDBDR2930gGrAUFVX3lxTE8wUEpiWlRoQmtQcERGZjg1SnAwRUZ1bHZ2R2w4LTNLXzRhbnpKRlNPVjA2cFVtajRNTEg0dEgyRVgyX2RmS0xjcHBXenoxM3ltdmxKQjR4bVJZVVZrZEk3aHQzWGhYTy1WOVo5WVByS2VNMHhUMDFqMnlhUGRTMktXRGtmLTJsMWJuLVRPZ2pxX1FJZGpEWWc0cVBodG1VQzVwUlN3QzExc1BsMA",
-      "source": "Crude Oil Prices Today | OilPrice.com",
-      "domain": "oilprice.com",
-      "tier": 2,
-      "ts_epoch": 1797597000,
-      "published_ist": "18 Dec 2026, 06:00 PM IST",
-      "country": "GLOBAL",
-      "topic": "FICC",
-      "region": "OTH",
-      "queued_ts": 1797600556,
-      "tags": [
-        "Oil",
-        "War"
-      ],
-      "importance_base": 3,
-      "importance": 3,
-      "summary": "Escalating tanker attacks have put Iraq's key oil export infrastructure in the crosshairs. The supply security risks threaten to tighten global crude balances and push energy risk premiums higher.",
-      "summarized": true,
-      "corporate": false,
-      "rule_only": false,
-      "bank": null,
-      "commodity": "Oil",
-      "v": 6,
-      "related_sources": [],
-      "corr": 0
     },
     {
       "id": "cd93a968f0360b50",
@@ -6722,7 +7028,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "313a115c06a2af6e",
@@ -7142,7 +7450,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "904f867e29e6b194",
@@ -7826,7 +8136,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "e4a6c3e7066ff160",
@@ -8274,6 +8586,35 @@
       "corr": 2
     },
     {
+      "id": "b08d8e7531275c61",
+      "origin": "rss",
+      "title": "IMF economists urge balance amid crises",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1SNWFIV1d2X3RlWm9TbEtfUThwYXR3TU5IQS1XOTZKOWV6LWZDVTNIVFowY2J2Ulh1ZnVybUlVVld6ZkdxTG9JcUdQU1NxUXJ1bGRwenFfMXp3aTNna1AwSWh3N19IczNOYUhjbE9R",
+      "source": "Nation Online",
+      "domain": "mwnation.com",
+      "tier": 3,
+      "ts_epoch": 1797577850,
+      "published_ist": "18 Dec 2026, 12:40 PM IST",
+      "country": "GLOBAL",
+      "topic": "OTLK",
+      "region": "OTH",
+      "queued_ts": 1797656796,
+      "tags": [
+        "Growth",
+        "Outlook"
+      ],
+      "importance_base": 2,
+      "importance": 2,
+      "summary": "IMF economists urged policymakers to balance fiscal restraint with growth support amid overlapping global crises. The guidance highlights the difficulty of managing high public debt levels while mitigating slowing economic momentum.",
+      "summarized": true,
+      "corporate": false,
+      "rule_only": false,
+      "bank": null,
+      "commodity": null,
+      "v": 6
+    },
+    {
       "id": "3a38d29d1dc80585",
       "origin": "rss",
       "title": "French economic recovery on hold as central bank downgrades outlook",
@@ -8531,7 +8872,8 @@
           "source": "Reuters",
           "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQQkc3WmkxNnFydkt1OC1sLWx3bHlhaUpyRFJMTTBDODh6ZThLQ3pNTzhLMVV1Q0hlejRxcWlyMjFZc0d6MnMxQS0tWUVtdzl5MkFPaGtTV0pIT1M3V3ZMMkYtNTFTSDVscHJSbWxrQ3VSMm44ZS1wdHdjYURPajdwNEpDUEVWMjdaMUV1VmVXQ2hFOGhvbXdVWXVJVmJIRWg2"
         }
-      ]
+      ],
+      "corr": 5
     },
     {
       "id": "b175369d2260b229",
@@ -9131,7 +9473,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "4f4965cae9ab24b1",
@@ -9313,7 +9657,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "9ad75dedb680fa11",
@@ -9499,7 +9845,8 @@
         "e705caac872f5346",
         "1a8433ae778df6bc",
         "ff3a2d71f19792f0",
-        "c933a6d993f151a9"
+        "c933a6d993f151a9",
+        "74295f91b1dd404b"
       ],
       "related_sources": [
         {
@@ -9776,7 +10123,8 @@
         "dbec471315f84449",
         "5fe358950e4490a7",
         "4801b06604fe0e57",
-        "330232f7523e16ca"
+        "330232f7523e16ca",
+        "1af13d4b49fcf736"
       ],
       "related_sources": [
         {
@@ -9800,7 +10148,7 @@
           "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOZFBjcEdQNXpsTDdabDBWWXQ3WlpKNTdJY0JlSmRZWkNmUy13aUhNcWdQTDk0eWZHY1U3YzJES0tiNFlhRGFzdzJWWW5zcTZzUkhVYVZ0UlN3Vy1McUVoMUpic2JaRGN4OWlLRnJueW96NDdxOG5FTFNMTUFxNnVUTEhuNlV1M1R0MUdiMm9kZGtjYVlrc0JsbnlPdUlNcG1RbU1YM1pXdTJmb3FwUDRvUU5B"
         }
       ],
-      "corr": 24,
+      "corr": 25,
       "tags": [
         "Policy Rate",
         "Yields",
@@ -11314,7 +11662,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "1bf99fb2ef0e757b",
@@ -12417,7 +12767,9 @@
       "rule_only": false,
       "bank": null,
       "commodity": null,
-      "v": 6
+      "v": 6,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "e16f6b1b53cdfc79",
@@ -12662,7 +13014,8 @@
         "c73b3942235c91ea",
         "73d69bc068ae6c14",
         "a08e9b8850e56d7a",
-        "3d7b2cbeb5dbdfc9"
+        "3d7b2cbeb5dbdfc9",
+        "c88d6ff9c3f1ebcc"
       ],
       "related_sources": [
         {
@@ -12686,7 +13039,7 @@
           "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBENmRlYVlldXF3a2tzSi0yX2lzNnJydlJXSmE3QXA2cmNmalBsT0Y0OVRnRUZOMW13NmdzUzZRQVoyaUdFMHpWTnhPRTI5bmZwTFZNd1ZOUXNZSGExTmpGRVE2QkZRTWxOVzBIdVQ3eXhZNUo4d01GSnVB0gF_QVVfeXFMTUxhejh3Y1BrbE5VWjJBUmJPQ210OXRtWTZVN2hKbl9aalVNb2JHMjdGdnloTjlIZ0ZITVYzTjFJVi1Cd3RFcWh4VmJzSC1KQ204X2ZaRW9aZVJOTnJiVEIxSndzRkVuNkdkemp6RGpBT2c0SmhHN2NWTE5DMlF2UQ"
         }
       ],
-      "corr": 7
+      "corr": 8
     },
     {
       "id": "02fcc37d93bcb3e0",
@@ -13621,11 +13974,16 @@
         {
           "source": "Baystreet.ca",
           "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOTE9YaUtkYnBhYnhKbXNvck1Ub1FoZEkwNE1ETHJqTnJnZnNpZmY1UkJhMmc3N0kxWkhKQTVoR19vdHpMSXJMdHpRRlRxd1J2TWNvMW9BdnlCTk45X3RSMXBUZTBWdGJmSWlaQzdLM2VhNTZPdFNmLXlwbWxkVm82bWlybmM"
+        },
+        {
+          "source": "Knightsbridge Foreign Exchange",
+          "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQQ1NiNG9BZ1NINC1sNzNUSzd1OTNlYXE4Y0tTc2tTTTRIdTloQWFHV2VCemtqUmVKTlhvME1XbFF2YkY0UFlkUk1ETzVRd2hlbm1NNUFaOEtBZjhCYzlrTWxPdm5RNnZTMmE2VmhlcXRLVzdIM1Z5T2RyN29oQVJkZ2lVZjBicWE4eFZMV2UtVmNSdDdNalcwRlN3ei1YekpJ"
         }
       ],
-      "corr": 0,
+      "corr": 1,
       "merged_ids": [
-        "4178fe7aa46b32d6"
+        "4178fe7aa46b32d6",
+        "66bd94857bf9e949"
       ]
     },
     {
@@ -14846,7 +15204,8 @@
         "994be55a505c6aae",
         "5e2999d2c052c9d0",
         "c8cbbc5fc8edf6b4",
-        "ea8ae404644f5fac"
+        "ea8ae404644f5fac",
+        "0ccbe6adc6975c98"
       ],
       "related_sources": [
         {
@@ -14870,7 +15229,7 @@
           "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPUHFoMWxHV09mSWhhVGlVTXVPOFRobG92VjYya2l4VkxHMVdsUHFwOTZaVUpFT2M4MDlxRnE5U1ByQ3czbWdYcU9nZUNMVUh5RTZnbWhOYjc1bDZSU05oaTJ0VXQ3WGlMb3JRYVhhbnJLRXQxM2ZYbHI0cTRRdndTeVFOZjJ2Ql9iR3Q5QUU1SGFqMnVSb3VOYmFBOTFKQQ"
         }
       ],
-      "corr": 6
+      "corr": 7
     },
     {
       "id": "d0fabed67f3b5d1f",
@@ -15078,8 +15437,16 @@
       "bank": null,
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "وكالة الانباء الاردنية",
+          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQMUdyLTVNX2s0YndLXzJqQ3JYRDhlN3RkUlQ3WnFKQ1JvUzV6SHZtUk9HRTBId00tdHBIU093ck5oeDAzanVndENOSkpjMy1ualJTd1ZNZzRlVHhENkRCZmxqd1REU01GTjMtbHBkd1BDdzR4QXR3cUFISXl1S0p4NWxoZXdyakZRN1FEYjRsSDZTQnoyYzFvcW9jODdSR1o0WTFIRU5KWQ"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "07d63a7ce5f2608e"
+      ]
     },
     {
       "id": "593910403d1c2b90",
@@ -16737,8 +17104,16 @@
       "bank": "BoE",
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "Phemex",
+          "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5IZ1Y1VUViRlVIV0R5UGJ2eC1wZ0VZblZOQ01WNklreVEyLXphZHZlSE5aMnhBOHVmbS02S2ZxbjZ2QU9UY2Rub2JENjBtSElDRllvdERheHBJaHNmOFlrU3FaQ1FUVUdt"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "4f6858478ae2c343"
+      ]
     },
     {
       "id": "d387760a86498e29",
@@ -28140,8 +28515,16 @@
       "bank": null,
       "commodity": null,
       "v": 6,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "Yonhap News Agency",
+          "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9RYlhjVmdQRlpDMkxIcEVGUnVCOWVJcnk4dlRBbXRUY09QSTVZcnVhR055aTMzdGZ4ZmpXMEJacE9QSzV3WXdjeVNCWE50cGVza1BHVVVpaHk0QQ"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "158753ad640ec3a2"
+      ]
     },
     {
       "id": "60b2353d206495ec",
@@ -51588,181 +51971,6 @@
   "pending": [],
   "rejected": [
     {
-      "id": "309022d707b87d5f",
-      "title": "TASI: 3 stocks plunge to 52-week lows",
-      "ts_epoch": 1797236460,
-      "reason": "noise",
-      "at": 1797311613
-    },
-    {
-      "id": "2f5a955d7063bbe2",
-      "title": "GBP/USD (GBPUSD=X) live rate, chart and news",
-      "ts_epoch": 1797232465,
-      "reason": "noise",
-      "at": 1797311613
-    },
-    {
-      "id": "cb590ed5abfa785b",
-      "title": "Australian Dollar softens to near 0.6500 on Fed hawkish stance, Trump–Xi meeting in focus",
-      "ts_epoch": 1797231533,
-      "reason": "dup",
-      "at": 1797311613
-    },
-    {
-      "id": "b7060fbf0a4764c9",
-      "title": "Al-Attiyah Foundation examines energy outlook for 2027",
-      "ts_epoch": 1797230396,
-      "reason": "minor",
-      "at": 1797311613
-    },
-    {
-      "id": "8decd288155202d5",
-      "title": "Nifty PSU Bank index slides over 2%, PNB down 4%: What's behind the fall?",
-      "ts_epoch": 1797229800,
-      "reason": "minor",
-      "at": 1797311613
-    },
-    {
-      "id": "6885f7689c331636",
-      "title": "Sohar International named Bank of the Year - Oman by The Banker",
-      "ts_epoch": 1797229680,
-      "reason": "minor",
-      "at": 1797311613
-    },
-    {
-      "id": "bbf6894673c452d4",
-      "title": "Limak eyes new Kuwait projects in energy, oil and gas, real estate",
-      "ts_epoch": 1797229154,
-      "reason": "minor",
-      "at": 1797311613
-    },
-    {
-      "id": "c662538c7f1e775a",
-      "title": "3 Thai Electronics Stocks That Could Benefit From New US Tariffs On Malaysia",
-      "ts_epoch": 1797228300,
-      "reason": "noise",
-      "at": 1797311613
-    },
-    {
-      "id": "88163edd140fc1c0",
-      "title": "Buy Korea Now, President Lee Urges as Kospi Sits 40% Below Peak",
-      "ts_epoch": 1797224820,
-      "reason": "minor",
-      "at": 1797311613
-    },
-    {
-      "id": "1269ae6742c9097f",
-      "title": "Angola Fails to Maximize Oil Boon With Vote Looming, Citi Says",
-      "ts_epoch": 1797314460,
-      "reason": "scope",
-      "at": 1797318794
-    },
-    {
-      "id": "678988750b0a6718",
-      "title": "South African Investment Hurt by Public Debt, Central Bank Says",
-      "ts_epoch": 1797312600,
-      "reason": "scope",
-      "at": 1797318794
-    },
-    {
-      "id": "7109c8c1443559fe",
-      "title": "Lula’s Budget Fight Is Early Warning for New Finance Chief",
-      "ts_epoch": 1797265151,
-      "reason": "scope",
-      "at": 1797318794
-    },
-    {
-      "id": "88fa8241829ffb2e",
-      "title": "Buy Gulf Oil Lubricants India; target of Rs 1470: Anand Rathi",
-      "ts_epoch": 1797316640,
-      "reason": "scope",
-      "at": 1797318794
-    },
-    {
-      "id": "e3079333794a23f3",
-      "title": "Rupee hits nine-month high, strengthens past 92 against USD on India-US trade deal",
-      "ts_epoch": 1797314713,
-      "reason": "dup",
-      "at": 1797318794
-    },
-    {
-      "id": "00fac72fade7a251",
-      "title": "Rupee strengthens on India-US interim trade deal; bond yields soften",
-      "ts_epoch": 1797313975,
-      "reason": "dup",
-      "at": 1797318794
-    },
-    {
-      "id": "4ebf6917081da989",
-      "title": "From textiles to pharma, which sectors gain from the India-US trade deal?",
-      "ts_epoch": 1797300353,
-      "reason": "minor",
-      "at": 1797318794
-    },
-    {
-      "id": "9f751112354b6020",
-      "title": "India-US trade deal explained: Terms, tariffs, timeline, and implementation",
-      "ts_epoch": 1797300134,
-      "reason": "minor",
-      "at": 1797318794
-    },
-    {
-      "id": "5bbae05e3b6cb4a3",
-      "title": "Oil holds near 4-mth lows as supply glut fears outweigh Middle East risks",
-      "ts_epoch": 1797300060,
-      "reason": "dup",
-      "at": 1797318794
-    },
-    {
-      "id": "c13532c3e493f91f",
-      "title": "Current price of silver as of Monday, Dec. 14, 2026",
-      "ts_epoch": 1797280993,
-      "reason": "noise",
-      "at": 1797318794
-    },
-    {
-      "id": "832deec9bff6538e",
-      "title": "Oil Prices Retreat as Supply Surplus Expectations Weigh on Market",
-      "ts_epoch": 1797259676,
-      "reason": "dup",
-      "at": 1797318794
-    },
-    {
-      "id": "bc97ec1c3662fd31",
-      "title": "Gold falls as rising oil prices stoke rate hike fears",
-      "ts_epoch": 1797254737,
-      "reason": "dup",
-      "at": 1797318794
-    },
-    {
-      "id": "27a5933d821935d0",
-      "title": "Top CD rates Monday, Dec. 14, 2026: Lock in up to up to 5.15%",
-      "ts_epoch": 1797246060,
-      "reason": "noise",
-      "at": 1797318794
-    },
-    {
-      "id": "905dc8e28ca6d750",
-      "title": "EUR/USD (EURUSD=X) Live Rate, Chart & News - Yahoo Finance",
-      "ts_epoch": 1797234848,
-      "reason": "noise",
-      "at": 1797318794
-    },
-    {
-      "id": "684800e82fbc5512",
-      "title": "Nifty Prediction Today – December 14, 2026: Nifty 50 Futures: Can go either way from here. Stay out",
-      "ts_epoch": 1797224154,
-      "reason": "noise",
-      "at": 1797318794
-    },
-    {
-      "id": "78fce37e1076fc21",
-      "title": "Nifty remains range bound, as tug-of-war for control persists: Angel One",
-      "ts_epoch": 1797214787,
-      "reason": "noise",
-      "at": 1797318794
-    },
-    {
       "id": "b333f631901b8d3d",
       "title": "Lee says Korean stocks undervalued, now may be 'cheapest time' to buy",
       "ts_epoch": 1797214022,
@@ -69086,15 +69294,190 @@
       "ts_epoch": 1797530400,
       "reason": "noise",
       "at": 1797653420
+    },
+    {
+      "id": "a6dfa91d3197533d",
+      "title": "NORTHERN LION GOLD CORP (NLGCF) Stock Price and Data",
+      "ts_epoch": 1797651224,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "c553aaba5f889803",
+      "title": "From Evergrande to Agile, PAG digs deep for gold in distressed property sector",
+      "ts_epoch": 1797649213,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "99b43ba42e5ae2ab",
+      "title": "Moody's Affirms Ecopetrol's Global and Standalone Credit Ratings at Ba2 and b1, respectively",
+      "ts_epoch": 1797632460,
+      "reason": "scope",
+      "at": 1797656796
+    },
+    {
+      "id": "472bd267b8923546",
+      "title": "Ending war and sanctions alone won’t revive Iran’s economy, experts warn",
+      "ts_epoch": 1797654797,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "a4d3a254aad49f21",
+      "title": "Playboy, Inc. Completes Miami Beach Property Acquisition and Enters into Credit Agreement Amendment",
+      "ts_epoch": 1797654480,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "bd3bdb79ade7dd24",
+      "title": "These Crouse ‘holy’ cows are fed from bread",
+      "ts_epoch": 1797653894,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "34718b184a1764d6",
+      "title": "KOSPI Stocks to Watch in 2027: Samsung, SK Hynix and KB Financial Lead Broker Picks After a 40% Plunge",
+      "ts_epoch": 1797651237,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "d2d54f80efdcd7b2",
+      "title": "ASX 200 Stocks to Watch in 2027: CSL, BHP, Megaport and Seven More Names on Investors' Radar as Market Stalls",
+      "ts_epoch": 1797650843,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "576d00409f672c92",
+      "title": "Nikkei 225 Stocks to Watch in 2027: SoftBank, Kioxia and MUFG Lead a Watchlist as Japan Battles a Bear Market",
+      "ts_epoch": 1797650823,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "8cae3bd7d2fde03e",
+      "title": "Palm Oil Prices Rise in Southeast Asia, 19 Dec 2026",
+      "ts_epoch": 1797649933,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "5c455ccfdce29452",
+      "title": "Decatur City council set to vote on proposed water rate hike, pipe construction",
+      "ts_epoch": 1797649509,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "36f7e7ff6eba8927",
+      "title": "Cleveland-Cliffs Inc. Enters into Amended and Restated Asset-Based Revolving Credit Agreement",
+      "ts_epoch": 1797646680,
+      "reason": "scope",
+      "at": 1797656796
+    },
+    {
+      "id": "0ce79c618f086794",
+      "title": "Security Stocks Rally on Bank Hacks; Daou Data Hits Daily Limit",
+      "ts_epoch": 1797631238,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "f52ba7fcc2731762",
+      "title": "Bidding war brewing for London-listed F-35 supplier",
+      "ts_epoch": 1797620220,
+      "reason": "scope",
+      "at": 1797656796
+    },
+    {
+      "id": "556c869951bdcc1b",
+      "title": "Five charged with selling US security clearances to fed jobseekers for as much as $3,500 a pop",
+      "ts_epoch": 1797617164,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "2c636b7a6ff98db2",
+      "title": "Bill Ackman Says Stocks Are “Stupid Cheap.” Wall Street’s AI Panic Has Created the Best Buying Opportunity in 6 Years.",
+      "ts_epoch": 1797610422,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "dacc48e2964f414e",
+      "title": "Binance reportedly halting KuCoin transactions after EU’s 22nd sanctions package",
+      "ts_epoch": 1797610259,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "e8b5579ad27df652",
+      "title": "SAMA emphasizes the regulations for using the design of the new Saudi Arabian riyal",
+      "ts_epoch": 1797609710,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "187d82ab28d47698",
+      "title": "SBI Not in TDS Default for LTC Payments Covered by Binding Court Orders: ITAT Ahmedabad",
+      "ts_epoch": 1797608698,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "6ad10d498bbd41e9",
+      "title": "The War Between the Land and the Sea: Disney+ US Release Date, Cast and Episodes",
+      "ts_epoch": 1797596979,
+      "reason": "noise",
+      "at": 1797656796
+    },
+    {
+      "id": "e8f8b31c28192e54",
+      "title": "News Corporation (ASX:NWS) in Focus as Communication Stocks Lag and Enero Loses ALDI",
+      "ts_epoch": 1797590280,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "f2ad165f51bf8fdd",
+      "title": "Iran-war fuel price shock pushes airlines into insolvency and restructuring",
+      "ts_epoch": 1797584531,
+      "reason": "scope",
+      "at": 1797656796
+    },
+    {
+      "id": "7e6db8b2b10c6a88",
+      "title": "Houthi escalation targets Saudi economic facilities and expands the scope of the conflict",
+      "ts_epoch": 1797580437,
+      "reason": "dup",
+      "at": 1797656796
+    },
+    {
+      "id": "69bc36798439343b",
+      "title": "Semiconductor Stocks Unmoved by Good News; Shipbuilding, Nuclear Power and Auto Stocks Rise",
+      "ts_epoch": 1797579201,
+      "reason": "minor",
+      "at": 1797656796
+    },
+    {
+      "id": "99f0d68d3118d11f",
+      "title": "KOSPI Ultimately Closes Lower Amid Foreign Selling [fn Market Close]",
+      "ts_epoch": 1797577269,
+      "reason": "minor",
+      "at": 1797656796
     }
   ],
   "takeaways": {
     "sections": {
       "consolidation": {
         "title": "Market Consolidation",
-        "text": "Global rate expectations turned hawkish as central banks delivered tightening moves and flat UST curves reacted to persistent inflation pressures, while Brent crude held near $90 and European equities stayed steady despite regional geopolitical shocks. Spreads and CDS remained sensitive to fiscal execution and debt restructuring cases, while FX and commodities digested a firmer US dollar and Middle Eastern energy supply risks. Geopolitical conflict in the Middle East and ongoing supply disruptions will likely remain the primary drivers dictating cross-asset sentiment next.",
+        "text": "The ECB, BoJ, and RBI tightened policy while the Fed and Banxico maintained hawkish stances, driving volatility across sovereign yields and yield curves. Crude held near $90 as regional conflict escalated, weighing on equities while the dollar index climbed above 105 and pressured precious metals. Middle Eastern energy supply disruptions and maritime security risks remain the primary cross-asset catalysts determining near-term market direction.",
         "n_items": 26,
-        "updated_ist": "19 Dec 2026, 08:40 AM IST"
+        "updated_ist": "19 Dec 2026, 10:36 AM IST"
       },
       "ust": {
         "title": "UST",
@@ -69110,9 +69493,9 @@
       },
       "spreads": {
         "title": "Spreads",
-        "text": "Sri Lanka lost a USD 370 million bond default lawsuit in a New York court, while Moody's revised Colombia's sovereign rating outlook to negative and S&P upgraded Ethiopia's rating following restructuring progress. These credit events and rating actions increase legal hurdles and borrowing costs for vulnerable sovereigns, while Fitch warns that geopolitical shocks could test global credit resilience through 2027.",
+        "text": "First Abu Dhabi Bank successfully priced its inaugural Panda bond with orders 1.9 times the offered amount, while Sri Lanka lost a $370 million bond default case in New York. Strong demand for high-grade Middle Eastern issuance contrasts with ongoing restructuring legal hurdles and negative sovereign rating outlooks.",
         "n_items": 12,
-        "updated_ist": "19 Dec 2026, 08:40 AM IST"
+        "updated_ist": "19 Dec 2026, 10:36 AM IST"
       },
       "equity": {
         "title": "Equity",
@@ -69122,15 +69505,15 @@
       },
       "commodities": {
         "title": "Commodities",
-        "text": "Brent crude held near $90 per barrel and oil prices surged 3% on 17-Dec-2026 as Houthi forces attacked Saudi refineries and Iranian tanker attacks spread beyond the Strait of Hormuz. These Middle Eastern energy infrastructure disruptions spiked supply risk premiums, while MCX gold recovered 1,300 rupees to 1.27 lakh rupees as the US dollar index climbed above 105 on 18-Dec-2026.",
+        "text": "Brent crude held near $90 per barrel as Houthi strikes targeted Saudi refineries and Iranian attacks expanded beyond the Strait of Hormuz. These Middle Eastern supply shocks elevated geopolitical risk premiums across global energy markets while gold fell below $3,650 as the dollar firmed.",
         "n_items": 12,
-        "updated_ist": "19 Dec 2026, 08:40 AM IST"
+        "updated_ist": "19 Dec 2026, 10:36 AM IST"
       },
       "currencies": {
         "title": "Currencies",
-        "text": "The US dollar index climbed above 105 as the Bank of Japan raised its policy rate to a 31-year high on 18-Dec-2026, culminating its most aggressive tightening cycle since 1989. This policy shift and dollar strength pressured GBP/USD to a 12-month low of 1.2762 following a split 5-4 BoE vote to hold rates at 4.00% on 17-Dec-2026.",
+        "text": "The dollar index climbed above 105 as the Bank of Japan raised rates to a 31-year high, while the Indian rupee settled lower at 92.28 against the US dollar. Diverging global central bank policies and strengthening greenback dynamics drove heightened foreign exchange volatility and emerging market currency strain.",
         "n_items": 12,
-        "updated_ist": "19 Dec 2026, 07:42 AM IST"
+        "updated_ist": "19 Dec 2026, 10:36 AM IST"
       },
       "policy_rates": {
         "title": "Policy Rates",
@@ -69184,9 +69567,9 @@
         "cb": "Fed",
         "mode": "policy",
         "stance": "HAWKISH",
-        "text": "Wall Street strategists project a third and final interest rate hike in January, pointing to a prolonged higher-for-longer policy stance that keeps short-term UST yields elevated. Meanwhile, the Congressional Budget Office projected higher inflation and further monetary tightening for 2027 in its latest economic outlook released on 19-Dec-2026.",
+        "text": "The Fed faces expectations for a third and final rate hike in January alongside further tightening projected for 2027 by the CBO. This hawkish stance keeps short-term UST yields elevated while driving the US Dollar higher against peers.",
         "n_items": 10,
-        "updated_ist": "19 Dec 2026, 08:40 AM IST",
+        "updated_ist": "19 Dec 2026, 10:36 AM IST",
         "sources": [
           {
             "title": "Trump Renews Wish to Fire Fed’s Lisa Cook With Report Due Soon",
@@ -69201,6 +69584,12 @@
             "when": "19 Dec 2026, 04:17 AM IST"
           },
           {
+            "title": "US Dollar Index (DXY) Surges Amid Fed’s Hawkish Stance",
+            "source": "FXDailyReport.Com",
+            "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQUUxjWDBZMkFzS21XYjVPY3QtLVJSVzA0NnNnQUFTZ1pmbWZST3N1ZmJDLWFzdG5YeWRxVUEtTG5VWEFLc1owcGNYNWpSZzhweWlKNmhHSTJMSUhNSHNabVlSTDEyak9IQ2xialh4V1FwNGpXUmNVMF9nZnJNVzd1ZlkyOHg",
+            "when": "19 Dec 2026, 03:45 AM IST"
+          },
+          {
             "title": "CBO sees higher inflation, more rate hikes and almost jobless growth in 2027",
             "source": "Fortune",
             "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQMTZKRzZtWEx6SERjY2JaQzhCWjU0V1NiNk1YdDZGbnljWElyZ3FYM09hWDg1MS02RW9tWlhzSUdCVjVqRks4YkJvcEpXRmZFUzhaTHA4SzFDNlh2RkZPcUl1bXZHMnIwUGlHOHdMck1MdHhSeXl6TW5PZmphcENYNnM4N0VrLWdvS2VSZmhUUkFNU3pJWWE3eGV1cw",
@@ -69211,12 +69600,6 @@
             "source": "Crypto Briefing",
             "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQc3BjbXlkbEFkeDk5Tkxhdl9JMG53U3hCcXA0UWY3aGc1eG1YWHU4MDMzZ2k2NXNETU1xUWJheVFlNVF5Nk1JeEdSSkY4a1YxQjlnQ3NqVlcwYmdEeVBhQVRHNXZIc1k3VzU1eHBrSUtPSWJlSnpSTld4ZVZ3ODlXcGo4M2ctMmJQeFdhMWZ3aHh0MWpzdGc",
             "when": "19 Dec 2026, 02:35 AM IST"
-          },
-          {
-            "title": "Goldman's Tony Pasquariello on the Fed: The third and final rate hike will be in January",
-            "source": "CNBC",
-            "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPSEhaZkJocktPT3lzRkctTXJPMjMzOUQwWk1ZRTJwZ3lqR1AwRGE5WlJjTDh2NGI2bnB1QzFnV3o1TnE5dWFWS1FvNW5DcHVVX2ExSGV5aGRieFVheVZVcGZNRXNod09VOTRQdmRfQnVwZVNJU2o0eFFISFpTQ2ZVal9leEZLTnFfcmhZV0FGUUFWTHFLVExHVU5rRGI1Z3ZiSEpFMkx5WjI0cjBuNjZRXy0wX3BidzhEZm1xSVd2MldQV2cwSzBKZw",
-            "when": "19 Dec 2026, 01:46 AM IST"
           }
         ]
       },
@@ -69624,9 +70007,9 @@
         "cb": "RBI",
         "mode": "policy",
         "stance": "HAWKISH",
-        "text": "The RBI monetary policy committee voted 5-1 for a 50 bps repo rate hike on 18-Dec-2026, citing persistent inflation pressures expected to stay at or above 6% for three quarters. This forceful tightening keeps domestic borrowing costs elevated as headline inflation printed at 6.1% in Nov-26.",
+        "text": "The RBI implemented a 50 bps rate hike in a 5-1 majority vote as reported in minutes on 18-Dec-2026, citing persistent inflation seen at or above 6% for three quarters. This aggressive tightening keeps domestic borrowing costs elevated with no immediate rate cuts on the table.",
         "n_items": 10,
-        "updated_ist": "19 Dec 2026, 08:40 AM IST",
+        "updated_ist": "19 Dec 2026, 10:36 AM IST",
         "sources": [
           {
             "title": "NBFC Crisis: RBI Moves Unlikely To Ease Pain For Struggling Shadow Banks: Experts",
@@ -70101,8 +70484,8 @@
     },
     "window_date": "2026-12-19",
     "window_days": 3,
-    "window_start_ist": "16 Dec 2026, 09:40 AM IST",
-    "updated_ist": "19 Dec 2026, 09:40 AM IST",
+    "window_start_ist": "16 Dec 2026, 10:36 AM IST",
+    "updated_ist": "19 Dec 2026, 10:36 AM IST",
     "order": [
       "consolidation",
       "ust",
@@ -70122,7 +70505,7 @@
     "pol:KR": "db479fceb5409339",
     "pol:JP": "c7961f5c2f3ebf77",
     "pol:CN": "68e396705e835250",
-    "pol:IN": "32157718cbfa5abf",
+    "pol:IN": "7fec96318af7d20a",
     "pol:MX": "f992a2aaa93d1f39",
     "pol:BR": "1ee37bcb2685dabd",
     "pol:QA": "c7ce77b45ea0b5a1",
@@ -70130,7 +70513,7 @@
     "pol:BH": "5f91a0c49b1b7930",
     "sec:equity": "35195764f16b9cac",
     "sec:ust": "11a821e9923a4dbe",
-    "sec:commodities": "34fe7eaa3b73dbac",
+    "sec:commodities": "b3a7bd3bd34dcbd4",
     "pol:AU": "2e01761a340b6efa",
     "pol:SA": "fe25de764c9880f6",
     "pol:GB": "8ebe3d2e0a0d8bc9",
@@ -70138,13 +70521,13 @@
     "pol:CH": "eef2edbe119a500d",
     "pol:AE": "b3047fda879ec877",
     "pol:OM": "ebcb40d69954b546",
-    "sec:consolidation": "5b3479a85b541f4b",
+    "sec:consolidation": "a20d19a9debb0c51",
     "sec:ust_expectations": "29cbd7a423d6a384",
-    "sec:spreads": "dc7b7734b19a5d9c",
-    "sec:currencies": "cb04504926397507",
+    "sec:spreads": "84e51cca243ebecc",
+    "sec:currencies": "54a84fe726a1c3ef",
     "sec:policy_rates": "3019110f8256eeb6",
     "pol:EA": "06c87e186d8d1508",
-    "pol:US": "95bec5052361b735",
+    "pol:US": "dd50d4492ddd09dd",
     "pol:DE": "1a60de691fa24d83",
     "pol:FR": "d468ac6e1d3f1574",
     "pol:IT": "84ba8cf68c29b968",
