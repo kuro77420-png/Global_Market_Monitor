@@ -770,7 +770,10 @@
                 <span class="filter-label">Topic:</span>
                 <button type="button" class="chip active" data-topic="ALL">ALL</button>
                 <button type="button" class="chip" data-topic="MACRO">MACRO</button>
-                <button type="button" class="chip" data-topic="FICC">FICC</button>
+                <button type="button" class="chip" data-topic="RATE">RATE</button>
+                <button type="button" class="chip" data-topic="BOND">BOND</button>
+                <button type="button" class="chip" data-topic="CRCY">CRCY</button>
+                <button type="button" class="chip" data-topic="CMDY">CMDY</button>
                 <button type="button" class="chip" data-topic="CRED">CRED</button>
                 <button type="button" class="chip" data-topic="EQTY">EQTY</button>
                 <button type="button" class="chip" data-topic="OTLK">OTLK</button>
@@ -812,7 +815,7 @@
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
     const NEWS_REGIONS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
-    const NEWS_TOPICS = ["MACRO", "FICC", "CRED", "EQTY", "OTLK", "OTH"];
+    const NEWS_TOPICS = ["MACRO", "RATE", "BOND", "CRCY", "CMDY", "CRED", "EQTY", "OTLK", "OTH"];
     const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
     const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
     const SOV_CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"];
@@ -1549,33 +1552,99 @@
 
       renderTakeawayBox("ratesTakeawayBox", d, ["policy rates"]);
       setSectionFooter("footer-rates-table", "Sources: BIS WS_CBPOL &amp; World Government Bonds. Zero CDS moves display as '--'; policy rates &amp; gaps are '--' for FR, IT, and ES.");
-
-      const exp = (d && d.country_policy_expectations) || {};
-      const missingNames = [];
-      const boxHtml = [];
-      RATES_EXPECTATION_BOXES.forEach(box => {
-        const lis = [];
-        box.entries.forEach(entry => {
-          const hit = pickPolicyEntry(exp, entry);
-          const subLis = (entry.subCodes || []).map(sc => {
-            const subHit = exp[sc.code] && exp[sc.code].policy_summary ? exp[sc.code] : null;
-            if (!subHit) { missingNames.push(sc.label || CODE_TO_FULL_NAME[sc.code] || sc.code); return ""; }
-            return `<li><strong>${escapeHtml(sc.label)}:</strong> ${escapeHtml(subHit.policy_summary)}</li>`;
-          }).filter(Boolean);
-          if (hit) {
-            lis.push(`<li><strong>${escapeHtml(entry.label)}:</strong> ${escapeHtml(hit.policy_summary)}${subLis.length ? `<ul class="exp-sublist">${subLis.join("")}</ul>` : ""}</li>`);
-          } else {
-            missingNames.push(entry.label || CODE_TO_FULL_NAME[entry.code] || entry.code);
-            if (subLis.length) lis.push(...subLis);
-          }
+      const polGroups = (d && d.takeaways && d.takeaways.policy_groups) || {};
+      const polGroupOrder = [
+        "NORTH_AMERICA", "EURO_AREA", "REST_OF_EUROPE",
+        "APAC_DM", "APAC_EM", "MENA", "LATAM",
+      ];
+      const pgHtml = polGroupOrder
+        .map(gid => polGroups[gid])
+        .filter(g => g && g.text)
+        .map(g =>
+          `<div class="exp-box"><div class="exp-box-title">${escapeHtml(g.label || "")}${g.stance ? ` · ${escapeHtml(g.stance)}` : ""}</div><div>${escapeHtml(g.text)}</div></div>`
+        );
+      if (pgHtml.length) {
+        const missing = Array.isArray(d.takeaways.policy_missing) ? d.takeaways.policy_missing : [];
+        const note = missing.length
+          ? `<div class="expectations-note">No recent policy/news summary available for (${missing.length}): ${escapeHtml(missing.join(", "))}.</div>`
+          : "";
+        document.getElementById("ratesExpectationsPanel").innerHTML =
+          `<div class="expectations-grid">${pgHtml.join("")}</div>${note}`;
+      } else {
+        const exp = (d && d.country_policy_expectations) || {};
+        const missingNames = [];
+        const boxHtml = [];
+        RATES_EXPECTATION_BOXES.forEach(box => {
+          const lis = [];
+          box.entries.forEach(entry => {
+            const hit = pickPolicyEntry(exp, entry);
+            const subLis = (entry.subCodes || []).map(sc => {
+              const subHit = exp[sc.code] && exp[sc.code].policy_summary ? exp[sc.code] : null;
+              if (!subHit) { missingNames.push(sc.label || CODE_TO_FULL_NAME[sc.code] || sc.code); return ""; }
+              return `<li><strong>${escapeHtml(sc.label)}:</strong> ${escapeHtml(subHit.policy_summary)}</li>`;
+            }).filter(Boolean);
+            if (hit) {
+              lis.push(`<li><strong>${escapeHtml(entry.label)}:</strong> ${escapeHtml(hit.policy_summary)}${subLis.length ? `<ul class="exp-sublist">${subLis.join("")}</ul>` : ""}</li>`);
+            } else {
+              missingNames.push(entry.label || CODE_TO_FULL_NAME[entry.code] || entry.code);
+              if (subLis.length) lis.push(...subLis);
+            }
+          });
+          if (lis.length) boxHtml.push(`<div class="exp-box"><div class="exp-box-title">${escapeHtml(box.title)}</div><ul class="exp-list">${lis.join("")}</ul></div>`);
         });
-        if (lis.length) boxHtml.push(`<div class="exp-box"><div class="exp-box-title">${escapeHtml(box.title)}</div><ul class="exp-list">${lis.join("")}</ul></div>`);
-      });
-      const storeMissing = Array.isArray(exp._missing_countries) ? exp._missing_countries.map(c => CODE_TO_FULL_NAME[String(c).toUpperCase()] || c) : [];
-      const allMissing = [...new Set([...missingNames, ...storeMissing])];
-      const noteHtml = allMissing.length ? `<div class="expectations-note">No recent policy/news summary available for (${allMissing.length}): ${escapeHtml(allMissing.join(", "))}.</div>` : "";
-      document.getElementById("ratesExpectationsPanel").innerHTML = (boxHtml.length ? `<div class="expectations-grid">${boxHtml.join("")}</div>` : `<div class="muted">No policy takeaways available in current data.</div>`) + noteHtml;
+        const storeMissing = Array.isArray(exp._missing_countries) ? exp._missing_countries.map(c => CODE_TO_FULL_NAME[String(c).toUpperCase()] || c) : [];
+        const allMissing = [...new Set([...missingNames, ...storeMissing])];
+        const noteHtml = allMissing.length ? `<div class="expectations-note">No recent policy/news summary available for (${allMissing.length}): ${escapeHtml(allMissing.join(", "))}.</div>` : "";
+        document.getElementById("ratesExpectationsPanel").innerHTML = (boxHtml.length ? `<div class="expectations-grid">${boxHtml.join("")}</div>` : `<div class="muted">No policy takeaways available in current data.</div>`) + noteHtml;
+      }
 
+      const polGroups = (d && d.takeaways && d.takeaways.policy_groups) || {};
+      const polGroupOrder = [
+        "NORTH_AMERICA", "EURO_AREA", "REST_OF_EUROPE",
+        "APAC_DM", "APAC_EM", "MENA", "LATAM",
+      ];
+      const pgHtml = polGroupOrder
+        .map(gid => polGroups[gid])
+        .filter(g => g && g.text)
+        .map(g =>
+          `<div class="exp-box"><div class="exp-box-title">${escapeHtml(g.label || "")}${g.stance ? ` · ${escapeHtml(g.stance)}` : ""}</div><div>${escapeHtml(g.text)}</div></div>`
+        );
+
+      if (pgHtml.length) {
+        const missing = Array.isArray(d.takeaways.policy_missing) ? d.takeaways.policy_missing : [];
+        const note = missing.length
+          ? `<div class="expectations-note">No recent policy/news summary available for (${missing.length}): ${escapeHtml(missing.join(", "))}.</div>`
+          : "";
+        document.getElementById("ratesExpectationsPanel").innerHTML =
+          `<div class="expectations-grid">${pgHtml.join("")}</div>${note}`;
+      } else {
+        const exp = (d && d.country_policy_expectations) || {};
+        const missingNames = [];
+        const boxHtml = [];
+        RATES_EXPECTATION_BOXES.forEach(box => {
+          const lis = [];
+          box.entries.forEach(entry => {
+            const hit = pickPolicyEntry(exp, entry);
+            const subLis = (entry.subCodes || []).map(sc => {
+              const subHit = exp[sc.code] && exp[sc.code].policy_summary ? exp[sc.code] : null;
+              if (!subHit) { missingNames.push(sc.label || CODE_TO_FULL_NAME[sc.code] || sc.code); return ""; }
+              return `<li><strong>${escapeHtml(sc.label)}:</strong> ${escapeHtml(subHit.policy_summary)}</li>`;
+            }).filter(Boolean);
+            if (hit) {
+              lis.push(`<li><strong>${escapeHtml(entry.label)}:</strong> ${escapeHtml(hit.policy_summary)}${subLis.length ? `<ul class="exp-sublist">${subLis.join("")}</ul>` : ""}</li>`);
+            } else {
+              missingNames.push(entry.label || CODE_TO_FULL_NAME[entry.code] || entry.code);
+              if (subLis.length) lis.push(...subLis);
+            }
+          });
+          if (lis.length) boxHtml.push(`<div class="exp-box"><div class="exp-box-title">${escapeHtml(box.title)}</div><ul class="exp-list">${lis.join("")}</ul></div>`);
+        });
+        const storeMissing = Array.isArray(exp._missing_countries) ? exp._missing_countries.map(c => CODE_TO_FULL_NAME[String(c).toUpperCase()] || c) : [];
+        const allMissing = [...new Set([...missingNames, ...storeMissing])];
+        const noteHtml = allMissing.length ? `<div class="expectations-note">No recent policy/news summary available for (${allMissing.length}): ${escapeHtml(allMissing.join(", "))}.</div>` : "";
+        document.getElementById("ratesExpectationsPanel").innerHTML = (boxHtml.length ? `<div class="expectations-grid">${boxHtml.join("")}</div>` : `<div class="muted">No policy takeaways available in current data.</div>`) + noteHtml;
+      }
+      
       renderSovereignCurveChart(d);
     }
 
