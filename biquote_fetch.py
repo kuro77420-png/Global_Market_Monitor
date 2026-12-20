@@ -273,20 +273,19 @@ def format_ist_display(dt_utc: datetime.datetime | None, time_mode: str) -> str:
         return dt_ist.strftime("%d %b %Y")
     return dt_ist.strftime("%d %b %Y, %I:%M %p IST")
 
-
 def classify_event_type(indicator: str, sector: str) -> str:
     sec_low = clean_txt(sector).lower()
     if INTEREST_RATE_DECISION_RE.search(indicator):
         return "Policy Rate"
     if PMI_RE.search(indicator) or sec_low in ("consumer", "business", "housing"):
         return "Sentiment"
-    if sec_low == "prices":
+    if sec_low == "prices" or re.search(r"\bprice?\b", indicator, re.I):
         return "Inflation"
     if GDP_RE.search(indicator) or sec_low == "gdp":
         return "GDP"
-    if sec_low == "jobs" or UNEMPLOYMENT_RE.search(indicator):
+    if sec_low == "jobs":
         return "Labor"
-        return "Others"
+    return "Others"
 
 
 def evaluate_event_rules(
