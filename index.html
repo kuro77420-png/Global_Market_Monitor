@@ -31,6 +31,18 @@
       --muted: #5a6475;
       --accent: #b45309;
       --accent-soft: #fde8cd;
+      --c-markets: #b45309;
+      --c-markets-bg: #f6ede4;
+      --c-markets-active: #fdf4ea;
+      --c-rates: #0f766e;
+      --c-rates-bg: #e4f1ef;
+      --c-rates-active: #f1faf8;
+      --c-calendar: #0369a1;
+      --c-calendar-bg: #e3eef6;
+      --c-calendar-active: #f0f8fd;
+      --c-news: #7c3aed;
+      --c-news-bg: #eee8fa;
+      --c-news-active: #f7f4fd;
       --pos: #15803d;
       --neg: #b91c1c;
       --c-1d: #475569;
@@ -136,20 +148,61 @@
       margin: 0 0 6px;
     }
     .tab-btn {
-      min-height: 35px;
+      min-height: 36px;
       background: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
+      border-bottom: 3px solid transparent;
       border-radius: 8px;
       padding: 6px 4px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .tab-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
+    .tab-btn[data-tab="markets"] {
+      background: var(--c-markets-bg);
+      color: var(--c-markets);
+      border-color: rgba(180, 83, 9, 0.35);
+    }
+    .tab-btn[data-tab="markets"].active {
+      background: var(--c-markets-active);
+      border-color: var(--c-markets);
+      border-bottom-width: 4px;
+      box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.25);
+    }
+    .tab-btn[data-tab="rates"] {
+      background: var(--c-rates-bg);
+      color: var(--c-rates);
+      border-color: rgba(15, 118, 110, 0.35);
+    }
+    .tab-btn[data-tab="rates"].active {
+      background: var(--c-rates-active);
+      border-color: var(--c-rates);
+      border-bottom-width: 4px;
+      box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.25);
+    }
+    .tab-btn[data-tab="calendar"] {
+      background: var(--c-calendar-bg);
+      color: var(--c-calendar);
+      border-color: rgba(3, 105, 161, 0.35);
+    }
+    .tab-btn[data-tab="calendar"].active {
+      background: var(--c-calendar-active);
+      border-color: var(--c-calendar);
+      border-bottom-width: 4px;
+      box-shadow: inset 0 0 0 1px rgba(3, 105, 161, 0.25);
+    }
+    .tab-btn[data-tab="news"] {
+      background: var(--c-news-bg);
+      color: var(--c-news);
+      border-color: rgba(124, 58, 237, 0.35);
+    }
+    .tab-btn[data-tab="news"].active {
+      background: var(--c-news-active);
+      border-color: var(--c-news);
+      border-bottom-width: 4px;
+      box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.25);
     }
 
     .chip, .slicer-select {
@@ -290,7 +343,7 @@
     }
 
     /* 2.0 MARKETS TAB STYLES */
-    #tab-markets { --tab-accent: #b45309; }
+    #tab-markets { --tab-accent: var(--c-markets); }
     .markets-subbar, .rates-subbar {
       display: none;
       align-items: center;
@@ -366,7 +419,7 @@
     .src-bracket { color: var(--tab-accent); text-decoration: none; font-weight: 600; font-size: calc(12px * var(--tab-scale)); margin-left: 4px; white-space: nowrap; }
 
     /* 3.0 RATES TAB STYLES (+15% column widths for Policy..CDS 6M) */
-    #tab-rates { --tab-accent: #0f766e; }
+    #tab-rates { --tab-accent: var(--c-rates); }
     #tab-rates .scroll-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
     #tab-rates .scroll-table-wrap table { min-width: 1760px; border-collapse: separate; border-spacing: 0; font-size: calc(13.5px * var(--tab-scale)); }
     #tab-rates .scroll-table-wrap th, #tab-rates .scroll-table-wrap td {
@@ -415,7 +468,7 @@
     .cf-neg-3 { background-color: rgba(185, 28, 28, 0.36) !important; color: #450a0a; }
 
     /* 4.0 CALENDAR TAB STYLES */
-    #tab-calendar { --tab-accent: #0369a1; }
+    #tab-calendar { --tab-accent: var(--c-calendar); }
     #tab-calendar .chip.active { background: var(--tab-accent); border-color: var(--tab-accent); }
     #tab-calendar .action-btn { background: var(--tab-accent); border-color: var(--tab-accent); }
     .cal-sticky-head {
@@ -441,7 +494,7 @@
     #tab-calendar tr.cal-up td { background: var(--tint-soft); }
 
     /* 5.0 NEWS TAB STYLES */
-    #tab-news { --tab-accent: #7c3aed; }
+    #tab-news { --tab-accent: var(--c-news); }
     #tab-news .chip.active { background: var(--tab-accent); border-color: var(--tab-accent); }
     .news-sticky-head {
       position: sticky;
@@ -452,13 +505,10 @@
       margin-bottom: 4px;
       border-bottom: 1px solid var(--border);
     }
-    .news-filters-wrap { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; }
-    .news-filters-rows { flex: 1 1 auto; min-width: 0; }
-    .load-more-side-btn {
-      flex: 0 0 auto;
-      min-width: 84px;
-      padding: 6px 10px;
-      border-radius: 8px;
+    .load-more-btn {
+      min-height: 28px;
+      padding: 4px 12px;
+      border-radius: 7px;
       border: 1px solid var(--tab-accent);
       background: var(--tab-accent);
       color: var(--panel-alt);
@@ -752,35 +802,33 @@
     <section id="tab-news" class="tab-panel">
       <div class="card">
         <div class="news-sticky-head">
-          <h2>Curated News &amp; Credit Ratings</h2>
+          <div class="card-title-row">
+            <h2>Curated News &amp; Credit Ratings</h2>
+            <button type="button" class="load-more-btn" id="loadMoreBtn">Load more</button>
+          </div>
           <div class="sec-desc" id="newsDesc">Showing 0 of 0 items</div>
-          <div class="news-filters-wrap">
-            <div class="news-filters-rows">
-              <div class="filter-row" id="regionFilters">
-                <span class="filter-label">Region:</span>
-                <button type="button" class="chip active" data-region="ALL">ALL</button>
-                <button type="button" class="chip" data-region="NTAM">NTAM</button>
-                <button type="button" class="chip" data-region="EURO">EURO</button>
-                <button type="button" class="chip" data-region="MENA">MENA</button>
-                <button type="button" class="chip" data-region="APAC">APAC</button>
-                <button type="button" class="chip" data-region="LTAM">LTAM</button>
-                <button type="button" class="chip" data-region="OTH">OTH</button>
-              </div>
-              <div class="filter-row" id="topicFilters">
-                <span class="filter-label">Topic:</span>
-                <button type="button" class="chip active" data-topic="ALL">ALL</button>
-                <button type="button" class="chip" data-topic="MACRO">MACRO</button>
-                <button type="button" class="chip" data-topic="RATE">RATE</button>
-                <button type="button" class="chip" data-topic="BOND">BOND</button>
-                <button type="button" class="chip" data-topic="CRCY">CRCY</button>
-                <button type="button" class="chip" data-topic="CMDY">CMDY</button>
-                <button type="button" class="chip" data-topic="CRED">CRED</button>
-                <button type="button" class="chip" data-topic="EQTY">EQTY</button>
-                <button type="button" class="chip" data-topic="OTLK">OTLK</button>
-                <button type="button" class="chip" data-topic="OTH">OTH</button>
-              </div>
-            </div>
-            <button type="button" class="load-more-side-btn" id="loadMoreBtn">Load<br />more</button>
+          <div class="filter-row" id="regionFilters">
+            <span class="filter-label">Region:</span>
+            <button type="button" class="chip active" data-region="ALL">ALL</button>
+            <button type="button" class="chip" data-region="NTAM">NTAM</button>
+            <button type="button" class="chip" data-region="EURO">EURO</button>
+            <button type="button" class="chip" data-region="MENA">MENA</button>
+            <button type="button" class="chip" data-region="APAC">APAC</button>
+            <button type="button" class="chip" data-region="LTAM">LTAM</button>
+            <button type="button" class="chip" data-region="OTH">OTH</button>
+          </div>
+          <div class="filter-row" id="topicFilters">
+            <span class="filter-label">Topic:</span>
+            <button type="button" class="chip active" data-topic="ALL">ALL</button>
+            <button type="button" class="chip" data-topic="OTLK">OTLK</button>
+            <button type="button" class="chip" data-topic="MACRO">MACRO</button>
+            <button type="button" class="chip" data-topic="CRED">CRED</button>
+            <button type="button" class="chip" data-topic="RATE">RATE</button>
+            <button type="button" class="chip" data-topic="BOND">BOND</button>
+            <button type="button" class="chip" data-topic="CRCY">CRCY</button>
+            <button type="button" class="chip" data-topic="CMDY">CMDY</button>
+            <button type="button" class="chip" data-topic="EQTY">EQTY</button>
+            <button type="button" class="chip" data-topic="OTH">OTH</button>
           </div>
         </div>
         <div id="newsList"></div>
@@ -815,7 +863,7 @@
     const NO_POLICY_GAP_CODES = new Set(["FR", "IT", "ES"]);
     const EQ_GROUP_ORDER = ["Global", "North America", "Europe", "MENA", "APAC", "Volatility"];
     const NEWS_REGIONS = ["NTAM", "EURO", "MENA", "APAC", "LTAM", "OTH"];
-    const NEWS_TOPICS = ["MACRO", "RATE", "BOND", "CRCY", "CMDY", "CRED", "EQTY", "OTLK", "OTH"];
+    const NEWS_TOPICS = ["OTLK", "MACRO", "CRED", "RATE", "BOND", "CRCY", "CMDY", "EQTY", "OTH"];
     const CHART_TENORS = ["1M", "2M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
     const TABLE_TENORS = ["3M", "1Y", "2Y", "5Y", "10Y", "30Y"];
     const SOV_CURVE_TENORS = ["3M", "6M", "1Y", "3Y", "5Y", "7Y", "10Y", "20Y"];
@@ -981,7 +1029,6 @@
             r.pct_1y = st.pct_1y;
             updatedAny = true;
           } else if (r.as_of && String(r.as_of) > String(asOfIso)) {
-            // Prevent showing a newer/latest date when history store isn't available
             r.as_of = asOfIso;
           }
         });
@@ -1434,12 +1481,12 @@
       const bar = document.getElementById("sovCurveInspectBar");
       if (!tenor || !byT || !byT[tenor]) { bar.innerHTML = "Select a country and tap any dot on the curve to inspect."; return; }
       if (STATE.sovMode === "countries") {
-        const parts = [`<strong>${escapeHtml(country)} ${escapeHtml(tenor)}</strong>: ${fmtNum(byT[tenor].yield_pct, 2, "%")}`];
+        const parts = [`<strong>${escapeHtml(country)}</strong>: ${fmtNum(byT[tenor].yield_pct, 2, "%")}`];
         compList.forEach(cName => {
           const cr = (compMaps[cName] || {})[tenor];
-          parts.push(`<strong>${escapeHtml(cName)} ${escapeHtml(tenor)}</strong>: ${cr && cr.yield_pct != null ? fmtNum(cr.yield_pct, 2, "%") : "--"}`);
+          parts.push(`<strong>${escapeHtml(cName)}</strong>: ${cr && cr.yield_pct != null ? fmtNum(cr.yield_pct, 2, "%") : "--"}`);
         });
-        bar.innerHTML = parts.join(" · ");
+        bar.innerHTML = `<strong>${escapeHtml(tenor)}</strong> · ${parts.join(" · ")}`;
         return;
       }
       const c = byT[tenor];
