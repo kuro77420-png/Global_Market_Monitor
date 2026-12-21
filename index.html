@@ -1311,10 +1311,10 @@
       return "Global";
     }
 
-    function renderPctRowCells(r, asOf, isCurrency = false, decimals = null) {
+    function renderPctRowCells(r, asOf, isCurrency = false, decimals = null, showDetail = true) {
       const lbl = formatStaleLabel(r.name, r.as_of, asOf);
       const valStr = decimals !== null ? fmtComma(r.current, decimals) : (isCurrency ? fmtNum(r.current, 2) : fmtComma(r.current, 0));
-      const detailHtml = r.detail ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
+      const detailHtml = (showDetail && r.detail) ? ` <span class="muted">(${escapeHtml(r.detail)})</span>` : "";
       return `<tr><td title="${escapeHtml(lbl)}">${escapeHtml(lbl)}${detailHtml}</td><td>${valStr}</td><td>${fmtSigned(r.pct_1d, 1, "%")}</td><td>${fmtSigned(r.pct_1w, 1, "%")}</td><td>${fmtSigned(r.pct_1m, 1, "%")}</td><td>${fmtSigned(r.pct_3m, 1, "%")}</td><td>${fmtSigned(r.pct_1y, 1, "%")}</td></tr>`;
     }
 
@@ -1419,7 +1419,7 @@
           const list = groupedEq[grp];
           if (!list.length) return;
           eqHtml.push(`<tr class="grp-row"><td colspan="7">${escapeHtml(grp)} (${list.length})</td></tr>`);
-          list.forEach(r => eqHtml.push(renderPctRowCells(r, eqAsOf, false)));
+          list.forEach(r => eqHtml.push(renderPctRowCells(r, eqAsOf, false, null, false)));
         });
         document.getElementById("eqBody").innerHTML = eqHtml.join("");
       }
