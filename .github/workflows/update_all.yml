@@ -41,12 +41,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests feedparser yfinance beautifulsoup4 playwright
 
-      - name: Install Playwright Chromium (every ~6h window or seed)
-        if: >-
-          github.event.inputs.seed_history == 'true' ||
-          github.event.schedule == '30 1 * * *' ||
-          github.event.schedule == '30 7 * * *' ||
-          github.event.schedule == '30 13 * * *'
+      - name: Install Playwright Chromium
         run: python -m playwright install --with-deps chromium
 
       - name: Run section fetchers
@@ -57,11 +52,7 @@ jobs:
           GITHUB_SCHEDULE: ${{ github.event.schedule }}
         run: |
           python fed_fetch.py
-          if [ "${SEED_HISTORY}" = "true" ] || [ "${GITHUB_EVENT_NAME}" != "schedule" ] || [ "${GITHUB_SCHEDULE}" = "30 1 * * *" ] || [ "${GITHUB_SCHEDULE}" = "30 7 * * *" ] || [ "${GITHUB_SCHEDULE}" = "30 13 * * *" ]; then
-            python wgb_fetch.py
-          else
-            echo "Skipping wgb_fetch.py outside ~6h WGB window"
-          fi
+          python wgb_fetch.py
           python yfinance_fetch.py
           python biquote_fetch.py
           python news_fetch.py
