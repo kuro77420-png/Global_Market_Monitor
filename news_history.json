@@ -1,9 +1,9 @@
 {
   "meta": {
-    "rotation": 165,
-    "last_updated_ist": "26 Dec 2026, 07:35 PM IST",
-    "last_updated_utc": "2026-12-26T14:05:28.635224+00:00",
-    "total_items": 1300,
+    "rotation": 166,
+    "last_updated_ist": "26 Dec 2026, 08:32 PM IST",
+    "last_updated_utc": "2026-12-26T15:02:01.218363+00:00",
+    "total_items": 1303,
     "pending_items": 0,
     "schema_version": 7,
     "retention_days": 45,
@@ -97,38 +97,36 @@
     },
     "diagnostics": {
       "seed_history": false,
-      "queries_run": 28,
-      "rss_raw_entries": 1074,
-      "rss_candidates": 505,
+      "queries_run": 26,
+      "rss_raw_entries": 988,
+      "rss_candidates": 481,
       "per_query_candidates": {
         "us_rates": 35,
-        "cb_global": 41,
         "eu_uk_bonds": 1,
-        "india_macro": 42,
+        "india_macro": 49,
         "ratings_sov": 6,
-        "gcc_bank_ratings": 1,
-        "ratings_agency": 6,
+        "gcc_bank_ratings": 0,
+        "ratings_agency": 5,
         "credit_events": 13,
-        "cds_spreads": 22,
-        "gcc_debt_eq": 6,
+        "cds_spreads": 20,
+        "gcc_debt_eq": 5,
         "commodities_global": 29,
-        "fx": 20,
-        "equities": 26,
-        "macro_data": 33,
-        "macro_news": 42,
-        "outlook": 42,
+        "fx": 25,
+        "equities": 24,
+        "macro_data": 34,
+        "macro_news": 43,
+        "outlook": 40,
         "geopolitics": 47,
-        "gcc_sa": 12,
+        "gcc_sa": 15,
         "gcc_ae": 5,
-        "gcc_qa": 2,
+        "gcc_qa": 3,
         "gcc_kw": 18,
         "gcc_om": 2,
-        "gcc_bh": 2,
-        "t3_ca": 6,
-        "t3_chnose": 11,
-        "t3_ezmembers": 17,
-        "t3_ltam": 8,
-        "t3_egtr": 10
+        "gcc_bh": 1,
+        "t3_cn": 13,
+        "t3_jp": 26,
+        "t3_kr": 14,
+        "t3_aunz": 8
       },
       "prune": {
         "expired": 0,
@@ -136,27 +134,29 @@
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 375,
-        "merged_silent": 3,
+        "seen": 350,
+        "merged_silent": 6,
         "merged_refresh": 0,
-        "rejected_dup": 91,
-        "accepted": 36
+        "rejected_dup": 87,
+        "accepted": 38
       },
       "triage": {
         "triaged_batches": 3,
-        "kept_from_pending": 3,
+        "kept_from_pending": 5,
         "retriaged_kept": 0,
         "rejected": 33,
         "pending_expired": 0,
-        "dedupe_removed": 3,
+        "dedupe_removed": 2,
         "pending_left": 0
       },
       "takeaways": {
-        "sections_regenerated": 3,
-        "policy_groups_regenerated": 1
+        "sections_regenerated": 4,
+        "policy_groups_regenerated": 0
       },
-      "errors": [],
-      "elapsed_sec": 54.6
+      "errors": [
+        "RSS cb_global: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22central%20bank%22%20OR%20%22policy%"
+      ],
+      "elapsed_sec": 58.1
     },
     "last_manual_maintenance": {
       "ran_at_ist": "25 Dec 2026, 04:30 PM IST",
@@ -182,6 +182,35 @@
     }
   },
   "items": [
+    {
+      "id": "0b53757d72aa7608",
+      "origin": "rss",
+      "title": "Can Ukraine and EU endure another year of Russia's war?",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPZUEzZjBMTnFHeGZ4Sk5JMlh0VnAtdzFiUTBFMFY3d1JaSU1EV21RZTVIRmVQVFZZa1p4UkZtZTFPRW9PS3c2WXdtUVlYekZjWmJpZTlvbXdyZXBxY09qQVgyOXdBU2dhdVRlVzlIOTk1N0ZodFUxWjBPX3phWE5oSW9INlZGazBVcXltRzE0NWQ2U3hU",
+      "source": "DW.com",
+      "domain": "dw.com",
+      "tier": 3,
+      "ts_epoch": 1798294864,
+      "published_ist": "26 Dec 2026, 07:51 PM IST",
+      "country": "EU",
+      "topic": "OTH",
+      "region": "EURO",
+      "tags": [
+        "War"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798297321,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "Assessments highlight ongoing challenges for Ukraine and the European Union as the war with Russia persists into another year. Geopolitical and fiscal strains continue to weigh heavily on regional stability and support mechanisms.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
     {
       "id": "232c32734fd34eb9",
       "origin": "rss",
@@ -467,7 +496,8 @@
         "395a86aef958af02",
         "a0e9c3794e81758a",
         "f878befcd8e02e54",
-        "76416445bf26b8fb"
+        "76416445bf26b8fb",
+        "45c9b9fe3f56d963"
       ],
       "related_sources": [
         {
@@ -680,12 +710,17 @@
         {
           "source": "Daily Sitka Sentinel",
           "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPQndIM05jUmp4VDJhVXlNa0VhcXRGNDJ4cF9pWjB2VE0xLXU2clFEWGdxOVV5WlJURTR2VFR2T0VsYTkzbm5MUkp2aWhzQWdrU1AzX2pGOUpteHZIOU1HMnpXOGU3aEJKdV9tU1ltNkE2QTdELTdFXzFXLUY4dkVmLUlLWk9HQkNzNGhsVnl1dVkxUjJFSExOalptWE5GSV9LT1dKMzFmeXNsbjF4YVo3c0lnUk1BOU5ELVZKYWpYLWF0VnJjVzRtaFZ5OEpLMzdHWW9nekZxdw"
+        },
+        {
+          "source": "myMotherLode.com",
+          "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQRFBodURRQlhkeFQ5VWF5Y0NXQ2hpOWpycVB0NHBjMzhtWGg5TjFuZ2FnRFlMdWJkdVg0bVpsMlE1RV9nTHZqb2p4TEFRWFYxVmVTLVFYSklNbTFTVEtPOGFIaDl5RXV1bXhNWGM2aUFNdS0tSVFCN0lmMVo1QUtoRTc0WkhBX0RxTE5EQlVxMmRnVlBwb0M5YVp0VmpYZ2FyUzJISjlmTE9Rd2REajJuSXJaX2JvQVlObVZQM1dIU1pDTURzOFhLWmo5OUZ5N25fZEJfYk44WlAyYVpJS1lleEVUQdIB6AFBVV95cUxPUUhrTnNzb2ZUZkhHTC02N1FwemZHVm5YZ2laYVUycFJ4VzlqQlRlbmZnVEM2YVU2OW0wQW5zMEl3TDl1OVNiQkxaR1loUl80V3pXa1h3eHhRd2FaZUs0WUgwRmU0T01WOFNjWUpaT1lkdi1icDlaa0owaHpEWTVTTE00aEloM0w2UEU4aUNDaUQ3U1NwNWNTWjZZLTY4YjNXU2lINmNoSzJ0emZucHlXc2tzVmE3M1RUSHJva2o3Qmd4Z3MwZi1DVHpjUnpCTVdEb09KcVFvZWgzVFBOcFNOeEZ6bVdLMFlY"
         }
       ],
-      "corr": 2,
+      "corr": 3,
       "merged_ids": [
         "1ebe28e3e137d914",
-        "fa3ee3e47fc80820"
+        "fa3ee3e47fc80820",
+        "0e69d228c3f779bc"
       ]
     },
     {
@@ -928,6 +963,35 @@
       "corr": 0
     },
     {
+      "id": "a9a37df57bd86fca",
+      "origin": "rss",
+      "title": "RBI and NPCI Strengthen Banking Cyber Defences Amid Rising AI Threats",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE43ZzVKUVFqNjhEUnQ5UjYwT21hNFFCemJ5aVRKYjBhcHRSMHpheTc4a3U3bkJUMXV3TGRHSGxRTGYybU1aZUhLOUhQMUdVX2FNdEd6S3lxQnVIMlgtdHRsLWl6ZDlUZw",
+      "source": "The 420.in",
+      "domain": "the420.in",
+      "tier": 3,
+      "ts_epoch": 1798271148,
+      "published_ist": "26 Dec 2026, 01:15 PM IST",
+      "country": "IN",
+      "topic": "OTH",
+      "region": "APAC",
+      "tags": [
+        "Bank"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798297321,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "The central bank and regulatory bodies are strengthening cybersecurity defenses across the banking sector to combat rising AI-driven threats. Financial institutions are increasing technological investments to safeguard critical payment infrastructure.",
+      "summarized": true,
+      "corporate": false,
+      "bank": "RBI",
+      "v": 7
+    },
+    {
       "id": "020026ba9742af12",
       "origin": "rss",
       "title": "Sudan says alleged Ethiopian ‘aggression’ through RSF is ‘declaration of war’",
@@ -1109,6 +1173,36 @@
       "corr": 0
     },
     {
+      "id": "a82a6611cdbced96",
+      "origin": "rss",
+      "title": "Fed’s favored inflation measure shows prices climbed 3.8% last month, above central bank’s target",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMihAJBVV95cUxQR2ZXVi12TFdDTjdnd1lKd1M2Y0t5MWhPeU5ZcmxOOTZLdWl1QzlBZmpMVFpUcWwxTWlaelFGN2tkQlVueUVSMlo4ZlZYdFo2RDJhTl8yMkNDRnRtMVVWcTdic2xMZXV0VnNScFhxVEVlcjRHMjZ1eWtIcUsxU1dHcWxlT2FpZlpSRFNWLXRTS3c2dFV3RTdaNVJRcngyZWJDS09GaUlobEFRUENxQkg3d2IwZm9GdERvVU5KSlJDa3hlNlVmTjV0bjk2bHliVDJlWHVKSFdRenNLaHQ3VmlfNW82RlFqbVJ2Ym9ITVgyajh0LUtRWDFpLTk1NzhLWjBoY3pSag",
+      "source": "Griffin Daily News",
+      "domain": "griffindailynews.com",
+      "tier": 3,
+      "ts_epoch": 1798261200,
+      "published_ist": "26 Dec 2026, 10:30 AM IST",
+      "country": "US",
+      "topic": "MACRO",
+      "region": "NTAM",
+      "tags": [
+        "Inflation",
+        "Policy Rate"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798297321,
+      "importance_base": 3,
+      "importance": 3,
+      "event_date": "",
+      "summary": "The Federal Reserve's preferred inflation gauge showed prices climbing 3.8% annually last month, remaining well above the central bank's 2% target. The persistent price pressure complicates the policy outlook for future rate cuts.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
       "id": "88b3de6513bb110f",
       "origin": "rss",
       "title": "India's economic activity growth hits 13-month low of 6.7% in November; Q3 FY27 GDP likely to cool: ICRA",
@@ -1226,7 +1320,8 @@
       "merged_ids": [
         "88240f243c297fb4",
         "f089fb14c01d29cd",
-        "29f0d4e00288aec7"
+        "29f0d4e00288aec7",
+        "c6d92a6cccc0f925"
       ],
       "related_sources": [
         {
@@ -1240,9 +1335,13 @@
         {
           "source": "Tekedia",
           "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPNXZEQU9Ma29KSkkycjY4d2FyZmJBQ2JwLXpIYTVJd0p5WFVfVklCaEtYU0I5T2p0ajRCdnVGdThiLVlvcHF6VkFFTVhlSXMyY19ZY0JWX2tzaFdTN0hTZmtjckx6QXByS2J2aFRCcVRDcldIeE1SdW1wcWxpalV3MzVKdXNtekNsbEttWEdLZ2NvUEFKMG9VR2FiSTNjY1dI"
+        },
+        {
+          "source": "Industry Odisha",
+          "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaXJmRXlzcHlSSFN5NGJOdlUtdGVfZ0dXUGlHX21LaTg1dmdqcUZ3RGcxQ0ZrYUl4bDFJNEdCanRDTWNmUDFjZ09nMVJTcS1wSW9lNFpFek4yblh1NDlzNG56dXNRTUQ3RHEwX3R2aTdPdXZOandrSTA2RHkxSmV0WFRpVWdNQnJ6anRPUG5sZkV6WHRjNXp1V0hQTG95RTZXWjJnREdCekM"
         }
       ],
-      "corr": 3
+      "corr": 4
     },
     {
       "id": "3b7c46c6113fbdec",
@@ -1349,7 +1448,8 @@
           "source": "Telangana Today",
           "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9nTjFiRjlLSHRDR1p1cG05TmNxSTBKcmh3bzFOUmdZcXl6M2tkdjg1NHhuZEotUy1TdlRfVy1wVEt3T1hjOE00MFJQdDFvaTRyNjkyNGxROWUyNzNEeWVBQWdmX0Q5WmJhVnZWaA"
         }
-      ]
+      ],
+      "corr": 2
     },
     {
       "id": "3c06cfce5c9e21c0",
@@ -1654,11 +1754,16 @@
         {
           "source": "IntelliNews",
           "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNFk2WmVsZi1fSU44UnFESFVZbHIxaExzTFQ1RU5tVGJMNWk2TG1UQVF2VXF1bVdpelZsRWo1VDd3TkItQzVlbnhXYjZYaGxrMXh0aTd0bndqbWpEV1BvYU1PNHRNY2paUnp6NHNib3dUMDdrZG9fTlVFQ0ZvMFdSeXlBTUUtZmVyZm9DSmczM21BU1JVbjMtVXdBWHllelpmYUROV0tsZjF2UDQ"
+        },
+        {
+          "source": "Jordan News",
+          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPRmpDSy1zT3liZDRaVVYwbFh0NmVMX3VjNE9nU2g5by11QmdISUpGNkZvWW9mYnlYUTY2VDNKZTQ3VDl5dUlDMVhnNFpiTjV6VnRISjRYZExkbzdFamVwUjFaeWFZWDg1RVNZcnUyQktOZHFyLXp3VU9lNzlGNV9xUDdUenBlOGVuTGloMVJKN2p3U21VSlJ1UWJ6SGtDel9TcHltWVJhdjltZmdXLUd1bkhnRQ"
         }
       ],
       "corr": 0,
       "merged_ids": [
-        "82d72348e0adf825"
+        "82d72348e0adf825",
+        "c4ec4932fcbbb1b2"
       ]
     },
     {
@@ -2153,13 +2258,13 @@
       "corr": 3
     },
     {
-      "id": "49d106efef69df84",
+      "id": "5ae00ca9edbf825e",
       "origin": "rss",
-      "title": "How the Iran war reshaped Gulf economies in 2026",
+      "title": "Democrats Risk Owning Trump's Iran War Disaster if They End It Too Soon",
       "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxON2xwejRiRjl3eHo5dVhjb1dnZDNZU2FaSnRaaUlBZ2dVbVRPVXNaZDlyXzljUERGbk9XZFRNcTFMaEN0NzJCaXFYMnVieE9ya3hYOER6QmE3MzY1N0h2UHFweXpORWJ2TEtuTlY4Y2FtOWVJRnFwd2dDbFlFY0l4X1NnT1lkbVd6djJELTlxMA",
-      "source": "Al-Monitor",
-      "domain": "al-monitor.com",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQM3l5SVlCTmdXdjB3aWlWaXpHWThOSW9iOUZ2aGlVWC10dVAwVnc3REM0TFZYLU5hLXFPWTJqejFBZGFaeklVcGg5bm5RSFBUd19pZWFXRm9aam4zcERNVGN4dnRNS2ZiVVNQazlJYnVlNW9OamlwZ2QzLXQwV3QzNHpZU1E",
+      "source": "The Fulcrum",
+      "domain": "thefulcrum.us",
       "tier": 3,
       "ts_epoch": 1798226148,
       "published_ist": "26 Dec 2026, 12:45 AM IST",
@@ -2171,11 +2276,11 @@
       ],
       "commodity": null,
       "triage_flag": "done",
-      "queued_ts": 1798270432,
+      "queued_ts": 1798297321,
       "importance_base": 2,
       "importance": 2,
       "event_date": "",
-      "summary": "Regional conflicts and the ongoing Iran war significantly reshaped Gulf economies throughout 2026. The geopolitical friction impacted trade routes, energy exports, and regional sovereign credit profiles.",
+      "summary": "Political debates intensify over the long-term strategic consequences and exit strategies regarding military engagements involving Iran. Policymakers face risks associated with managing ongoing Middle East conflicts.",
       "summarized": true,
       "corporate": false,
       "bank": null,
@@ -2183,7 +2288,8 @@
       "merged_ids": [
         "99b8bbf9d1f67e51",
         "153cc65324b10218",
-        "0dbd6f9e0cd1b80a"
+        "0dbd6f9e0cd1b80a",
+        "49d106efef69df84"
       ],
       "related_sources": [
         {
@@ -2197,9 +2303,12 @@
         {
           "source": "Türkiye Today",
           "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNMGJfQTRvS2ZtZzhjSTNpWllzbVRPcFByR3lfZUlNTFI0czlVendRMy11SlBTcWZQRGtQQkxLc3hLMlVtY2NGWUlfVVozZWJ4LUxfQURTbzFJWFRvYURuWXVRMVVNTE9KVjZyV3pPLWJQNXYyZmNNSFNEczlRU2FaNUszZnhaU01WN0thNUxRakhnQ01VZTlaaVhPaWh3dw"
+        },
+        {
+          "source": "Al-Monitor",
+          "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxON2xwejRiRjl3eHo5dVhjb1dnZDNZU2FaSnRaaUlBZ2dVbVRPVXNaZDlyXzljUERGbk9XZFRNcTFMaEN0NzJCaXFYMnVieE9ya3hYOER6QmE3MzY1N0h2UHFweXpORWJ2TEtuTlY4Y2FtOWVJRnFwd2dDbFlFY0l4X1NnT1lkbVd6djJELTlxMA"
         }
-      ],
-      "corr": 3
+      ]
     },
     {
       "id": "decd880957724388",
@@ -50133,237 +50242,6 @@
   "pending": [],
   "rejected": [
     {
-      "id": "3ad3c537a1fbf30f",
-      "title": "Global markets mixed after US tech selloff, oil surge ahead of data",
-      "ts_epoch": 1798017354,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "4b9aac4d8347ab2f",
-      "title": "Moody's Affirms Credit Ratings of Freedom Holding's Insurance Subsidiaries with Stable Outlooks",
-      "ts_epoch": 1798017100,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "62b364d725fc3bee",
-      "title": "Asian currencies mostly weaken as dollar firms ahead of U.S. inflation data",
-      "ts_epoch": 1798016545,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "b2b6b4ef8ef9a173",
-      "title": "RBI has not announced that existing CTS cheque books will become invalid from 01 January 2027",
-      "ts_epoch": 1798016202,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "9b71d8ca4dca1a22",
-      "title": "Danske Bank Projects Riksbank Hikes Into June 2027",
-      "ts_epoch": 1798016170,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "ee4ac66841cc8727",
-      "title": "Ohio regulators OK two new data center tariffs",
-      "ts_epoch": 1798015993,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "e178d6763a472915",
-      "title": "GBP/USD Retreats Off 1.2800 Ahead of U.S. Inflation",
-      "ts_epoch": 1798015647,
-      "reason": "dup",
-      "at": 1798017610
-    },
-    {
-      "id": "83e90c4a56628716",
-      "title": "Where inflation is hitting Christmas budgets hardest in Europe",
-      "ts_epoch": 1798015501,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "72fb7362f01f0e99",
-      "title": "CBAM: New Default Values and Transitional Registry",
-      "ts_epoch": 1798015412,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "577ba313e6fd88e2",
-      "title": "IMF Executive Board Completes Second and Third Reviews of Ukraine’s Extended Fund Facility Arrangement",
-      "ts_epoch": 1798015011,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "ef96c3ca9e8fdc61",
-      "title": "RBI Issues Draft Directions Proposing ₹50 Lakh Threshold For Wilful Defaulter Classification",
-      "ts_epoch": 1798014357,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "7a1139021125eb50",
-      "title": "Spanish GDP grows by 0.7% in the third quarter and raises its year-on-year growth to 2.7%",
-      "ts_epoch": 1798014285,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "206a17ad30aec586",
-      "title": "Spain's Quarterly GDP Growth Stable at 0.7% in Q3, Final Data Shows",
-      "ts_epoch": 1798013789,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "5b38c2412b5afce1",
-      "title": "Israeli army kills 3 Gazans in new violation of ceasefire",
-      "ts_epoch": 1798013461,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "1eac49a36d0522f8",
-      "title": "NBP Exchange Rates for Dec 23: Dollar Selling Rate at Rs276.55",
-      "ts_epoch": 1798013425,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "dd3feebed576fc1a",
-      "title": "Australian dollar retreats ahead of crucial US inflation data",
-      "ts_epoch": 1798013421,
-      "reason": "dup",
-      "at": 1798017610
-    },
-    {
-      "id": "49f5001f13ef132b",
-      "title": "Did Trump and Eisenkot strike a chord on Iran war in first meeting?",
-      "ts_epoch": 1798013230,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "6517cc8faccdcc31",
-      "title": "US War on Iran, Day 299: Israel’s Eisenkot Visits Trump",
-      "ts_epoch": 1798013196,
-      "reason": "dup",
-      "at": 1798017610
-    },
-    {
-      "id": "a13bf4b086784b7f",
-      "title": "Yen struggles for direction following Bank of Japan meeting minutes",
-      "ts_epoch": 1798013177,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "4447be3b8ff105b3",
-      "title": "UPSC NDA 1, CDS 1 Registration 2027 Deadline Extended; Check Revised Schedule, Exam Details",
-      "ts_epoch": 1798013104,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "539489a986e24db9",
-      "title": "Full: Trump meets Eisenkot as Mojtaba hits Kuwait: Is Netanyahu's solo Iran war push exposed by US? | Videos",
-      "ts_epoch": 1798013049,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "5ac7827ad077c882",
-      "title": "Spain Q3 GDP revised higher as economy continues to outpace the euro area",
-      "ts_epoch": 1798012813,
-      "reason": "dup",
-      "at": 1798017610
-    },
-    {
-      "id": "04cbfeea7a8a8583",
-      "title": "Oil, the S&P or 10-Year Treasury? You pick the Indicator of the Year! : The Indicator from Planet Money",
-      "ts_epoch": 1798012800,
-      "reason": "noise",
-      "at": 1798017610
-    },
-    {
-      "id": "af0a91b2e3ad2dd8",
-      "title": "What to Expect from Gold in 2027",
-      "ts_epoch": 1798012642,
-      "reason": "dup",
-      "at": 1798017610
-    },
-    {
-      "id": "d438bec87b82cb23",
-      "title": "Japan unveils record $938.5B initial budget for fiscal 2027",
-      "ts_epoch": 1798012584,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "e27beb7a72880943",
-      "title": "ESMA: CSDR guidelines on CSD participants default rules and procedures",
-      "ts_epoch": 1798012529,
-      "reason": "minor",
-      "at": 1798017610
-    },
-    {
-      "id": "7ceca94d4ed40513",
-      "title": "NIFTY Bank, Realty gain around 5%, Auto slips; here’s how rate-sensitive stocks fared in 2026",
-      "ts_epoch": 1798012365,
-      "reason": "minor",
-      "at": 1798017610
-    },
-    {
-      "id": "b6c7f1c7ded15919",
-      "title": "Who Pays for the War? Russia’s Regions in 2027",
-      "ts_epoch": 1798012206,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "ca4cfc66256d4252",
-      "title": "Takaichi unveils record budget, over ¥150 trillion, but keeps borrowing in check",
-      "ts_epoch": 1798012080,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "b0b98750da486679",
-      "title": "Trump’s Iran comments ease pressure on oil prices",
-      "ts_epoch": 1798011732,
-      "reason": "scope",
-      "at": 1798017610
-    },
-    {
-      "id": "d689de72915dc192",
-      "title": "Saudi Air Defenses Down Houthi Cruise Missile and Drone",
-      "ts_epoch": 1798011668,
-      "reason": "minor",
-      "at": 1798017610
-    },
-    {
-      "id": "9a50b94a2f434874",
-      "title": "The IMF published a 146-page memorandum with Ukraine listing its commitments",
-      "ts_epoch": 1798011174,
-      "reason": "dup",
-      "at": 1798017610
-    },
-    {
-      "id": "cc1fd37dd187d35c",
-      "title": "IMF warns Ukraine's economy will shrink another 1% in 2027 as recovery slips to 2028",
-      "ts_epoch": 1798009620,
-      "reason": "dup",
-      "at": 1798017610
-    },
-    {
       "id": "44805b378e6e8700",
       "title": "Market Midday, 23 December 2026: Sensex and Nifty Fall; High Oil Price and FII Selling Hurt Sentiment",
       "ts_epoch": 1798008674,
@@ -67631,15 +67509,246 @@
       "ts_epoch": 1798272000,
       "reason": "minor",
       "at": 1798293928
+    },
+    {
+      "id": "6196edaacfa57a08",
+      "title": "Russia attacks leave Kyiv apartments damaged after Christmas ceasefire",
+      "ts_epoch": 1798295665,
+      "reason": "dup",
+      "at": 1798297321
+    },
+    {
+      "id": "f80deab30974cf15",
+      "title": "Bank Hapoalim Accelerates Job Cuts Due to AI Adoption",
+      "ts_epoch": 1798277166,
+      "reason": "minor",
+      "at": 1798297321
+    },
+    {
+      "id": "3b3bb1bb0e647d17",
+      "title": "RBI Rejected It In 2023. Now CRED Gets Nod To Fully Own Its Lending Arm",
+      "ts_epoch": 1798293841,
+      "reason": "minor",
+      "at": 1798297321
+    },
+    {
+      "id": "257de66bf41f1134",
+      "title": "Policy rate cut premature with inflation near 8%: Ahsan Mansur",
+      "ts_epoch": 1798288763,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "5492fe48e14c39a7",
+      "title": "Policy rate cut unrealistic with inflation at 8-9%: Zahid Hussain",
+      "ts_epoch": 1798242451,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "11716db98c17888f",
+      "title": "Why banks may find it difficult to sustain net interest margins in 2027",
+      "ts_epoch": 1798238282,
+      "reason": "minor",
+      "at": 1798297321
+    },
+    {
+      "id": "16a9cdcfccfeeb0e",
+      "title": "Meeting time, budget cuts addressed by Muncy Township Fire Department president",
+      "ts_epoch": 1798296849,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "77ad1eb7f82874dd",
+      "title": "Strait of Hormuz Oil Spills: Everyone Is Poisoning the Gulf",
+      "ts_epoch": 1798296484,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "570217b452de0fdc",
+      "title": "NORAD Tracks Santa Because a Child Dialed a Cold War Command by Mistake",
+      "ts_epoch": 1798296192,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "474ae8f17830dce3",
+      "title": "Income Tax: Tribunal cannot make remand costs a condition with automatic confirmation of addition on default - Calcutta HC",
+      "ts_epoch": 1798295820,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "21b0c70e74d3ac96",
+      "title": "Yen stablecoin issuer JPYC raises about $41M in Series B led by Pegasus Tech Ventures",
+      "ts_epoch": 1798295688,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "9588d0194537c71d",
+      "title": "Homer Electric proposes 3% rate hike",
+      "ts_epoch": 1798295615,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "ea87e950ebecc9b7",
+      "title": "Laconia Cooperative Agrees to €5.20 per Kilogram Organic Olive Oil Sale",
+      "ts_epoch": 1798295400,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "58fc3488f93d5790",
+      "title": "The Ukraine war and the EU’s imperial ambitions",
+      "ts_epoch": 1798295175,
+      "reason": "minor",
+      "at": 1798297321
+    },
+    {
+      "id": "b3e27d807d51fc8b",
+      "title": "Ledyard Library Commission Approves FY2028 Budget Proposal, Seeks Attendance Rules",
+      "ts_epoch": 1798295142,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "c9e8e39ce89bd972",
+      "title": "A Rare Happy Ending: the Gaza War Tore Them Apart. Four Years Later, Mother and Daughters Reunite",
+      "ts_epoch": 1798294380,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "3ffb1dba61940234",
+      "title": "After being held captive and even force-fed by her half-sister, Queen Rhaenyra, the innocent Helaena Targaryen (Phia Saban) finally takes her own life, leaping ",
+      "ts_epoch": 1798293637,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "7745a246751480a5",
+      "title": "Kyiv mayor says city was struck by Russia minutes after Christmas ceasefire ended",
+      "ts_epoch": 1798293480,
+      "reason": "dup",
+      "at": 1798297321
+    },
+    {
+      "id": "11377d6b55765002",
+      "title": "Ukraine's public debt far exceeds its GDP; what risks lie ahead?",
+      "ts_epoch": 1798292815,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "9afce0d70487b3fb",
+      "title": "I tried these 5 Bellingham-area hotspots on a $25 budget. Where should I go next?",
+      "ts_epoch": 1798292100,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "a41e6d4cddc13c6b",
+      "title": "Waiting for a Recession in 2027 to Buy Stocks? That’s Riskier Than It Sounds.",
+      "ts_epoch": 1798291200,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "4dfb81ed5b8bbc21",
+      "title": "Inflation Has Slowed in Argentina. Why Are Families Still Running Out of Money?",
+      "ts_epoch": 1798289497,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "00907d5a6f435a6a",
+      "title": "Keeping North Shore families housed and fed takes more than emergency aid in Metro Vancouver",
+      "ts_epoch": 1798289030,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "8575ae182db409f7",
+      "title": "Dollar Price in Mexico: What's the Rate on Dec. 26, 2026?",
+      "ts_epoch": 1798287600,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "4fb0cfa044ebc02b",
+      "title": "Lee Asks Opposition Why Central Bank Can Move to Chuncheon but Not Sejong",
+      "ts_epoch": 1798276147,
+      "reason": "minor",
+      "at": 1798297321
+    },
+    {
+      "id": "7433a123ae2a35f6",
+      "title": "Foreign Investors Dump 11 Trillion Won in KOSPI Shares This Month",
+      "ts_epoch": 1798270339,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "435ad13a840776ce",
+      "title": "RBI Unifies 10 Digital Payment Rules to Strengthen Fraud Prevention",
+      "ts_epoch": 1798270305,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "cb7a6bb6c5c5b043",
+      "title": "New RBI Rules Every Bank Customer Must Know",
+      "ts_epoch": 1798267207,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "94b2156e6cc5e293",
+      "title": "Chinas Central Bank Flags Bond Market Risks As 10-Year Govt Bond Yield Hits Record Low, Signals Further",
+      "ts_epoch": 1798266540,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "1383f706478bd669",
+      "title": "Wall Street Sets Diverging S&P 500 Targets for 2027",
+      "ts_epoch": 1798252508,
+      "reason": "minor",
+      "at": 1798297321
+    },
+    {
+      "id": "1ed2630974a375fc",
+      "title": "Japan Approves ¥151.7 Trillion Budget on 25 December 2026",
+      "ts_epoch": 1798241136,
+      "reason": "scope",
+      "at": 1798297321
+    },
+    {
+      "id": "62fad316d671160d",
+      "title": "'You don't need to listen to ads': Gen Z is driving the return of CDs and revenue is up almost 60%. Could your old collection be worth something?",
+      "ts_epoch": 1798225699,
+      "reason": "noise",
+      "at": 1798297321
+    },
+    {
+      "id": "c7291b3d8bc631c7",
+      "title": "China Central Bank Tightens Bond Oversight and Signals Policy Support",
+      "ts_epoch": 1798220880,
+      "reason": "scope",
+      "at": 1798297321
     }
   ],
   "takeaways": {
     "sections": {
       "consolidation": {
         "title": "Market Consolidation",
-        "text": "Central banks face sticky inflation pressures, with the core PCE price index rising to 3.8% in Nov-26 and sparking expectations for additional Federal Reserve rate hikes. US Treasury yields drifted lower and the USD softened, while global equities remained under pressure amid renewed Middle East conflict and vessel attacks. The top catalyst centers on mounting geopolitical escalations in energy corridors driving persistent volatility across crude oil and broader commodities.",
+        "text": "Global cross-asset markets face mounting pressure as sticky US inflation prints reinforce expectations for Federal Reserve rate hikes. Sovereign bonds and equities drifted lower amid geopolitical escalations in Ukraine and the Middle East, alongside persistent foreign outflows from emerging markets. The top macro catalyst remains the robust US core PCE reading of 3.8% in Nov-26, driving central bank tightening fears.",
         "n_items": 26,
-        "updated_ist": "26 Dec 2026, 07:35 PM IST"
+        "updated_ist": "26 Dec 2026, 08:32 PM IST"
       },
       "ust": {
         "title": "UST",
@@ -67649,9 +67758,9 @@
       },
       "ust_expectations": {
         "title": "UST Expectations",
-        "text": "US core PCE inflation rose to 3.8% in Nov-26, exceeding expectations and reinforcing expectations for additional Federal Reserve rate hikes in early 2027. Meanwhile, upcoming FOMC voting rotations will remove several prominent policy hawks.",
+        "text": "US Treasury yields fluctuated as the core PCE price index rose to 3.8% in Nov-26, exceeding expectations and fueling rate hike bets. Analysts warn that persistent pricing pressures may compel the Federal Reserve to implement further policy tightening.",
         "n_items": 12,
-        "updated_ist": "26 Dec 2026, 06:52 PM IST"
+        "updated_ist": "26 Dec 2026, 08:32 PM IST"
       },
       "spreads": {
         "title": "Spreads",
@@ -67661,9 +67770,9 @@
       },
       "equity": {
         "title": "Equity",
-        "text": "Global equities faced downward pressure as renewed geopolitical conflicts and technology valuation concerns weighed on investor sentiment. US indices finished mixed while domestic Indian benchmarks dropped amid foreign institutional capital outflows.",
-        "n_items": 7,
-        "updated_ist": "26 Dec 2026, 07:35 PM IST"
+        "text": "Global equity markets closed lower as renewed geopolitical conflicts and sticky inflation data dampened risk sentiment. Domestic indices faced additional headwinds from heavy foreign institutional outflows.",
+        "n_items": 6,
+        "updated_ist": "26 Dec 2026, 08:32 PM IST"
       },
       "commodities": {
         "title": "Commodities",
@@ -67673,9 +67782,9 @@
       },
       "currencies": {
         "title": "Currencies",
-        "text": "The US dollar gathered broad strength as foreign exchange markets braced for inflation data and potential Federal Reserve policy tightening. The Indian rupee faced its sharpest weekly decline in sixteen weeks, pressured by capital outflows and corporate dollar demand while foreign exchange reserves reached $700.87 billion by 18-Dec.",
+        "text": "The US dollar maintained broad strength against major and emerging market peers as elevated rate expectations supported yields. The Indian rupee touched multi-month lows amid surging crude oil prices and persistent capital outflows.",
         "n_items": 12,
-        "updated_ist": "26 Dec 2026, 03:35 PM IST"
+        "updated_ist": "26 Dec 2026, 08:32 PM IST"
       },
       "policy_rates": {
         "title": "Policy Rates",
@@ -68647,7 +68756,7 @@
     "window_date": "2026-12-26",
     "window_days": 3,
     "window_start_ist": "16 Dec 2026, 08:28 PM IST",
-    "updated_ist": "26 Dec 2026, 07:35 PM IST",
+    "updated_ist": "26 Dec 2026, 08:32 PM IST",
     "order": [
       "consolidation",
       "ust",
@@ -68936,12 +69045,12 @@
     "polg:APAC_EM": "9c0a66e6e4820bba",
     "polg:MENA": "a2691dec8583d0d1",
     "sec:ust": "bf51ae85f2d405df",
-    "sec:equity": "6d6660489342d0fa",
-    "sec:consolidation": "8267057e0c59ed87",
-    "sec:ust_expectations": "2d04354e535069ed",
+    "sec:equity": "835c03b29cf30d62",
+    "sec:consolidation": "1dad21590bc395a7",
+    "sec:ust_expectations": "8959a1b8965517ee",
     "sec:spreads": "716eca30a16b882b",
     "sec:commodities": "cddca2f07999253b",
-    "sec:currencies": "49f9ec3dab50dc6d",
+    "sec:currencies": "55bd08071ab12336",
     "sec:policy_rates": "08fc2f74fd05ca6f"
   }
 }
