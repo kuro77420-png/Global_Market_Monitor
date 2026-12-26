@@ -1,8 +1,8 @@
 {
   "meta": {
-    "rotation": 155,
-    "last_updated_ist": "26 Dec 2026, 08:45 AM IST",
-    "last_updated_utc": "2026-12-26T03:15:40.177274+00:00",
+    "rotation": 156,
+    "last_updated_ist": "26 Dec 2026, 09:48 AM IST",
+    "last_updated_utc": "2026-12-26T04:18:06.830430+00:00",
     "total_items": 1260,
     "pending_items": 0,
     "schema_version": 7,
@@ -97,66 +97,65 @@
     },
     "diagnostics": {
       "seed_history": false,
-      "queries_run": 28,
-      "rss_raw_entries": 1049,
-      "rss_candidates": 516,
-      "per_query_candidates": {
-        "us_rates": 32,
-        "cb_global": 48,
-        "eu_uk_bonds": 3,
-        "india_macro": 43,
-        "ratings_sov": 9,
-        "gcc_bank_ratings": 4,
-        "ratings_agency": 13,
-        "credit_events": 23,
-        "cds_spreads": 14,
-        "gcc_debt_eq": 6,
-        "commodities_global": 30,
-        "fx": 21,
-        "equities": 18,
-        "macro_data": 29,
-        "macro_news": 45,
-        "outlook": 41,
-        "geopolitics": 47,
-        "gcc_sa": 13,
-        "gcc_ae": 8,
-        "gcc_qa": 3,
-        "gcc_kw": 9,
-        "gcc_om": 8,
-        "gcc_bh": 3,
-        "t3_ca": 3,
-        "t3_chnose": 15,
-        "t3_ezmembers": 11,
-        "t3_ltam": 9,
-        "t3_egtr": 8
-      },
+      "queries_run": 0,
+      "rss_raw_entries": 0,
+      "rss_candidates": 0,
+      "per_query_candidates": {},
       "prune": {
         "expired": 0,
         "pruned": 0,
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 374,
-        "merged_silent": 9,
+        "seen": 0,
+        "merged_silent": 0,
         "merged_refresh": 0,
-        "rejected_dup": 97,
-        "accepted": 36
+        "rejected_dup": 0,
+        "accepted": 0
       },
       "triage": {
-        "triaged_batches": 4,
-        "kept_from_pending": 13,
+        "triaged_batches": 0,
+        "kept_from_pending": 0,
         "retriaged_kept": 0,
-        "rejected": 38,
+        "rejected": 0,
         "pending_expired": 0,
-        "dedupe_removed": 7,
+        "dedupe_removed": 0,
         "pending_left": 0
       },
       "takeaways": {
-        "sections_regenerated": 1,
+        "sections_regenerated": 0,
         "policy_groups_regenerated": 0
       },
-      "errors": [],
-      "elapsed_sec": 64.5
+      "errors": [
+        "RSS us_rates: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Fed%20OR%20FOMC%20OR%20%22Treasury%2",
+        "RSS cb_global: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22central%20bank%22%20OR%20%22polic",
+        "RSS eu_uk_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Bund%20OR%20Gilt%20OR%20OAT%20OR%",
+        "RSS india_macro: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=RBI%20OR%20%22G-sec%22%20OR%20rupee%",
+        "RSS ratings_sov: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=sovereign%20rating%20OR%20%22soverei",
+        "RSS gcc_bank_ratings: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28GCC%20OR%20Gulf%20OR%20Saudi%20OR",
+        "RSS ratings_agency: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Moody%27s%20OR%20Fitch%20OR%20%22",
+        "RSS credit_events: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=default%20OR%20restructuring%20OR%20",
+        "RSS cds_spreads: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CDS%20OR%20%22credit%20default%20swa",
+        "RSS gcc_debt_eq: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Gulf%20OR%20GCC%29%20%28sukuk%20O",
+        "RSS commodities_global: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28oil%20OR%20Brent%20OR%20WTI%20OR%",
+        "RSS fx: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=dollar%20OR%20DXY%20OR%20yen%20OR%20",
+        "RSS equities: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=stocks%20OR%20equities%20Wall%20Stre",
+        "RSS macro_data: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CPI%20OR%20inflation%20OR%20GDP%20OR",
+        "RSS macro_news: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22economic%20growth%22%20OR%20slowd",
+        "RSS outlook: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22global%20outlook%22%20OR%20%22eco",
+        "RSS geopolitics: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=war%20OR%20ceasefire%20OR%20sanction",
+        "RSS gcc_sa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Saudi%20Arabia%20%28economy%20OR%20%",
+        "RSS gcc_ae: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=UAE%20OR%20%22United%20Arab%20Emirat",
+        "RSS gcc_qa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Qatar%20%28economy%20OR%20%22central",
+        "RSS gcc_kw: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Kuwait%20%28economy%20OR%20%22centra",
+        "RSS gcc_om: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Oman%20%28economy%20OR%20%22central%",
+        "RSS gcc_bh: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Bahrain%20%28economy%20OR%20%22centr",
+        "RSS t3_cn: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=China%20%28PBoC%20OR%20yuan%20OR%20%",
+        "RSS t3_jp: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Japan%20%28BoJ%20OR%20JGB%20OR%20yen",
+        "RSS t3_kr: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28%22South%20Korea%22%20OR%20%22Ban",
+        "RSS t3_aunz: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28RBA%20OR%20RBNZ%20OR%20%22Austral"
+      ],
+      "elapsed_sec": 215.3
     },
     "last_manual_maintenance": {
       "ran_at_ist": "25 Dec 2026, 04:30 PM IST",
@@ -557,7 +556,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "99b8bbf9d1f67e51",
@@ -617,7 +618,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "36c0c4facc7795e4",
@@ -1747,7 +1750,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "02b4c54e1d2c1457",
@@ -2085,7 +2090,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "4ae8cf495cae7582",
@@ -2114,7 +2121,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "24dd82d6d54a62db",
@@ -2248,7 +2257,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "18f7289c545688d3",
@@ -2278,7 +2289,9 @@
       "summarized": true,
       "corporate": false,
       "bank": "RBI",
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "b31f3089f793cd0c",
@@ -2307,7 +2320,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "addb0c55ceca69eb",
@@ -3336,7 +3351,8 @@
           "source": "DD News",
           "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPZWk1SXN1aXozRm5yZTczRjBXcXRfRy1IRjFuRmJ1R3dENGpHbER4YTczZm5MbHcxVndMS001bWNfU2I4Vk9DcEZ1VHViZ1k5OUpkUDNsMnJGMEJYTENFR0tSVjFWUlhnUXhyeUxIZmd2eC1aMkxxYkNmbENacEFaZE9rS3k4UWhKR3o5aS1NanhLamFLdHVENzEtUlpjVG9iUmFJUTJxQUl1UQ"
         }
-      ]
+      ],
+      "corr": 3
     },
     {
       "id": "48050d3b083bf81a",
@@ -67030,7 +67046,7 @@
     "window_date": "2026-12-26",
     "window_days": 3,
     "window_start_ist": "16 Dec 2026, 08:28 PM IST",
-    "updated_ist": "26 Dec 2026, 08:45 AM IST",
+    "updated_ist": "26 Dec 2026, 09:48 AM IST",
     "order": [
       "consolidation",
       "ust",
