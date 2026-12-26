@@ -1,9 +1,9 @@
 {
   "meta": {
-    "rotation": 156,
-    "last_updated_ist": "26 Dec 2026, 09:48 AM IST",
-    "last_updated_utc": "2026-12-26T04:18:06.830430+00:00",
-    "total_items": 1260,
+    "rotation": 157,
+    "last_updated_ist": "26 Dec 2026, 10:44 AM IST",
+    "last_updated_utc": "2026-12-26T05:14:15.636505+00:00",
+    "total_items": 1262,
     "pending_items": 0,
     "schema_version": 7,
     "retention_days": 45,
@@ -97,65 +97,66 @@
     },
     "diagnostics": {
       "seed_history": false,
-      "queries_run": 0,
-      "rss_raw_entries": 0,
-      "rss_candidates": 0,
-      "per_query_candidates": {},
+      "queries_run": 28,
+      "rss_raw_entries": 1045,
+      "rss_candidates": 499,
+      "per_query_candidates": {
+        "us_rates": 30,
+        "cb_global": 46,
+        "eu_uk_bonds": 2,
+        "india_macro": 38,
+        "ratings_sov": 8,
+        "gcc_bank_ratings": 4,
+        "ratings_agency": 12,
+        "credit_events": 23,
+        "cds_spreads": 15,
+        "gcc_debt_eq": 3,
+        "commodities_global": 27,
+        "fx": 21,
+        "equities": 15,
+        "macro_data": 31,
+        "macro_news": 47,
+        "outlook": 40,
+        "geopolitics": 44,
+        "gcc_sa": 16,
+        "gcc_ae": 8,
+        "gcc_qa": 2,
+        "gcc_kw": 10,
+        "gcc_om": 7,
+        "gcc_bh": 4,
+        "t3_ca": 6,
+        "t3_chnose": 13,
+        "t3_ezmembers": 11,
+        "t3_ltam": 7,
+        "t3_egtr": 9
+      },
       "prune": {
         "expired": 0,
         "pruned": 0,
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 0,
-        "merged_silent": 0,
+        "seen": 339,
+        "merged_silent": 8,
         "merged_refresh": 0,
-        "rejected_dup": 0,
-        "accepted": 0
+        "rejected_dup": 106,
+        "accepted": 46
       },
       "triage": {
-        "triaged_batches": 0,
-        "kept_from_pending": 0,
+        "triaged_batches": 4,
+        "kept_from_pending": 2,
         "retriaged_kept": 0,
-        "rejected": 0,
+        "rejected": 44,
         "pending_expired": 0,
         "dedupe_removed": 0,
         "pending_left": 0
       },
       "takeaways": {
-        "sections_regenerated": 0,
+        "sections_regenerated": 1,
         "policy_groups_regenerated": 0
       },
-      "errors": [
-        "RSS us_rates: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Fed%20OR%20FOMC%20OR%20%22Treasury%2",
-        "RSS cb_global: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22central%20bank%22%20OR%20%22polic",
-        "RSS eu_uk_bonds: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Bund%20OR%20Gilt%20OR%20OAT%20OR%",
-        "RSS india_macro: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=RBI%20OR%20%22G-sec%22%20OR%20rupee%",
-        "RSS ratings_sov: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=sovereign%20rating%20OR%20%22soverei",
-        "RSS gcc_bank_ratings: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28GCC%20OR%20Gulf%20OR%20Saudi%20OR",
-        "RSS ratings_agency: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Moody%27s%20OR%20Fitch%20OR%20%22",
-        "RSS credit_events: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=default%20OR%20restructuring%20OR%20",
-        "RSS cds_spreads: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CDS%20OR%20%22credit%20default%20swa",
-        "RSS gcc_debt_eq: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28Gulf%20OR%20GCC%29%20%28sukuk%20O",
-        "RSS commodities_global: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28oil%20OR%20Brent%20OR%20WTI%20OR%",
-        "RSS fx: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=dollar%20OR%20DXY%20OR%20yen%20OR%20",
-        "RSS equities: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=stocks%20OR%20equities%20Wall%20Stre",
-        "RSS macro_data: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=CPI%20OR%20inflation%20OR%20GDP%20OR",
-        "RSS macro_news: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22economic%20growth%22%20OR%20slowd",
-        "RSS outlook: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22global%20outlook%22%20OR%20%22eco",
-        "RSS geopolitics: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=war%20OR%20ceasefire%20OR%20sanction",
-        "RSS gcc_sa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Saudi%20Arabia%20%28economy%20OR%20%",
-        "RSS gcc_ae: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=UAE%20OR%20%22United%20Arab%20Emirat",
-        "RSS gcc_qa: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Qatar%20%28economy%20OR%20%22central",
-        "RSS gcc_kw: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Kuwait%20%28economy%20OR%20%22centra",
-        "RSS gcc_om: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Oman%20%28economy%20OR%20%22central%",
-        "RSS gcc_bh: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Bahrain%20%28economy%20OR%20%22centr",
-        "RSS t3_cn: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=China%20%28PBoC%20OR%20yuan%20OR%20%",
-        "RSS t3_jp: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=Japan%20%28BoJ%20OR%20JGB%20OR%20yen",
-        "RSS t3_kr: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28%22South%20Korea%22%20OR%20%22Ban",
-        "RSS t3_aunz: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28RBA%20OR%20RBNZ%20OR%20%22Austral"
-      ],
-      "elapsed_sec": 215.3
+      "errors": [],
+      "elapsed_sec": 62.8
     },
     "last_manual_maintenance": {
       "ran_at_ist": "25 Dec 2026, 04:30 PM IST",
@@ -181,6 +182,36 @@
     }
   },
   "items": [
+    {
+      "id": "3b7c46c6113fbdec",
+      "origin": "rss",
+      "title": "10-year Treasury yield breaks above 5%, on pace for biggest annual rise since 2022",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOQmVZY2FRQndVTnhCd3ROdkZELU1ZeDFycTRZczdFWFFWY2IwOURuMllKTjlWZ3F2eldHSkhpQjQzVHVBWjhTbnFTeUl0MXdNcmVmOVo0V0xHbGpmelpoMnVWRS03cmpJSEx0WFlaY2VwTGwzWjd2V2VVTk44MTMwLW5zUDlSRGVtdkRPWkVKR0JzVlh6Q1hhWjN0NzNDWUsyZ3c",
+      "source": "CEO Economy",
+      "domain": "ceoeconomy.com",
+      "tier": 3,
+      "ts_epoch": 1798258914,
+      "published_ist": "26 Dec 2026, 09:51 AM IST",
+      "country": "US",
+      "topic": "BOND",
+      "region": "NTAM",
+      "tags": [
+        "Yields",
+        "Curve"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798262055,
+      "importance_base": 3,
+      "importance": 3,
+      "event_date": "",
+      "summary": "The 10-year US Treasury yield broke above 5%, heading toward its largest annual increase since 2022 amid persistent fiscal and monetary policy concerns. The surge reflects mounting term premiums and shifting bond market expectations.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
     {
       "id": "3c7fe56221803944",
       "origin": "rss",
@@ -434,7 +465,10 @@
         "f497e7073edea48d",
         "09f5884c02787e6f",
         "6f2741fd6d655f7b",
-        "93c4ebddd33af602"
+        "93c4ebddd33af602",
+        "54b84d9d164ddabf",
+        "ce6bffbe6552139f",
+        "0ba18dc4f2e78662"
       ],
       "related_sources": [
         {
@@ -738,7 +772,7 @@
       "triage_flag": "done",
       "queued_ts": 1798251525,
       "importance_base": 2,
-      "importance": 2,
+      "importance": 3,
       "event_date": "",
       "summary": "Kataib Hezbollah claimed responsibility for a strike on a US military base in Kuwait. The incident follows a prior attack in Iraq, heightening regional security risks.",
       "summarized": true,
@@ -747,7 +781,8 @@
       "v": 7,
       "merged_ids": [
         "cbff8c5124bd8e38",
-        "8576e32805d0dad8"
+        "8576e32805d0dad8",
+        "bfe4c91859a27472"
       ],
       "related_sources": [
         {
@@ -757,9 +792,13 @@
         {
           "source": "وكالة فيديو الإخبارية",
           "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOUF9QMVBRR3AxWkVOXzBXNjY4M29oazFROVMtT0hWTUxaSl9VMjZZWmg1NURFRGJuNGVQQmV0enFpb18wdHpPcmlGVklISjFHVWdkWkcycjZmbWFWSGhQQ2lNTkR2WUNYMGkzaU5HLUdTMUxjM2Y4a0JKUi1UYm0wLV9TVlRSVFNlWE1MZHNRMHh2c01xOW9ZYTBB"
+        },
+        {
+          "source": "Rudaw",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPOTZrN1E2ZXlCWWNoS2FxVXF2TjNqLUNxZktsZVBkZFhuQnJPSVg2YzJFTWU1ZjBoblk3MjZWcVRMUlNLQ2JMMzA4S1dUSkJmTzk4MS1EWVc4RzVuYzRGWFZzQmRTTF9YNkdzNktIV0Exd0JFMGFMT2dYZC1hc3dsWXY2dklFT2FGS0Y0THZSWGh4MzQ3NkwzcXZ2X05hekIyblpydHkzYW5rUS1QcE1ZTmpaNVZyREJNUlpRSw"
         }
       ],
-      "corr": 1
+      "corr": 2
     },
     {
       "id": "153cc65324b10218",
@@ -1214,6 +1253,36 @@
       "v": 7,
       "related_sources": [],
       "corr": 0
+    },
+    {
+      "id": "0425028f66a8e027",
+      "origin": "rss",
+      "title": "U.S. Dollar Gets No Lift from a Bank of England Surprise",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQLXZnUGRNTDI3UmJFMGFDamR0Si1GUnVFQm9paTBPbWVJUWYzbVVMeFJ6ek1BcEU4eUszUW1TcFdNZFN0cENjTHhobFhqTWNKRWhaQmJ4Q0FGNnZqZnF1c2NqVVAtalJacGk1WUlwY0dVRHRHVnppNWstbVBBaDNWZTVFSFlvRXNvbkhPWjBUT1ByOF95ck8tWkltc0pNVFJ3Y2hqLVJ3",
+      "source": "www.stonex.com",
+      "domain": "stonex.com",
+      "tier": 3,
+      "ts_epoch": 1798202909,
+      "published_ist": "25 Dec 2026, 06:18 PM IST",
+      "country": "GB",
+      "topic": "CRCY",
+      "region": "EURO",
+      "tags": [
+        "FX",
+        "Policy Rate"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798262055,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "The US Dollar failed to gain traction following a surprise policy move by the Bank of England. FX markets continue to reprice cross-rate differentials amidst shifting central bank expectations.",
+      "summarized": true,
+      "corporate": false,
+      "bank": "BoE",
+      "v": 7
     },
     {
       "id": "88aee5aff2968a38",
@@ -6030,7 +6099,8 @@
       "merged_ids": [
         "39159cbf36ca79ae",
         "60e4e2795a5f2ce8",
-        "71735d8ee89c5253"
+        "71735d8ee89c5253",
+        "c4b609f13a2f919c"
       ],
       "related_sources": [
         {
@@ -6044,9 +6114,13 @@
         {
           "source": "Vision IAS",
           "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPamxJeFctclpMaW40YTFMQXdTNlctendsOG1YSVBJTGdFX1cxU01RV2JsVnhnQUJ2LUNVYnJxa1BrbzhJQl94anV1c2ZlU3B5a2hPLV96M0VsZkY4NVFmbTJxNHNIMG5pT1BNSUpXeWcxZmw5eWNMelFHWWNuZmYyR3V2QXFYRFpUNHZXMDUyRmZpRnJFemhLNnZoY05wTjVrQ1RSajJvMHVNWExpMDJGdjU5QzI"
+        },
+        {
+          "source": "Whispers in the Corridors",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOMjNvbzNsUEVha0ZnQVdGdTNMNG5vazhhSWk1QklkYkFoanYxZUV0bVFUM2s2MEJQa2Q3T3ZVREdzODF4QWlWazViZGFPZDRpU2FVRUFzWHdIbkR5ang5WGZMbWRicGJSMmY2VkFOdUpUWXAxNTBCcnVuUWdqYy1uLUNWRXdRdmo0a250OVZJaEpkdw"
         }
       ],
-      "corr": 2
+      "corr": 3
     },
     {
       "id": "63adf76642e3fa4f",
@@ -48532,314 +48606,6 @@
   "pending": [],
   "rejected": [
     {
-      "id": "7f6b3f2dda893021",
-      "title": "Juan Andrés Fontaine ratified by the Senate as Central Bank Board member",
-      "ts_epoch": 1797975204,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "7d31381e160017a1",
-      "title": "TSX's daily winning streak ends as inflation worries mount",
-      "ts_epoch": 1797975081,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "c54768ab71981da9",
-      "title": "Fort Worth Texas House election set for Feb. 2 after Democratic winner ruled ineligible",
-      "ts_epoch": 1797975004,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "c2ee779b5a49c6d7",
-      "title": "Sao Tome central bank gives unlicensed money firms 48 hours to stop",
-      "ts_epoch": 1797974921,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "c32e72eaf983bc08",
-      "title": "Key Takeaways from Russia’s War in Ukraine in 2026",
-      "ts_epoch": 1797974781,
-      "reason": "dup",
-      "at": 1797995818
-    },
-    {
-      "id": "2d25bfa9d947ecea",
-      "title": "Nvidia drops as new AI export controls and an S&P credit downgrade weigh on chip stocks",
-      "ts_epoch": 1797974647,
-      "reason": "dup",
-      "at": 1797995818
-    },
-    {
-      "id": "cb97c0912c7191b8",
-      "title": "BOJ minutes preview: three clues on how soon Japan's next rate hike could come",
-      "ts_epoch": 1797974541,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "54e7045dd9295853",
-      "title": "Gov. Newsom claims no California budget deficit through mid-2028, larger capacity for rainy day fund",
-      "ts_epoch": 1797974520,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "f33d35fcfdba1c34",
-      "title": "Backpack Society helps keep students fed year-round",
-      "ts_epoch": 1797974422,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "d0586512c0a56295",
-      "title": "Five-year CD hits 5.06% after Fed rate increase",
-      "ts_epoch": 1797973920,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "55d892dbfb274f8a",
-      "title": "Manchester budget talks will loom large again in 2027",
-      "ts_epoch": 1797973800,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "0db5950dc01b4c62",
-      "title": "Air Force officer discharged over objections to Iran war as more service members question military service",
-      "ts_epoch": 1797973502,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "873d942333ce5d7d",
-      "title": "'Greed in January, Fear in December': KOSPI Rose 22%, but Investor Sentiment Is 'Frozen'",
-      "ts_epoch": 1797973444,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "d972a0e68822704f",
-      "title": "AT&T, Verizon and T-Mobile must now offer you this crucial benefit free, but it is off by default",
-      "ts_epoch": 1797973356,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "bc89e28121611150",
-      "title": "Senate Democrats Summon Hegseth for a Hearing on the Iran War",
-      "ts_epoch": 1797973266,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "9762f49c602724e2",
-      "title": "Here's what Ballotpedia found about how fast states reported unofficial election results after the November election",
-      "ts_epoch": 1797973200,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "392486b8a6007f4b",
-      "title": "DBJ kicks off 2027 events with Economic Outlook",
-      "ts_epoch": 1797972720,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "3dd5c46f2dd46744",
-      "title": "Naira Stabilises At N1,398 As 2026 FX Rate Expectation Fades",
-      "ts_epoch": 1797972663,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "7447201a4978fe67",
-      "title": "UAE economy in numbers: 10 key figures that defined 2026 and the outlook for 2027",
-      "ts_epoch": 1797972661,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "432abd881d1c06b7",
-      "title": "IMF agreement would unlock $93mn for Chad as growth slows",
-      "ts_epoch": 1797972610,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "ca467186b0cba343",
-      "title": "Italy's 2027 budget clears its first parliamentary hurdle",
-      "ts_epoch": 1797972222,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "2198755ad284f64e",
-      "title": "IMF Approves Nearly $1.6 Billion for Ukraine as Russian Strikes Strain Economy",
-      "ts_epoch": 1797972213,
-      "reason": "dup",
-      "at": 1797995818
-    },
-    {
-      "id": "4261ad0d3d2ad974",
-      "title": "CDS pledges better welfare, healthcare for military veterans",
-      "ts_epoch": 1797972068,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "5c438ae4971ef56e",
-      "title": "S&P cuts Nvidia credit rating to AA- on governance and export concerns",
-      "ts_epoch": 1797971936,
-      "reason": "dup",
-      "at": 1797995818
-    },
-    {
-      "id": "efc8e7c5000398ef",
-      "title": "Dallas County, Texas, public healthcare provider faces credit risks: Moody’s",
-      "ts_epoch": 1797971543,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "3735941428717c2d",
-      "title": "Little Agate offers holiday sales for families on a budget",
-      "ts_epoch": 1797971160,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "51bfd04cce16e73d",
-      "title": "Democrats plan to call Hegseth, other Pentagon officials to testify about the Iran war",
-      "ts_epoch": 1797971079,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "f6fb855686b65305",
-      "title": "Default",
-      "ts_epoch": 1797971026,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "ff1a53ae0d7b88ef",
-      "title": "Roundup: BRCC breaks records / BofA’s digital defense / 2027 inflation outlook",
-      "ts_epoch": 1797970389,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "8ee2a9e76b8b923f",
-      "title": "Nokia Wins Finnish Border Guard 5G Contract as Fitch Turns Positive and BT Extends Pact to 2034",
-      "ts_epoch": 1797970384,
-      "reason": "minor",
-      "at": 1797995818
-    },
-    {
-      "id": "5a88ad311d211e69",
-      "title": "World Bank projects slowdown in Afghanistan’s economy in 2026",
-      "ts_epoch": 1797970176,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "fcd55b4ed506b9b9",
-      "title": "Governor Newsom to leave California budget with record-high revenues and strong reserves",
-      "ts_epoch": 1797970086,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "d251f07fafb3adc1",
-      "title": "This Billion-Dollar Hedge Fund Manager Produces Alpha By Trading Just Indices",
-      "ts_epoch": 1797969703,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "f6fdf9796abd7ff8",
-      "title": "Oil Executives Predict Future WTI Oil Prices",
-      "ts_epoch": 1797969600,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "f89d016e23ce15e7",
-      "title": "Trade Year in Review: Low-Value Imports, False Claims Act, Tariffs, Broker Fees",
-      "ts_epoch": 1797969324,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "d686b321926822ca",
-      "title": "Georgia Republican lawmaker's lawsuit over election loss going to court with Democratic majority at stake",
-      "ts_epoch": 1797969300,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "3541706a83a9e1bb",
-      "title": "Rob Handfield Tells Triangle Business Journal How Texas Oil Supports North Carolina",
-      "ts_epoch": 1797969115,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "f0574060e4b090c9",
-      "title": "CBOT soybeans fall on export concerns, ahead of US inflation report",
-      "ts_epoch": 1797969038,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "977fe946fb90eafa",
-      "title": "Brazilian Lawmaker Seeks to Block Central Bank Payment Limits",
-      "ts_epoch": 1797968951,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "95e5b3ab101f0723",
-      "title": "Colombia’s Far-Right Leader Has Chosen War Over Peace",
-      "ts_epoch": 1797968936,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "a779da16f18efc87",
-      "title": "Ukraine to receive nearly $1.6 bn from IMF – Koretskyi",
-      "ts_epoch": 1797968880,
-      "reason": "scope",
-      "at": 1797995818
-    },
-    {
-      "id": "20dfe8cb67575546",
-      "title": "Effingham judge quashes Dillie’s state House election victory, reinstates Hitchens",
-      "ts_epoch": 1797968718,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "f15e34523e32ddf6",
-      "title": "Confidence back to Pre-Election Levels",
-      "ts_epoch": 1797968640,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
-      "id": "cf086f8ad00f7d66",
-      "title": "The Minneapolis Council united to pass a budget. We’ll take it.",
-      "ts_epoch": 1797968513,
-      "reason": "noise",
-      "at": 1797995818
-    },
-    {
       "id": "0520d0f7026df6d7",
       "title": "Baltimore residents, lawmakers rally against BGE's proposed rate hike",
       "ts_epoch": 1797967320,
@@ -66030,6 +65796,314 @@
       "ts_epoch": 1798168851,
       "reason": "noise",
       "at": 1798254940
+    },
+    {
+      "id": "4ac64f893df9a7a2",
+      "title": "Crude oil's 40% rally set for biggest gain since 2021 thanks to Iran war. What experts expect in 2027?",
+      "ts_epoch": 1798260613,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "2293addc5d546e4d",
+      "title": "Cred gets RBI nod for full ownership of Newtap Finance, to deepen lending play",
+      "ts_epoch": 1798260010,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "572a841441dbd42e",
+      "title": "Ukraine war briefing: Finland reports new suspected Russian violation of its airspace",
+      "ts_epoch": 1798257420,
+      "reason": "dup",
+      "at": 1798262055
+    },
+    {
+      "id": "157c5b251514f874",
+      "title": "Budget 2027: Will Cigarettes, Alcohol Cost More? What's Next For Sin Taxes",
+      "ts_epoch": 1798256174,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "526a3cdfb929454c",
+      "title": "Chartist Talk: Will Nifty's 25,000 support come under pressure? Sudeep Shah bets on 2 smallcaps,...",
+      "ts_epoch": 1798255730,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "19c2f34a1817f6c8",
+      "title": "Vietnam overtakes Thailand to rank second in ASEAN by PPP-adjusted GDP",
+      "ts_epoch": 1798250400,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "e12e1d16129208d4",
+      "title": "RBI OETrackX3 l CA Immo (AT0000A38LC8.VI) interactive stock chart",
+      "ts_epoch": 1798230060,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "5cb23c33c201002d",
+      "title": "NBFC Crisis: RBI Moves Unlikely To Ease Pain For Struggling Shadow Banks: Experts",
+      "ts_epoch": 1798215668,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "23f99c6e5c703d1b",
+      "title": "4 Dividend Stocks That Have Paid Retirees Through Every Recession Since 2000",
+      "ts_epoch": 1798207247,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "b5465193cf66359e",
+      "title": "A $50 Billion Hedge Fund Holds 10 Stocks, but 65% Is in 3. Visa Is Up 24% Since Sept. 30",
+      "ts_epoch": 1798204051,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "5724a340d5491a1c",
+      "title": "CI S&P/TSX 60 Equal Weight Index ETF (EQLT.TO) Stock Price, News, Quote & History",
+      "ts_epoch": 1798183174,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "96e8041ef0cbb457",
+      "title": "Lahontan Gold Corp. (LG.V) Stock Price, News, Quote & History",
+      "ts_epoch": 1798179471,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "d04b2729dc11855a",
+      "title": "CDs make a comeback as younger fans push sales in the US",
+      "ts_epoch": 1798261734,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "40cf2fe8cb50840e",
+      "title": "Supreme Court Mandates Inclusive Digital KYC and Liveness Alternatives for RBI Regulated Entities",
+      "ts_epoch": 1798261463,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "813ba62b7809c4b2",
+      "title": "China’s 10-year government bond yield hits record low as central bank vows to watch for irrational trading",
+      "ts_epoch": 1798260672,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "988a4c3ad42e0821",
+      "title": "5 Walmart Finds That Can Help You Build A Budget Smart Home",
+      "ts_epoch": 1798260420,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "83b09f8e6222ce5f",
+      "title": "Turkey households face soaring gas bills under tiered tariffs",
+      "ts_epoch": 1798260114,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "9d604cd6e13b2540",
+      "title": "Loans Repaid But Recovery Continues, RBI Study Exposes Glaring Gaps In Banking Services",
+      "ts_epoch": 1798259511,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "ae94d997449fa8af",
+      "title": "Prospects of Nifty year-end rally look uncertain this time",
+      "ts_epoch": 1798259201,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "222e506e23af6da2",
+      "title": "Iraq's Kataeb Hezbollah claims Thursday's attack on US base in Kuwait",
+      "ts_epoch": 1798259182,
+      "reason": "dup",
+      "at": 1798262055
+    },
+    {
+      "id": "aa81dfe8c190fe10",
+      "title": "CDs making a comeback",
+      "ts_epoch": 1798258683,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "b0a8a2ee343456ca",
+      "title": "CDs making a comeback",
+      "ts_epoch": 1798258680,
+      "reason": "dup",
+      "at": 1798262055
+    },
+    {
+      "id": "bc3c3acd7b942ce8",
+      "title": "Christmas with Karr: Baby names, budget battles & that Sioux Falls ethics thing | Dec. 26, 2026",
+      "ts_epoch": 1798257307,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "4cbb48ba541ade58",
+      "title": "Tech stocks fall and help break Wall Street's 4-day winning streak",
+      "ts_epoch": 1798256811,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "05b40502b0e7a382",
+      "title": "Failed Digital Payments: RBI Makes ₹100 Daily Compensation Mandatory for Delayed Reversals",
+      "ts_epoch": 1798256687,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "4f10644243d2ab8f",
+      "title": "Customers paid, loans repaid, but banks fail to close the loop: RBI study identifies recurring service gaps",
+      "ts_epoch": 1798256400,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "7f5e6000e967e2d5",
+      "title": "How the 2027 budget sacrifices productive investments for political distribution",
+      "ts_epoch": 1798256282,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "d74fec64e6338b51",
+      "title": "Time is ticking for City Hall to pass budget with shutdown possible",
+      "ts_epoch": 1798256100,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "c9654b8538e38e8d",
+      "title": "Small-caps to lead earnings growth outlook as manufacturing opportunities gather pace",
+      "ts_epoch": 1798253517,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "d7b5395b86a6f30b",
+      "title": "World Bank sets out what Fiji must change",
+      "ts_epoch": 1798253356,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "dcf78fb5f11e0b85",
+      "title": "JELLYKIT to CAD: Jellykit Price in Canadian Dollar",
+      "ts_epoch": 1798252033,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "99186019951ecbba",
+      "title": "Palace says Sara Duterte spreads fake news to fix her damaged image",
+      "ts_epoch": 1798249884,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "4c1aca2ca1090883",
+      "title": "Bank of Canada raises interest rates again as Canadians face higher borrowing costs",
+      "ts_epoch": 1798249283,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "e4093fa56e6b04de",
+      "title": "RBI Says 98.47 Per Cent of ₹2,000 Banknotes Have Been Returned",
+      "ts_epoch": 1798249125,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "ad697ca6e83b2dd6",
+      "title": "PH secures $1.85B in World Bank loans for jobs, disaster preparedness",
+      "ts_epoch": 1798245840,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "a444af5b78f84d57",
+      "title": "Closed your loan but your credit report still shows outstanding debt? What an RBI study reveals",
+      "ts_epoch": 1798241416,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "6ef4c46dcec7a887",
+      "title": "Gold 2027 outlook: can XAU/USD regain its shine?",
+      "ts_epoch": 1798236045,
+      "reason": "dup",
+      "at": 1798262055
+    },
+    {
+      "id": "02cd63765b8ec250",
+      "title": "Inflation Drops To 13.92%, Lowest In 6 Years",
+      "ts_epoch": 1798234849,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "43185b70a884ce14",
+      "title": "Democrats Make Student-Loan Relief a Priority as Borrower Default Risks Grow",
+      "ts_epoch": 1798233313,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "57796cd820606536",
+      "title": "India Fiscal Deficit Seen Narrowing To Four Percent By Year 2027-28",
+      "ts_epoch": 1798215319,
+      "reason": "dup",
+      "at": 1798262055
+    },
+    {
+      "id": "2d355b8d243b107a",
+      "title": "Brazil Inflation: 5.2% or 5.5%? IPCA on 12 January 2027 Could Test the Copom Decision",
+      "ts_epoch": 1798212624,
+      "reason": "scope",
+      "at": 1798262055
+    },
+    {
+      "id": "38048ab11cecb95b",
+      "title": "AM Best affirms SNIC Insurance’s ratings",
+      "ts_epoch": 1798208891,
+      "reason": "minor",
+      "at": 1798262055
+    },
+    {
+      "id": "64e1bb12d44a2f12",
+      "title": "How the US Defense Budget (NDAA) Impacts Defense Contractor Stocks",
+      "ts_epoch": 1798197720,
+      "reason": "noise",
+      "at": 1798262055
+    },
+    {
+      "id": "4356261f0b874f78",
+      "title": "Analyse how Time-of-Day tariffs and demand-side management help mitigate evening peak load pressures in renewable-rich grids. Why is tariff restructuring essent",
+      "ts_epoch": 1798189030,
+      "reason": "noise",
+      "at": 1798262055
     }
   ],
   "takeaways": {
@@ -66042,9 +66116,9 @@
       },
       "ust": {
         "title": "UST",
-        "text": "US Treasury yields edged lower as investors reassessed the broader macroeconomic outlook during thin holiday trading. Long-term bonds continue to attract institutional interest with benchmark yields touching the 5% threshold.",
-        "n_items": 4,
-        "updated_ist": "25 Dec 2026, 07:53 AM IST"
+        "text": "US Treasury yields drifted lower as market participants balanced growth signals against upcoming monetary policy trajectories. The 10-year yield held near 5 percent while investors awaited crucial PCE inflation data to determine the next directional move.",
+        "n_items": 5,
+        "updated_ist": "26 Dec 2026, 10:44 AM IST"
       },
       "ust_expectations": {
         "title": "UST Expectations",
@@ -67046,7 +67120,7 @@
     "window_date": "2026-12-26",
     "window_days": 3,
     "window_start_ist": "16 Dec 2026, 08:28 PM IST",
-    "updated_ist": "26 Dec 2026, 09:48 AM IST",
+    "updated_ist": "26 Dec 2026, 10:44 AM IST",
     "order": [
       "consolidation",
       "ust",
@@ -67334,7 +67408,7 @@
     "polg:APAC_DM": "80a11a2ca42551c0",
     "polg:APAC_EM": "e71d05619f8394c9",
     "polg:MENA": "a2691dec8583d0d1",
-    "sec:ust": "2143cbea27d8fa87",
+    "sec:ust": "0bb60fd337c03759",
     "sec:equity": "a8c8fcafd58a6ccc",
     "sec:consolidation": "1285f64790448153",
     "sec:ust_expectations": "6d672250a315b74b",
