@@ -1,9 +1,9 @@
 {
   "meta": {
-    "rotation": 167,
-    "last_updated_ist": "26 Dec 2026, 09:31 PM IST",
-    "last_updated_utc": "2026-12-26T16:01:09.687717+00:00",
-    "total_items": 1305,
+    "rotation": 168,
+    "last_updated_ist": "26 Dec 2026, 10:34 PM IST",
+    "last_updated_utc": "2026-12-26T17:04:53.617125+00:00",
+    "total_items": 1307,
     "pending_items": 0,
     "schema_version": 7,
     "retention_days": 45,
@@ -97,36 +97,37 @@
     },
     "diagnostics": {
       "seed_history": false,
-      "queries_run": 26,
-      "rss_raw_entries": 971,
-      "rss_candidates": 434,
+      "queries_run": 27,
+      "rss_raw_entries": 1014,
+      "rss_candidates": 495,
       "per_query_candidates": {
-        "us_rates": 36,
-        "cb_global": 43,
+        "us_rates": 37,
+        "cb_global": 41,
         "eu_uk_bonds": 1,
-        "india_macro": 41,
+        "india_macro": 42,
         "ratings_sov": 5,
         "gcc_bank_ratings": 0,
-        "ratings_agency": 5,
+        "ratings_agency": 4,
         "credit_events": 13,
         "cds_spreads": 19,
         "gcc_debt_eq": 5,
-        "commodities_global": 28,
-        "fx": 26,
-        "equities": 24,
-        "macro_news": 42,
-        "geopolitics": 45,
-        "gcc_sa": 16,
+        "commodities_global": 29,
+        "fx": 24,
+        "equities": 20,
+        "macro_data": 31,
+        "macro_news": 45,
+        "outlook": 34,
+        "geopolitics": 47,
+        "gcc_sa": 13,
         "gcc_ae": 5,
         "gcc_qa": 3,
-        "gcc_kw": 19,
+        "gcc_kw": 17,
         "gcc_om": 3,
         "gcc_bh": 1,
-        "t3_ca": 6,
-        "t3_chnose": 10,
-        "t3_ezmembers": 18,
-        "t3_ltam": 7,
-        "t3_egtr": 13
+        "t3_cn": 13,
+        "t3_jp": 25,
+        "t3_kr": 11,
+        "t3_aunz": 7
       },
       "prune": {
         "expired": 0,
@@ -134,30 +135,27 @@
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 323,
-        "merged_silent": 3,
+        "seen": 366,
+        "merged_silent": 10,
         "merged_refresh": 0,
-        "rejected_dup": 75,
-        "accepted": 33
+        "rejected_dup": 93,
+        "accepted": 26
       },
       "triage": {
-        "triaged_batches": 3,
-        "kept_from_pending": 5,
+        "triaged_batches": 2,
+        "kept_from_pending": 4,
         "retriaged_kept": 0,
-        "rejected": 28,
+        "rejected": 22,
         "pending_expired": 0,
-        "dedupe_removed": 3,
+        "dedupe_removed": 2,
         "pending_left": 0
       },
       "takeaways": {
-        "sections_regenerated": 5,
+        "sections_regenerated": 4,
         "policy_groups_regenerated": 0
       },
-      "errors": [
-        "RSS macro_data: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=CPI%20OR%20inflation%20OR%20GDP%20OR%2",
-        "RSS outlook: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22global%20outlook%22%20OR%20%22econo"
-      ],
-      "elapsed_sec": 129.6
+      "errors": [],
+      "elapsed_sec": 37.7
     },
     "last_manual_maintenance": {
       "ran_at_ist": "25 Dec 2026, 04:30 PM IST",
@@ -183,6 +181,35 @@
     }
   },
   "items": [
+    {
+      "id": "913a9ec81f2d990d",
+      "origin": "rss",
+      "title": "🔥 **US Core PCE Hits 3.4%:",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5ncU1leHlpZWRKR2xiZEQ0NWxiYmRLWG44aUdjcmwxNkt0N3BtdjI0OXlwOW81RlZLU3FRNE1CdzNXLUNtMlVIRVFESnJYbGNLd1BqNUo0YlB4a09rSVZFWDdCOFVveTdaZ3pz",
+      "source": "Bybit",
+      "domain": "bybit.com",
+      "tier": 3,
+      "ts_epoch": 1798299117,
+      "published_ist": "26 Dec 2026, 09:01 PM IST",
+      "country": "US",
+      "topic": "MACRO",
+      "region": "NTAM",
+      "tags": [
+        "Inflation"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798304693,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "US core PCE inflation printed at 3.4% in Nov-26, highlighting persistent price pressures that continue to complicate the Federal Reserve's monetary policy path.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
     {
       "id": "ffeba0e4f20d7785",
       "origin": "rss",
@@ -211,7 +238,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "d73fb4a1078a0e20",
@@ -240,7 +269,17 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [
+        {
+          "source": "جريدة القدس",
+          "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNazNZaUdQMmpYNjV3UDJnc0kxQ1dmRkJuNGlISjEtRUNpUjV0TjlmNVFCYlN5RnFKMG10VGNBcHk2dE9jVE1iRVZQbkZ2c1F0VUo0X1lMV2JvbENuRENRaEF0WjJxTGVXZ05oWFpVaWRIVDRuLUMtb3QwbHh3WHhqLVA3cFc5VHlNcTFjUHBGc1daQ3MwR2oyLVBXOWlmcExxd2puNzZhejhyU3lFRFVYUVM0S1U"
+        }
+      ],
+      "corr": 0,
+      "merged_ids": [
+        "7b45d975b7a09582"
+      ]
     },
     {
       "id": "0b53757d72aa7608",
@@ -500,12 +539,17 @@
         {
           "source": "Sada Elbalad English",
           "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFB2QlhzQUI3ZWdwQ085SFpwSnJIYVg3SEdvWEZ6N3hPTnJoNzNlMjBobEliTDU3c05oQ0hkQ2VPWXFBcElGSTV5OGx0SVVMZTZZaHFTZDJqT1YtOG4tTG1NaFVLeHZMV3pZMnlvbW83M3VqRU5PUDg2SFBFazN1Zw"
+        },
+        {
+          "source": "Daijiworld",
+          "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9iS2h0ZFFXYWNES3ZjMDdjSzNDY21mYWhKdzZkTnB3eE1MTlJEbktET3haWUd4RmRCcXJ5YjU0Y1pBcTJJcEEyMXFjNzBQOXM3OGF1TGlmYmZFSkN1M3Jua2d6NzE"
         }
       ],
       "corr": 0,
       "merged_ids": [
         "0671bf9a46457284",
-        "e53ee0639952aa1c"
+        "e53ee0639952aa1c",
+        "e09a101a6da5f70e"
       ]
     },
     {
@@ -564,7 +608,9 @@
         "a0e9c3794e81758a",
         "f878befcd8e02e54",
         "76416445bf26b8fb",
-        "45c9b9fe3f56d963"
+        "45c9b9fe3f56d963",
+        "1f5dba24e6fc4b16",
+        "4ca7bac721bd7e47"
       ],
       "related_sources": [
         {
@@ -1131,6 +1177,35 @@
       "corr": 0
     },
     {
+      "id": "46f9a2c0a65f5cbd",
+      "origin": "rss",
+      "title": "Sri Lanka raises electricity price in line with IMF bailout",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPajRRM250VXdrblUwbXJhaHhRd1UwWVFSbkYwT0RDSGVmeHBPLUxKRFotZEljbGlROS1NLUtEOXR3OWNkUlJKQ0VqSXctcHZ1dWNPZ1Zpb0ZFVXJBVndjWWpWcEd0ODhuYnRDR0RvVlVQY2xfZkZvSVlPM3BVUlRrUlBNYzdFMVdmeWU4MmVjNk05VUlYUEtCbw",
+      "source": "New Age BD",
+      "domain": "newagebd.net",
+      "tier": 3,
+      "ts_epoch": 1798266650,
+      "published_ist": "26 Dec 2026, 12:00 PM IST",
+      "country": "OTHER",
+      "topic": "CRED",
+      "region": "OTH",
+      "tags": [
+        "Default/Distress"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798304693,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "Sri Lanka raised electricity tariffs as part of ongoing structural reforms required under its IMF bailout program to restore fiscal sustainability.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
       "id": "04030681bb27e2ff",
       "origin": "rss",
       "title": "Houthis report airstrikes on 2 Red Sea ports in western Yemen",
@@ -1270,8 +1345,16 @@
       "corporate": false,
       "bank": null,
       "v": 7,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "Commercial Dispatch",
+          "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNNzBpNnFRZGZZaGM5dGVtb3daWk1ybGNLcFZjRGtZYnh0QXJqaFEwSm9SSzRXajNfeUlfaEJZYk4xbHFHbFJuamlwc0Q0Tk15T3lPbkhscjBkRDVsTHQwOWszbjhyem50T0NiMURxR1J3MWx6dHlHUlFPNDh5V3AwazRyek5CUFZURzhjeWxzaDNmYm9rMXlkc2Y0anFZdWVYTHhmZlotUFB2R0JJRW1FTzkwTnFSZVdoSnJzcFd3"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "8a314b0d369a7adf"
+      ]
     },
     {
       "id": "88b3de6513bb110f",
@@ -2180,15 +2263,20 @@
       "bank": null,
       "v": 7,
       "merged_ids": [
-        "36c0c4facc7795e4"
+        "36c0c4facc7795e4",
+        "fa992891c207aa0d"
       ],
       "related_sources": [
         {
           "source": "PBS",
           "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNa1RSX0h5dW8wN05xSGdJNE81Q0ZkcjlQR2w2d1N4dTZ4NHhhVmlGZ1dyMHZzOWVfNUtTVmdCai1BeXZyQ2l6RE9GTUxVSUx6bXEzblhibElMX0RkcEx2elZ2V19LaURlS0RvSDFWVWI5ejNUcTBVUEx5YnNyNzl1TnJoRGhEbkpMbFlBZUM4UUlUakM4NW1HYjhIUTQxYk5NRF81ZWhxRWI1a3cyRTFkM0tOVklSSWNoUHJCOGd2LVlTdw"
+        },
+        {
+          "source": "France 24",
+          "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE9qVzBrd0VJOTNPbEo5aWp2TzBQd1dicmY3UGtoeDlVVkl3alhmdVFBajgyZmNxVVplQ1RzMS1QeldPUWUxTzNNZlJMYTJmTXdpLXpQNHNJRUNoMHYzWS0zWTdkWHd4SzRVVGZraU9ZMExWQQ"
         }
       ],
-      "corr": 1
+      "corr": 2
     },
     {
       "id": "2e9f19309ac8be1a",
@@ -2329,13 +2417,13 @@
       "corr": 3
     },
     {
-      "id": "5ae00ca9edbf825e",
+      "id": "408748e8cc3c279e",
       "origin": "rss",
-      "title": "Democrats Risk Owning Trump's Iran War Disaster if They End It Too Soon",
+      "title": "US Senator Condemns Trump’s ‘Illegal War’ on Iran, Demands Its End",
       "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQM3l5SVlCTmdXdjB3aWlWaXpHWThOSW9iOUZ2aGlVWC10dVAwVnc3REM0TFZYLU5hLXFPWTJqejFBZGFaeklVcGg5bm5RSFBUd19pZWFXRm9aam4zcERNVGN4dnRNS2ZiVVNQazlJYnVlNW9OamlwZ2QzLXQwV3QzNHpZU1E",
-      "source": "The Fulcrum",
-      "domain": "thefulcrum.us",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQcGdOTFJZTEJGT3BrVHZ4WmUyaHJTZ0FiNE5ZRUZ0MkxhTzAza1NaU0VZZjlFNnVPdkpOeUw4WmdvbFJtcF82Y2JibFVZbFFGeVhkc05JSXFpaWRxYUdmSzVLX25TM0ZwanZ2WkFlNGFBNjJFTExSYnpUNlRVUjVTT2RnbDhuOEVzVkJHc1lBcldXdUxJT0t0ZXRLaHFzTUlBQS1ZZ19vR2p0ejIzLWR2bnkwbzRVZjTSAbwBQVVfeXFMTlp1ZHRkMmthdWpaX2JaalRoSms1dTlQMzlIR2ZSeEg5ZVNleVpid0w3U3o2eEliVnRVNWlvVFhsX0RNWjA1RGN3bG5MRkt2UFdVbk92NnRZeUFiUEJneEtWRmFVUWdkRU42eUR5TV9xejNtS2tsMkhxT2JpTEpocXVIdnV3bW1PTlA5YVNZNkhoUVl3WWdnT1NXT1ZaeWtrNTRWemFucHlhUXZWQU14bGZ6LWtaR2R4aWdJdkE",
+      "source": "Tasnim",
+      "domain": "tasnimnews.ir",
       "tier": 3,
       "ts_epoch": 1798226148,
       "published_ist": "26 Dec 2026, 12:45 AM IST",
@@ -2347,11 +2435,11 @@
       ],
       "commodity": null,
       "triage_flag": "done",
-      "queued_ts": 1798297321,
+      "queued_ts": 1798304693,
       "importance_base": 2,
       "importance": 2,
       "event_date": "",
-      "summary": "Political debates intensify over the long-term strategic consequences and exit strategies regarding military engagements involving Iran. Policymakers face risks associated with managing ongoing Middle East conflicts.",
+      "summary": "A US senator condemned military action against Iran, demanding an immediate end to operations amid escalating geopolitical tensions in the region.",
       "summarized": true,
       "corporate": false,
       "bank": null,
@@ -2360,7 +2448,9 @@
         "99b8bbf9d1f67e51",
         "153cc65324b10218",
         "0dbd6f9e0cd1b80a",
-        "49d106efef69df84"
+        "49d106efef69df84",
+        "61c93e62a99ad062",
+        "5ae00ca9edbf825e"
       ],
       "related_sources": [
         {
@@ -2379,8 +2469,7 @@
           "source": "Al-Monitor",
           "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxON2xwejRiRjl3eHo5dVhjb1dnZDNZU2FaSnRaaUlBZ2dVbVRPVXNaZDlyXzljUERGbk9XZFRNcTFMaEN0NzJCaXFYMnVieE9ya3hYOER6QmE3MzY1N0h2UHFweXpORWJ2TEtuTlY4Y2FtOWVJRnFwd2dDbFlFY0l4X1NnT1lkbVd6djJELTlxMA"
         }
-      ],
-      "corr": 4
+      ]
     },
     {
       "id": "8a59996d2d409f7f",
@@ -2446,7 +2535,8 @@
           "source": "MarketForces Africa",
           "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE10dE1Xb3BVeGZzYXVHM3JJLVRUc2puNjlHZllJUWxSbk5WTHBHZmNVS1A2emp1M0tod21maVpJX3VkUmZSVDdZMUNIakhtR3pxN2pOVG5wTmF6RTZNNVNKSXNaVFZLSXQ5eFE0RFhGWVhTZkN0"
         }
-      ]
+      ],
+      "corr": 4
     },
     {
       "id": "19f891214a154e0f",
@@ -6630,12 +6720,17 @@
         {
           "source": "Daily Tribune",
           "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPbVBQYWtHcUEwMFpiNlM4WGVfNW5jUkFXa1gyX3dfeGQxX0pMLXRnSktKSWp4YXJ2YUhXcE53LWQ2WUdHcFdhTW90UzMwNEtzczB6LXlqOVNDZld6U2UtbHR2ajFrY3RNeDBrN2RCV0I0WldlQ0JVMUlBblUzbEhFUw"
+        },
+        {
+          "source": "Philstar.com",
+          "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQbWc5aXlrTE4wQUhCb0dWZ01LWjNSNzNGMU1iWnJIdV9JR1dzSnRnbVo2dXhoTDRwak9wMnc4MHl6NXhuTldkZ0pSU0lEdWZ2RjBhMTl3bW9YMFpHVlQ2dkZFY0xMbGhEY3ZubDdCNUhtOHpEQVFERXFYNnVfUExTcW5salpfRVBDaTBaa21QWUQwcjVIWklnVDVKcms2N1p0aGlF0gGqAUFVX3lxTE0wSmZ5MGEtNGZtNVBNM1BpM3R0YUM4YmN1TTYtQ05BdHhXZTI5U3NrekZ3OU1aRk5rcThjSjQ4ckxyT1R6M01ZSlBvRjR2WkRmeG00RS1UZ2c5elk3MG1QSjlVQWYxWUhfQWtIMGFCaEhLd3pwRGpabVFGNlVnc3JhbTVXanFsS2hIcHVkczhoZkpNUC1LS19qRmdpbmRTQS1sdmpZdlhHUHl3"
         }
       ],
-      "corr": 2,
+      "corr": 3,
       "merged_ids": [
         "76aa3da3ad60fce7",
-        "c4890ebb9c5f0838"
+        "c4890ebb9c5f0838",
+        "185f42e22acfe320"
       ]
     },
     {
@@ -50315,160 +50410,6 @@
   "pending": [],
   "rejected": [
     {
-      "id": "e10795e3daf34e72",
-      "title": "Taking Stock: Sensex gains 134 pts, Nifty ends above 25,500, led by realty, banks; IT drags",
-      "ts_epoch": 1798023542,
-      "reason": "noise",
-      "at": 1798024491
-    },
-    {
-      "id": "231357136e93e01b",
-      "title": "Rupee ends 1 paisa lower at 92.83 against US dollar",
-      "ts_epoch": 1798023164,
-      "reason": "noise",
-      "at": 1798024491
-    },
-    {
-      "id": "11ff400cc6dcdb47",
-      "title": "European stocks inch higher as oil price slide lifts travel stocks",
-      "ts_epoch": 1798021709,
-      "reason": "minor",
-      "at": 1798024491
-    },
-    {
-      "id": "02280f2b76ae1037",
-      "title": "What Is Aya Gold & Silver (TSX:AYA) Signaling With Its New Boumadine Discovery?",
-      "ts_epoch": 1798002600,
-      "reason": "noise",
-      "at": 1798024491
-    },
-    {
-      "id": "af7f8e0853f2a354",
-      "title": "FAB raises RMB 3bln through debut Panda bond issuance in China",
-      "ts_epoch": 1797996333,
-      "reason": "scope",
-      "at": 1798024491
-    },
-    {
-      "id": "8e29229286c255a4",
-      "title": "Colt Silver Corp. Announces Resumption of Trading on TSX Venture Exchange (TSXV:COLT)",
-      "ts_epoch": 1797981788,
-      "reason": "noise",
-      "at": 1798024491
-    },
-    {
-      "id": "0f2f535fcb19b66d",
-      "title": "First Majestic Silver Corp. (AG.TO) Stock Price, News, Quote & History",
-      "ts_epoch": 1797966266,
-      "reason": "noise",
-      "at": 1798024491
-    },
-    {
-      "id": "241dd9626d342cd9",
-      "title": "CT Senate Democrats replace Osten with Kushner as budget co-chair",
-      "ts_epoch": 1798024229,
-      "reason": "noise",
-      "at": 1798024491
-    },
-    {
-      "id": "9c7ff5fa98d94be8",
-      "title": "IMF and Ukraine Agree on Tax Incentives for New Investments - Oj",
-      "ts_epoch": 1798024190,
-      "reason": "scope",
-      "at": 1798024491
-    },
-    {
-      "id": "c045b92058898f00",
-      "title": "Ranked: The World’s Highest GDP per Capita (2026–2040)",
-      "ts_epoch": 1798023668,
-      "reason": "minor",
-      "at": 1798024491
-    },
-    {
-      "id": "b4b46ce08fcafbfc",
-      "title": "Opinion | Once again, a world at war casts a pall on Christmas",
-      "ts_epoch": 1798023600,
-      "reason": "minor",
-      "at": 1798024491
-    },
-    {
-      "id": "422437da239c50fd",
-      "title": "Silvercrest’s Robert Teeter sees prolonged volatility amid Fed and AI uncertainty",
-      "ts_epoch": 1798026959,
-      "reason": "noise",
-      "at": 1798027858
-    },
-    {
-      "id": "9ab85ee53321a3c1",
-      "title": "Stock futures fall as release of Fed’s preferred inflation gauge looms",
-      "ts_epoch": 1798026049,
-      "reason": "dup",
-      "at": 1798027858
-    },
-    {
-      "id": "5e8e2c268022cbf2",
-      "title": "New AI Chip Curbs Expose the Strategic Folly of Trump’s Tariffs",
-      "ts_epoch": 1798023634,
-      "reason": "minor",
-      "at": 1798027858
-    },
-    {
-      "id": "6535a424f1001b1c",
-      "title": "Oil prices up more than 3% on escalating Middle East attacks",
-      "ts_epoch": 1797972860,
-      "reason": "dup",
-      "at": 1798027858
-    },
-    {
-      "id": "1df1f80fb024a1d9",
-      "title": "European Gas Prices Jump as Two LNG Tankers Are Hit Near Hormuz",
-      "ts_epoch": 1798027200,
-      "reason": "dup",
-      "at": 1798027858
-    },
-    {
-      "id": "bcbb6b9bc2f82343",
-      "title": "Technical Outlook: Nifty needs sustained move above 25,600 to signal near-term recovery, say analysts",
-      "ts_epoch": 1798026355,
-      "reason": "noise",
-      "at": 1798027858
-    },
-    {
-      "id": "2d1a327d563c6078",
-      "title": "Ionic Wealth sees Nifty at 30,400 in 2027; prefers large caps over mid, small caps",
-      "ts_epoch": 1798026209,
-      "reason": "noise",
-      "at": 1798027858
-    },
-    {
-      "id": "3dc8f8cb0bd0d6ef",
-      "title": "European, U.S. bond yields edge higher ahead of key inflation data",
-      "ts_epoch": 1798025820,
-      "reason": "dup",
-      "at": 1798027858
-    },
-    {
-      "id": "241f2c6496e12516",
-      "title": "USD/JPY approaches 162.00: Could Japan spoil the Dollar’s Christmas rally?",
-      "ts_epoch": 1798021625,
-      "reason": "scope",
-      "at": 1798027858
-    },
-    {
-      "id": "97cb893b86c9e3e2",
-      "title": "Hackers get AI, most banks run on old defences",
-      "ts_epoch": 1797998400,
-      "reason": "noise",
-      "at": 1798027858
-    },
-    {
-      "id": "b5a379998e9e7587",
-      "title": "South Korea Lifts Research Budget, Trims Postdocs",
-      "ts_epoch": 1798027587,
-      "reason": "scope",
-      "at": 1798027858
-    },
-    {
       "id": "50a65bc830632036",
       "title": "United States Postal Service Announces Permanent Postage Rate Hike",
       "ts_epoch": 1798027405,
@@ -67813,21 +67754,175 @@
       "ts_epoch": 1798221352,
       "reason": "scope",
       "at": 1798300869
+    },
+    {
+      "id": "43d4c32773d18254",
+      "title": "Indian stock market 2026: Best and worst stocks, sectors and Nifty returns",
+      "ts_epoch": 1798302220,
+      "reason": "stock tips",
+      "at": 1798304693
+    },
+    {
+      "id": "a8336eff35da63d5",
+      "title": "RBI OETrackX3 l BASF (AT0000A3A7L3.VI) latest stock news and headlines",
+      "ts_epoch": 1798240637,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "3cc6a97a1ea557f5",
+      "title": "Ukraine’s Christmas ceasefire ends with missiles and drones",
+      "ts_epoch": 1798303644,
+      "reason": "dup",
+      "at": 1798304693
+    },
+    {
+      "id": "bac9bf0ecd2c4b88",
+      "title": "Costly electricity, flour reverse weekly inflation's declining trend",
+      "ts_epoch": 1798303449,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "f9cf011c07f7ff72",
+      "title": "FX: Why naira keeps falling despite CBN’s dollar interventions",
+      "ts_epoch": 1798302797,
+      "reason": "scope",
+      "at": 1798304693
+    },
+    {
+      "id": "0511f7062634134e",
+      "title": "New Regulations On Interest Rates, Debt Restructuring And Fees In Banking Transactions",
+      "ts_epoch": 1798302760,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "74e17652431ce849",
+      "title": "New war drama 'The 65th' spotlights Puerto Rican 65th Infantry Regiment",
+      "ts_epoch": 1798302732,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "b4f6a88593c828a6",
+      "title": "'The 65th' brings Puerto Rican war heroes to screen",
+      "ts_epoch": 1798302441,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "02b32d6208d4954e",
+      "title": "Texas constable budget cuts can require a vote, but Comal’s do not",
+      "ts_epoch": 1798302115,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "6a69a0fa6b553a3d",
+      "title": "Can You Afford Costco on a Tight Budget?",
+      "ts_epoch": 1798301816,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "bf3544b853f67423",
+      "title": "Fed’s $1 Coin Stockpile Falls to 17-Year Low",
+      "ts_epoch": 1798301441,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "2495a122bf268155",
+      "title": "Syz Group Warns AI Attack Could Halt Major Central Bank Payments One Day",
+      "ts_epoch": 1798301280,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "b7c7a01ec570f6d5",
+      "title": "Tire fees or cannabis taxes? What Oregon can do to solve transportation agency’s budget shortfall",
+      "ts_epoch": 1798300800,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "a2626e5890465fc9",
+      "title": "PSL spending 'not sustainable' says ECB chief Richard Gould",
+      "ts_epoch": 1798300766,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "e4f99740ad968a5c",
+      "title": "U.S. Retail Beer Spending Hit an Inflation-Adjusted Record in November",
+      "ts_epoch": 1798298979,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "b7d00a31ef78b429",
+      "title": "Why US GDP Growth of 3.3% Showed Up as 0.8% in Europe",
+      "ts_epoch": 1798293600,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "df8da51ee61ae552",
+      "title": "Gold, silver prices down on weekly basis amid Fed rate hike fears",
+      "ts_epoch": 1798285312,
+      "reason": "dup",
+      "at": 1798304693
+    },
+    {
+      "id": "1fe06c8e20a05b3d",
+      "title": "S&P Cuts Nvidia Rating, Flags Weaknesses In Executive Oversight",
+      "ts_epoch": 1798283840,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "2b6c56360bba51e7",
+      "title": "Yuan volatility bets hit multi-month highs ahead of Fed decision",
+      "ts_epoch": 1798283054,
+      "reason": "minor",
+      "at": 1798304693
+    },
+    {
+      "id": "321fb7173f474cd2",
+      "title": "Rs. 3,400-Crore Buyback and Dividend Opportunities in Focus as Six Stocks Turn Ex-Date Next Week",
+      "ts_epoch": 1798282890,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "ecfe2300db6be190",
+      "title": "Using Maya for Low-Budget 3D Animation in Emerging Markets: A Case Study",
+      "ts_epoch": 1798272575,
+      "reason": "noise",
+      "at": 1798304693
+    },
+    {
+      "id": "34b243085a018fc9",
+      "title": "Dollar To Naira Exchange Rate Today December 26 2026",
+      "ts_epoch": 1798256760,
+      "reason": "noise",
+      "at": 1798304693
     }
   ],
   "takeaways": {
     "sections": {
       "consolidation": {
         "title": "Market Consolidation",
-        "text": "Global monetary policy faced renewed hawkish repricing as strong inflation data fueled expectations of Federal Reserve rate hikes. Sovereign bonds and equities drifted lower while safe-haven currencies and crude oil advanced amid escalating Middle East conflicts. The primary market catalyst centered on intensifying geopolitical shipping disruptions and sticky inflation prints challenging prior easing paths.",
+        "text": "Global cross-asset markets faced heightened volatility as escalating Middle East conflicts disrupted energy flows, pushing oil and gas shipping risks to the forefront. Meanwhile, benchmark UST 10-year yields pushed past 5% amid concerns over monetary overtightening, while gold experienced savage year-end sell-offs before finding support. The top catalyst remained escalating geopolitical hostilities in the Persian Gulf and Ukraine, directly impacting energy transit and regional economic stability.",
         "n_items": 26,
-        "updated_ist": "26 Dec 2026, 09:31 PM IST"
+        "updated_ist": "26 Dec 2026, 10:34 PM IST"
       },
       "ust": {
         "title": "UST",
-        "text": "US Treasury yields drifted lower as investors balanced resilient economic data against shifting monetary policy expectations. The 10-year yield held near 5%, marking its largest annual increase since 2022 amid ongoing fiscal and inflation concerns.",
-        "n_items": 4,
-        "updated_ist": "26 Dec 2026, 05:30 PM IST"
+        "text": "US Treasury yields experienced downward pressure as investors re-evaluated broader economic resilience and future monetary paths. However, the benchmark 10-year yield broke above 5%, marking its largest annual increase since 2022 amid persistent term premiums.",
+        "n_items": 3,
+        "updated_ist": "26 Dec 2026, 10:34 PM IST"
       },
       "ust_expectations": {
         "title": "UST Expectations",
@@ -67837,9 +67932,9 @@
       },
       "spreads": {
         "title": "Spreads",
-        "text": "Sovereign credit markets saw Moody upgrade Azerbaijan's credit rating to a record high following robust structural reforms. Meanwhile, Ethiopia faced imminent Eurobond payment obligations shortly after exiting its sovereign default status.",
+        "text": "Sovereign credit markets saw notable rating adjustments, including Moody's upgrade of Azerbaijan and S&P lifting Uzbekistan to BB+. Meanwhile, emerging markets managed external vulnerabilities, with Ethiopia facing critical Eurobond payments and Sri Lanka implementing IMF-mandated tariff hikes.",
         "n_items": 12,
-        "updated_ist": "26 Dec 2026, 09:31 PM IST"
+        "updated_ist": "26 Dec 2026, 10:34 PM IST"
       },
       "equity": {
         "title": "Equity",
@@ -67849,9 +67944,9 @@
       },
       "commodities": {
         "title": "Commodities",
-        "text": "Crude oil prices held firm near recent surges as vessel attacks and sea mine strikes in the Strait of Hormuz endangered energy supplies. Precious metals experienced mixed sessions, supported by a softer dollar but pressured by rising interest rate hike expectations.",
+        "text": "Global energy markets experienced sharp volatility following tanker incidents in the Strait of Hormuz that drastically impacted LNG and crude transit routes. Precious metals faced severe year-end liquidation pressure, though gold attempted a recovery as the US dollar and real yields softened.",
         "n_items": 12,
-        "updated_ist": "26 Dec 2026, 09:31 PM IST"
+        "updated_ist": "26 Dec 2026, 10:34 PM IST"
       },
       "currencies": {
         "title": "Currencies",
@@ -68829,7 +68924,7 @@
     "window_date": "2026-12-26",
     "window_days": 3,
     "window_start_ist": "16 Dec 2026, 08:28 PM IST",
-    "updated_ist": "26 Dec 2026, 09:31 PM IST",
+    "updated_ist": "26 Dec 2026, 10:34 PM IST",
     "order": [
       "consolidation",
       "ust",
@@ -69117,12 +69212,12 @@
     "polg:APAC_DM": "80a11a2ca42551c0",
     "polg:APAC_EM": "9c0a66e6e4820bba",
     "polg:MENA": "a2691dec8583d0d1",
-    "sec:ust": "bf51ae85f2d405df",
+    "sec:ust": "7e39f47d2c901238",
     "sec:equity": "835c03b29cf30d62",
-    "sec:consolidation": "57005b17bb51791f",
+    "sec:consolidation": "f46e96513e2b061b",
     "sec:ust_expectations": "55ca7980b72cefa5",
-    "sec:spreads": "17033f85a3971f0d",
-    "sec:commodities": "3b506aef85988b66",
+    "sec:spreads": "688987438fd9d26d",
+    "sec:commodities": "c28a5c919e1c7381",
     "sec:currencies": "99d50706edf6a9af",
     "sec:policy_rates": "08fc2f74fd05ca6f"
   }
