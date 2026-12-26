@@ -2,16 +2,18 @@
   "meta": {
     "source": "fed_and_fred",
     "created_at_ist": "05 Dec 2026, 12:20 AM IST",
-    "last_updated_ist": "26 Dec 2026, 03:33 PM IST",
-    "last_updated_utc": "2026-12-26T10:03:40.579166+00:00",
+    "last_updated_ist": "26 Dec 2026, 04:30 PM IST",
+    "last_updated_utc": "2026-12-26T11:00:22.183964+00:00",
     "diagnostics": {
       "ust_tenors_ok": 12,
       "fred_series_ok": 21,
       "seed_history": false,
       "used_fred_api": true,
       "pull_start": "2026-12-11",
-      "errors": [],
-      "elapsed_sec": 8.8
+      "errors": [
+        "FRED BAMLC0A2CAA: 502 Server Error: Bad Gateway for url: [redacted-url]"
+      ],
+      "elapsed_sec": 40.2
     },
     "retention_policy": "preserve_all_historical_years",
     "used_fred_api": true
