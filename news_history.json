@@ -1,9 +1,9 @@
 {
   "meta": {
-    "rotation": 187,
-    "last_updated_ist": "28 Dec 2026, 11:58 AM IST",
-    "last_updated_utc": "2026-12-28T06:28:12.966510+00:00",
-    "total_items": 1423,
+    "rotation": 188,
+    "last_updated_ist": "28 Dec 2026, 01:29 PM IST",
+    "last_updated_utc": "2026-12-28T07:59:53.651721+00:00",
+    "total_items": 1430,
     "pending_items": 0,
     "schema_version": 7,
     "retention_days": 45,
@@ -97,38 +97,35 @@
     },
     "diagnostics": {
       "seed_history": false,
-      "queries_run": 28,
-      "rss_raw_entries": 1096,
-      "rss_candidates": 498,
+      "queries_run": 25,
+      "rss_raw_entries": 1003,
+      "rss_candidates": 492,
       "per_query_candidates": {
         "us_rates": 35,
-        "cb_global": 35,
+        "cb_global": 37,
         "eu_uk_bonds": 0,
-        "india_macro": 42,
-        "ratings_sov": 5,
-        "gcc_bank_ratings": 1,
-        "ratings_agency": 8,
-        "credit_events": 17,
-        "cds_spreads": 14,
-        "gcc_debt_eq": 5,
-        "commodities_global": 33,
-        "fx": 19,
-        "equities": 21,
-        "macro_data": 30,
-        "macro_news": 41,
-        "outlook": 40,
-        "geopolitics": 44,
-        "gcc_sa": 18,
+        "india_macro": 45,
+        "gcc_bank_ratings": 0,
+        "ratings_agency": 13,
+        "credit_events": 0,
+        "cds_spreads": 16,
+        "gcc_debt_eq": 4,
+        "commodities_global": 32,
+        "fx": 20,
+        "equities": 19,
+        "macro_data": 31,
+        "macro_news": 43,
+        "outlook": 42,
+        "geopolitics": 45,
+        "gcc_sa": 17,
         "gcc_ae": 7,
-        "gcc_qa": 14,
+        "gcc_qa": 13,
         "gcc_kw": 10,
-        "gcc_om": 5,
-        "gcc_bh": 1,
-        "t3_ca": 10,
-        "t3_chnose": 11,
-        "t3_ezmembers": 15,
-        "t3_ltam": 3,
-        "t3_egtr": 14
+        "gcc_om": 6,
+        "gcc_bh": 3,
+        "t3_jp": 19,
+        "t3_kr": 20,
+        "t3_aunz": 15
       },
       "prune": {
         "expired": 0,
@@ -136,27 +133,30 @@
         "calendar_purged": 0
       },
       "prefilter": {
-        "seen": 327,
-        "merged_silent": 19,
-        "merged_refresh": 2,
-        "rejected_dup": 73,
-        "accepted": 77
+        "seen": 347,
+        "merged_silent": 16,
+        "merged_refresh": 1,
+        "rejected_dup": 60,
+        "accepted": 68
       },
       "triage": {
-        "triaged_batches": 6,
-        "kept_from_pending": 19,
-        "retriaged_kept": 2,
-        "rejected": 58,
+        "triaged_batches": 5,
+        "kept_from_pending": 18,
+        "retriaged_kept": 0,
+        "rejected": 51,
         "pending_expired": 0,
-        "dedupe_removed": 11,
+        "dedupe_removed": 10,
         "pending_left": 0
       },
       "takeaways": {
-        "sections_regenerated": 8,
-        "policy_groups_regenerated": 1
+        "sections_regenerated": 5,
+        "policy_groups_regenerated": 0
       },
-      "errors": [],
-      "elapsed_sec": 83.1
+      "errors": [
+        "RSS ratings_sov: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=sovereign%20rating%20OR%20%22sovereign",
+        "RSS t3_cn: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=China%20%28PBoC%20OR%20yuan%20OR%20%22"
+      ],
+      "elapsed_sec": 179.0
     },
     "last_manual_maintenance": {
       "ran_at_ist": "25 Dec 2026, 04:30 PM IST",
@@ -182,6 +182,184 @@
     }
   },
   "items": [
+    {
+      "id": "38126b090730d291",
+      "origin": "rss",
+      "title": "Trump Refuses to Sign AI Chip Bill, Warns of War Over Taiwan",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOMGF5S0NJNm5BSUdaazNRV3lQSUdueFR6dlRlS2pTQ2psR1RxVG9jaWluVXRkdUFlX2FuM2tyNEg2UVVUbEdtTEJyNk5Ob0pLbEdydms4QUg3TF9TTE9zeTg0OVdsR2lvNzhGdVlyR19ySjRPR2doMDV5dnh0UG9ubjdXM3FvWnZyWXc",
+      "source": "Law Commentary",
+      "domain": "lawcommentary.com",
+      "tier": 3,
+      "ts_epoch": 1798442760,
+      "published_ist": "28 Dec 2026, 12:56 PM IST",
+      "country": "US",
+      "topic": "OTH",
+      "region": "NTAM",
+      "tags": [
+        "Sanctions/Trade",
+        "War"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "President Trump refused to sign a legislative bill targeting AI chip access, warning of potential geopolitical conflict over Taiwan. The remarks add to escalating trade tensions and cross-border tech restrictions.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
+      "id": "dc6d465e82dc6739",
+      "origin": "rss",
+      "title": "India’s 7.5% growth story faces a reality check as inflation, AI and China risks loom: FICCI report",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNb3lCNGJ5V1FuN1VCbE9oTVAtdmNGM1pkRmpDLUFMOVNGcWpZQ29OZWNZN1VLc3dIQlN0MUUwdXhnQlJMZFlIOE1manVLSk9KSnlxdHFZSVJ1Xy12Q19JUkF2WWhTTFVzdmgybGFtdmxVVjJFRjBWMmp4bWc2blhaemJRTHpwUFdsclNYNDc1SS1qUTZvNjhUQXNPYUxtX3gtcGFhOW05b1lFZWRTVE1rZUg4VlhGd0lqSW9RelZMakFWaXVtYndCaGdUUGl4bURfLTNDc9IB4gFBVV95cUxOaEJQUHRpWk8yNHkxd2JBSTBLSmZPR19xMllqQjZvZW5JMmVGbE5tQUZfNFQ4alI2WmE1S3FUN3l2bTRicmFJX0U3T1dZVnlnVEJiSnlRWl96Vy1XUDFNZHZOelVkT0lSNmxMTVJEdlpoeV9qZ2dFVUlHY3Rjd0JNclNxdHFlWTl3bUJDeDRIRlVxeHczb3VRWGYteXBoYVNnZ1RTWmt0MnFCazZSMTNTTnhIcmtuQUNOWGV4TzlWUVpmM01lNDBSN2FKX2pvaVdyRjhHQmJURjhmYkUyYjdOMWtR",
+      "source": "Fortune India",
+      "domain": "fortuneindia.com",
+      "tier": 2,
+      "ts_epoch": 1798441665,
+      "published_ist": "28 Dec 2026, 12:37 PM IST",
+      "country": "IN",
+      "topic": "MACRO",
+      "region": "APAC",
+      "tags": [
+        "Growth",
+        "Inflation"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "A recent industry report highlights that India's 7.5% growth trajectory faces headwinds from persistent inflation. Additional risks loom from technological disruptions and external trade factors.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
+      "id": "9731a4b10478f446",
+      "origin": "rss",
+      "title": "Why Indian banks are rushing for high-cost short-term debt",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQSUhoZmluWWxwelQ4RGJjSW40VU9EZFNGckhZZm5WcU5xMFBGZUpkcnV6STZxUVlaNDVPRDhVZXdDZUFsSk51VGdaV3ZBNUwwY2NMbkJKNGxtTzh4cXJmZ2ZLUnhQUTBZMDBGRFJfRmc5cldzcHNZUzY0TmNVODhnZkswcHM5OElnV095eFJxQXR6bjJwU1BUM3VsTDFUWDA2V0lHZ3JsZHEzMDJxdExUbEVUWEl1SEJSZkHSAbwBQVVfeXFMUHZaNDNyQkdOWTNEQTNqb2RYVDZVTjJTSk9RZ1h2dzNMOC0zQjVJM19wdUExSF9BMXpCOWo1NjczQkJKS0p6Y3kxMEh0Z1QzQS12UWlGR1laVWRPMllRMVRPVzlzdVhFbGRNYXBzdHVGMmNFcDVSOXZqXzBXOGgxcmFGdlk0QTJ4UzM4MElWVG96Z193a1N2bWN3aERZMjk0aHBRd2ZRbFdra3RDVTE3SVNOV1pWT05oY3ZOemI",
+      "source": "Rediff.com",
+      "domain": "rediff.com",
+      "tier": 3,
+      "ts_epoch": 1798441590,
+      "published_ist": "28 Dec 2026, 12:36 PM IST",
+      "country": "IN",
+      "topic": "BOND",
+      "region": "APAC",
+      "tags": [
+        "Repo/Funding",
+        "Bank"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "Indian banks are increasingly turning to high-cost short-term debt instruments to manage liquidity pressures. The trend highlights tight banking sector funding conditions amid robust credit growth.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
+      "id": "c95296ee12639733",
+      "origin": "rss",
+      "title": "Pound to Euro Week Ahead Forecast: Buyers to See 1.20 Before 2027?",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNS2JUM2xoeUxodVp4LTRsNlR3UkZQQl85cEpDSzNpWUlZMW9HSEdETVF4Q05rUTNWdVd5UWd0NTcyM1lJS0NERWNlYmN0dExBZ09lUmJ6c0I0bmw1cTJoVWtudmt6amlvcDBZZ29uY1NQXzZ5NVdzVzB5TFZsSVE4UUF6NTR4M2hBUkpLcGJ1Y19ReGVUTldqMVluaE53bnBYSHRZekRON0JOc1kydlFMNnV5SUdSeE1YMDFlSzRoczRidw",
+      "source": "CurrencyNews.co.uk",
+      "domain": "currencynews.co.uk",
+      "tier": 3,
+      "ts_epoch": 1798441204,
+      "published_ist": "28 Dec 2026, 12:30 PM IST",
+      "country": "GB",
+      "topic": "CRCY",
+      "region": "EURO",
+      "tags": [
+        "FX"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "The British Pound faces near-term technical resistance against the Euro as markets evaluate diverging central bank policy paths. Analysts watch whether the cross will breach key psychological levels before the year closes.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
+      "id": "622fbe02115532d0",
+      "origin": "rss",
+      "title": "US War on Iran, Day 304: Vance and Bessent Seek Talks With Tehran",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQel9FemtRQU03aUJZeFNzTm0xSl8zbGo1MlBpU1VKd0loQzJWeUpzTTlnNWhXWXR0YTNUZGF1NEV6TnZuSVlodzNXQVQzcVdkQ1dsQ1JYdlg5OW5qUHZLbHBtbFhaMktXNVNDVndOMkRUTThXLTVjUGI5NGUwRm9Hck1WVms0WFVwYkEwdg",
+      "source": "EA WorldView",
+      "domain": "eaworldview.com",
+      "tier": 3,
+      "ts_epoch": 1798440005,
+      "published_ist": "28 Dec 2026, 12:10 PM IST",
+      "country": "IR",
+      "topic": "OTH",
+      "region": "MENA",
+      "tags": [
+        "War"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "US officials continue diplomatic overtures toward Tehran amid ongoing regional tensions. The discussions highlight efforts to mitigate conflict escalation risks impacting energy shipping lanes.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
+      "id": "faf50f63cc118a88",
+      "origin": "rss",
+      "title": "Autos, Textiles and Fashion Turn Cloudy, Outlook Worsens: Warning Lights for South Korea's Economy Next Year",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5PR0hkOUNBYkxta2tHX2FTbk5aNUI0Nk9EYV91TE5ZSGoxbjNWUHRKRWI1SDFMNXlaTGFsZ3NNakJLeVMtTVFVb0RHRXhJYVY5dlB1WTJ3",
+      "source": "뉴스1",
+      "domain": "news1.kr",
+      "tier": 3,
+      "ts_epoch": 1798439165,
+      "published_ist": "28 Dec 2026, 11:56 AM IST",
+      "country": "KR",
+      "topic": "OTLK",
+      "region": "APAC",
+      "tags": [
+        "Outlook",
+        "Growth"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "South Korea's economic outlook for next year is darkening as key export sectors like autos and textiles face mounting headwinds. Growth momentum is expected to slow amid broader global trade pressures.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
     {
       "id": "eb550e2e77d5aa5c",
       "origin": "rss",
@@ -209,7 +387,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "3558911c01cfbc9d",
@@ -239,7 +419,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "7282a1cffeb829f9",
@@ -268,7 +450,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "2457bd107207eb23",
@@ -298,6 +482,96 @@
       "summarized": true,
       "corporate": false,
       "bank": "Fed",
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
+    },
+    {
+      "id": "ea23e2d19edb5ee9",
+      "origin": "rss",
+      "title": "Wall Street’s value stocks beat growth by widest margin in decades",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPZnBEb0pkbUJVVmxFc2loWE5fUkhzM2xsVi0yeVI3YWp2LXUyWDc2c0hBQ2JmdXhIVVR4UVR5Mms5RERqckFpQU1aSGhPV0ZubDg0aUlRMzRnVzF4RUZfV1hFUHpabVV3Mjllc1YyaDBkZllCeFlkbGltNk1jQkFSVm5iV09uTWhqV19GNEYwLTV3VVE1RmVNQTdQak9xLUtvWlVJOTJveW5FeHBvYXhRX0VxTGh2cVZ2Y2RpVWVUMjIyMXRrV2JPSkJyRQ",
+      "source": "Moneycontrol.com",
+      "domain": "moneycontrol.com",
+      "tier": 2,
+      "ts_epoch": 1798435826,
+      "published_ist": "28 Dec 2026, 11:00 AM IST",
+      "country": "US",
+      "topic": "EQTY",
+      "region": "NTAM",
+      "tags": [
+        "Index"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "Wall Street value stocks outperformed growth equities by the widest margin in decades. Market participants are rotating portfolios as macroeconomic conditions shift.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
+      "id": "9a4c85ad120e6110",
+      "origin": "rss",
+      "title": "Trump's secret letter to Iran: Tehran rejects offer for direct talks to avert renewed war",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOSGwzYVBERTRBeGZFaHBvMzBnajRTMWN3NEJGU3dhc0RZZ2drOE1ONlJFUEVwemsxYW1RaXpUNWgtcVBKLVNjZTV3dXFPRTVuRGFvTXNmdWxDb3BXV01nT1RaZld0VkpNQkN6WTVJZmMzQXJwSHh2WFUxY0ExYnd3UnBkS1hsYVBGdDgxN2NWVVdPQ2ZjZnc4XzVNenAyYXg2LW1hVWNXWGE3RzNTQ0gzS2JnWXdTV3lTUmk2NUtILTVoVDM2WWZPcHJVU3U4ZUZSX0w5bzAtMHE",
+      "source": "www.thenationalnews.com",
+      "domain": "thenationalnews.com",
+      "tier": 2,
+      "ts_epoch": 1798434979,
+      "published_ist": "28 Dec 2026, 10:46 AM IST",
+      "country": "IR",
+      "topic": "OTH",
+      "region": "MENA",
+      "tags": [
+        "War"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "Tehran has reportedly rejected an overture for direct talks aimed at averting renewed conflict. Geopolitical tensions in the region remain elevated as diplomatic efforts stall.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
+      "v": 7
+    },
+    {
+      "id": "efb8291e8670f665",
+      "origin": "rss",
+      "title": "Sensex Falls 195 Points, Nifty Slips 73 Points as Bank Stocks, FII Outflows Weigh",
+      "snippet": "",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQUGwzdzBlbHJGSTFyeWhyRVZlNktWR3AzT0FuSVNXVUpISk1CV0Y3SkN1Ty1iOWdoNVFKT1NiSmdaYnBqY081cVp5OHFqaVFPNmxodUN5MzZiRUp1eHR1a2k3NlJNdHg3NTBsb1NXUDJuNV9YS21lZnB6YnhVamV2dUx6VkNiaExYcFJuT0ljWjhJdjZvb0Roc0QzTzZnTWhtQmFrbmlYeXAwZHlzZ2IzOWZjd1cybmV0UGdON0NEUE9SZ2NZR0taTDdUQUFodHFfcHU2bNIB2gFBVV95cUxNWDRsVktVTy1Lc2w0Yk81bW5XX0hvM0w3ZDh2eEZrMllHMmptSGR6YnUwc3gzSzRmbHlIVzdaT2x1LWROLUVwVmprMzA2NDVSdXZ1MVNkS2VyM21TMThJS1JjYkNhWTVqQkZJVDZ3eFpIMzJON1FhaVBFS2hGcEk0ckY0UTdhSi1KeThLRDRJMm9NRmRHZlktWnRlMFdRcXpnTktmOTNjVXlyUlZxMnhhcjdMMlcyZ1ctNkZfSURlbFI2Ry1LVXJ0ekZCOF9Hem5nbDdqdTQ3dVkzQQ",
+      "source": "Deccan Chronicle",
+      "domain": "deccanchronicle.com",
+      "tier": 3,
+      "ts_epoch": 1798433888,
+      "published_ist": "28 Dec 2026, 10:28 AM IST",
+      "country": "IN",
+      "topic": "EQTY",
+      "region": "APAC",
+      "tags": [
+        "Index",
+        "Bank"
+      ],
+      "commodity": null,
+      "triage_flag": "done",
+      "queued_ts": 1798444793,
+      "importance_base": 2,
+      "importance": 2,
+      "event_date": "",
+      "summary": "Indian equity indices declined, led by losses in bank stocks and continuous foreign institutional investor outflows. Domestic market sentiment remains pressured by broader regional and currency headwinds.",
+      "summarized": true,
+      "corporate": false,
+      "bank": null,
       "v": 7
     },
     {
@@ -329,7 +603,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "0bae61f7a7467222",
@@ -358,7 +634,17 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [
+        {
+          "source": "The Hindu",
+          "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNM0pNeFZVdEJYd1dxWEh3R1g5SmxWWnJfR3B3NHRfUHd3cF9EaHAtTGxRYTVJZzI5YWNxcjVuQUltbUZLTnN0d0g2ZG9VdGh0LVhwenBJcjZVc3o2YjdIOUtSQkZiRnpPN2thMTJtUXFYNEp1Z1lHQTI5cHdmZm5laFZtS2pjTjI2blAzTHU0cWZzWW45bWtCUXlZdGpDUlVWbDR4eHFZVHhIMFJ1ZmFXaVBBWF9LNUpRODRnWHZiSHXSAccBQVVfeXFMTUF1UDNoN0RyRndNSXFtbWhSQlRKQVdGY2c1U1phVzJNdzdqTFNIcmp3TkcwWUh3cUNDZ1ByS2xjbVAtT3BJY3pWZGNBVFg0Sk1uSmRPYlZHSVFsWE1PWmFtbmt2T250NDZjaUwzckZEazc2aUdja1AyQUxlSTlRUVlxTEI4M00xSjYxYXNZMlZFeTV5ekdjYVBVSkx0R1FlQkhuNnlxMlpNZ1d2SDIxMTFGRERzQ2w0SVZ1Tkk0eXg1N0FEbVpEbw"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "cf23e03b2f492e22"
+      ]
     },
     {
       "id": "cd31f22eed02bf6e",
@@ -387,7 +673,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "e9bff528d4461170",
@@ -416,7 +704,9 @@
       "summarized": true,
       "corporate": true,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "7f687a85c68a9d62",
@@ -438,18 +728,23 @@
       "commodity": null,
       "triage_flag": "done",
       "merged_ids": [
-        "7fc415a0ede64ea3"
+        "7fc415a0ede64ea3",
+        "8e91e4a0dbf428e6"
       ],
       "related_sources": [
         {
           "source": "DD India",
           "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPOWNpajJuUzRnWjNIRXBjbHlKa0ZpdEdHZTlEY3B3aHIyMVZZY3VPT2tscHpMR01FM3IxUmFud3VkNlpOX2ZqUmQ3eGUxVzBWaWYtVERIMHpscXVUbC1WSVdMMDAwaXlCRG5iNzAtOVR6WkpFSUtHN3lGZzM4SDNJUDRKUURFLVRBelE"
+        },
+        {
+          "source": "bfsi.economictimes.indiatimes.com",
+          "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPSXJiQ3E3clFiZVVtLTVqdUNRQmQyTHdVUWxtejdxQ3VKZXFZTndWWkdyNlVtdDhDalFZT0JId0MxZjdHUjNHT2hsQTBFS2VLalFGWmlZdERsVFVhQ0VjUV9UQ2VuSk5yS2lOVkhYRFdROFgyUUhUbWNLZWVwb2JXTUVXZ2phdl90RUc2dG05eTYtUzlLRmVFT2pMVVdnNElKdGVIWUlYS0hsY2tPODNqWC01MmRSeDJNaVhmMUJZLUQzbERjSm530gHMAUFVX3lxTFBrUUVGejRZaE8yWHg5MTRGVjdQRjB0S3NXcjg3RTJtVE5nNTFTUzNFbk1ET0cta3JmbjB4UzlNTHZBMHVOUDBIb2ZUNG5wV3dScV9YTzd1UDUzbXNXOUU3SkFrTHB4SjkwY0EtQnFYTE56TmJDY2N2dDNjSGdOcFhuZDR0d2s5LXZJRGw5WUhOQVZpcENwdFlkbFlTYTBvU1VhdW5IN0dkSURIcjdRXzQ4bmNJZFR6aS1jaVRrM1VFc2lMck1aLTRGUHcyWA"
         }
       ],
-      "corr": 1,
+      "corr": 2,
       "importance_base": 2,
       "queued_ts": 1798439292,
-      "importance": 2,
+      "importance": 3,
       "event_date": "",
       "summary": "Indian equity benchmarks traded lower, with the Sensex falling 250 points and the Nifty slipping below the 25,200 threshold amid persistent foreign capital outflows and regional selling pressure.",
       "summarized": true,
@@ -484,7 +779,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "7d0e21db541cc355",
@@ -584,7 +881,9 @@
       "summarized": true,
       "corporate": false,
       "bank": "RBI",
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "e2ea742de5060061",
@@ -614,7 +913,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "71fae91e93d64b65",
@@ -719,7 +1020,8 @@
           "source": "Finimize",
           "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPaWxtSUJtRm1jdmRUZUF4S3hyenRvNC1sSjMybWx2SnM3ejR2Q05paTZGb0ZtV1NKT1NNUGllREZsT0hWVmhRSk1PbXhrT0J6XzhqUlJpY1g1Y1NNMGgtNE80X1NFblN4VFFSWHd3c1RMZTZLa2c4TzV0MjkwenVSMVh6WQ"
         }
-      ]
+      ],
+      "corr": 2
     },
     {
       "id": "d3bda8990869cb22",
@@ -935,51 +1237,6 @@
       "corr": 0
     },
     {
-      "id": "cf48f832617b8337",
-      "origin": "rss",
-      "title": "Stocks hesitant as US bill to curb China's chip access casts shadow",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE82MzlvOHBXY25VaWdIY3lHWWdYUmpBRm84aXpVLVBCTEtidHdwdFBqZFNSU19WbGhyNG5yT3ZhVVVnUWpXR3dqWmc5cXJBQXNoOFdZTkkwS0VuX09iVFo0SnMzTGd0eW9SX1RiX3laXzVvX3Zya1NIc3M1MA",
-      "source": "Reuters",
-      "domain": "reuters.com",
-      "tier": 1,
-      "ts_epoch": 1798420179,
-      "published_ist": "28 Dec 2026, 06:39 AM IST",
-      "country": "US",
-      "topic": "EQTY",
-      "region": "NTAM",
-      "tags": [
-        "Index",
-        "Sanctions/Trade"
-      ],
-      "commodity": null,
-      "triage_flag": "done",
-      "queued_ts": 1798424671,
-      "importance_base": 2,
-      "importance": 3,
-      "event_date": "",
-      "summary": "US equities traded cautiously as legislative proposals to further restrict access to Chinese semiconductor markets weighed on sentiment. The potential curbs highlight ongoing technology supply chain friction.",
-      "summarized": true,
-      "corporate": false,
-      "bank": null,
-      "v": 7,
-      "related_sources": [
-        {
-          "source": "Zawya",
-          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPMy02VzFaRHNsMmpBRno2cmctYUl4Z3VsUVBBSVlIbTVRYTJNblM5amJtQ3h3RW13aU1kVnJHd2kwcHU5MWNDMjBicmlVNk10ZC1pel94Qno4eFhqazFzckxoR2VnWlRqSUN4TEIxNGg5UHRZX1R6TXg2cEpoYUltV0JaYzJBQ2U5WkZPY1hCczlfTjBLYXNHWUQwdDFjcU1HQWsxXzlMRnk0OFFLcVlSS3VGcG1Sdw"
-        },
-        {
-          "source": "The Economic Times",
-          "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxObXl3dmxVZzdOVVIwNFBlZ2VfTzYwVk85cUVrbWcybmxNZzMyWkFQbjBUU2xOSUxhYkN0bkRKb1Z4Y2M0MEZCTlFkLUVCcWVqZmhrMFVmSTU1ZXhuQmxrbTk3cEV6YUd3eEpfOXdUOTJnVzB3M00wX2RUTGNuRS1HdDc5dlV1VkJkRG1YcTIyTTJEa1lMSGpTeXlZWS1Rc1kwSzYydDk5b2tubkt1ZjJXRldnLUZaYjVqa1JyeGIyemlHM3lRM3Faa2I0NWNLVVg3MDVCeDd2N0dpSWlfUFowOU15dU_SAeoBQVVfeXFMUG8xTWpxaVdfNDhUMXhERmJ0bHpLbU9oSUxuY2ozYXJpcXUtb2VBLVg3X1Y0SkVzbU5TUFl2emtjR0VPYjVoanZJOTJhOHZuNG5HeHdTT2Fjcm9fWjQ5TmpyOHF3SHV1dWo3ZkYyemNmdTAyMDNwc3FrNHI5SDJ6M0VvakJHLUNQblAyQkk4WnZYT0R0UzdXVWZ2MU5tUkl4TmpGdGtEUGJBNkRwQnJfNFFNUlI1TG00RWowX2tsMUpUZUZweWh6ODZMVkV0SnNuRVhjRW1OUzlBT1F1Y1MzY3NPTVBYcHQ2OXNB"
-        }
-      ],
-      "corr": 2,
-      "merged_ids": [
-        "bf6cec34b4014ec3",
-        "e24603f2942240c1"
-      ]
-    },
-    {
       "id": "6daa5af128f4da53",
       "origin": "rss",
       "title": "Analysis • After years of war, Lebanon is caught in another conflict it never wanted",
@@ -1041,55 +1298,6 @@
       "v": 7,
       "related_sources": [],
       "corr": 0
-    },
-    {
-      "id": "7a45eca5853fdac7",
-      "origin": "rss",
-      "title": "Trump calls Fed ‘US’s biggest enemy, more dangerous than China or Russia’",
-      "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOck9hT21TdHJvOEtBTXVnX3dpQi1vT2xhUEQxR3F0VU5YbEs0UXBsZjhGMDZqVUNRWGJxN1luTG13ZENOdUNLMlg4TEpMWUVXeER3Um1mSUJ0V2Voa3EtSlJZNnZaMXNFWVdXZ2lWUUxIT1V1Q1hxc3dnREJTUWFqZlF4Y1ZLWE5xOGI4aVkwVjZzblJLYXZHc3BzRFkxNVd2UGUtVjJEZw",
-      "source": "联合早报",
-      "domain": "zaobao.com.sg",
-      "tier": 3,
-      "ts_epoch": 1798419044,
-      "published_ist": "28 Dec 2026, 06:20 AM IST",
-      "country": "US",
-      "topic": "RATE",
-      "region": "NTAM",
-      "tags": [
-        "Policy Rate"
-      ],
-      "commodity": null,
-      "triage_flag": "done",
-      "merged_ids": [
-        "de01517630f9ab52",
-        "bddd3f855089d675",
-        "5897dcd0f0071f16"
-      ],
-      "related_sources": [
-        {
-          "source": "The Hindu",
-          "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNQWpzNXZoazJBd0NWdmFyc2RMZzNoVW5SSS1yblp5S3lXSzk1aFN5UmdoYm5Za0hXUi1tSUZmWHdnUWRTODNVQzVIOFJHN2d2ZndXZnJLNlc5VXV6WENKd2RSN2hXQm5icTFPSHJTN3oxdjRlS0ZyZWZ4ZzZiaWIyOWpMa3Y1MDM3dUtuWWdRTGtLRGZCVjdfRmtyOS1nMEN0SnlUVmdPY2phM1JmRmhrWnpxZ29xVzdjWnRmNDU4dG5OWkdLdmRR0gHOAUFVX3lxTFBhSC1YZGhsYUpNWFhFMlBaVWs2bHJQeHNncG5QMEs2bU5KQm93QlZ2TVhUZmdQMktTLS10QXJhTldGYjdRaF9mMG9OR3E3SzhUYjM2bW1HQ1Brb0JNQUY5ME5saEhQejlGV19yaTdYeGdZcmk1clZuMlBZNzFQUGZlR0xtRmlsVzdJRTdzbFN1cDFhOU1STFBfMENJZzFQVER0RlRKbTYzWjh1N2tHRjNWZFJfdE1Mazd4LUlCTzJWUWhmcG1xdmtPejBvcDZR"
-        },
-        {
-          "source": "Startup Fortune",
-          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOa0NqbnJjVFFmZ2xsa1dzWUxvUlU4VjRlYkp0enJKZlpRYmpwNmZOcVFfX3d0dlBaak1SUm4ySDZVRHk1NlRwYTBfTGdKOHVSb1cwUFo1dTdvbExFb01ESFlaVlVHVHFFMWV2bnlOMjBVS0Iwbm5jYUY1TzctOGc5UU84cHQ0ektuRERQM29EX1c4TVNIZUJvR2RhdV8"
-        },
-        {
-          "source": "CNA",
-          "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOUldYQVdPa2gxeXhPNUk5OVFjVzR3NlpMV3RyZlBfRlFSb1dONmJPV2tielZPdlZJWkRLb2ZNdTRlb1NXTkZ2dnpuYjYyVWNfc1pyNlZoaERuZFZBZk1ZcWdzbmxDSVBQWjFmeUJvZ3JlSWpJQlFFZXVvQlo1XzEzTk84eHZKTy1YWElGRUZEcnAwNGF5X3hNU3hlTVQ0eVdG"
-        }
-      ],
-      "corr": 3,
-      "importance_base": 2,
-      "queued_ts": 1798428022,
-      "importance": 2,
-      "event_date": "",
-      "summary": "Donald Trump launched a scathing attack on the Federal Reserve, labeling it the US's biggest enemy and a greater threat than adversaries like China or Russia. The remarks intensify political pressure on central bank independence amid ongoing monetary policy debates.",
-      "summarized": true,
-      "corporate": false,
-      "bank": null,
-      "v": 7
     },
     {
       "id": "220b7f1e407faba1",
@@ -1216,7 +1424,9 @@
       "summarized": true,
       "corporate": false,
       "bank": null,
-      "v": 7
+      "v": 7,
+      "related_sources": [],
+      "corr": 0
     },
     {
       "id": "90b4f607b9ac2c8f",
@@ -1450,8 +1660,6 @@
       "bank": null,
       "v": 7,
       "merged_ids": [
-        "92038cb4d64347f7",
-        "f556f0b886789659",
         "963a6d64b0197dcb",
         "1a63a27aa4b99668",
         "238513fa550cff23",
@@ -1469,7 +1677,9 @@
         "f2a6eb749f930aa0",
         "27da5f523db76fc0",
         "9d04a3f2465d221b",
-        "894dd409b6b93dbd"
+        "894dd409b6b93dbd",
+        "68d3a4bc6f7b719f",
+        "d886432e900a02c2"
       ],
       "related_sources": [
         {
@@ -1555,13 +1765,6 @@
       "bank": null,
       "v": 7,
       "merged_ids": [
-        "0973331c57425c02",
-        "1a3512e5fb1a15c5",
-        "fcb740934cbd04ef",
-        "6bf7e022222b40ba",
-        "cf779eec748c04ee",
-        "dd36512a5dfe1286",
-        "e0327e9ab171cc6c",
         "0a9ab705b1db18a9",
         "dc7a4dd1bee450ad",
         "40feadf1a6ae377d",
@@ -1574,7 +1777,14 @@
         "8263c648454755d4",
         "98436feb6a7ab32c",
         "3f2dd3d5bd94225a",
-        "3de19135574cfa50"
+        "3de19135574cfa50",
+        "aa785a0deefaf77a",
+        "be7058360aaeee1f",
+        "a44c9d43d2dd5ad6",
+        "edf8992ee1dd39c6",
+        "5116ca57167eacfe",
+        "87d42d48a25ac48b",
+        "d5b46f9c128827bc"
       ],
       "related_sources": [
         {
@@ -1597,14 +1807,14 @@
       "corr": 4
     },
     {
-      "id": "f495e55656e3a358",
+      "id": "cf48f832617b8337",
       "origin": "rss",
-      "title": "Wall Street equities close higher; greenback dips as Pres. Trump to sign a law on AI chip crackdown",
+      "title": "Stocks hesitant as US bill to curb China's chip access casts shadow",
       "snippet": "",
-      "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOb2E2OC1QVjJyYm52aElYX0NkY2dsdU85UE1zQlJjTkt4Xzh6R2tUQTZPRmY5NnUyNk5TenNjTWJ3SWJqWHhnMzk4a2tQNi14eEt3NlBSUGV0OWtjNkFRalhRaVE3bWpad0FEcnVINXFaNmp5T0UxUU5NUVNpTmlxMFhlUVVZbEtNRHpXdjZoUUJkWlVweGpIamNoaGktNk8zcjhBdVFMdGQ1MUNqWno2Wjd2Z0pZM1k1RC1uVFNieVF3bEdFTEZzQXdzeXdXZ2xMWWVERVNqTHVraGp2dlIwNUNheVY5MS1IaTllNHdSNVhmQ2dFV3RTWlV3",
-      "source": "Magzter",
-      "domain": "magzter.com",
-      "tier": 3,
+      "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE82MzlvOHBXY25VaWdIY3lHWWdYUmpBRm84aXpVLVBCTEtidHdwdFBqZFNSU19WbGhyNG5yT3ZhVVVnUWpXR3dqWmc5cXJBQXNoOFdZTkkwS0VuX09iVFo0SnMzTGd0eW9SX1RiX3laXzVvX3Zya1NIc3M1MA",
+      "source": "Reuters",
+      "domain": "reuters.com",
+      "tier": 1,
       "ts_epoch": 1798402894,
       "published_ist": "28 Dec 2026, 01:51 AM IST",
       "country": "US",
@@ -1612,21 +1822,40 @@
       "region": "NTAM",
       "tags": [
         "Index",
+        "Sanctions/Trade",
         "FX"
       ],
       "commodity": null,
       "triage_flag": "done",
       "queued_ts": 1798424671,
       "importance_base": 2,
-      "importance": 2,
+      "importance": 3,
       "event_date": "",
-      "summary": "Wall Street equities closed higher while the US dollar dipped as markets reacted to anticipated legislation targeting AI chip exports. The regulatory crackdown highlights ongoing technological tensions and cross-border trade restrictions affecting risk sentiment.",
+      "summary": "US equities traded cautiously as legislative proposals to further restrict access to Chinese semiconductor markets weighed on sentiment. The potential curbs highlight ongoing technology supply chain friction.",
       "summarized": true,
       "corporate": false,
       "bank": null,
       "v": 7,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "Zawya",
+          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPMy02VzFaRHNsMmpBRno2cmctYUl4Z3VsUVBBSVlIbTVRYTJNblM5amJtQ3h3RW13aU1kVnJHd2kwcHU5MWNDMjBicmlVNk10ZC1pel94Qno4eFhqazFzckxoR2VnWlRqSUN4TEIxNGg5UHRZX1R6TXg2cEpoYUltV0JaYzJBQ2U5WkZPY1hCczlfTjBLYXNHWUQwdDFjcU1HQWsxXzlMRnk0OFFLcVlSS3VGcG1Sdw"
+        },
+        {
+          "source": "The Economic Times",
+          "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxObXl3dmxVZzdOVVIwNFBlZ2VfTzYwVk85cUVrbWcybmxNZzMyWkFQbjBUU2xOSUxhYkN0bkRKb1Z4Y2M0MEZCTlFkLUVCcWVqZmhrMFVmSTU1ZXhuQmxrbTk3cEV6YUd3eEpfOXdUOTJnVzB3M00wX2RUTGNuRS1HdDc5dlV1VkJkRG1YcTIyTTJEa1lMSGpTeXlZWS1Rc1kwSzYydDk5b2tubkt1ZjJXRldnLUZaYjVqa1JyeGIyemlHM3lRM3Faa2I0NWNLVVg3MDVCeDd2N0dpSWlfUFowOU15dU_SAeoBQVVfeXFMUG8xTWpxaVdfNDhUMXhERmJ0bHpLbU9oSUxuY2ozYXJpcXUtb2VBLVg3X1Y0SkVzbU5TUFl2emtjR0VPYjVoanZJOTJhOHZuNG5HeHdTT2Fjcm9fWjQ5TmpyOHF3SHV1dWo3ZkYyemNmdTAyMDNwc3FrNHI5SDJ6M0VvakJHLUNQblAyQkk4WnZYT0R0UzdXVWZ2MU5tUkl4TmpGdGtEUGJBNkRwQnJfNFFNUlI1TG00RWowX2tsMUpUZUZweWh6ODZMVkV0SnNuRVhjRW1OUzlBT1F1Y1MzY3NPTVBYcHQ2OXNB"
+        },
+        {
+          "source": "Magzter",
+          "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOb2E2OC1QVjJyYm52aElYX0NkY2dsdU85UE1zQlJjTkt4Xzh6R2tUQTZPRmY5NnUyNk5TenNjTWJ3SWJqWHhnMzk4a2tQNi14eEt3NlBSUGV0OWtjNkFRalhRaVE3bWpad0FEcnVINXFaNmp5T0UxUU5NUVNpTmlxMFhlUVVZbEtNRHpXdjZoUUJkWlVweGpIamNoaGktNk8zcjhBdVFMdGQ1MUNqWno2Wjd2Z0pZM1k1RC1uVFNieVF3bEdFTEZzQXdzeXdXZ2xMWWVERVNqTHVraGp2dlIwNUNheVY5MS1IaTllNHdSNVhmQ2dFV3RTWlV3"
+        }
+      ],
+      "corr": 2,
+      "merged_ids": [
+        "bf6cec34b4014ec3",
+        "e24603f2942240c1",
+        "f495e55656e3a358"
+      ]
     },
     {
       "id": "9e95e9832954b1ad",
@@ -2236,7 +2465,7 @@
       "triage_flag": "done",
       "queued_ts": 1798391048,
       "importance_base": 2,
-      "importance": 2,
+      "importance": 3,
       "event_date": "",
       "summary": "Precious metals experienced a significant correction in 2026, with gold dropping 16% and silver falling 41%. The sharp decline was driven by shifting macroeconomic conditions and evolving rate cycle expectations.",
       "summarized": true,
@@ -2244,15 +2473,25 @@
       "bank": null,
       "v": 7,
       "merged_ids": [
-        "d9863300b1406a32"
+        "d9863300b1406a32",
+        "dffec227af208306",
+        "90e932e2bbe70c02"
       ],
       "related_sources": [
         {
           "source": "Rediff MoneyWiz",
           "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPVkJnOHlHb29tTFFGc0VnVlVneGx4LXlfb3V3dGpfT2xwRUdYNHQ1QXg1VkhWNFB1UDhucGwxb3BDSU90RldjVUpJU2E4Zm5IWTB1X3o0d0NISVByM3FKMWJLWmdnUG1IbVRTRTFhTTdMOU1fWGFNLUJtTkFKM2VVZTdvb2d5QzFOYUZZRTFwNmNrV0tCUFVZMXFxd1pBNVJoTC1ETmNNcHZJSk5KNmfSAbMBQVVfeXFMT05zTnl5U2x2dFcxMHRWWUdud1UwTU5FbjZJUjZrVHJTamdPc0kxakpLQ3A5Z1Y5UnJIVWl6TUxPSVg2dDBsMlpRNmIydVpVRU1uRWlnMVZIakJJV0FOUnZLcktSN0tlb19XRUhXV1hCa3ZQNU1SVm9UdTFfbHRoTkF2b2UzWnNoRG9wZER2TmdJY2FINEgzUXE3ZlRiMGdtRWU0YncxU2p4YkRhNFUwYVFrbWM"
+        },
+        {
+          "source": "Khabarhub",
+          "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB1RzBya3YwS2xlcWdmX3BjYVhHZ3g1cElBZUFvdzFzZUVDR0Q4NW5xc3ZSYndGWkduakhieGYwWkNTcDRrMS1wc3JsWkJ2emxnbzhpRG9TOE8"
+        },
+        {
+          "source": "myRepublica",
+          "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQRlNhWTBFUHdFOHVBRVVEaVNFVnNkNldydGlFNWFWY1ZTcG5wZmwxVDhuazU5QUlFT0FtWkdDeTZsQTM2QUloaE1WVXlQc1RWNlQ1NG9FM0Y0cWZmVzV1YUxfMlNsMWpnbGZjTnlyVXMxNmQxaFZFaWl3OXd2MWpjY184aVowbU43NE1RRS0wWXpwNnlISHpxUXNHWVN4elMxeGc"
         }
       ],
-      "corr": 1
+      "corr": 3
     },
     {
       "id": "e71e20e537fd4841",
@@ -2286,11 +2525,16 @@
         {
           "source": "Reuters",
           "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQRFQ5a3lJVTdjMW1jZkJsSFZ3LVhweGtiWHJBbTctUTV6TkxEVUtaRlFRdzlQeHdYWUxEOERvRlpYNHl2RGRJeXYxd1dURmw5cU1uRGZ3WE5jSkFBdVZPbDhCaVlZMFJSSUF3MkYzSnAzRGdOOGFSR3QyOFlRZHZQN29yZGhrWTlBNHE1VnI3bXB0QWU3THhhaDIwTWhvUQ"
+        },
+        {
+          "source": "Nikkei Asia",
+          "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPRDZxR2ViU0tTamVQc1VuM09VazQ0b0x4N2R5emtOMmsyYjgyNlhuVDFUMGR5Z0pmWHJ1blJxMTRjRXJoLW14alY3dGp1aTBFVWhJQTAxX0pVZ2RVNk1hWGQ5UktYb2V3b2IybDNlSHRrUlFUX1hOSkdiRzE5UERZQ0lwVVBNby1LeDFIemw3LUROSlZUM09BMEhDYnFBQW90aFpXS0kxc2gyXzh6MWdDbA"
         }
       ],
       "corr": 1,
       "merged_ids": [
-        "5cd9a665d5a728d8"
+        "5cd9a665d5a728d8",
+        "9dae7cec57303a55"
       ]
     },
     {
@@ -2323,8 +2567,16 @@
       "corporate": false,
       "bank": null,
       "v": 7,
-      "related_sources": [],
-      "corr": 0
+      "related_sources": [
+        {
+          "source": "اسلام تايمز",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQNzFtRDk2Y2lxaGhTa3M3SjNmOEtFVzVoZlhCQi1ZQTdiamIxNzNSSmRjQkhGTXFURU5WY0FjT1lScTlTT2dzeXBEZWI4SWptNkhYM3NZbzZhdm1lM2tsMm9IQmN2VlY5b2VpVFNlZWNuUEJYdURFY05kY290dmZLRUZvTmxuS012WHgweDF0bXI1cnU4dFZWeEFydTNwSjFtMFY4UXZuSUFGbjNIS2ZUWDBUclJiUXZjTXZ4RA"
+        }
+      ],
+      "corr": 1,
+      "merged_ids": [
+        "37519af35d283cb0"
+      ]
     },
     {
       "id": "1d89874d779a3610",
@@ -2392,7 +2644,8 @@
         "2ac847bc76707ffc",
         "ce81bea9e130d544",
         "f12186eab4aaba4f",
-        "2a4b1798992abdba"
+        "2a4b1798992abdba",
+        "892eb59258c5be03"
       ],
       "related_sources": [
         {
@@ -3379,7 +3632,8 @@
       "region": "MENA",
       "tags": [
         "War",
-        "Sanctions/Trade"
+        "Sanctions/Trade",
+        "Outlook"
       ],
       "commodity": null,
       "triage_flag": "done",
@@ -3400,12 +3654,17 @@
         {
           "source": "DW.com",
           "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQUUs5UENpTE0wZDRNcWxmeVR6cEk4cXJ1ZmhJT21ycG9EdFRMRXdxMEU3ZS1RUng3RFJQelZTN09ZanBtdUY5V2pFdWliZVZLenNpejc5VEt6YmFYZ2dIUEROV0xDUUZVdmp5aWdILVZfS0RKLUxHOEUxc2l0amhzTE1fTGV4TVHSAYcBQVVfeXFMTnZTUXBPQ2stQm0tdGp2TGVuLWt2V1FUdmthSzdBQy1yTlBZbi0zZzZ3VFJWejl3R2VUR2p4cFdoZmVSbWU3QVRLU3hEbUxlV09uNlFUQ25weTF0YXFfZUJ3N1J0NXJqajdUU3pGSmhKUEZ0cVdYMVVxYm1hdE5Zakh0dXdMSnNR"
+        },
+        {
+          "source": "DD News",
+          "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPRGhYNGh5djE3NUQzamRmZGxQQlE2TlZVeXlDTGZScUloYmdoMERMWmNzdzRIWXcyYktzQ2RYRW1RZ0NmU29OQTBtbi1MQmd4WFRtNmE0YTcwYjlEYlN3aDhfTThnQU42cktGcE1WcURmMjhpTUZocGMxWlhQUUtkem12c0c5TWNV"
         }
       ],
       "corr": 0,
       "merged_ids": [
         "74af170dc7f12205",
-        "51b7b80925a9c646"
+        "51b7b80925a9c646",
+        "919ea694b879b97b"
       ]
     },
     {
@@ -4056,7 +4315,6 @@
       "commodity": "Oil",
       "triage_flag": "done",
       "merged_ids": [
-        "468a3cf21f4c670a",
         "d5498a60d0b1ec60",
         "0db6731816196070",
         "6b3c19f1a94f3012",
@@ -4075,7 +4333,8 @@
         "2b79e9902cb63061",
         "f82ee0d8c69c9695",
         "5c9c1915591868cf",
-        "f1b85d0fcb6445f6"
+        "f1b85d0fcb6445f6",
+        "1d93e73dc37639da"
       ],
       "related_sources": [
         {
@@ -4879,7 +5138,8 @@
         "bf57e85e54aafd5e",
         "2388ef9ed2771abc",
         "e37c5551f084fef4",
-        "25d4ab1e368b6b32"
+        "25d4ab1e368b6b32",
+        "334580322a3ef9e3"
       ],
       "related_sources": [
         {
@@ -16309,7 +16569,8 @@
         "d37fc5191ea940e9",
         "7e1f67d72ffa08ab",
         "4838ec9f60e9c8e6",
-        "9ef9fb2804301583"
+        "9ef9fb2804301583",
+        "d2e8ebc17c2a013d"
       ],
       "event_date": "",
       "triage_flag": "done"
@@ -54765,363 +55026,6 @@
   "pending": [],
   "rejected": [
     {
-      "id": "9938366b1fee9b3a",
-      "title": "Japan’s Nikkei rises as tech stocks gain and oil prices fall",
-      "ts_epoch": 1798108174,
-      "reason": "minor",
-      "at": 1798111199
-    },
-    {
-      "id": "b537b3b56697ee17",
-      "title": "Sensex tanks 786 points to settle at 82,179, Nifty slumps 245 points to 25,280",
-      "ts_epoch": 1798108092,
-      "reason": "minor",
-      "at": 1798111199
-    },
-    {
-      "id": "ac40b64cdcd6853e",
-      "title": "Nissan Credit Outlook Brightens on Reported Honda, Toyota Ties",
-      "ts_epoch": 1798093920,
-      "reason": "corporate",
-      "at": 1798114290
-    },
-    {
-      "id": "34119b33e9ea5a0d",
-      "title": "China’s export curbs on mini jet engines punish Ukraine’s war effort",
-      "ts_epoch": 1798088512,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "188ceed8207230db",
-      "title": "China’s central bank, securities watchdog vow coordination to stabilise market",
-      "ts_epoch": 1798112977,
-      "reason": "scope",
-      "at": 1798114290
-    },
-    {
-      "id": "9878401498547fe9",
-      "title": "Nifty, Sensex fall 1% as selling hits IT, FMCG before Christmas",
-      "ts_epoch": 1798111646,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "3cd4f36e7d93eebb",
-      "title": "U.S. inflation sticky, Washington-Beijing truce extended - What’s moving markets",
-      "ts_epoch": 1798103256,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "92ecda51d796203c",
-      "title": "Current price of oil as of Dec. 24, 2026",
-      "ts_epoch": 1798085073,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "e195693f2f988a59",
-      "title": "Abercrombie & Fitch (ANF) Just Flashed Golden Cross Signal: Do You Buy?",
-      "ts_epoch": 1798032901,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "d16a603ab4182eec",
-      "title": "Winter storm hits U.S. and Russia-Ukraine Christmas ceasefire holds: Morning Rundown",
-      "ts_epoch": 1798113997,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "95bbfa2b7d95d148",
-      "title": "APS begins to unpack audit while weighing budget reductions",
-      "ts_epoch": 1798113891,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "6fff26ae9d4eaeb1",
-      "title": "Pflugerville ISD projects multimillion-dollar budget shortfalls through 2027-28",
-      "ts_epoch": 1798113864,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "4e357179f523b722",
-      "title": "Bank of Japan tests blockchain settlement with simulated tokenized central bank money",
-      "ts_epoch": 1798113740,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "a71e5e5e0f2a7ca0",
-      "title": "Armstrong County approves budget, holds taxes",
-      "ts_epoch": 1798113600,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "7dd83a6bad80642b",
-      "title": "Guest columnist William Lambers: Christmas truce of World War I can inspire peace today",
-      "ts_epoch": 1798113600,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "d69af3a011c23013",
-      "title": "Maine heating oil prices have fallen 21% since late October",
-      "ts_epoch": 1798113329,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "f85d68471ac9ffc2",
-      "title": "Nifty, Sensex crash ahead of Christmas break: Why Indian IT stocks have been bleeding",
-      "ts_epoch": 1798113121,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "4fa3aeea0b97160c",
-      "title": "Oil prices retreat as Trump rules out fresh military action against Iran",
-      "ts_epoch": 1798113101,
-      "reason": "scope",
-      "at": 1798114290
-    },
-    {
-      "id": "44b937fa5793c51e",
-      "title": "Indian rupee closes at 93 against dollar as markets weaken",
-      "ts_epoch": 1798112960,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "caae5842fa96bad6",
-      "title": "Bank of Japan Weighs Two Paths to Blockchain Settlement",
-      "ts_epoch": 1798112959,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "a9cbf23246910bc5",
-      "title": "IMF notes 33% increase in Tajikistan’s tax revenues in 2026",
-      "ts_epoch": 1798112947,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "174b5f2b42dc27c5",
-      "title": "Verified: Video Of CDS General NS Raja Subramani Admitting India Underestimated Pakistan Is A Deepfake",
-      "ts_epoch": 1798112753,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "7b8949f84428b480",
-      "title": "Dubai Stocks Rise As Abu Dhabi Edges Lower",
-      "ts_epoch": 1798112550,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "02bb264fa5bc610a",
-      "title": "Stock Market Today: Sensex, Nifty Eye Flat Start on Dec 28",
-      "ts_epoch": 1798112288,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "0055aff867ffdc8f",
-      "title": "ISDA reports repo clearing volumes for November",
-      "ts_epoch": 1798111933,
-      "reason": "scope",
-      "at": 1798114290
-    },
-    {
-      "id": "4c68abb141300c35",
-      "title": "Iowa election reform group sees momentum in Sand’s win",
-      "ts_epoch": 1798111800,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "126e613ee6903ca7",
-      "title": "2026 Year in Review: Midterm election in Ohio brings Democratic wins and makes history",
-      "ts_epoch": 1798111800,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "5f3df6597afa6e20",
-      "title": "Japan Plans ¥168.5T Bond Sales Next Fiscal Year",
-      "ts_epoch": 1798111800,
-      "reason": "scope",
-      "at": 1798114290
-    },
-    {
-      "id": "d2a99679bb7a26d0",
-      "title": "Consumption tax cut to lift Japan's GDP growth by 0.1 point in FY 2027",
-      "ts_epoch": 1798111645,
-      "reason": "scope",
-      "at": 1798114290
-    },
-    {
-      "id": "c6795b268d935638",
-      "title": "Bank of Japan tests blockchain settlements with MUFG, Mizuho, SMBC, Nomura",
-      "ts_epoch": 1798111465,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "9a3286d1db9c6f38",
-      "title": "Japan targets 160 trillion yen in public-private investment over 5 years",
-      "ts_epoch": 1798111294,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "ab934fb68c9ecf2b",
-      "title": "Recession Odds in 2027 Are Increasing. Here's What History Says Investors Should Do.",
-      "ts_epoch": 1798111200,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "123d586e147b3db9",
-      "title": "Bishop of Kharkiv: In times of war, Ukrainians draw close to their priests",
-      "ts_epoch": 1798110975,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "9f422167a543f5d0",
-      "title": "Could the Collapse of Iran’s Proxy War Strategy Lead to Real Diplomacy?",
-      "ts_epoch": 1798110103,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "4d6a5655dde77440",
-      "title": "Harrisville approves 3-mill streetlight tax with 2027 budget",
-      "ts_epoch": 1798110070,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "4ed2beccf052e964",
-      "title": "Most OKC service firms aren't raising starting wages, Fed survey finds",
-      "ts_epoch": 1798110060,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "44531166d3ffa8e8",
-      "title": "BSE Sensex drops 786 points as Nifty falls 0.96% on rate fears",
-      "ts_epoch": 1798110027,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "6ef89a57e9a00c44",
-      "title": "Hinesburg budget includes more employees",
-      "ts_epoch": 1798110000,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "c3aed8d2a21f3488",
-      "title": "All the budget-friendly meals we found in 2026: breakfast, burgers, burritos",
-      "ts_epoch": 1798110000,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "7ce4363f7bcc0f11",
-      "title": "Charlotte ponders tempered increase in FY2028 budget",
-      "ts_epoch": 1798110000,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "852615f15ac2cee6",
-      "title": "ChatGPT Dots may become Android’s default AI assistant with power button integration",
-      "ts_epoch": 1798109974,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "0168d0a62e5c43bc",
-      "title": "Apple reportedly turns down BOE's 2027 OLED iPad Air proposal, Samsung set to lead supply",
-      "ts_epoch": 1798109774,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "2034408c1da2d758",
-      "title": "War-torn Sudan launches polio vaccine drive in 12 states",
-      "ts_epoch": 1798109749,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "09cb639c1dbc2d05",
-      "title": "Rupee falls 21 paise to close at 93.00 against U.S. dollar",
-      "ts_epoch": 1798109736,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "04d0f10246a2cef0",
-      "title": "Nvidia Credit Rating Falls to AA- Despite $21B in Net Cash",
-      "ts_epoch": 1798109618,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "1ac35005d7cd4c88",
-      "title": "Manatee County weighs nearly 9% water rate hike. Here's what to know",
-      "ts_epoch": 1798109400,
-      "reason": "noise",
-      "at": 1798114290
-    },
-    {
-      "id": "3ec8d47913a5e78b",
-      "title": "What’s an FP-7, Ukraine’s first locally produced ballistic missile?",
-      "ts_epoch": 1798109356,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
-      "id": "c1daab9f50ede3ee",
-      "title": "Gold: Interest Rates, Australian Supply and Northern Star (ASX:NST)",
-      "ts_epoch": 1798108860,
-      "reason": "scope",
-      "at": 1798114290
-    },
-    {
-      "id": "cf019ddfec3d10c6",
-      "title": "Ukraine receives approximately USD 1.6 billion from IMF",
-      "ts_epoch": 1798107943,
-      "reason": "scope",
-      "at": 1798114290
-    },
-    {
-      "id": "d06a75628b8837fe",
-      "title": "European leaders call for extended Ukraine holiday ceasefire",
-      "ts_epoch": 1798107886,
-      "reason": "dup",
-      "at": 1798114290
-    },
-    {
-      "id": "f11af942a3757666",
-      "title": "IMF notes stable inflation and monetary policy in Tajikistan",
-      "ts_epoch": 1798107600,
-      "reason": "minor",
-      "at": 1798114290
-    },
-    {
       "id": "4195baa41160a700",
       "title": "Maryland’s economy is growing. Why isn’t that easing its budget crisis?",
       "ts_epoch": 1798107567,
@@ -72263,15 +72167,372 @@
       "ts_epoch": 1798365851,
       "reason": "minor",
       "at": 1798439292
+    },
+    {
+      "id": "5d921bf996842360",
+      "title": "Yen Slides to Weakest Since July in Thin Holiday Trading",
+      "ts_epoch": 1798441320,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "d1157e799cab8b4c",
+      "title": "South African rand starts year's final week softer as dollar firms, gold slips",
+      "ts_epoch": 1798440879,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "b3b2b4ad6b11786b",
+      "title": "BOJ Is Said to Urge Regional Banks to Ramp Up Cyber Responses",
+      "ts_epoch": 1798440300,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "ecce5dacb7637d9f",
+      "title": "From Eternal, Titan to SBI: Which Nifty stock delivered the highest returns for Indian stock market investors in 2026?",
+      "ts_epoch": 1798444157,
+      "reason": "stock tips",
+      "at": 1798444793
+    },
+    {
+      "id": "4a26e55cbc94cc5a",
+      "title": "When do banks pay Rs 100/day for failed transactions? RBI rules explained",
+      "ts_epoch": 1798443957,
+      "reason": "minor",
+      "at": 1798444793
+    },
+    {
+      "id": "73f07429543f28a7",
+      "title": "Japan stocks lower at close of trade; Nikkei 225 down 0.38%",
+      "ts_epoch": 1798441612,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "2c980e5a940bf291",
+      "title": "Indian stock markets open flat amid weak Asian cues, elevated crude prices and year-end volatility",
+      "ts_epoch": 1798441240,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "41f5e82adfeec898",
+      "title": "Small-cap stock rises 9% today despite Sensex, Nifty 50 fall | Should you add in your portfolio? Experts' views",
+      "ts_epoch": 1798440922,
+      "reason": "stock tips",
+      "at": 1798444793
+    },
+    {
+      "id": "850b74f683533fd3",
+      "title": "Monday briefing: ‘It doesn’t feel like a ceasefire’ – the reality of daily life in Gaza",
+      "ts_epoch": 1798440051,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "3c4bec631b1e9ca2",
+      "title": "Finance Minister Sitharaman Flags Risks From Fraudulent Digital Loan Apps, Says RBI Exploring Solutions",
+      "ts_epoch": 1798439291,
+      "reason": "minor",
+      "at": 1798444793
+    },
+    {
+      "id": "b9daefd2cb48b5c4",
+      "title": "UniCredit Stock And 2 Italian Bank Shares Tied to Sovereign Spreads",
+      "ts_epoch": 1798438020,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "89e487c7d88a6a88",
+      "title": "Dollar May Rise to ₦1,650 in 2027 as Nigeria’s Foreign Reserves Drop by $3.42 Billion in One Month",
+      "ts_epoch": 1798444004,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "f522eb7557bb5b18",
+      "title": "Iran Emerges Stronger from US-Israeli War: IRGC General",
+      "ts_epoch": 1798444004,
+      "reason": "minor",
+      "at": 1798444793
+    },
+    {
+      "id": "3831dbbc4b70a00f",
+      "title": "Stay out of bond markets, seek new IMF deal on different terms: IPE",
+      "ts_epoch": 1798442880,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "96fec71ae51f8684",
+      "title": "Stocks falter on chip worries; yen hits five-month low",
+      "ts_epoch": 1798442457,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "31ba655173c64e55",
+      "title": "Retail Investors Sell $1.7B Amid 'U.S. Chip Restrictions'; KOSPI Falls 2%",
+      "ts_epoch": 1798442442,
+      "reason": "dup",
+      "at": 1798444793
+    },
+    {
+      "id": "6dcf378bb9ed6d81",
+      "title": "Market Shock After Christmas! Why Are Sensex and Nifty Losing Their Shine?",
+      "ts_epoch": 1798442402,
+      "reason": "dup",
+      "at": 1798444793
+    },
+    {
+      "id": "f5b0babe81524786",
+      "title": "King Faisal Highway upgrade to make way for Metro",
+      "ts_epoch": 1798442325,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "bd66f1ff0368e947",
+      "title": "Hong Kong Gold Drops Mining Stake Deal Over Price",
+      "ts_epoch": 1798442240,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "098d159e1b95ac71",
+      "title": "ECB vs PSL: Gould’s Sustainability Jab Sparks Accusations of ‘Colonial’ Double Standards",
+      "ts_epoch": 1798442027,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "5dca16e557cead68",
+      "title": "KSA Business: Fund Me gets SAMA green light for crowdfunding",
+      "ts_epoch": 1798441650,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "54e52b635143df0e",
+      "title": "Won Pulls Back From 1,340 Line, Ends at 1,335.8 Against Dollar",
+      "ts_epoch": 1798441644,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "dfcca34cf8a5509b",
+      "title": "Huawei Gartner Customers’ Choice: 5.0 on 424 Ratings",
+      "ts_epoch": 1798441624,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "ef912f8e081cccb4",
+      "title": "U.S. auto tariffs hit $40.4 billion in first 10 months of 2026, with $50 billion projected by year-end",
+      "ts_epoch": 1798441586,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "a7b8ceae22d22939",
+      "title": "Market Midday, 28 December 2026: BSE Sensex and Nifty 50 Pare Early Losses; Move into Positive Territory",
+      "ts_epoch": 1798441573,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "4d9d8ec2b3f3541f",
+      "title": "Phillips 66 Increases Capital Budget To Advance Growth Opportunities",
+      "ts_epoch": 1798441511,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "ace6d7e2a6c3c370",
+      "title": "Digital rial enters targeted credit cycle with 10-trillion-toman pilot cap",
+      "ts_epoch": 1798441422,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "3078a0a0a817bdd7",
+      "title": "South Korea Banks and Savings Banks Plan Loans That Could Cut Rates 3-5 Percentage Points",
+      "ts_epoch": 1798441319,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "2921ee00e5e35735",
+      "title": "Bank of Baroda, Axis Bank, IndusInd: Banking stocks remain under pressure – How did NIFTY Bank briefly recover on Dec 28?",
+      "ts_epoch": 1798441037,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "f7eba6dc8e3d9f58",
+      "title": "KOSPI slides as US chip export curbs fuel trade fears",
+      "ts_epoch": 1798441023,
+      "reason": "dup",
+      "at": 1798444793
+    },
+    {
+      "id": "91715b62da289165",
+      "title": "NIFTY, SENSEX trade flat in afternoon deals; Gujarat Energy, Cyient DLM, Sona BLW, Axis Bank among buzzing stocks",
+      "ts_epoch": 1798440724,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "fbbdb9a3e88b94a5",
+      "title": "Households Await Relief Amid 13.92% Inflation, 4.99% Economic Growth",
+      "ts_epoch": 1798440537,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "24eff70402789d18",
+      "title": "Govt and RBI are working together to address emerging cyber threats: FM Sitharaman",
+      "ts_epoch": 1798440480,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "8b88ce076fa84725",
+      "title": "Approved UPPCO rate hike will increase utility costs in the new year",
+      "ts_epoch": 1798440079,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "3d2ebdbb5f2d711e",
+      "title": "Nigeria’s World Bank debt hits $20.7bn as FG seeks fresh loans",
+      "ts_epoch": 1798439773,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "120e4df235cfb1c6",
+      "title": "A Comprehensive Guide to How Rising Exchange Rates Affect Your Daily Life",
+      "ts_epoch": 1798439407,
+      "reason": "minor",
+      "at": 1798444793
+    },
+    {
+      "id": "082c69f95203c120",
+      "title": "Japan's Longest Bond Yields Rise As Yen Weakens",
+      "ts_epoch": 1798439254,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "6a6ebef884a6ab5e",
+      "title": "“Just Talks in Circles”, “Really Does Sound Incompetent”: Fans Are Fed Up With Shedeur Sanders After His Unsatisfactory Explanation for Key Moment in Browns’ Lo",
+      "ts_epoch": 1798439117,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "d965bbffa0362c21",
+      "title": "Aldermen Approve Fiscal Year 2027 Budget",
+      "ts_epoch": 1798437600,
+      "reason": "minor",
+      "at": 1798444793
+    },
+    {
+      "id": "67894ff8cf7d63da",
+      "title": "Nigeria 2027: Rating agencies signal confidence, but can sovereign recovery unlock cheaper capital, corporate growth, new investment cycle?",
+      "ts_epoch": 1798435911,
+      "reason": "dup",
+      "at": 1798444793
+    },
+    {
+      "id": "ae6e70f42079a732",
+      "title": "Washington's 'war on terrorism' memorial is born from a lie",
+      "ts_epoch": 1798434516,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "c73c968cb29ea1b2",
+      "title": "Bank of Korea refutes President Lee Jae-myung's claim that \"Bank of Korea is also funded by taxpayers' money\"",
+      "ts_epoch": 1798433406,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "9d23171f330000e7",
+      "title": "Inventories and copper prices both rise; downstream sporadic purchases [SMM South China spot copper]",
+      "ts_epoch": 1798433400,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "73b7b4a149d8c4d5",
+      "title": "US Dollar, Saudi Riyal and UAE Dirham Rates Revealed in Pakistan",
+      "ts_epoch": 1798431006,
+      "reason": "minor",
+      "at": 1798444793
+    },
+    {
+      "id": "7487648f8e85d0a3",
+      "title": "Australian Dollar - Swiss Franc (AUD - CHF) Exchange Rate",
+      "ts_epoch": 1798427613,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "cb632ee86470ede4",
+      "title": "Euro set for worst annual fall since 2015",
+      "ts_epoch": 1798423446,
+      "reason": "dup",
+      "at": 1798444793
+    },
+    {
+      "id": "edd99395d4b8cbb6",
+      "title": "U.S. Semiconductor Rules Weigh on KOSPI, Which Slips Below 5,200; Samsung and SK Hynix Fall Around 1%",
+      "ts_epoch": 1798418341,
+      "reason": "scope",
+      "at": 1798444793
+    },
+    {
+      "id": "cb520a3cd3e50a87",
+      "title": "Gold reserves by country: Top 20 countries with the most gold in 2026",
+      "ts_epoch": 1798417005,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "37086c9ec2ba06ec",
+      "title": "Gold weakens as US inflation keeps rate hikes in play",
+      "ts_epoch": 1798416240,
+      "reason": "dup",
+      "at": 1798444793
+    },
+    {
+      "id": "10cc00a81f8f0491",
+      "title": "IVE Group (ASX:IGL), an ASX 200 Stock, Stands by Its Outlook as Lasoo Gains Momentum",
+      "ts_epoch": 1798409700,
+      "reason": "noise",
+      "at": 1798444793
+    },
+    {
+      "id": "7a45eca5853fdac7",
+      "title": "Trump calls Fed ‘US’s biggest enemy, more dangerous than China or Russia’",
+      "ts_epoch": 1798419044,
+      "reason": "dup",
+      "at": 1798444793
     }
   ],
   "takeaways": {
     "sections": {
       "consolidation": {
         "title": "Market Consolidation",
-        "text": "Global markets navigated persistent Federal Reserve rate caution and renewed political friction regarding central bank independence. US Treasury yields extended their upward climb alongside a strengthening dollar, while equities traded cautiously amid technology supply chain tensions and geopolitical risks in the Middle East. The primary macro catalyst centered on escalating maritime disruptions near the Strait of Hormuz, which amplified energy volatility and shaped cross-asset risk sentiment.",
+        "text": "Central banks maintained restrictive policy stances amid sticky inflation pressures and heightened political friction over monetary independence. Global bond yields extended their annual advance while equities traded cautiously, pressured by tech supply chain tensions and regional conflicts. The primary macroeconomic catalyst centered on escalating Middle East maritime security risks disrupting critical energy transit corridors.",
         "n_items": 26,
-        "updated_ist": "28 Dec 2026, 11:58 AM IST"
+        "updated_ist": "28 Dec 2026, 01:29 PM IST"
       },
       "ust": {
         "title": "UST",
@@ -72281,9 +72542,9 @@
       },
       "ust_expectations": {
         "title": "UST Expectations",
-        "text": "Federal Reserve policy expectations remained restricted as preferred inflation gauges printed above target at 3.8% annually. Markets continue to price a cautious monetary path while digesting political pressure and upcoming meeting minutes.",
+        "text": "The 10-year UST yield broke above 5% on course for its largest annual increase since 2022. Fed preferred inflation gauges running at 3.8% continue to complicate future rate cut expectations heading into the new FOMC rotation.",
         "n_items": 12,
-        "updated_ist": "28 Dec 2026, 11:58 AM IST"
+        "updated_ist": "28 Dec 2026, 01:29 PM IST"
       },
       "spreads": {
         "title": "Spreads",
@@ -72293,21 +72554,21 @@
       },
       "equity": {
         "title": "Equity",
-        "text": "Global equities retreated as legislative proposals targeting semiconductor access weighed on technology sentiment and broader risk appetite. Wall Street value stocks notably outperformed growth equities, while regional indices encountered foreign capital outflows.",
-        "n_items": 11,
-        "updated_ist": "28 Dec 2026, 11:58 AM IST"
+        "text": "Global equities retreated as geopolitical conflicts in the Middle East and proposed US legislative curbs on Chinese semiconductor access weighed on sentiment. Wall Street value stocks outperformed growth equities by the widest margin in decades.",
+        "n_items": 12,
+        "updated_ist": "28 Dec 2026, 01:29 PM IST"
       },
       "commodities": {
         "title": "Commodities",
-        "text": "Crude oil prices held firm near key transit corridors following maritime explosions and shipping disruptions near the Strait of Hormuz. Gold prices suffered sharp year-end corrections amid elevated bond yields and dollar strength, though structural demand for copper remained resilient.",
+        "text": "Crude oil prices advanced sharply following tanker explosions and projectile strikes near the strategic Strait of Hormuz. Precious metals faced severe corrective pressures, with gold down 16% and silver plunging 41% over the year.",
         "n_items": 12,
-        "updated_ist": "28 Dec 2026, 11:58 AM IST"
+        "updated_ist": "28 Dec 2026, 01:29 PM IST"
       },
       "currencies": {
         "title": "Currencies",
-        "text": "The US Dollar Index advanced on safe-haven demand and Federal Reserve rate caution, pushing the euro toward its worst annual performance against the greenback since 2015. The Indian rupee depreciated past 72 against the dollar to multi-month lows amid foreign capital outflows.",
+        "text": "The DXY headed toward its strongest annual performance since 2022 amid persistent Fed rate caution. The Euro languished near its worst yearly performance against the greenback since 2015 due to widening Fed-ECB policy divergence.",
         "n_items": 12,
-        "updated_ist": "28 Dec 2026, 11:58 AM IST"
+        "updated_ist": "28 Dec 2026, 01:29 PM IST"
       },
       "policy_rates": {
         "title": "Policy Rates",
@@ -73279,7 +73540,7 @@
     "window_date": "2026-12-28",
     "window_days": 3,
     "window_start_ist": "16 Dec 2026, 08:28 PM IST",
-    "updated_ist": "28 Dec 2026, 11:58 AM IST",
+    "updated_ist": "28 Dec 2026, 01:29 PM IST",
     "order": [
       "consolidation",
       "ust",
@@ -73586,12 +73847,12 @@
     "polg:APAC_EM": "9c0a66e6e4820bba",
     "polg:MENA": "a2691dec8583d0d1",
     "sec:ust": "edd9b1e481c4cce9",
-    "sec:equity": "123ae1cdd9502484",
-    "sec:consolidation": "fcf96de94d799c7b",
-    "sec:ust_expectations": "b1d0aefcaba6f686",
+    "sec:equity": "90d31f5f8d197d30",
+    "sec:consolidation": "2683b4e666ed513d",
+    "sec:ust_expectations": "f40c9c9c414881e2",
     "sec:spreads": "2f9b406ba54d367c",
-    "sec:commodities": "2fa4ecccc40f6cc9",
-    "sec:currencies": "bef29d440078eb77",
+    "sec:commodities": "4d38e231b404cefd",
+    "sec:currencies": "841bae2861bfbc3f",
     "sec:policy_rates": "18bb81e806716f8a",
     "polg:LATAM": "0ec5d106e4bd5b31"
   }
