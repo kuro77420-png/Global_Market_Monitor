@@ -4,25 +4,25 @@
     "window": "last_14d_to_next_14d",
     "retention_days": 56,
     "retention_policy": "wipe_on_seed_else_keep_retention_days",
-    "from_utc": "2026-12-13T00:00:00Z",
-    "to_utc": "2027-01-10T23:59:59Z",
+    "from_utc": "2026-12-14T00:00:00Z",
+    "to_utc": "2027-01-11T23:59:59Z",
     "created_at_ist": "20 Dec 2026, 11:21 AM IST",
-    "last_updated_ist": "27 Dec 2026, 10:34 PM IST",
-    "last_updated_utc": "2026-12-27T17:04:01.485492+00:00",
+    "last_updated_ist": "28 Dec 2026, 07:54 AM IST",
+    "last_updated_utc": "2026-12-28T02:24:21.537169+00:00",
     "diagnostics": {
       "seed_history": false,
-      "raw_fetched_count": 876,
-      "kept_total": 214,
+      "raw_fetched_count": 896,
+      "kept_total": 218,
       "counts_by_group": {
         "NTAM": 39,
-        "EURO": 84,
+        "EURO": 88,
         "MENA": 15,
         "APAC": 55,
         "LTAM": 21,
         "OTH": 0
       },
       "errors": [],
-      "elapsed_sec": 7.0
+      "elapsed_sec": 9.7
     }
   },
   "previous_fallback": {
@@ -3677,7 +3677,7 @@
       ],
       "OTH": []
     },
-    "last_updated_ist": "27 Dec 2026, 09:32 PM IST"
+    "last_updated_ist": "27 Dec 2026, 10:34 PM IST"
   },
   "groups": {
     "NTAM": [
@@ -5771,6 +5771,74 @@
         "actual": "--",
         "forecast": "--",
         "prior": "--",
+        "unit": "%",
+        "multiplier": ""
+      },
+      {
+        "event_id": "a:578020006",
+        "tier": 2,
+        "ts_epoch": 1799650800,
+        "date_ist": "11 Jan 2027, 12:30 PM IST",
+        "is_future": true,
+        "country": "NO",
+        "currency": "NOK",
+        "region_group": "EURO",
+        "indicator": "CPI m/m",
+        "type": "Inflation",
+        "actual": "--",
+        "forecast": "0.2",
+        "prior": "-0.1",
+        "unit": "%",
+        "multiplier": ""
+      },
+      {
+        "event_id": "a:578020007",
+        "tier": 2,
+        "ts_epoch": 1799650800,
+        "date_ist": "11 Jan 2027, 12:30 PM IST",
+        "is_future": true,
+        "country": "NO",
+        "currency": "NOK",
+        "region_group": "EURO",
+        "indicator": "CPI y/y",
+        "type": "Inflation",
+        "actual": "--",
+        "forecast": "3.2",
+        "prior": "3.3",
+        "unit": "%",
+        "multiplier": ""
+      },
+      {
+        "event_id": "a:578020008",
+        "tier": 2,
+        "ts_epoch": 1799650800,
+        "date_ist": "11 Jan 2027, 12:30 PM IST",
+        "is_future": true,
+        "country": "NO",
+        "currency": "NOK",
+        "region_group": "EURO",
+        "indicator": "Core CPI m/m",
+        "type": "Inflation",
+        "actual": "--",
+        "forecast": "0.3",
+        "prior": "0",
+        "unit": "%",
+        "multiplier": ""
+      },
+      {
+        "event_id": "a:578020009",
+        "tier": 2,
+        "ts_epoch": 1799650800,
+        "date_ist": "11 Jan 2027, 12:30 PM IST",
+        "is_future": true,
+        "country": "NO",
+        "currency": "NOK",
+        "region_group": "EURO",
+        "indicator": "Core CPI y/y",
+        "type": "Inflation",
+        "actual": "--",
+        "forecast": "3.3",
+        "prior": "3",
         "unit": "%",
         "multiplier": ""
       }
